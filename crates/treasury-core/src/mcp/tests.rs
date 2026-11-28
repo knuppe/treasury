@@ -19,7 +19,7 @@ use crate::paths::TreasuryPaths;
 const PASSWORD: &str = "senha-mestra-forte";
 
 /// Query tools (what an external client gets by default).
-const EXPECTED_TOOLS: [(&str, &str); 168] = [
+const EXPECTED_TOOLS: [(&str, &str); 165] = [
     ("get_net_worth", "reports.net_worth"),
     ("list_accounts", "accounts.list"),
     ("get_account_balance", "accounts.get"),
@@ -43,12 +43,6 @@ const EXPECTED_TOOLS: [(&str, &str); 168] = [
     ("get_education_inflation", "goals.education_inflation"),
     ("estimate_taxes_paid", "tax_burden.estimate"),
     ("get_city_tax_revenue", "tax_burden.city"),
-    ("get_consumption_tax_rules", "tax_burden.reform"),
-    (
-        "lookup_consumption_tax_treatment",
-        "tax_burden.reform_treatment",
-    ),
-    ("estimate_tax_refund", "tax_burden.refund"),
     ("list_projects", "projects.list"),
     ("list_project_entries", "projects.entries"),
     ("get_change_history", "changes.list"),
@@ -2086,14 +2080,6 @@ fn brazil_only_tools_hide_outside_brazil() {
     }
     assert!(!away.contains(&"goals.inss_estimate"));
     assert!(!away.contains(&"debt.market_rates"));
-    // Brazil's consumption tax reform does not concern a family abroad.
-    for c in [
-        "tax_burden.reform",
-        "tax_burden.reform_treatment",
-        "tax_burden.refund",
-    ] {
-        assert!(home.contains(&c) && !away.contains(&c), "{c}");
-    }
     // The rest stays: transactions, portfolio, taxes paid in the year.
     assert!(away.contains(&"transactions.query"));
     assert!(away.contains(&"tax_burden.estimate"));

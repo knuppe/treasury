@@ -177,11 +177,3 @@ atencao-nao-avisar = Stop reminding this one
 atencao-nao-avisar-dica = For expenses you pay without needing a reminder, such as a cleaner. It stays in the forecast and the budget; turn the reminder back on with the bell in Transactions › Recurrences.
 atencao-nao-avisar-feito = Done: this recurring item no longer reminds its due date.
 atencao-nao-avisar-erro = Could not turn off the reminder
-
-## Tax reform (Brazilian vaults only)
-atencao-cashback-titulo = Your family may be entitled to the tax cashback
-atencao-cashback-corpo = The income recorded here comes to { $renda } per person, within the limit of { $limite } (half a minimum wage). Families in the CadÚnico in that range get back part of the CBS on purchases with an invoice carrying their CPF.
-atencao-cashback-acao = Say on the Taxes screen whether the family is in the CadÚnico; the official register decides the entitlement.
-atencao-aluguel-reforma-titulo = Rent above the tax reform threshold
-atencao-aluguel-reforma-corpo = In { $ano } the rent received added up to { $aluguel }, above { $limite }, and there are { $imoveis } properties on record. Whoever receives more than that with more than three rented properties becomes a CBS and IBS taxpayer.
-atencao-aluguel-reforma-acao = Check with an accountant whether the rule applies to your case.

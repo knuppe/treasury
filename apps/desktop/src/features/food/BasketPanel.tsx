@@ -7,9 +7,7 @@ import { useMemo } from 'react';
 
 import type { BasketInflation } from '@/api/generated/BasketInflation';
 import type { BasketMover } from '@/api/generated/BasketMover';
-import { useCountryFeatures } from '@/api/hooks/country';
 import { useBasketInflation } from '@/api/hooks/food';
-import { useTaxReform } from '@/api/hooks/taxBurden';
 import { BasketChart } from '@/charts/BasketChart';
 import { Button, InstrumentCard, Measure, Money } from '@/design/components';
 import { QueryState } from '@/features/transactions/ui/controls';
@@ -79,9 +77,6 @@ function Movers({ title, rows }: { title: string; rows: readonly BasketMover[] }
 export function BasketPanel() {
   const q = useBasketInflation({ months: 12 });
   const b = q.data;
-  // Brazil's tax reform: the steps that fall inside the chart's months become dated marks
-  // (the first of each month). Only in a Brazilian vault; the chart claims no effect.
-  const reform = useTaxReform(useCountryFeatures().tax_reform).data;
   const chart = useMemo(
     () =>
       b
@@ -90,12 +85,9 @@ export function BasketPanel() {
             basket: b.months.map((m, i) => (i === 0 || m.change != null ? m.index : null)),
             official: b.months.map((m) => m.official),
             officialName: b.official_name,
-            markers: (reform?.milestones ?? [])
-              .map((m) => ({ month: m.date.slice(0, 7), label: m.title }))
-              .filter((m, i, all) => all.findIndex((x) => x.month === m.month) === i),
           }
         : null,
-    [b, reform],
+    [b],
   );
   return (
     <QueryState loading={q.isLoading} error={q.error} onRetry={() => void q.refetch()}>

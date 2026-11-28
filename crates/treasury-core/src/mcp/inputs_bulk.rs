@@ -313,7 +313,7 @@ pub struct PlaybookInput {
     /// `bank_statement` (bank statement), `card_bill` (card statement), `assets` (how to
     /// register each class), `corporate_actions` (splits, reverse splits, bonus shares,
     /// mergers), `payslip` (payslips and earned income), `pension` (PGBL, VGBL and pension
-    /// funds), `fgts`, `tax_reform` (Brazil's consumption tax reform). No topic: the list.
+    /// funds). No topic: the list.
     pub topic: Option<String>,
 }
 

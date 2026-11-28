@@ -231,38 +231,6 @@ pub struct ReceiptItem {
     #[serde(default)]
     #[ts(optional)]
     pub category_reason: Option<crate::food::classify::Reason>,
-    /// NCM code of the product (from the invoice XML).
-    #[serde(default)]
-    pub ncm: Option<String>,
-    /// Official CBS/IBS classification of the item on the invoice (`cClassTrib`).
-    #[serde(default)]
-    pub tax_class: Option<String>,
-    /// CBS, IBS and Imposto Seletivo itemized for the item (Brazil's consumption tax reform),
-    /// in cents; `null`: the invoice does not itemize them.
-    #[serde(default)]
-    #[ts(type = "number | null")]
-    pub cbs: Option<i64>,
-    #[serde(default)]
-    #[ts(type = "number | null")]
-    pub ibs: Option<i64>,
-    #[serde(default)]
-    #[ts(type = "number | null")]
-    pub selective: Option<i64>,
-    /// How the reform treats the item (zero rate, reduced, standard, Imposto Seletivo): by the
-    /// invoice's classification, by the NCM or by the product category. Brazilian vaults only.
-    #[serde(default)]
-    pub treatment: Option<crate::tax_burden::reform::TreatmentInfo>,
-}
-
-impl ReceiptItem {
-    /// CBS plus IBS plus Imposto Seletivo itemized for the item; `None` when the invoice does
-    /// not itemize them.
-    pub fn itemized(&self) -> Option<i64> {
-        match (self.cbs, self.ibs, self.selective) {
-            (None, None, None) => None,
-            (c, i, s) => Some(c.unwrap_or(0) + i.unwrap_or(0) + s.unwrap_or(0)),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -327,38 +295,8 @@ pub struct Receipt {
     pub member_name: Option<String>,
     #[ts(type = "number")]
     pub item_count: u32,
-    /// CBS, IBS and Imposto Seletivo itemized on the invoice (Brazil's consumption tax reform),
-    /// in cents; `null`: the invoice does not itemize them. They are part of `tax`, not an
-    /// addition to it.
-    #[serde(default)]
-    #[ts(type = "number | null")]
-    pub cbs: Option<i64>,
-    #[serde(default)]
-    #[ts(type = "number | null")]
-    pub ibs: Option<i64>,
-    #[serde(default)]
-    #[ts(type = "number | null")]
-    pub selective: Option<i64>,
-    /// Tax refunded on the invoice itself (the cashback given as a discount), in cents.
-    #[serde(default)]
-    #[ts(type = "number | null")]
-    pub tax_refund: Option<i64>,
-    /// The invoice identifies the buyer (it counts for the cashback); `null`: unknown.
-    #[serde(default)]
-    pub buyer_identified: Option<bool>,
     /// Só em `receipts.get`.
     pub items: Vec<ReceiptItem>,
-}
-
-impl Receipt {
-    /// CBS plus IBS plus Imposto Seletivo itemized on the invoice; `None` when it does not
-    /// itemize them.
-    pub fn itemized(&self) -> Option<i64> {
-        match (self.cbs, self.ibs, self.selective) {
-            (None, None, None) => None,
-            (c, i, s) => Some(c.unwrap_or(0) + i.unwrap_or(0) + s.unwrap_or(0)),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize, TS)]
@@ -459,44 +397,21 @@ pub(crate) const ESTIMATED: &str = "estimated";
 /// este valor antigo).
 const ESTIMATED_DB: &str = "ibpt";
 
-/// Tax origin "itemized": the invoice itemizes CBS, IBS and Imposto Seletivo and prints no
-/// approximate total, so the item's tax is the itemized amounts plus the estimate of what
-/// stays embedded in the price (ICMS and import tax). The column keeps it as estimated, since
-/// part of it is; the itemized columns of the row tell the two apart.
-pub(crate) const ITEMIZED: &str = "itemized";
-
 /// Origem do imposto de um item no formato da coluna.
 pub(crate) fn origin_to_db(origin: &str) -> &str {
-    if origin == ESTIMATED || origin == ITEMIZED {
+    if origin == ESTIMATED {
         ESTIMATED_DB
     } else {
         origin
     }
 }
 
-fn origin_from_db(origin: String, itemized: bool) -> String {
+fn origin_from_db(origin: String) -> String {
     if origin == ESTIMATED_DB {
-        if itemized { ITEMIZED } else { ESTIMATED }.into()
+        ESTIMATED.into()
     } else {
         origin
     }
-}
-
-/// Tax of an item whose invoice itemizes the reform taxes and prints no approximate total:
-/// the itemized amounts plus the share of the price that is still ICMS and import tax for the
-/// item's consumption group (IBGE, scaled by how much of ICMS and ISS is charged on the date).
-/// Returns (% of the price, cents).
-fn itemized_tax(total: i64, itemized: i64, tax_group: &str, date: Option<&str>) -> (f64, i64) {
-    let embedded = date
-        .and_then(|d| crate::tax_burden::reform::legacy_share(tax_group, d))
-        .unwrap_or(0.0);
-    let tax = itemized + (total as f64 * embedded / 100.0).round() as i64;
-    let rate = if total > 0 {
-        (tax as f64 / total as f64 * 10_000.0).round() / 100.0
-    } else {
-        0.0
-    };
-    (rate, tax)
 }
 
 /// % de tributos do grupo de consumo do item (o "Provável" do Brasil); grupo sem dado oficial
@@ -523,7 +438,6 @@ pub(crate) fn with_tax(
     printed: Option<i64>,
     choices: &[GroupChoice],
     langs: &[String],
-    date: Option<&str>,
 ) -> Vec<ReceiptItem> {
     let mut out: Vec<ReceiptItem> = items
         .iter()
@@ -555,23 +469,9 @@ pub(crate) fn with_tax(
                 base_price: None,
                 category_id: None,
                 category_reason: None,
-                ncm: it.ncm.clone(),
-                tax_class: it.tax_class.clone(),
-                cbs: it.cbs,
-                ibs: it.ibs,
-                selective: it.selective,
-                treatment: None,
             }
         })
         .collect();
-    // The invoice itemizes the reform taxes: they are the item's tax, with the estimate of
-    // what stays embedded. A printed approximate total, below, still wins over both.
-    for it in &mut out {
-        if let Some(itemized) = it.itemized() {
-            (it.tax_rate, it.tax) = itemized_tax(it.total, itemized, it.group.tax_group(), date);
-            it.tax_origin = ITEMIZED.into();
-        }
-    }
     if let Some(total) = printed.filter(|t| *t > 0) {
         let weight: i64 = out.iter().map(|i| i.tax.max(1)).sum();
         let mut given = 0;
@@ -767,7 +667,7 @@ fn read(
                 unit: i.unit.clone(),
                 unit_price: i.unit_price,
                 total: i.total.abs(),
-                ..nfce::ParsedItem::default()
+                discount: 0,
             })
             .collect();
         let items_total: i64 = items.iter().map(|i| i.total).sum();
@@ -925,13 +825,7 @@ pub fn preview(conn: &Connection, a: &ReceiptArgs) -> Result<ReceiptPreview> {
         })
         .collect();
     let langs = crate::food::profile::family(conn).words;
-    let mut items = with_tax(
-        &parsed.items,
-        parsed.tax_total,
-        &groups,
-        &langs,
-        parsed.date.as_deref(),
-    );
+    let mut items = with_tax(&parsed.items, parsed.tax_total, &groups, &langs);
     if !brazil {
         without_tax(&mut items);
     }
@@ -951,9 +845,6 @@ pub fn preview(conn: &Connection, a: &ReceiptArgs) -> Result<ReceiptPreview> {
                 it.category_id = g.category_id;
                 it.category_reason = Some(g.reason);
             }
-        }
-        if brazil {
-            it.treatment = item_treatment(it, &cats);
         }
     }
     let printed = parsed.tax_total.is_some_and(|t| t > 0);
@@ -1135,10 +1026,9 @@ pub fn import(tx: &Transaction<'_>, a: &ReceiptArgs, today: NaiveDate) -> Result
         "INSERT INTO receipt (id, access_key, date, issued_at, store_name, store_cnpj, uf,
                               items_total, discount, paid, tax_total, tax_federal, tax_state,
                               tax_municipal, origin, url, txn_id, member_id, created_at, updated_at,
-                              txn_created, cbs_total, ibs_total, selective_total, tax_refund,
-                              buyer_identified)
+                              txn_created)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?19,
-                 ?20, ?21, ?22, ?23, ?24, ?25)",
+                 ?20)",
         params![
             id,
             pr.access_key,
@@ -1159,21 +1049,16 @@ pub fn import(tx: &Transaction<'_>, a: &ReceiptArgs, today: NaiveDate) -> Result
             txn_id,
             member_id,
             now,
-            txn_created,
-            pr.cbs_total,
-            pr.ibs_total,
-            pr.selective_total,
-            pr.tax_refund,
-            pr.buyer_identified
+            txn_created
         ],
     )?;
     let mut stmt = tx.prepare(
         "INSERT INTO receipt_item (id, receipt_id, line, code, description, quantity, unit,
                                    unit_price, total, item_group, group_origin, ibpt_product,
                                    tax_rate, tax, tax_origin, gtin, discount, created_at,
-                                   updated_at, ncm, tax_class, cbs, ibs, selective)
+                                   updated_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18,
-                 ?18, ?19, ?20, ?21, ?22, ?23)",
+                 ?18)",
     )?;
     for it in &p.items {
         stmt.execute(params![
@@ -1194,12 +1079,7 @@ pub fn import(tx: &Transaction<'_>, a: &ReceiptArgs, today: NaiveDate) -> Result
             origin_to_db(&it.tax_origin),
             it.gtin,
             it.discount,
-            now,
-            it.ncm,
-            it.tax_class,
-            it.cbs,
-            it.ibs,
-            it.selective
+            now
         ])?;
     }
     drop(stmt);
@@ -1334,7 +1214,7 @@ const COLS: &str = "r.id, r.access_key, r.date, r.issued_at, r.store_name, r.sto
     r.items_total, r.discount, r.paid, r.tax_total, r.origin, r.txn_id, r.member_id, m.name,
     (SELECT count(*) FROM receipt_item i WHERE i.receipt_id = r.id),
     (SELECT coalesce(sum(i.tax), 0) FROM receipt_item i WHERE i.receipt_id = r.id),
-    r.txn_created, r.cbs_total, r.ibs_total, r.selective_total, r.tax_refund, r.buyer_identified";
+    r.txn_created";
 
 fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Receipt> {
     let printed: Option<i64> = r.get(10)?;
@@ -1362,31 +1242,8 @@ fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Receipt> {
         member_id: r.get(13)?,
         member_name: r.get(14)?,
         item_count: r.get(15)?,
-        cbs: r.get(18)?,
-        ibs: r.get(19)?,
-        selective: r.get(20)?,
-        tax_refund: r.get(21)?,
-        buyer_identified: r.get(22)?,
         items: vec![],
     })
-}
-
-/// How the reform treats an item: the classification written on the invoice, else the annex
-/// that lists its NCM, else the likely range of its product category.
-fn item_treatment(
-    it: &ReceiptItem,
-    cats: &std::collections::HashMap<String, crate::food::Category>,
-) -> Option<crate::tax_burden::reform::TreatmentInfo> {
-    use crate::tax_burden::reform;
-    it.tax_class
-        .as_deref()
-        .and_then(|c| reform::by_class(c, it.ncm.as_deref()))
-        .or_else(|| it.ncm.as_deref().and_then(reform::by_ncm))
-        .or_else(|| {
-            it.category_id
-                .as_ref()
-                .and_then(|c| crate::food::category_treatment(cats, c))
-        })
 }
 
 fn items_of(conn: &Connection, id: &str) -> Result<Vec<ReceiptItem>> {
@@ -1394,11 +1251,10 @@ fn items_of(conn: &Connection, id: &str) -> Result<Vec<ReceiptItem>> {
         "SELECT line, code, description, quantity, unit, unit_price, total, item_group,
                 group_origin, ibpt_product, tax_rate, tax, tax_origin, gtin, product_id,
                 base_unit, base_price, discount,
-                (SELECT p.category_id FROM product p WHERE p.id = receipt_item.product_id),
-                ncm, tax_class, cbs, ibs, selective
+                (SELECT p.category_id FROM product p WHERE p.id = receipt_item.product_id)
            FROM receipt_item WHERE receipt_id = ?1 ORDER BY line",
     )?;
-    let mut rows = stmt
+    let rows = stmt
         .query_map([id], |r| {
             let group = ItemGroup::parse(&r.get::<_, String>(7)?);
             Ok(ReceiptItem {
@@ -1414,11 +1270,7 @@ fn items_of(conn: &Connection, id: &str) -> Result<Vec<ReceiptItem>> {
                 group_origin: r.get(8)?,
                 tax_rate: r.get::<_, Option<f64>>(10)?.unwrap_or(0.0),
                 tax: r.get(11)?,
-                tax_origin: {
-                    let (cbs, ibs, sel): (Option<i64>, Option<i64>, Option<i64>) =
-                        (r.get(21)?, r.get(22)?, r.get(23)?);
-                    origin_from_db(r.get(12)?, cbs.or(ibs).or(sel).is_some())
-                },
+                tax_origin: origin_from_db(r.get(12)?),
                 // Guardado como GTIN-14 (V138); mostrado como EAN-13.
                 gtin: r
                     .get::<_, Option<String>>(13)?
@@ -1429,25 +1281,9 @@ fn items_of(conn: &Connection, id: &str) -> Result<Vec<ReceiptItem>> {
                 discount: r.get(17)?,
                 category_id: r.get(18)?,
                 category_reason: None,
-                ncm: r.get(19)?,
-                tax_class: r.get(20)?,
-                cbs: r.get(21)?,
-                ibs: r.get(22)?,
-                selective: r.get(23)?,
-                treatment: None,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    if crate::country::is_brazil(conn) {
-        let cats: std::collections::HashMap<String, crate::food::Category> =
-            crate::food::categories(conn)?
-                .into_iter()
-                .map(|c| (c.id.clone(), c))
-                .collect();
-        for it in &mut rows {
-            it.treatment = item_treatment(it, &cats);
-        }
-    }
     Ok(rows)
 }
 
@@ -1513,30 +1349,16 @@ pub fn delete(tx: &Transaction<'_>, id: &str, today: NaiveDate) -> Result<()> {
 /// Troca o grupo de imposto de um item. O rateio do imposto impresso fica (é a nota); o
 /// estimado é refeito pela mediana do grupo novo.
 fn regroup(tx: &Transaction<'_>, receipt_id: &str, line: u32, group: ItemGroup) -> Result<()> {
-    type Row = (
-        i64,
-        String,
-        String,
-        Option<i64>,
-        Option<i64>,
-        Option<i64>,
-        String,
-    );
-    let Some((total, origin, old, cbs, ibs, selective, date)) = tx
+    let Some((total, origin, old)) = tx
         .query_row(
-            "SELECT i.total, i.tax_origin, i.item_group, i.cbs, i.ibs, i.selective, r.date
-               FROM receipt_item i JOIN receipt r ON r.id = i.receipt_id
-              WHERE i.receipt_id = ?1 AND i.line = ?2",
+            "SELECT total, tax_origin, item_group FROM receipt_item
+              WHERE receipt_id = ?1 AND line = ?2",
             params![receipt_id, line],
-            |r| -> rusqlite::Result<Row> {
+            |r| {
                 Ok((
-                    r.get(0)?,
-                    r.get(1)?,
-                    r.get(2)?,
-                    r.get(3)?,
-                    r.get(4)?,
-                    r.get(5)?,
-                    r.get(6)?,
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
                 ))
             },
         )
@@ -1549,24 +1371,19 @@ fn regroup(tx: &Transaction<'_>, receipt_id: &str, line: u32, group: ItemGroup) 
     }
     let now = now_utc();
     if origin == ESTIMATED_DB && crate::country::is_brazil(tx) {
-        // Itemized reform taxes stay; only the estimate of what is embedded follows the group.
-        let (rate, tax) = match (cbs, ibs, selective) {
-            (None, None, None) => {
-                let rate = group_rate(group.tax_group());
-                (rate, (total as f64 * rate / 100.0).round() as i64)
-            }
-            (c, i, s) => itemized_tax(
-                total,
-                c.unwrap_or(0) + i.unwrap_or(0) + s.unwrap_or(0),
-                group.tax_group(),
-                Some(&date),
-            ),
-        };
+        let rate = group_rate(group.tax_group());
         tx.execute(
             "UPDATE receipt_item SET item_group = ?3, group_origin = 'manual', ibpt_product = NULL,
                     tax_rate = ?4, tax = ?5, updated_at = ?6
               WHERE receipt_id = ?1 AND line = ?2",
-            params![receipt_id, line, group.key(), rate, tax, now],
+            params![
+                receipt_id,
+                line,
+                group.key(),
+                rate,
+                (total as f64 * rate / 100.0).round() as i64,
+                now
+            ],
         )?;
     } else {
         tx.execute(
@@ -1734,35 +1551,6 @@ pub fn linked_in(
     Ok(rows)
 }
 
-/// CBS, IBS and Imposto Seletivo itemized on the invoices dated in the period, with the tax
-/// refunded on them and what they cost. `None` when no invoice of the period itemizes them.
-pub fn itemized_in(
-    conn: &Connection,
-    from: &str,
-    to: &str,
-) -> Result<Option<crate::tax_burden::ItemizedTaxes>> {
-    let t = conn.query_row(
-        "SELECT count(*), coalesce(sum(cbs_total), 0), coalesce(sum(ibs_total), 0),
-                coalesce(sum(selective_total), 0), coalesce(sum(tax_refund), 0),
-                coalesce(sum(paid), 0)
-           FROM receipt
-          WHERE date BETWEEN ?1 AND ?2
-            AND (cbs_total IS NOT NULL OR ibs_total IS NOT NULL OR selective_total IS NOT NULL)",
-        params![from, to],
-        |r| {
-            Ok(crate::tax_burden::ItemizedTaxes {
-                receipts: r.get(0)?,
-                cbs: r.get(1)?,
-                ibs: r.get(2)?,
-                selective: r.get(3)?,
-                refund: r.get(4)?,
-                paid: r.get(5)?,
-            })
-        },
-    )?;
-    Ok((t.receipts > 0).then_some(t))
-}
-
 #[derive(Deserialize)]
 struct IdArg {
     id: Id,
@@ -1840,5 +1628,3 @@ pub fn handle(
 
 #[cfg(test)]
 mod tests;
-#[cfg(test)]
-pub(crate) mod tests_reform;

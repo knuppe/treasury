@@ -136,7 +136,7 @@ impl ToolSpec {
     }
 
     /// Só faz sentido para quem mora no Brasil: FGTS, IR mensal e anual com DARF, INSS,
-    /// IPTU, a reforma tributária do consumo (CBS, IBS, cashback), notas de corretagem, previdência PGBL/VGBL, Fundamentus, proventos e documentos
+    /// IPTU, notas de corretagem, previdência PGBL/VGBL, Fundamentus, proventos e documentos
     /// da B3 e da CVM, come-cotas, juros do Banco Central e as faturas em PDF dos bancos daqui.
     pub fn brazil_only(&self) -> bool {
         const PREFIXES: &[&str] = &[
@@ -151,9 +151,6 @@ impl ToolSpec {
             "physical.iptu_list",
             "physical.iptu_save",
             "tax_burden.city",
-            "tax_burden.reform",
-            "tax_burden.reform_treatment",
-            "tax_burden.refund",
             "research.fundamentus",
             "research.dividends_check",
             "research.fii_result",
@@ -743,11 +740,8 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             that is tax, with source), IR and INSS on work income (from the income reports or \
             estimated from the net salary), recorded taxes (IR, IOF, IPTU, IPVA), estimated IPVA \
             and IR withheld on income distributions. Includes the data version and sources, what \
-            was left out and why. In a Brazilian vault, from 2026 on, each consumption line \
-            also says how the tax reform treats its group (`treatment`) and `itemized` brings \
-            the CBS, IBS and Imposto Seletivo written on the invoices read in the period (part \
-            of the receipts' tax, not an addition). It is an estimate, not an official figure: \
-            present it with the source and without an alarmist tone. Amounts in cents.",
+            was left out and why. It is an estimate, not an official figure: present it with the \
+            source and without an alarmist tone. Amounts in cents.",
         command: "tax_burden.estimate",
         list_key: None,
         schema: schema::<EstimateTaxesInput>,
@@ -789,106 +783,6 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
                 ],
             ),
             _ => tx("mcp-resumo-cidade-vazio"),
-        },
-    },
-    ToolSpec {
-        name: "get_consumption_tax_rules",
-        title: "Consumption tax reform (Brazil)",
-        description: "Brazil's consumption tax reform (CBS, IBS and Imposto Seletivo, from 2026 to \
-            2033), for a family living in Brazil: the calendar with what is already in force on \
-            the date, the rates of that date (`period`; a rate nobody fixed yet comes as null, \
-            with `status` saying whether a rule is law, provisional or undefined), how each \
-            consumption group is treated (from zero rate to standard rate, Imposto Seletivo, \
-            cashback), the cashback rules, the provisional Imposto Seletivo rates, the thresholds \
-            for people with rent or business income, what the law still leaves open, and the \
-            sources of every item. Use it to answer what changes for the family and when. Never \
-            state a rate that comes as null and never predict prices: the official position is \
-            that some prices rise and others fall. It is information, not tax advice.",
-        command: "tax_burden.reform",
-        list_key: None,
-        schema: schema::<ConsumptionTaxRulesInput>,
-        prepare: prepare::<ConsumptionTaxRulesInput>,
-        summarize: |v| {
-            let rate = v.pointer("/period/standard_total").and_then(Value::as_f64);
-            match (v.pointer("/period/title").and_then(Value::as_str), rate) {
-                (Some(title), Some(rate)) => tx_args(
-                    "mcp-resumo-reforma",
-                    &[
-                        ("periodo", txt(title.to_string())),
-                        ("aliquota", txt(format!("{rate}").replace('.', ","))),
-                    ],
-                ),
-                (Some(title), None) => tx_args(
-                    "mcp-resumo-reforma-sem-aliquota",
-                    &[("periodo", txt(title.to_string()))],
-                ),
-                _ => tx("mcp-resumo-reforma-antes"),
-            }
-        },
-    },
-    ToolSpec {
-        name: "lookup_consumption_tax_treatment",
-        title: "Tax reform treatment of a purchase (Brazil)",
-        description: "How Brazil's consumption tax reform treats one thing, for a family living in \
-            Brazil: an invoice classification (`tax_class`, the `cClassTrib`), a product's NCM \
-            code, a product of the vault, a spending category or a consumption group. Returns the \
-            lightest and the heaviest treatment that can apply (`low` and `high`: zero rate, \
-            exempt, reduced by 30 to 80%, standard, fuels, financial services), the label, where \
-            the answer came from (`origin`: the invoice is certain, the NCM is what the annexes of \
-            the law list, the category and the group are ranges), whether it carries the Imposto \
-            Seletivo, which cashback percentage applies, the official classification and the annex \
-            of LC 214/2025. Returns null when the data has no rule for it: say so instead of \
-            guessing.",
-        command: "tax_burden.reform_treatment",
-        list_key: None,
-        schema: schema::<ConsumptionTaxTreatmentInput>,
-        prepare: prepare::<ConsumptionTaxTreatmentInput>,
-        summarize: |v| match v.get("label").and_then(Value::as_str) {
-            Some(label) => tx_args(
-                "mcp-resumo-reforma-tratamento",
-                &[("tratamento", txt(label.to_string()))],
-            ),
-            None => tx("mcp-resumo-reforma-tratamento-vazio"),
-        },
-    },
-    ToolSpec {
-        name: "estimate_tax_refund",
-        title: "Tax cashback (Brazil)",
-        description: "The cashback of Brazil's consumption tax reform in a year, for a family \
-            living in Brazil: the refund of CBS (purchases from January 2027) and IBS (from \
-            January 2029) to families in the CadÚnico with income of up to half a minimum wage per \
-            person. Returns the income test (income recorded in the app over the last three full \
-            months, per person, against the limit), the family's own answer about the CadÚnico \
-            (`enrollment`; the app never queries the register), `may_qualify` (may be entitled, \
-            never \"is\"), what came in (transactions in the refund's income category), what the \
-            invoices read indicate (20% of the CBS of each item, 100% for the 13 kg gas cylinder, \
-            nothing for goods under the Imposto Seletivo; only invoices that identify the buyer \
-            count) and the rules with their legal basis. The indicated amount is a reference: the \
-            per-family limit depends on an act of the Receita Federal. The discount on \
-            electricity, water and phone bills is not here. Amounts in cents (BRL).",
-        command: "tax_burden.refund",
-        list_key: None,
-        schema: schema::<TaxRefundInput>,
-        prepare: prepare::<TaxRefundInput>,
-        summarize: |v| {
-            let indicated = v
-                .pointer("/indicated/cbs")
-                .and_then(Value::as_i64)
-                .unwrap_or(0)
-                + v.pointer("/indicated/ibs")
-                    .and_then(Value::as_i64)
-                    .unwrap_or(0);
-            let received = v
-                .pointer("/received/total")
-                .and_then(Value::as_i64)
-                .unwrap_or(0);
-            tx_args(
-                "mcp-resumo-cashback",
-                &[
-                    ("recebido", txt(fmt_money(received, "BRL"))),
-                    ("indicado", txt(fmt_money(indicated, "BRL"))),
-                ],
-            )
         },
     },
     ToolSpec {
@@ -1851,9 +1745,8 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         description: "Guide on how to collect and register data in Treasury: `discovery` (collect \
             from files, attachments and pages in few steps), `investments`, `foreign_broker`, \
             `assets`, `fixed_income`, `income`, `corporate_actions`, `bank_statement`, \
-            `card_bill`, `payslip`, `pension` (PGBL, VGBL and pension funds), `fgts` and \
-            `tax_reform` (Brazil's consumption tax reform: how to explain what changes for the \
-            family). Read it before registering what came from a page or attachment.",
+            `card_bill`, `payslip`, `pension` (PGBL, VGBL and pension funds). Read it before \
+            registering what came from a page or attachment.",
         command: "ai.playbook",
         list_key: Some("playbooks"),
         schema: schema::<PlaybookInput>,
@@ -3157,11 +3050,7 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             month's, by segment (food, home and cleaning, clothing…), items from receipts, \
             market spending without a receipt, food at home versus eating out (with the \
             categories), and how many people share it. With `segment_id`, the classes, \
-            categories and products of that segment. In a Brazilian vault, from 2026 on, \
-            `reform` says how the month's items fall under the tax reform: spent on items with \
-            no CBS and IBS (zero rate), with a reduced rate, at the standard rate and uncertain \
-            (a range or no rule), how much of that comes from the invoice itself, and the CBS, \
-            IBS and Imposto Seletivo the invoices itemize. Cents.",
+            categories and products of that segment. Cents.",
         command: "food.summary",
         list_key: None,
         schema: schema::<ConsumptionSummaryInput>,
@@ -3187,9 +3076,7 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         title: "Price of a product over time",
         description: "Every purchase of one product: date, store, description on the receipt, \
             quantity and unit, amount paid (`total`) and price per kg, liter or unit \
-            (`base_price`), in cents, plus the other sizes of the same product line. Where the \
-            invoice itemizes Brazil's reform taxes, `itemized` is the CBS, IBS and Imposto \
-            Seletivo of the item and `net_base_price` the unit price without them. Answers \
+            (`base_price`), in cents, plus the other sizes of the same product line. Answers \
             \"how much did the coffee go up\".",
         command: "food.product_history",
         list_key: None,

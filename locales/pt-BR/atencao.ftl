@@ -177,11 +177,3 @@ atencao-nao-avisar = Não avisar mais desta
 atencao-nao-avisar-dica = Para despesas que vocês pagam sem precisar de lembrete, como diarista. Continua na previsão e no orçamento; o aviso volta pelo sino em Lançamentos › Recorrências.
 atencao-nao-avisar-feito = Pronto: esta recorrência não avisa mais o vencimento.
 atencao-nao-avisar-erro = Não deu para desligar o aviso
-
-## Reforma tributária (só em cofre do Brasil)
-atencao-cashback-titulo = Sua família pode ter direito ao cashback de impostos
-atencao-cashback-corpo = A renda lançada aqui dá { $renda } por pessoa, dentro do limite de { $limite } (meio salário mínimo). Famílias do CadÚnico nessa faixa recebem de volta parte da CBS das compras com nota e CPF.
-atencao-cashback-acao = Diga na tela Impostos se a família está no CadÚnico; quem decide o direito é o cadastro oficial.
-atencao-aluguel-reforma-titulo = Aluguéis acima do limite da reforma tributária
-atencao-aluguel-reforma-corpo = Em { $ano } os aluguéis recebidos somaram { $aluguel }, acima de { $limite }, e há { $imoveis } imóveis cadastrados. Quem recebe acima desse valor com mais de três imóveis alugados passa a ser contribuinte de CBS e IBS.
-atencao-aluguel-reforma-acao = Confira com um contador se a regra se aplica ao seu caso.

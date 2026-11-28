@@ -313,7 +313,6 @@ categorias-bolsa-familia--es = Ingreso Mínimo Vital
 categorias-bpc-loas = BPC/LOAS
 categorias-bpc-loas--us = SSI
 categorias-bpc-loas--pt = Social integration income (RSI)
-categorias-cashback-de-tributos-cbs-e-ibs = Tax cashback (CBS and IBS)
 categorias-abono-salarial-pis-pasep = Abono salarial (PIS/Pasep)
 categorias-abono-salarial-pis-pasep--us = Tax credits (EITC and CTC)
 categorias-outros-programas-sociais = Other social programs

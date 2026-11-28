@@ -28,7 +28,6 @@ const BRAZIL: CountryFeatures = {
   payroll: true,
   receipts: true,
   iptu: true,
-  tax_reform: true,
 };
 
 export function useCountryFeatures(): CountryFeatures {

@@ -20,9 +20,7 @@ import type { PurchaseInput } from '@/api/generated/PurchaseInput';
 import type { PurchasePayment } from '@/api/generated/PurchasePayment';
 import type { Receipt } from '@/api/generated/Receipt';
 import type { ReceiptArgs } from '@/api/generated/ReceiptArgs';
-import type { ReceiptItem } from '@/api/generated/ReceiptItem';
 import type { ReceiptPreview } from '@/api/generated/ReceiptPreview';
-import type { TreatmentInfo } from '@/api/generated/TreatmentInfo';
 import { useAccounts } from '@/api/hooks/accounts';
 import {
   useFoodProducts,
@@ -33,7 +31,6 @@ import {
 } from '@/api/hooks/food';
 import { useMembers } from '@/api/hooks/household';
 import { useImportReceipt, useUpdateReceipt } from '@/api/hooks/receipts';
-import { useTaxRefund } from '@/api/hooks/taxBurden';
 import { useTxn } from '@/api/hooks/transactions';
 import {
   Button,
@@ -51,7 +48,6 @@ import {
 import { cx } from '@/design/cx';
 import { canReadBarcode, readBarcode } from '@/features/receipts/barcode';
 import { PhotoPane } from '@/features/receipts/PhotoPane';
-import { TreatmentBadge } from '@/features/taxburden/Reform';
 import { CategoryPicker } from '@/features/transactions/ui/CategoryPicker';
 import { FileInput, InlineError } from '@/features/transactions/ui/controls';
 import { slot, withSlots } from '@/features/transactions/ui/slots';
@@ -99,25 +95,6 @@ interface Line {
   guess?: FoodGuess | undefined;
   /** Marca de imposto lida do cupom, onde o imposto é somado no fim (EUA, Canadá). */
   taxable?: boolean | undefined;
-  /** Brazil's tax reform: what the invoice itemizes for the item and how it is treated. Only
-   * for an item of a fiscal document that itemizes the taxes or says its classification. */
-  reform?: ReformOfItem | undefined;
-}
-
-interface ReformOfItem {
-  treatment: TreatmentInfo | null;
-  cbs: number | null;
-  ibs: number | null;
-  selective: number | null;
-}
-
-/** The reform data of a receipt item worth showing on its line: the invoice itemizes the
- * taxes, or its classification or NCM says the treatment (a guess by category does not). */
-function reformOf(it: ReceiptItem): ReformOfItem | undefined {
-  const itemized = it.cbs != null || it.ibs != null || it.selective != null;
-  const known = it.treatment != null && it.treatment.origin !== 'category';
-  if (!itemized && !known) return undefined;
-  return { treatment: it.treatment ?? null, cbs: it.cbs, ibs: it.ibs, selective: it.selective };
 }
 
 /** Sem acentos e em minúsculas, para comparar nomes. */
@@ -224,7 +201,6 @@ function linesOf(r: Receipt, products: FoodProduct[]): Line[] {
       initialCategory: category,
       gtin: it.gtin ?? '',
       showGtin: Boolean(it.gtin),
-      reform: reformOf(it),
     };
   });
 }
@@ -249,7 +225,6 @@ function fiscalLines(d: FiscalDraft): Line[] {
     initialCategory: it.category_id ?? null,
     gtin: it.gtin ?? '',
     showGtin: false,
-    reform: reformOf(it),
   }));
 }
 
@@ -516,31 +491,6 @@ export function PurchaseDialog({
   );
 
   const itemsTotal = lines.reduce((s, l) => s + (l.description.trim() ? (l.total ?? 0) : 0), 0);
-  // Brazil's tax reform: CBS, IBS and Imposto Seletivo itemized on the fiscal document (the
-  // one being reviewed, or the stored one).
-  const itemizedOf = (
-    cbs: number | null | undefined,
-    ibs: number | null | undefined,
-    selective: number | null | undefined,
-    refund: number | null | undefined,
-  ) => (cbs == null && ibs == null && selective == null ? null : { cbs, ibs, selective, refund });
-  const itemized = fiscal
-    ? itemizedOf(
-        fiscal.preview.parsed.cbs_total,
-        fiscal.preview.parsed.ibs_total,
-        fiscal.preview.parsed.selective_total,
-        fiscal.preview.parsed.tax_refund,
-      )
-    : purchase
-      ? itemizedOf(purchase.cbs, purchase.ibs, purchase.selective, purchase.tax_refund)
-      : null;
-  // The cashback only counts invoices that identify the buyer: a family that says it is in
-  // the CadÚnico is told when this one does not.
-  const buyerIdentified = fiscal
-    ? fiscal.preview.parsed.buyer_identified
-    : (purchase?.buyer_identified ?? null);
-  const refund = useTaxRefund(itemized != null && buyerIdentified === false);
-  const noCashback = refund.data?.enrollment === 'yes' && buyerIdentified === false;
   // No documento fiscal o pago é o da nota (os descontos por item já estão nele).
   const paid = fiscal
     ? fiscal.preview.parsed.paid
@@ -981,26 +931,6 @@ export function PurchaseDialog({
                       onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}
                     />
                   </div>
-                  {l.reform ? (
-                    <div className="col-span-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[12px] text-dim md:col-span-full">
-                      <TreatmentBadge treatment={l.reform.treatment} />
-                      {l.reform.cbs != null || l.reform.ibs != null ? (
-                        <span className="num">
-                          {t('reforma-item-destacado', {
-                            cbs: formatMoney(l.reform.cbs ?? 0),
-                            ibs: formatMoney(l.reform.ibs ?? 0),
-                          })}
-                        </span>
-                      ) : null}
-                      {l.reform.selective ? (
-                        <span className="num">
-                          {t('reforma-item-seletivo', {
-                            valor: formatMoney(l.reform.selective),
-                          })}
-                        </span>
-                      ) : null}
-                    </div>
-                  ) : null}
                   {l.showGtin ? (
                     <div className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-full">
                       <Input
@@ -1078,26 +1008,7 @@ export function PurchaseDialog({
               {withSlots(t('cupons-imposto-valor', { valor: slot(0) }), [
                 <Money key="v" cents={fiscal.preview.tax} />,
               ])}{' '}
-              {fiscal.preview.tax_printed
-                ? t('cupons-tributos-nota')
-                : itemized
-                  ? t('reforma-nota-misto')
-                  : t('cupons-estimado-itens')}
-            </p>
-          ) : null}
-          {itemized ? (
-            <p className="text-[12.5px] text-dim">
-              {t('reforma-nota-destacado', {
-                cbs: formatMoney(itemized.cbs ?? 0),
-                ibs: formatMoney(itemized.ibs ?? 0),
-              })}
-              {itemized.selective
-                ? ` ${t('reforma-nota-seletivo', { valor: formatMoney(itemized.selective) })}`
-                : ''}
-              {itemized.refund
-                ? ` ${t('reforma-nota-devolvido', { valor: formatMoney(itemized.refund) })}`
-                : ''}
-              {noCashback ? ` ${t('reforma-nota-sem-cpf')}` : ''}
+              {fiscal.preview.tax_printed ? t('cupons-tributos-nota') : t('cupons-estimado-itens')}
             </p>
           ) : null}
 

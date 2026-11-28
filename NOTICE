@@ -9,32 +9,6 @@ Usado nos gráficos de preço e intradiário (pacote npm lightweight-charts). O 
 link para a TradingView fica visível nos gráficos, e o mesmo aviso aparece em
 Ajustes › Sobre e apoio.
 
-Calculadora de Tributos (regime regular), tabelas de classificação tributária
-Copyright (c) 2026 Receita Federal do Brasil
-https://github.com/ReceitaFederal/calculadora-rtc-regime-regular
-Licenciado sob a licença MIT. Só dados das tabelas são usados (classificações tributárias,
-reduções de alíquota e códigos NCM dos anexos da Lei Complementar 214/2025), em
-crates/treasury-core/src/tax_burden/data/br_reform.json; nenhum código da calculadora é
-distribuído. Texto da licença:
-
-  Permission is hereby granted, free of charge, to any person obtaining a copy
-  of this software and associated documentation files (the "Software"), to deal
-  in the Software without restriction, including without limitation the rights
-  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-  copies of the Software, and to permit persons to whom the Software is
-  furnished to do so, subject to the following conditions:
-
-  The above copyright notice and this permission notice shall be included in all
-  copies or substantial portions of the Software.
-
-  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-  SOFTWARE.
-
 Os dados e modelos embutidos (tábuas de mortalidade da ONU e do IBGE, bandeiras dos
 idiomas, modelos do PaddleOCR e outros) e as licenças deles estão em DATA_LICENSES.md.
 

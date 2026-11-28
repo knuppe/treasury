@@ -17,12 +17,11 @@ import type { ReceiptPreview } from '@/api/generated/ReceiptPreview';
 import type { ReceiptSummary } from '@/api/generated/ReceiptSummary';
 import { todayIso } from '@/lib/format';
 
-import { extraMockHandler, onMockReset, registerMockHandlers } from '../mockRegistry';
+import { onMockReset, registerMockHandlers } from '../mockRegistry';
 import { familyCountry } from './country';
 import { guarded } from './ledger/boot';
 import { invalid, notFound } from './ledger/errors';
 import { newId, rows } from './ledger/store';
-import { byClass, byNcm, byProductCategory, legacyShare, setReceiptsSource } from './taxReform';
 
 const LABELS: Record<ItemGroup, string> = {
   hortifruti: 'Hortifrúti',
@@ -119,107 +118,6 @@ const SAMPLE: ParsedReceipt = {
   warnings: [],
 };
 
-/** A market invoice that itemizes the reform taxes (as the XML does from 2027 on): rice from
- * the basic basket (zero rate), toothpaste (60% reduction), beer (standard rate plus Imposto
- * Seletivo) and washing powder (standard rate). The mock returns it for a link, a file name
- * or a text that says "reforma". */
-const SAMPLE_REFORM: ParsedReceipt = {
-  access_key: '35270312345678000199650010000012341000012342',
-  store_name: 'MERCADO EXEMPLO LTDA',
-  store_cnpj: '12345678000199',
-  uf: 'SP',
-  date: todayIso(),
-  issued_at: null,
-  items: [
-    {
-      code: null,
-      description: 'ARROZ TIPO 1 5KG',
-      quantity: '1',
-      unit: 'UN',
-      unit_price: 2590,
-      total: 2590,
-      ncm: '10063021',
-      tax_class: '200003',
-      cbs: 0,
-      ibs: 0,
-    },
-    {
-      code: null,
-      description: 'CREME DENTAL 90G',
-      quantity: '1',
-      unit: 'UN',
-      unit_price: 1000,
-      total: 1045,
-      ncm: '33061000',
-      tax_class: '200035',
-      cbs: 45,
-      ibs: 0,
-    },
-    {
-      code: null,
-      description: 'CERVEJA LATA 350ML',
-      quantity: '1',
-      unit: 'UN',
-      unit_price: 2000,
-      total: 2319,
-      ncm: '22030000',
-      tax_class: '000001',
-      cbs: 233,
-      ibs: 2,
-      selective: 84,
-    },
-    {
-      code: null,
-      description: 'SABAO EM PO 1KG',
-      quantity: '1',
-      unit: 'UN',
-      unit_price: 3000,
-      total: 3339,
-      ncm: '34025000',
-      tax_class: '000001',
-      cbs: 336,
-      ibs: 3,
-    },
-  ],
-  items_total: 9293,
-  discount: 0,
-  paid: 9293,
-  tax_total: null,
-  tax_federal: null,
-  tax_state: null,
-  tax_municipal: null,
-  cbs_total: 614,
-  ibs_total: 5,
-  selective_total: 84,
-  buyer_identified: true,
-  warnings: [],
-};
-
-/** Consumption group of each receipt group (`ItemGroup::tax_group` in the core). */
-const TAX_GROUP: Partial<Record<ItemGroup, string>> = {
-  hortifruti: 'alimentos_basicos',
-  carnes: 'alimentos_basicos',
-  laticinios: 'alimentos_basicos',
-  mercearia: 'alimentos_basicos',
-  padaria: 'alimentos_basicos',
-  doces_lanches: 'alimentos_industrializados',
-  congelados: 'alimentos_industrializados',
-  bebidas: 'bebidas_nao_alcoolicas',
-  bebidas_alcoolicas: 'bebidas_alcoolicas',
-  limpeza: 'limpeza',
-  higiene: 'higiene_pessoal',
-  bebe: 'higiene_pessoal',
-  pet: 'pet',
-  farmacia: 'medicamentos',
-  cigarros: 'cigarros',
-};
-
-/** CBS + IBS + Imposto Seletivo itemized for an item; `null` when the invoice has none. */
-const itemizedOf = (it: { cbs?: number | null; ibs?: number | null; selective?: number | null }) =>
-  it.cbs == null && it.ibs == null && it.selective == null
-    ? null
-    : (it.cbs ?? 0) + (it.ibs ?? 0) + (it.selective ?? 0);
-
 interface Stored extends Receipt {
   items: ReceiptItem[];
 }
@@ -227,7 +125,6 @@ let store: Stored[] = [];
 onMockReset(() => {
   store = [];
 });
-setReceiptsSource(() => store);
 
 /** Preço por kg, L ou unidade, como `food::pack` no núcleo (simplificado). */
 export function baseOf(
@@ -282,11 +179,6 @@ function itemsOf(p: ParsedReceipt, groups: { line: number; group: ItemGroup }[])
     const auto = GUESS.find(([re]) => re.test(it.description))?.[1] ?? 'outros';
     const group = groups.find((g) => g.line === line)?.group ?? auto;
     const rate = RATE[group] ?? 28.45;
-    // The invoice itemizes the reform taxes: they are the item's tax, with the estimate of
-    // what stays embedded (ICMS and import tax of the group), as `receipts::itemized_tax`.
-    const itemized = itemizedOf(it);
-    const embedded = legacyShare(TAX_GROUP[group] ?? 'mercado', p.date ?? todayIso()) ?? 0;
-    const brazil = familyCountry() === 'BR';
     return {
       line,
       code: it.code,
@@ -299,25 +191,12 @@ function itemsOf(p: ParsedReceipt, groups: { line: number; group: ItemGroup }[])
       group_label: LABELS[group],
       group_origin: groups.some((g) => g.line === line) ? 'manual' : 'auto',
       tax_rate: rate,
-      tax:
-        itemized == null
-          ? Math.round((it.total * rate) / 100)
-          : itemized + Math.round((it.total * embedded) / 100),
-      tax_origin: itemized == null ? 'estimated' : 'itemized',
+      tax: Math.round((it.total * rate) / 100),
+      tax_origin: 'estimated',
       gtin: it.gtin ?? null,
       product_id: null,
       category_id: null,
       category_reason: 'none',
-      ncm: it.ncm ?? null,
-      tax_class: it.tax_class ?? null,
-      cbs: it.cbs ?? null,
-      ibs: it.ibs ?? null,
-      selective: it.selective ?? null,
-      treatment: !brazil
-        ? null
-        : ((it.tax_class ? byClass(it.tax_class, it.ncm) : null) ??
-          (it.ncm ? byNcm(it.ncm) : null) ??
-          byProductCategory(group)),
       ...baseOf(it.description, it.quantity, it.unit, it.total),
     };
   });
@@ -365,11 +244,7 @@ function parsedOf(args: Record<string, unknown>): ParsedReceipt {
   }
   if (!args.url && !args.text && !args.files)
     invalid('envie o link do QR do cupom, o PDF ou o texto da página da NFC-e');
-  const files = (args.files as { filename?: string }[] | undefined) ?? [];
-  const reform = [args.url, args.text, ...files.map((f) => f.filename)].some(
-    (v) => typeof v === 'string' && /reforma/i.test(v),
-  );
-  return reform ? SAMPLE_REFORM : SAMPLE;
+  return SAMPLE;
 }
 
 function preview(args: Record<string, unknown>): ReceiptPreview {
@@ -592,25 +467,8 @@ registerMockHandlers(
       const member =
         typeof args.member_id === 'string' ? args.member_id : (p.txn?.member_id ?? null);
       // A forma de pagamento da Compra: ligar ao escolhido, ou ficar sem lançamento.
-      const pay = args.payment as
-        { mode: string; txn_id?: string; account_id?: string; category_id?: string } | undefined;
-      // "Create the expense": the transaction is born with the purchase, as in the core.
-      const created =
-        pay?.mode === 'create' && pay.account_id
-          ? (extraMockHandler('transactions.create')?.({
-              account_id: pay.account_id,
-              date: p.parsed.date ?? todayIso(),
-              amount: -p.parsed.paid,
-              kind: 'expense',
-              description: p.parsed.store_name ?? 'Compra',
-              ...(pay.category_id ? { category_id: pay.category_id } : {}),
-            }) as { id: string } | undefined)
-          : undefined;
-      const txnId = pay
-        ? pay.mode === 'link'
-          ? (pay.txn_id ?? null)
-          : (created?.id ?? null)
-        : null;
+      const pay = args.payment as { mode: string; txn_id?: string } | undefined;
+      const txnId = pay ? (pay.mode === 'link' ? (pay.txn_id ?? null) : null) : null;
       const r: Stored = {
         id: newId(),
         access_key: p.parsed.access_key,
@@ -626,16 +484,11 @@ registerMockHandlers(
         tax_printed: p.tax_printed,
         origin: p.origin,
         txn_id: pay ? txnId : (p.txn?.txn_id ?? null),
-        txn_created: created != null,
+        txn_created: false,
         tax_added: 0,
         member_id: member,
         member_name: memberName(member),
         item_count: p.items.length,
-        cbs: p.parsed.cbs_total ?? null,
-        ibs: p.parsed.ibs_total ?? null,
-        selective: p.parsed.selective_total ?? null,
-        tax_refund: p.parsed.tax_refund ?? null,
-        buyer_identified: p.parsed.buyer_identified ?? null,
         items: p.items,
       };
       // A categoria escolhida na revisão fica no item.

@@ -176,6 +176,11 @@ Local builds come out with an ad hoc signature, which changes with each version;
   - Never change or delete a published migration: the published ones are in `crates/treasury-core/migrations.lock` with the sha256, and the test `released_migrations_are_frozen` fails if any changes.
   - The number of a new migration must be **greater than that of the last published one** (the last one is at the end of `migrations.lock`). refinery refuses versions lower than the last applied.
   - When publishing a version, add the new migrations to `migrations.lock` under the version's header.
+  - **V6 adds columns nothing reads yet.** It came with the support for Brazil's consumption tax
+    reform (the taxes an invoice itemizes: `receipt.cbs_total`, `ibs_total`, `selective_total`,
+    `tax_refund`, `buyer_identified`; `receipt_item.ncm`, `tax_class`, `cbs`, `ibs`, `selective`),
+    which was taken out of 1.3.0 before it shipped. The migration stays, unchanged, because vaults
+    opened by the 1.3.0 build already applied it; the columns are nullable and stay empty.
   - **V1 is the schema up to 1.0.0.** The 94 migrations from before 1.0.0 (V1 to V164) were merged into `V1__esquema.sql`: the same schema and seed data the old chain produced (`v1_is_the_old_chain_schema` checks it against a real 0.9.38 vault). New migrations start at V2. The V-numbers above 1 cited in the docs and in code comments (V84, V134…) are those old migrations: they say when a table or column appeared.
   - A vault from 0.9.38 (history V1 to V164, `storage::LEGACY_HISTORY`) is recognized when it opens: after the `pre_migration` backup, each V1 object is checked against the vault's schema and the history becomes a single V1 row; tables and data are not touched (`a_0_9_38_vault_moves_to_the_v1_history`, with the real vault `tests/fixtures/vault-v0.9.38.db`). A vault from before 0.9.38 is refused with the instruction to open it once in 0.9.38 (`tests/fixtures/vault-v0.1.0.db`). Do not regenerate those fixtures.
   - `api::tests_upgrade` opens the 0.9.38 vault through the app (`pre_migration` backup verified before migrating, version record, everyday reads, the old backup still restorable) and refuses to restore a backup from a newer version (the current vault does not change).

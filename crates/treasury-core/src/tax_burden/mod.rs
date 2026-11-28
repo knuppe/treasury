@@ -13,11 +13,9 @@
 //! É estimativa, não valor oficial: cada linha diz de onde veio o número.
 
 pub mod api;
-pub mod cashback;
 pub mod city;
 pub mod dataset;
 pub mod mapping;
-pub mod reform;
 pub mod rules;
 #[cfg(test)]
 mod tests;
@@ -611,33 +609,6 @@ pub struct ConsumptionLine {
     pub region_adjustment: f64,
     pub taxes: AmountTriple,
     pub source_ids: Vec<String>,
-    /// How Brazil's consumption tax reform treats the group (from zero rate to standard rate,
-    /// Imposto Seletivo, cashback). Only in a Brazilian vault with Brazil's data.
-    #[serde(default)]
-    pub treatment: Option<reform::TreatmentInfo>,
-}
-
-/// The reform taxes itemized on the invoices read in the period (Brazil): what was really
-/// paid in CBS, IBS and Imposto Seletivo on those purchases. They are part of the receipts'
-/// tax already counted in the estimate, not an addition to it.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export)]
-pub struct ItemizedTaxes {
-    /// Invoices of the period that itemize the taxes.
-    #[ts(type = "number")]
-    pub receipts: u32,
-    #[ts(type = "number")]
-    pub cbs: i64,
-    #[ts(type = "number")]
-    pub ibs: i64,
-    #[ts(type = "number")]
-    pub selective: i64,
-    /// Tax refunded on the invoices themselves (the cashback given as a discount).
-    #[ts(type = "number")]
-    pub refund: i64,
-    /// What those invoices' purchases cost.
-    #[ts(type = "number")]
-    pub paid: i64,
 }
 
 /// Gasto que ficou fora da estimativa de consumo, e por quê.
@@ -811,10 +782,6 @@ pub struct TaxEstimate {
     pub work_days_reference: Option<dataset::WorkDaysReference>,
     /// Para onde vai o imposto (só em cofre do Brasil, com imposto estimado).
     pub destination: Option<TaxDestination>,
-    /// CBS, IBS and Imposto Seletivo itemized on the period's invoices (Brazilian vault only;
-    /// `null` when no invoice itemizes them).
-    #[serde(default)]
-    pub itemized: Option<ItemizedTaxes>,
     pub context: Option<TaxContext>,
     /// Avisos (categorias sem grupo, salário sem titular, IPTU não lançado…).
     pub notes: Vec<String>,
@@ -919,12 +886,6 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
         }));
     }
     let currency = crate::household::base_currency(conn)?;
-    // Brazil's consumption tax reform only concerns a family in Brazil looking at Brazil's
-    // data, from the 2026 test year on.
-    let reform_on = ds.country == "BR" && crate::country::is_brazil(conn) && year >= 2026;
-    if reform_on && year >= 2027 {
-        notes.push(t("nucleo-impostos-nota-reforma"));
-    }
 
     // Gasto por categoria (competência, na moeda da casa).
     let spending = crate::reports::spending(
@@ -1077,6 +1038,7 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
                     category_id: Some(cat.clone()),
                     path,
                     spent: g.amount,
+                    group_key: group,
                     group_label: label,
                     origin: origin.to_string(),
                     taxes: AmountTriple {
@@ -1088,8 +1050,6 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
                     own_rate: own,
                     region_adjustment: adjust,
                     source_ids: sources,
-                    treatment: reform_on.then(|| reform::by_group(&group)).flatten(),
-                    group_key: group,
                 })
             }
         }
@@ -1111,7 +1071,6 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
             own_rate: None,
             region_adjustment: 0.0,
             taxes: AmountTriple::same(receipts_tax),
-            treatment: None,
             source_ids: vec!["lei_12741".into()],
         });
         let all: i64 = consumption.iter().map(|c| c.spent).sum();
@@ -1275,11 +1234,6 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
         high: ratio(v.high, base),
     };
     let months_old = months_since(&ds.updated);
-    let itemized = if reform_on {
-        crate::receipts::itemized_in(conn, &from, &to)?
-    } else {
-        None
-    };
     Ok(TaxEstimate {
         year,
         from,
@@ -1316,7 +1270,6 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
             .as_ref()
             .filter(|_| totals.probable > 0 && crate::country::is_brazil(conn))
             .map(|sp| destination(sp, totals)),
-        itemized,
         totals,
         parts,
         consumption,

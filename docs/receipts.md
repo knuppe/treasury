@@ -118,7 +118,5 @@ app warns that the receipt was already imported (to read it again, delete the re
 - The group's percentage is national and counts only the taxes on the product. The tax printed
   on the note is already from the right state and tends to be higher, because the table used by stores adds up the
   taxes of the whole chain.
-- With the tax reform (CBS from 2027, IBS from 2029 to 2032), the tax comes itemized on the note.
-  The XML reader already takes the NCM, the classification and the CBS, IBS and Imposto Seletivo
-  of each item; the SEFAZ page is read only where a totals line names the tax
-  ([brazil/consumption-tax-reform.md](brazil/consumption-tax-reform.md)).
+- With the tax reform (CBS from 2027, IBS from 2029 to 2032), the tax will come itemized on the note:
+  reading the note ages less than keeping a table.

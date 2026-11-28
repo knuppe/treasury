@@ -22,7 +22,6 @@ import { t } from '@/i18n';
 
 import type { CategoryEditor } from './CategoryDialogs';
 import { formatPoints, formatRate, ORIGIN_LABEL, pick, scenarioDef, SCENARIOS } from './model';
-import { TreatmentBadge } from './Reform';
 
 const rowId = (c: ConsumptionLine) => c.category_id ?? c.path;
 
@@ -117,9 +116,6 @@ export function ConsumptionCard({
   const rows = e.consumption;
   const total = rows.reduce((s, c) => s + pick(c.taxes, scenario), 0);
   const custom = (c: ConsumptionLine) => c.origin === 'user' || c.own_rate != null;
-  // Brazil's tax reform: the column only exists when the core sent a treatment (Brazilian
-  // vault, Brazil's data, from 2026 on).
-  const reform = rows.some((c) => c.treatment != null);
   return (
     <InstrumentCard
       index="10.5"
@@ -191,17 +187,6 @@ export function ConsumptionCard({
               </span>
             ),
           },
-          ...(reform
-            ? [
-                {
-                  key: 'reform',
-                  header: t('reforma-coluna'),
-                  title: t('reforma-coluna-dica'),
-                  sortValue: (c: ConsumptionLine) => c.treatment?.label ?? '',
-                  cell: (c: ConsumptionLine) => <TreatmentBadge treatment={c.treatment} />,
-                },
-              ]
-            : []),
           {
             key: 'rate',
             header: t('impostos-aliquota'),

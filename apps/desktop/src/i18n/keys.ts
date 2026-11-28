@@ -2395,19 +2395,8 @@ export interface Messages {
   'apoio-sobre-texto': { versao: string | number };
   'apoio-texto-copiado': never;
   'apoio-titulo': never;
-  'atencao-aluguel-reforma-acao': never;
-  'atencao-aluguel-reforma-corpo': {
-    aluguel: string | number;
-    ano: string | number;
-    imoveis: string | number;
-    limite: string | number;
-  };
-  'atencao-aluguel-reforma-titulo': never;
   'atencao-caixa-corpo': never;
   'atencao-caixa-titulo': { n: string | number };
-  'atencao-cashback-acao': never;
-  'atencao-cashback-corpo': { limite: string | number; renda: string | number };
-  'atencao-cashback-titulo': never;
   'atencao-cobertura-completa': { data: string | number };
   'atencao-cobertura-completa-sem-data': never;
   'atencao-cobertura-importar': never;
@@ -5126,7 +5115,6 @@ export interface Messages {
   'categorias-cantina-e-lanche-escolar--pt': never;
   'categorias-casa-e-decoracao': never;
   'categorias-cashback': never;
-  'categorias-cashback-de-tributos-cbs-e-ibs': never;
   'categorias-cashback-e-recompensas': never;
   'categorias-cinema-e-shows': never;
   'categorias-combustivel': never;
@@ -10857,7 +10845,6 @@ export interface Messages {
     valor: string | number;
   };
   'mcp-resumo-carteira-calculada': never;
-  'mcp-resumo-cashback': { indicado: string | number; recebido: string | number };
   'mcp-resumo-cenario': never;
   'mcp-resumo-cenarios': { n: string | number };
   'mcp-resumo-cenarios-aposentadoria': { n: string | number };
@@ -11309,11 +11296,6 @@ export interface Messages {
     recebido: string | number;
   };
   'mcp-resumo-rebalanceamento': never;
-  'mcp-resumo-reforma': { aliquota: string | number; periodo: string | number };
-  'mcp-resumo-reforma-antes': never;
-  'mcp-resumo-reforma-sem-aliquota': { periodo: string | number };
-  'mcp-resumo-reforma-tratamento': { tratamento: string | number };
-  'mcp-resumo-reforma-tratamento-vazio': never;
   'mcp-resumo-regras': { ativas: string | number; n: string | number };
   'mcp-resumo-regras-aprendidas': { n: string | number };
   'mcp-resumo-renda': {
@@ -11435,7 +11417,6 @@ export interface Messages {
   'mcp-valida-position': never;
   'mcp-valida-positivo': { campo: string | number };
   'mcp-valida-prazo-renda-fixa': never;
-  'mcp-valida-reforma-alvo': never;
   'mcp-valida-renda-fixa': never;
   'mcp-valida-row-id': never;
   'mcp-valida-rows-1-500': never;
@@ -14097,7 +14078,6 @@ export interface Messages {
   'nucleo-impostos-nota-escolha-pais': never;
   'nucleo-impostos-nota-escolha-uf': never;
   'nucleo-impostos-nota-ipva-estimado': never;
-  'nucleo-impostos-nota-reforma': never;
   'nucleo-impostos-nota-salario-estimado': never;
   'nucleo-impostos-nota-sem-grupo': { n: string | number };
   'nucleo-impostos-nota-sem-iptu': never;
@@ -16076,65 +16056,6 @@ export interface Messages {
   'nucleo-previdencia-saldo-positivo': never;
   'nucleo-previdencia-saldo-sem-cotas': { data: string | number };
   'nucleo-previdencia-saldo-so-previdencia': never;
-  'nucleo-reforma-aberto-ato-cashback': never;
-  'nucleo-reforma-aberto-consulta-nfce': never;
-  'nucleo-reforma-aberto-ibs-referencia': never;
-  'nucleo-reforma-aberto-mp-seletivo': never;
-  'nucleo-reforma-aberto-seletivo-2028': never;
-  'nucleo-reforma-aberto-senado-cbs': never;
-  'nucleo-reforma-aviso': never;
-  'nucleo-reforma-cashback-nota-cadunico': never;
-  'nucleo-reforma-cashback-nota-contas': never;
-  'nucleo-reforma-cashback-nota-inicio': never;
-  'nucleo-reforma-cashback-nota-limite': never;
-  'nucleo-reforma-cashback-nota-sem-cpf': never;
-  'nucleo-reforma-erro-brasil': never;
-  'nucleo-reforma-erro-categoria': never;
-  'nucleo-reforma-erro-ncm': never;
-  'nucleo-reforma-erro-sem-alvo': never;
-  'nucleo-reforma-marco-cashback-cbs': never;
-  'nucleo-reforma-marco-cashback-cbs-detalhe': never;
-  'nucleo-reforma-marco-cashback-ibs': never;
-  'nucleo-reforma-marco-cashback-ibs-detalhe': never;
-  'nucleo-reforma-marco-cbs': never;
-  'nucleo-reforma-marco-cbs-detalhe': never;
-  'nucleo-reforma-marco-completo': never;
-  'nucleo-reforma-marco-completo-detalhe': never;
-  'nucleo-reforma-marco-seletivo': never;
-  'nucleo-reforma-marco-seletivo-detalhe': never;
-  'nucleo-reforma-marco-teste': never;
-  'nucleo-reforma-marco-teste-detalhe': never;
-  'nucleo-reforma-marco-transicao': { fator: string | number };
-  'nucleo-reforma-marco-transicao-detalhe': { fator: string | number };
-  'nucleo-reforma-periodo-cbs': never;
-  'nucleo-reforma-periodo-completo': never;
-  'nucleo-reforma-periodo-teste': never;
-  'nucleo-reforma-periodo-transicao': never;
-  'nucleo-reforma-seletivo-aeronaves': never;
-  'nucleo-reforma-seletivo-apostas': never;
-  'nucleo-reforma-seletivo-bebidas-acucaradas': never;
-  'nucleo-reforma-seletivo-cachaca': never;
-  'nucleo-reforma-seletivo-cerveja': never;
-  'nucleo-reforma-seletivo-cigarros': never;
-  'nucleo-reforma-seletivo-destilados': never;
-  'nucleo-reforma-seletivo-embarcacoes': never;
-  'nucleo-reforma-seletivo-fumo': never;
-  'nucleo-reforma-seletivo-veiculos': never;
-  'nucleo-reforma-seletivo-vermute': never;
-  'nucleo-reforma-seletivo-vinho': never;
-  'nucleo-reforma-tratamento-exempt': never;
-  'nucleo-reforma-tratamento-faixa': { ate: string | number; de: string | number };
-  'nucleo-reforma-tratamento-financial': never;
-  'nucleo-reforma-tratamento-fuel': never;
-  'nucleo-reforma-tratamento-not-taxed': never;
-  'nucleo-reforma-tratamento-reduced-30': never;
-  'nucleo-reforma-tratamento-reduced-40': never;
-  'nucleo-reforma-tratamento-reduced-50': never;
-  'nucleo-reforma-tratamento-reduced-60': never;
-  'nucleo-reforma-tratamento-reduced-70': never;
-  'nucleo-reforma-tratamento-reduced-80': never;
-  'nucleo-reforma-tratamento-standard': never;
-  'nucleo-reforma-tratamento-zero': never;
   'nucleo-relatorios-base-caixa': never;
   'nucleo-relatorios-base-competencia': never;
   'nucleo-relatorios-conta': { id: string | number };
@@ -18505,105 +18426,6 @@ export interface Messages {
   'projetos-ver-em-lancamentos': never;
   'projetos-ver-lancamentos': never;
   'projetos-visao-linha': never;
-  'reforma-aberto-titulo': never;
-  'reforma-anexo': { anexo: string | number };
-  'reforma-base-legal': { texto: string | number };
-  'reforma-calendario': never;
-  'reforma-carregando': never;
-  'reforma-cashback-acima': never;
-  'reforma-cashback-acima-texto': never;
-  'reforma-cashback-de-lado': never;
-  'reforma-cashback-dentro': never;
-  'reforma-cashback-erro': never;
-  'reforma-cashback-indicado': never;
-  'reforma-cashback-limite': { ano: string | number };
-  'reforma-cashback-na-nota': never;
-  'reforma-cashback-nao': never;
-  'reforma-cashback-nao-sei': never;
-  'reforma-cashback-none': never;
-  'reforma-cashback-notas-cpf': never;
-  'reforma-cashback-other': never;
-  'reforma-cashback-pergunta': never;
-  'reforma-cashback-pode': never;
-  'reforma-cashback-recebido': { ano: string | number };
-  'reforma-cashback-renda': never;
-  'reforma-cashback-renda-dica': {
-    ate: string | number;
-    de: string | number;
-    pessoas: string | number;
-  };
-  'reforma-cashback-sem-categoria': never;
-  'reforma-cashback-sem-cpf': never;
-  'reforma-cashback-sem-cpf-valor': { notas: string | number; valor: string | number };
-  'reforma-cashback-sem-renda': never;
-  'reforma-cashback-sim': never;
-  'reforma-cashback-texto': never;
-  'reforma-cashback-titulo': never;
-  'reforma-cashback-utilities': never;
-  'reforma-cbs': never;
-  'reforma-coluna': never;
-  'reforma-coluna-dica': never;
-  'reforma-consumo-cheia': never;
-  'reforma-consumo-da-nota': { pct: string | number };
-  'reforma-consumo-destacado': {
-    cbs: string | number;
-    ibs: string | number;
-    seletivo: string | number;
-  };
-  'reforma-consumo-incerto': never;
-  'reforma-consumo-reduzida': never;
-  'reforma-consumo-seletivo': { valor: string | number };
-  'reforma-consumo-texto': never;
-  'reforma-consumo-titulo': never;
-  'reforma-consumo-zero': never;
-  'reforma-dados-de': { data: string | number };
-  'reforma-destacado-do-pago': { pct: string | number };
-  'reforma-destacado-notas': never;
-  'reforma-destacado-texto': never;
-  'reforma-destacado-titulo': never;
-  'reforma-destacado-total': never;
-  'reforma-destacado-vazio': never;
-  'reforma-devolvido': never;
-  'reforma-em-ano': { ano: string | number };
-  'reforma-fontes': never;
-  'reforma-hoje': never;
-  'reforma-ibs': never;
-  'reforma-icms-iss': never;
-  'reforma-icms-iss-extintos': never;
-  'reforma-icms-iss-valor': { fator: string | number };
-  'reforma-item-destacado': { cbs: string | number; ibs: string | number };
-  'reforma-item-seletivo': { valor: string | number };
-  'reforma-marco-vale': never;
-  'reforma-negocio-aluguel': { imoveis: string | number; valor: string | number };
-  'reforma-negocio-mei': { ano: string | number; valor: string | number };
-  'reforma-negocio-nano': {
-    ano: string | number;
-    motoristas: string | number;
-    valor: string | number;
-  };
-  'reforma-negocio-titulo': never;
-  'reforma-nota-destacado': { cbs: string | number; ibs: string | number };
-  'reforma-nota-devolvido': { valor: string | number };
-  'reforma-nota-misto': never;
-  'reforma-nota-seletivo': { valor: string | number };
-  'reforma-nota-sem-cpf': never;
-  'reforma-origem-category': never;
-  'reforma-origem-document': never;
-  'reforma-origem-group': never;
-  'reforma-origem-ncm': never;
-  'reforma-preco-sem-imposto': never;
-  'reforma-produto': never;
-  'reforma-seletivo': never;
-  'reforma-seletivo-all': never;
-  'reforma-seletivo-some': never;
-  'reforma-sem-aliquota': never;
-  'reforma-soma': never;
-  'reforma-status-law': never;
-  'reforma-status-provisional': never;
-  'reforma-status-undefined': never;
-  'reforma-tabelas': { data: string | number; versao: string | number };
-  'reforma-texto': never;
-  'reforma-titulo': never;
   'regras-acao-categoria': never;
   'regras-acao-membro': never;
   'regras-acao-renomear': { nome: string | number };
@@ -21690,14 +21512,8 @@ export const KEYS: readonly MessageKey[] = [
   'apoio-sobre-texto',
   'apoio-texto-copiado',
   'apoio-titulo',
-  'atencao-aluguel-reforma-acao',
-  'atencao-aluguel-reforma-corpo',
-  'atencao-aluguel-reforma-titulo',
   'atencao-caixa-corpo',
   'atencao-caixa-titulo',
-  'atencao-cashback-acao',
-  'atencao-cashback-corpo',
-  'atencao-cashback-titulo',
   'atencao-cobertura-completa',
   'atencao-cobertura-completa-sem-data',
   'atencao-cobertura-importar',
@@ -24317,7 +24133,6 @@ export const KEYS: readonly MessageKey[] = [
   'categorias-cantina-e-lanche-escolar--pt',
   'categorias-casa-e-decoracao',
   'categorias-cashback',
-  'categorias-cashback-de-tributos-cbs-e-ibs',
   'categorias-cashback-e-recompensas',
   'categorias-cinema-e-shows',
   'categorias-combustivel',
@@ -29685,7 +29500,6 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-resumo-cartao-uso',
   'mcp-resumo-carteira',
   'mcp-resumo-carteira-calculada',
-  'mcp-resumo-cashback',
   'mcp-resumo-cenario',
   'mcp-resumo-cenarios',
   'mcp-resumo-cenarios-aposentadoria',
@@ -29894,11 +29708,6 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-resumo-ranking',
   'mcp-resumo-razao-proventos',
   'mcp-resumo-rebalanceamento',
-  'mcp-resumo-reforma',
-  'mcp-resumo-reforma-antes',
-  'mcp-resumo-reforma-sem-aliquota',
-  'mcp-resumo-reforma-tratamento',
-  'mcp-resumo-reforma-tratamento-vazio',
   'mcp-resumo-regras',
   'mcp-resumo-regras-aprendidas',
   'mcp-resumo-renda',
@@ -29988,7 +29797,6 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-valida-position',
   'mcp-valida-positivo',
   'mcp-valida-prazo-renda-fixa',
-  'mcp-valida-reforma-alvo',
   'mcp-valida-renda-fixa',
   'mcp-valida-row-id',
   'mcp-valida-rows-1-500',
@@ -32426,7 +32234,6 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-impostos-nota-escolha-pais',
   'nucleo-impostos-nota-escolha-uf',
   'nucleo-impostos-nota-ipva-estimado',
-  'nucleo-impostos-nota-reforma',
   'nucleo-impostos-nota-salario-estimado',
   'nucleo-impostos-nota-sem-grupo',
   'nucleo-impostos-nota-sem-iptu',
@@ -34108,65 +33915,6 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-previdencia-saldo-positivo',
   'nucleo-previdencia-saldo-sem-cotas',
   'nucleo-previdencia-saldo-so-previdencia',
-  'nucleo-reforma-aberto-ato-cashback',
-  'nucleo-reforma-aberto-consulta-nfce',
-  'nucleo-reforma-aberto-ibs-referencia',
-  'nucleo-reforma-aberto-mp-seletivo',
-  'nucleo-reforma-aberto-seletivo-2028',
-  'nucleo-reforma-aberto-senado-cbs',
-  'nucleo-reforma-aviso',
-  'nucleo-reforma-cashback-nota-cadunico',
-  'nucleo-reforma-cashback-nota-contas',
-  'nucleo-reforma-cashback-nota-inicio',
-  'nucleo-reforma-cashback-nota-limite',
-  'nucleo-reforma-cashback-nota-sem-cpf',
-  'nucleo-reforma-erro-brasil',
-  'nucleo-reforma-erro-categoria',
-  'nucleo-reforma-erro-ncm',
-  'nucleo-reforma-erro-sem-alvo',
-  'nucleo-reforma-marco-cashback-cbs',
-  'nucleo-reforma-marco-cashback-cbs-detalhe',
-  'nucleo-reforma-marco-cashback-ibs',
-  'nucleo-reforma-marco-cashback-ibs-detalhe',
-  'nucleo-reforma-marco-cbs',
-  'nucleo-reforma-marco-cbs-detalhe',
-  'nucleo-reforma-marco-completo',
-  'nucleo-reforma-marco-completo-detalhe',
-  'nucleo-reforma-marco-seletivo',
-  'nucleo-reforma-marco-seletivo-detalhe',
-  'nucleo-reforma-marco-teste',
-  'nucleo-reforma-marco-teste-detalhe',
-  'nucleo-reforma-marco-transicao',
-  'nucleo-reforma-marco-transicao-detalhe',
-  'nucleo-reforma-periodo-cbs',
-  'nucleo-reforma-periodo-completo',
-  'nucleo-reforma-periodo-teste',
-  'nucleo-reforma-periodo-transicao',
-  'nucleo-reforma-seletivo-aeronaves',
-  'nucleo-reforma-seletivo-apostas',
-  'nucleo-reforma-seletivo-bebidas-acucaradas',
-  'nucleo-reforma-seletivo-cachaca',
-  'nucleo-reforma-seletivo-cerveja',
-  'nucleo-reforma-seletivo-cigarros',
-  'nucleo-reforma-seletivo-destilados',
-  'nucleo-reforma-seletivo-embarcacoes',
-  'nucleo-reforma-seletivo-fumo',
-  'nucleo-reforma-seletivo-veiculos',
-  'nucleo-reforma-seletivo-vermute',
-  'nucleo-reforma-seletivo-vinho',
-  'nucleo-reforma-tratamento-exempt',
-  'nucleo-reforma-tratamento-faixa',
-  'nucleo-reforma-tratamento-financial',
-  'nucleo-reforma-tratamento-fuel',
-  'nucleo-reforma-tratamento-not-taxed',
-  'nucleo-reforma-tratamento-reduced-30',
-  'nucleo-reforma-tratamento-reduced-40',
-  'nucleo-reforma-tratamento-reduced-50',
-  'nucleo-reforma-tratamento-reduced-60',
-  'nucleo-reforma-tratamento-reduced-70',
-  'nucleo-reforma-tratamento-reduced-80',
-  'nucleo-reforma-tratamento-standard',
-  'nucleo-reforma-tratamento-zero',
   'nucleo-relatorios-base-caixa',
   'nucleo-relatorios-base-competencia',
   'nucleo-relatorios-conta',
@@ -36219,93 +35967,6 @@ export const KEYS: readonly MessageKey[] = [
   'projetos-ver-em-lancamentos',
   'projetos-ver-lancamentos',
   'projetos-visao-linha',
-  'reforma-aberto-titulo',
-  'reforma-anexo',
-  'reforma-base-legal',
-  'reforma-calendario',
-  'reforma-carregando',
-  'reforma-cashback-acima',
-  'reforma-cashback-acima-texto',
-  'reforma-cashback-de-lado',
-  'reforma-cashback-dentro',
-  'reforma-cashback-erro',
-  'reforma-cashback-indicado',
-  'reforma-cashback-limite',
-  'reforma-cashback-na-nota',
-  'reforma-cashback-nao',
-  'reforma-cashback-nao-sei',
-  'reforma-cashback-none',
-  'reforma-cashback-notas-cpf',
-  'reforma-cashback-other',
-  'reforma-cashback-pergunta',
-  'reforma-cashback-pode',
-  'reforma-cashback-recebido',
-  'reforma-cashback-renda',
-  'reforma-cashback-renda-dica',
-  'reforma-cashback-sem-categoria',
-  'reforma-cashback-sem-cpf',
-  'reforma-cashback-sem-cpf-valor',
-  'reforma-cashback-sem-renda',
-  'reforma-cashback-sim',
-  'reforma-cashback-texto',
-  'reforma-cashback-titulo',
-  'reforma-cashback-utilities',
-  'reforma-cbs',
-  'reforma-coluna',
-  'reforma-coluna-dica',
-  'reforma-consumo-cheia',
-  'reforma-consumo-da-nota',
-  'reforma-consumo-destacado',
-  'reforma-consumo-incerto',
-  'reforma-consumo-reduzida',
-  'reforma-consumo-seletivo',
-  'reforma-consumo-texto',
-  'reforma-consumo-titulo',
-  'reforma-consumo-zero',
-  'reforma-dados-de',
-  'reforma-destacado-do-pago',
-  'reforma-destacado-notas',
-  'reforma-destacado-texto',
-  'reforma-destacado-titulo',
-  'reforma-destacado-total',
-  'reforma-destacado-vazio',
-  'reforma-devolvido',
-  'reforma-em-ano',
-  'reforma-fontes',
-  'reforma-hoje',
-  'reforma-ibs',
-  'reforma-icms-iss',
-  'reforma-icms-iss-extintos',
-  'reforma-icms-iss-valor',
-  'reforma-item-destacado',
-  'reforma-item-seletivo',
-  'reforma-marco-vale',
-  'reforma-negocio-aluguel',
-  'reforma-negocio-mei',
-  'reforma-negocio-nano',
-  'reforma-negocio-titulo',
-  'reforma-nota-destacado',
-  'reforma-nota-devolvido',
-  'reforma-nota-misto',
-  'reforma-nota-seletivo',
-  'reforma-nota-sem-cpf',
-  'reforma-origem-category',
-  'reforma-origem-document',
-  'reforma-origem-group',
-  'reforma-origem-ncm',
-  'reforma-preco-sem-imposto',
-  'reforma-produto',
-  'reforma-seletivo',
-  'reforma-seletivo-all',
-  'reforma-seletivo-some',
-  'reforma-sem-aliquota',
-  'reforma-soma',
-  'reforma-status-law',
-  'reforma-status-provisional',
-  'reforma-status-undefined',
-  'reforma-tabelas',
-  'reforma-texto',
-  'reforma-titulo',
   'regras-acao-categoria',
   'regras-acao-membro',
   'regras-acao-renomear',

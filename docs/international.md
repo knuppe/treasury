@@ -8,8 +8,7 @@ country is not Brazil.
 ## What goes away outside Brazil
 
 B3 and brokerage notes, IR and DARF, Banco Central interest rates and portability, FIPE, FGTS,
-IPTU, NFC-e, the consumption tax reform (its calendar, the taxes itemized on invoices and the
-cashback), Fundamentus, the IR report and INSS in the planner. In addition:
+IPTU, NFC-e, Fundamentus, the IR report and INSS in the planner. In addition:
 
 | Where | How it ends up |
 |---|---|

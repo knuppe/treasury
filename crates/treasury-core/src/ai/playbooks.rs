@@ -327,42 +327,6 @@ a balance still counts in the net worth.
 8. A withdrawal outside the statement: `record_fgts_withdrawal`; FGTS on a home loan: \
 `use_fgts_for_housing`.",
     },
-    Playbook {
-        topic: "tax_reform",
-        title: "Brazil's consumption tax reform: what changes for this family",
-        summary: "Rules and dates from the data, the family's own invoices, never a guessed rate or price",
-        body: "\
-1. Brazil only (the tools do not exist for a family living elsewhere). Start with \
-`get_consumption_tax_rules`: the calendar from 2026 to 2033, what is already in force, the \
-rates of the date, the open points and the sources. Quote the legal basis and the source of \
-what you say.
-2. A rate that comes as null has not been fixed: say \"not defined yet\" and who decides it \
-(the open points say so). A rule with status `provisional` applies today and can still \
-change: say that too. Never fill a gap with a number of your own.
-3. Do not predict prices or inflation. The official position is that the total burden on \
-consumption stays the same and that some prices rise and others fall. What you can show is \
-what this family paid.
-4. For this family: `estimate_taxes_paid` brings, per spending category, how the reform treats \
-its consumption group (`treatment`) and, in `itemized`, the CBS, IBS and Imposto Seletivo \
-written on the invoices read; `get_consumption_summary` brings, in `reform`, how the month's \
-items split between zero rate, reduced rate, standard rate and uncertain. The itemized taxes \
-are part of the receipts' tax, not an extra.
-5. One product or purchase: `lookup_consumption_tax_treatment` by the classification on the \
-invoice (certain), by the NCM (what the annexes of the law list), by product, category or \
-group (ranges). Say which of those the answer came from. Null means the data has no rule: \
-say so.
-6. Cashback: `estimate_tax_refund`. The app never queries the CadÚnico; `may_qualify` means \
-the income recorded here is within the limit, not that the family is entitled. Only invoices \
-that identify the buyer count: suggest asking for the invoice with the CPF. The indicated \
-amount is a reference, because the per-family limit depends on an act of the Receita Federal. \
-The discount on electricity, water and phone bills arrives on the bill itself.
-7. To have the taxes itemized, the invoice has to be read from its XML file (the one the store \
-sends by email): `preview_receipt`, then `import_receipt`.
-8. Rent or self-employment: the thresholds are in `business` of the rules. The app only flags \
-that a threshold was passed; whether the person became a taxpayer is for an accountant.
-9. Keep a neutral tone: no judgment of the reform, of the government or of the family. This is \
-information, not tax advice.",
-    },
 ];
 
 /// Outros nomes que os modelos usam para os assuntos.
@@ -392,13 +356,6 @@ const ALIASES: &[(&str, &str)] = &[
     ("fundo_de_garantia", "fgts"),
     ("extrato_fgts", "fgts"),
     ("jam", "fgts"),
-    ("reforma", "tax_reform"),
-    ("reforma_tributaria", "tax_reform"),
-    ("reform", "tax_reform"),
-    ("cbs", "tax_reform"),
-    ("ibs", "tax_reform"),
-    ("imposto_seletivo", "tax_reform"),
-    ("cashback", "tax_reform"),
 ];
 
 pub fn find(topic: &str) -> Option<&'static Playbook> {
@@ -461,8 +418,6 @@ mod tests {
         assert_eq!(find("payslip").unwrap().topic, "payslip");
         assert_eq!(find("Previdência").unwrap().topic, "pension");
         assert_eq!(find("PGBL").unwrap().topic, "pension");
-        assert_eq!(find("Reforma tributária").unwrap().topic, "tax_reform");
-        assert_eq!(find("cashback").unwrap().topic, "tax_reform");
         assert_eq!(find("FGTS").unwrap().topic, "fgts");
         assert!(find("nada").is_none());
         assert!(index().contains("`discovery`"));

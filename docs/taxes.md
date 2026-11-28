@@ -2,8 +2,7 @@
 
 The **Taxes** screen and the `tax_burden.estimate` command (core in
 `crates/treasury-core/src/tax_burden`, MCP tools `estimate_taxes_paid` and
-`get_city_tax_revenue`; in Brazil, also the tools of the
-[consumption tax reform](brazil/consumption-tax-reform.md)).
+`get_city_tax_revenue`).
 
 The goal is to show, realistically and verifiably, how much of the year's financial life went to
 taxes, from the data the app already has: spending by category, salary, recorded taxes, assets and
@@ -107,21 +106,6 @@ The Impostômetro (IBPT/ACSP) is neither a source nor an integration: the site's
 allow reusing the numbers, and the per-municipality revenue it shows comes from the same
 official sources used here.
 
-## Brazil only: the consumption tax reform
-
-From 2026 on, in a Brazilian vault with Brazil's data, the estimate also brings what concerns
-the reform that replaces PIS, Cofins, IPI, ICMS and ISS with CBS, IBS and the Imposto Seletivo
-([brazil/consumption-tax-reform.md](brazil/consumption-tax-reform.md)):
-
-- each consumption line says how the reform treats its group (`ConsumptionLine.treatment`: from
-  zero rate to standard rate, Imposto Seletivo, cashback);
-- `TaxEstimate.itemized` adds up the CBS, IBS and Imposto Seletivo written on the invoices read
-  in the period. They are part of the receipts' tax already in the estimate, not an addition;
-- for a year from 2027 on, a note says that the percentages per category are still the ones
-  from before the reform (IBGE, 2021) and that the invoices read carry the tax written on them.
-
-The screen adds the calendar of the reform, what the invoices itemize and the cashback.
-
 ## What does not count (and why)
 
 - Charges paid by the employer (employer INSS, FGTS): they do not come out of the user's salary.
@@ -129,8 +113,7 @@ The screen adds the calendar of the reform, what the invoices itemize and the ca
   domestic services, health insurance and appointments, ride-hailing apps, parking,
   glasses, school supplies, leisure, gifts and purchases with no detail.
 - The 2026 tax reform test (CBS 0.9% and IBS 0.1%), offsettable and with no
-  expected effect on prices (LC 214/2025). From 2027 on the reform taxes are charged for real:
-  see the next section.
+  expected effect on prices (LC 214/2025).
 - Values prior to LC 192 and 194/2022 for electricity, telecommunications and cooking gas
   (which capped the ICMS on those items).
 

@@ -40,10 +40,4 @@ receipts: boolean,
 /**
  * IPTU dos imóveis: o carnê do ano, os lembretes e o IPTU nos impostos pagos (docs/brazil/iptu.md).
  */
-iptu: boolean, 
-/**
- * Brazil's consumption tax reform (CBS, IBS, Imposto Seletivo, cashback): the calendar, the
- * taxes itemized on invoices and the treatment of each purchase
- * (docs/brazil/consumption-tax-reform.md).
- */
-tax_reform: boolean, };
+iptu: boolean, };

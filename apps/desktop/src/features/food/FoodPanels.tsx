@@ -45,7 +45,6 @@ import { UnitPrice } from './units';
 
 import { MergeSuggestionsCard } from './MergeSuggestions';
 import { ProductHealthSection, SameLineList } from './ProductHealth';
-import { ProductTreatment, ReformSpendCard } from './ReformSpend';
 
 const CLASS_KEY = {
   essential: 'alimentacao-classe-essencial',
@@ -412,7 +411,6 @@ export function ConsumoOverview({
               )}
             </InstrumentCard>
           </div>
-          <ReformSpendCard reform={s.reform} />
           <InstrumentCard index="06.7" title={t('alimentacao-ultimos-meses')}>
             <MonthsTable s={s} />
             {s.home + s.out > 0 ? (
@@ -557,24 +555,6 @@ const HISTORY_COLUMNS: TechColumn<FoodPricePoint>[] = [
 ];
 
 /** Produtos do segmento escolhido, com o histórico de preço do escolhido ao lado. */
-/** Brazil's tax reform: the unit price without the CBS, IBS and Imposto Seletivo the invoice
- * itemizes (only shown when some purchase of the product has them). */
-const NET_PRICE_COLUMN: TechColumn<FoodPricePoint> = {
-  key: 'net_base_price',
-  get header() {
-    return t('reforma-preco-sem-imposto');
-  },
-  numeric: true,
-  cell: (r) =>
-    r.net_base_price != null ? (
-      <span>
-        <UnitPrice cents={r.net_base_price} unit={r.base_unit} />
-      </span>
-    ) : (
-      '—'
-    ),
-};
-
 export function FoodProductsPanel({
   segment,
   onSegment,
@@ -677,7 +657,6 @@ function ProductDetail({
         <InstrumentCard index="06.9" title={p.name}>
           <div className="grid items-start gap-5 @min-[900px]:grid-cols-[minmax(260px,2fr)_minmax(0,3fr)]">
             <div>
-              <ProductTreatment productId={p.id} />
               {p.change != null ? (
                 <p className="mb-3 text-[12.5px] text-dim">
                   {t('alimentacao-variacao-frase', {
@@ -761,11 +740,7 @@ function ProductDetail({
             <TechTable
               label={t('alimentacao-historico', { nome: p.name })}
               prefsId="Histórico de preço"
-              columns={
-                h.data?.points.some((x) => x.net_base_price != null)
-                  ? [...HISTORY_COLUMNS, NET_PRICE_COLUMN]
-                  : HISTORY_COLUMNS
-              }
+              columns={HISTORY_COLUMNS}
               rows={h.data?.points ?? []}
               getRowId={(r) => `${r.receipt_id}-${r.description}-${r.date}`}
               maxHeight="420px"

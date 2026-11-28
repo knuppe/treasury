@@ -14,7 +14,6 @@ import type { ConsumptionLine } from '@/api/generated/ConsumptionLine';
 import type { DirectLine } from '@/api/generated/DirectLine';
 import type { IncomeEvent } from '@/api/generated/IncomeEvent';
 import type { IncomeReport } from '@/api/generated/IncomeReport';
-import type { ItemizedTaxes } from '@/api/generated/ItemizedTaxes';
 import type { PayrollLine } from '@/api/generated/PayrollLine';
 import type { PayrollRules } from '@/api/generated/PayrollRules';
 import type { PhysicalAssetView } from '@/api/generated/PhysicalAssetView';
@@ -32,7 +31,6 @@ import type { TaxRegion } from '@/api/generated/TaxRegion';
 import type { TaxSettings } from '@/api/generated/TaxSettings';
 import type { UnestimatedLine } from '@/api/generated/UnestimatedLine';
 import { extraMockHandler, onMockReset } from '@/api/mockRegistry';
-import { t } from '@/i18n';
 
 import brJson from '../../../../../crates/treasury-core/src/tax_burden/data/br.json?raw';
 import euJson from '../../../../../crates/treasury-core/src/tax_burden/data/eu.json?raw';
@@ -42,9 +40,6 @@ import { register } from './ledger/common';
 import { invalid, notFound } from './ledger/errors';
 import { BASE, CATEGORIES, MEMBERS } from './ledger/fixture';
 import { getLedger } from './ledger/ledger';
-import { mockReceipts } from './receipts';
-import { byGroup } from './taxReform';
-import { familyCountry } from './country';
 import { spending } from './ledger/reports';
 import { fold } from './ledger/text';
 import {
@@ -464,11 +459,6 @@ function estimate(args: Record<string, unknown>): TaxEstimate {
           : 'Escolha o país: sem ele, o IVA não é estimado.',
     );
 
-  // Brazil's consumption tax reform: only a family in Brazil looking at Brazil's data, from
-  // the 2026 test year on (as `tax_burden::estimate`).
-  const reformOn = ds.country === 'BR' && familyCountry() === 'BR' && year >= 2026;
-  if (reformOn && year >= 2027) notes.push(t('nucleo-impostos-nota-reforma'));
-
   const spent = spending(
     { from, to, basis: 'accrual', kind: 'expense', group_by: 'category' },
     'accrual',
@@ -551,7 +541,6 @@ function estimate(args: Record<string, unknown>): TaxEstimate {
         high: taxOf(g.amount, rates.high),
       },
       source_ids: sources,
-      treatment: reformOn ? byGroup(r.group) : null,
     });
   }
   consumption.sort((a, b) => b.taxes.probable - a.taxes.probable);
@@ -681,29 +670,8 @@ function estimate(args: Record<string, unknown>): TaxEstimate {
         : null,
     work_days_reference: ds.work_days ?? null,
     destination: ds.spending && totals.probable > 0 ? destination(ds.spending, totals) : null,
-    itemized: reformOn ? itemizedIn(from, to) : null,
     context: ds.context ?? null,
     notes,
-  };
-}
-
-/** CBS, IBS and Imposto Seletivo itemized on the receipts of the period
- * (`receipts::itemized_in`); `null` when none itemizes them. */
-function itemizedIn(from: string, to: string): ItemizedTaxes | null {
-  const list = mockReceipts().filter(
-    (r) =>
-      r.date >= from && r.date <= to && (r.cbs != null || r.ibs != null || r.selective != null),
-  );
-  if (list.length === 0) return null;
-  const sum = (f: (r: (typeof list)[number]) => number | null) =>
-    list.reduce((s, r) => s + (f(r) ?? 0), 0);
-  return {
-    receipts: list.length,
-    cbs: sum((r) => r.cbs),
-    ibs: sum((r) => r.ibs),
-    selective: sum((r) => r.selective),
-    refund: sum((r) => r.tax_refund),
-    paid: sum((r) => r.paid),
   };
 }
 

@@ -206,5 +206,4 @@ def main():
     print('dias', d['work_days'])
 
 
-if __name__ == '__main__':
-    main()
+main()

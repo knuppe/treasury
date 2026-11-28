@@ -12,17 +12,4 @@ gtin?: string,
 /**
  * Desconto do próprio item (`vDesc` do XML), em centavos.
  */
-discount?: number, 
-/**
- * NCM code of the product (XML only), digits only.
- */
-ncm?: string, 
-/**
- * Official CBS/IBS classification of the item (`cClassTrib`, XML only).
- */
-tax_class?: string, 
-/**
- * CBS, IBS and Imposto Seletivo itemized for the item, in cents (`None`: the invoice
- * does not itemize them).
- */
-cbs?: number, ibs?: number, selective?: number, };
+discount?: number, };

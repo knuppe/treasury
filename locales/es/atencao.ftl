@@ -177,11 +177,3 @@ atencao-nao-avisar = No avisar más de esta
 atencao-nao-avisar-dica = Para gastos que pagan sin necesitar recordatorio, como la limpieza del hogar. Sigue en la previsión y en el presupuesto; el aviso vuelve con la campana en Movimientos › Recurrencias.
 atencao-nao-avisar-feito = Listo: esta recurrencia ya no avisa el vencimiento.
 atencao-nao-avisar-erro = No se pudo desactivar el aviso
-
-## Reforma tributaria (solo en bóvedas de Brasil)
-atencao-cashback-titulo = Tu familia puede tener derecho al cashback de impuestos
-atencao-cashback-corpo = El ingreso registrado aquí da { $renda } por persona, dentro del límite de { $limite } (medio salario mínimo). Las familias del CadÚnico en ese rango reciben de vuelta parte de la CBS de las compras con factura y CPF.
-atencao-cashback-acao = Indica en la pantalla Impuestos si la familia está en el CadÚnico; quien decide el derecho es el registro oficial.
-atencao-aluguel-reforma-titulo = Alquileres por encima del límite de la reforma tributaria
-atencao-aluguel-reforma-corpo = En { $ano } los alquileres recibidos sumaron { $aluguel }, por encima de { $limite }, y hay { $imoveis } inmuebles registrados. Quien recibe más de ese valor con más de tres inmuebles alquilados pasa a ser contribuyente de CBS e IBS.
-atencao-aluguel-reforma-acao = Consulta con un contador si la regla aplica a tu caso.

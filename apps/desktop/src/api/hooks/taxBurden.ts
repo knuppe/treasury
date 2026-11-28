@@ -13,11 +13,6 @@ import type { City } from '../generated/City';
 import type { CityState } from '../generated/CityState';
 import type { IncomeReport } from '../generated/IncomeReport';
 import type { IncomeReportInput } from '../generated/IncomeReportInput';
-import type { Enrollment } from '../generated/Enrollment';
-import type { ReformOverview } from '../generated/ReformOverview';
-import type { TaxRefund } from '../generated/TaxRefund';
-import type { TreatmentArgs } from '../generated/TreatmentArgs';
-import type { TreatmentInfo } from '../generated/TreatmentInfo';
 import type { TaxCategoryPatch } from '../generated/TaxCategoryPatch';
 import type { TaxCategoryView } from '../generated/TaxCategoryView';
 import type { TaxDataset } from '../generated/TaxDataset';
@@ -101,32 +96,3 @@ export const useRefreshTaxCity = () =>
   useCoreMutation<Record<string, never>, CityState>('tax_burden.refresh_city', {
     affects: ['tax_burden'],
   });
-
-/** Brazil's consumption tax reform on a date (default: today): calendar, rates, treatments
- * and open points. Only for a family living in Brazil (`CountryFeatures.tax_reform`). */
-export const useTaxReform = (enabled: boolean, date: string | null = null) =>
-  useCore<ReformOverview>('tax_burden', 'reform', date == null ? {} : { date }, {
-    enabled,
-    staleTime: Infinity,
-  });
-
-/** How the reform treats one thing (an invoice classification, an NCM, a product, a category
- * or a consumption group); `null` when the data has no rule for it. */
-export const useReformTreatment = (args: TreatmentArgs | null) =>
-  useCore<TreatmentInfo | null>('tax_burden', 'reform_treatment', args ?? {}, {
-    enabled: args != null,
-    staleTime: Infinity,
-  });
-
-/** The cashback of the tax reform in a year (default: the current one): the income test, the
- * family's answer about the CadÚnico, what came in and what the invoices indicate. Only for
- * a family living in Brazil. */
-export const useTaxRefund = (enabled: boolean, year: number | null = null) =>
-  useCore<TaxRefund>('tax_burden', 'refund', year == null ? {} : { year }, { enabled });
-
-/** The family's answer to "is the family in the CadÚnico?" (`null` clears it). */
-export const useSetRefundEnrollment = () =>
-  useCoreMutation<{ enrollment: Enrollment | null }, TaxRefund>(
-    'tax_burden.set_refund_enrollment',
-    { affects: ['tax_burden'] },
-  );

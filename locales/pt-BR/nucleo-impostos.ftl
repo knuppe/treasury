@@ -79,7 +79,6 @@ nucleo-impostos-sem-categoria = Sem categoria
 nucleo-impostos-cupons = Cupons fiscais lidos
 nucleo-impostos-grupo-cupons = Imposto das notas (NFC-e)
 nucleo-impostos-nota-escolha-uf = Escolha o estado (UF): sem ele, o IPVA não é estimado.
-nucleo-impostos-nota-reforma = Desde 2027 a CBS substituiu o PIS e a Cofins, e o ICMS e o ISS continuam. Os percentuais por categoria ainda são os de antes da reforma (IBGE, 2021); nas compras com nota lida vale o imposto escrito na nota.
 nucleo-impostos-nota-escolha-estado = Escolha o estado: sem ele, o imposto sobre vendas não é estimado.
 nucleo-impostos-nota-escolha-pais = Escolha o país: sem ele, o IVA não é estimado.
 # parte: porcentagem inteira (sem casas decimais).

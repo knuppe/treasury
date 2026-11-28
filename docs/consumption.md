@@ -140,12 +140,6 @@ With the month in the header:
 **Food at home** = food items from purchases with a transaction (discount spread) plus groceries
 and bakery without a receipt; **eating out** = restaurants and delivery.
 
-In a Brazilian vault, the Overview also shows how the month's items fall under the consumption
-tax reform (zero rate, reduced rate, standard rate, "depends on the product"), the purchase review
-shows what the invoice itemizes, the product panel carries the unit price without the itemized
-taxes and the basket chart marks the reform's steps
-([brazil/consumption-tax-reform.md](brazil/consumption-tax-reform.md)).
-
 ## In the code
 
 - Core: `crates/treasury-core/src/food/` (`mod.rs`: products, aliases, month summary,
