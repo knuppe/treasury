@@ -542,7 +542,7 @@ register({
     ensureBrazil();
     const v = a.enrollment;
     if (v != null && v !== 'yes' && v !== 'no' && v !== 'unknown') invalid('resposta inválida');
-    enrollment = (v as Enrollment | null | undefined) ?? null;
+    enrollment = v ?? null;
     return refund({});
   },
 });

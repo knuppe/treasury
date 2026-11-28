@@ -38,6 +38,7 @@ In all countries outside Brazil, what only exists in Brazil is turned off and hi
 | Salary slip | payslip (CNPJ) | paystub | recibo de vencimento | nómina | the net amount entered |
 | Taxes | full | state sales tax, federal payroll | mainland VAT and payroll | VAT in the European Union; outside it, the screen disappears |
 | Reports › Income tax | yes | no | no | no |
+| Consumption tax reform (calendar, taxes itemized on invoices, cashback) | yes | no | no | no |
 | Debts: market rates and portability | yes | no | no | no |
 | Portfolio: import from B3 and notes | yes | no | no | no |
 | Assets: Fundamentus and announced dividends | yes | no | no | no |

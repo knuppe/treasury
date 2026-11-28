@@ -18577,6 +18577,7 @@ export interface Messages {
   'reforma-negocio-titulo': never;
   'reforma-nota-destacado': { cbs: string | number; ibs: string | number };
   'reforma-nota-devolvido': { valor: string | number };
+  'reforma-nota-misto': never;
   'reforma-nota-seletivo': { valor: string | number };
   'reforma-nota-sem-cpf': never;
   'reforma-origem-category': never;
@@ -36271,6 +36272,7 @@ export const KEYS: readonly MessageKey[] = [
   'reforma-negocio-titulo',
   'reforma-nota-destacado',
   'reforma-nota-devolvido',
+  'reforma-nota-misto',
   'reforma-nota-seletivo',
   'reforma-nota-sem-cpf',
   'reforma-origem-category',

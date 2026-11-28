@@ -182,6 +182,7 @@ Brazilian vaults ([countries.md](countries.md)).
 | [income-tax-validation.md](brazil/income-tax-validation.md) | IR validation: rules, sources and official cases |
 | [fgts.md](brazil/fgts.md) | FGTS accounts |
 | [iptu.md](brazil/iptu.md) | IPTU of the properties |
+| [consumption-tax-reform.md](brazil/consumption-tax-reform.md) | Consumption tax reform: CBS, IBS and Imposto Seletivo on invoices, the calendar and the cashback |
 | [floating-rate-loans.md](brazil/floating-rate-loans.md) | Floating-rate loans and loans indexed to an index (CDI, Selic, IPCA, TR) |
 | [income-ledger.md](brazil/income-ledger.md) | Income received per distribution, by the official notices (Fundos.NET, B3) |
 | [brapi.md](brazil/brapi.md) | brapi.dev as a fallback for the B3 price and a secondary source |

@@ -57,6 +57,7 @@ reforma-nota-seletivo = Imposto Seletivo { $valor }.
 reforma-nota-devolvido = Refunded on the invoice itself (cashback): { $valor }.
 reforma-item-destacado = CBS { $cbs } · IBS { $ibs }
 reforma-item-seletivo = Imposto Seletivo { $valor }
+reforma-nota-misto = (what the invoice itemizes plus the estimate of what stays embedded in the price)
 
 ## Cashback
 reforma-cashback-titulo = Tax cashback

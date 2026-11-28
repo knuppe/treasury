@@ -28,6 +28,12 @@ The category rules ready to be created ([learned-rules.md](learned-rules.md)) al
 month's grocery purchases without items (from two on; the link opens "Itemize" for the most recent
 one; once dismissed, it only returns the following month; [consumption.md](consumption.md)).
 
+Only in Brazil vaults, two reminders of the consumption tax reform enter as `todo`, as information
+(once dismissed, they stay away for 90 days): the family's income per person is within the cashback
+limit and nobody answered whether the family is in the CadÚnico; and last year's rent passed the
+threshold above which an individual landlord becomes a CBS and IBS taxpayer
+([brazil/consumption-tax-reform.md](brazil/consumption-tax-reform.md)).
+
 ### Dismiss
 
 - An **alert** becomes solved in the alerts inbox (the button says "Mark as solved").

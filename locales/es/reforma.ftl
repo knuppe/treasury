@@ -57,6 +57,7 @@ reforma-nota-seletivo = Imposto Seletivo { $valor }.
 reforma-nota-devolvido = Devuelto en la propia factura (cashback): { $valor }.
 reforma-item-destacado = CBS { $cbs } · IBS { $ibs }
 reforma-item-seletivo = Imposto Seletivo { $valor }
+reforma-nota-misto = (lo destacado en la factura más la estimación de lo que sigue incluido en el precio)
 
 ## Cashback
 reforma-cashback-titulo = Cashback de impuestos

@@ -1078,7 +1078,11 @@ export function PurchaseDialog({
               {withSlots(t('cupons-imposto-valor', { valor: slot(0) }), [
                 <Money key="v" cents={fiscal.preview.tax} />,
               ])}{' '}
-              {fiscal.preview.tax_printed ? t('cupons-tributos-nota') : t('cupons-estimado-itens')}
+              {fiscal.preview.tax_printed
+                ? t('cupons-tributos-nota')
+                : itemized
+                  ? t('reforma-nota-misto')
+                  : t('cupons-estimado-itens')}
             </p>
           ) : null}
           {itemized ? (

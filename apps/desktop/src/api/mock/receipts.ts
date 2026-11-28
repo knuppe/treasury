@@ -17,7 +17,7 @@ import type { ReceiptPreview } from '@/api/generated/ReceiptPreview';
 import type { ReceiptSummary } from '@/api/generated/ReceiptSummary';
 import { todayIso } from '@/lib/format';
 
-import { onMockReset, registerMockHandlers } from '../mockRegistry';
+import { extraMockHandler, onMockReset, registerMockHandlers } from '../mockRegistry';
 import { familyCountry } from './country';
 import { guarded } from './ledger/boot';
 import { invalid, notFound } from './ledger/errors';
@@ -592,8 +592,25 @@ registerMockHandlers(
       const member =
         typeof args.member_id === 'string' ? args.member_id : (p.txn?.member_id ?? null);
       // A forma de pagamento da Compra: ligar ao escolhido, ou ficar sem lançamento.
-      const pay = args.payment as { mode: string; txn_id?: string } | undefined;
-      const txnId = pay ? (pay.mode === 'link' ? (pay.txn_id ?? null) : null) : null;
+      const pay = args.payment as
+        { mode: string; txn_id?: string; account_id?: string; category_id?: string } | undefined;
+      // "Create the expense": the transaction is born with the purchase, as in the core.
+      const created =
+        pay?.mode === 'create' && pay.account_id
+          ? (extraMockHandler('transactions.create')?.({
+              account_id: pay.account_id,
+              date: p.parsed.date ?? todayIso(),
+              amount: -p.parsed.paid,
+              kind: 'expense',
+              description: p.parsed.store_name ?? 'Compra',
+              ...(pay.category_id ? { category_id: pay.category_id } : {}),
+            }) as { id: string } | undefined)
+          : undefined;
+      const txnId = pay
+        ? pay.mode === 'link'
+          ? (pay.txn_id ?? null)
+          : (created?.id ?? null)
+        : null;
       const r: Stored = {
         id: newId(),
         access_key: p.parsed.access_key,
@@ -609,7 +626,7 @@ registerMockHandlers(
         tax_printed: p.tax_printed,
         origin: p.origin,
         txn_id: pay ? txnId : (p.txn?.txn_id ?? null),
-        txn_created: false,
+        txn_created: created != null,
         tax_added: 0,
         member_id: member,
         member_name: memberName(member),
