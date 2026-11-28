@@ -870,6 +870,15 @@ pub struct PricePoint {
     #[ts(type = "number | null")]
     pub base_price: Option<i64>,
     pub receipt_id: Id,
+    /// CBS, IBS and Imposto Seletivo the invoice itemizes for the item, in cents (Brazil's tax
+    /// reform; `null`: not itemized).
+    #[serde(default)]
+    #[ts(type = "number | null")]
+    pub itemized: Option<i64>,
+    /// The price per kg, L or unit without those taxes.
+    #[serde(default)]
+    #[ts(type = "number | null")]
+    pub net_base_price: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -892,23 +901,38 @@ pub fn product_history(conn: &Connection, id: &str) -> Result<ProductHistory> {
         .ok_or_else(|| Error::not_found(t("nucleo-alimentacao-erro-produto")))?;
     let mut stmt = conn.prepare(
         "SELECT r.date, r.store_name, i.description, i.quantity, i.unit, i.total, i.base_qty,
-                i.base_unit, i.base_price, r.id
+                i.base_unit, i.base_price, r.id, i.cbs, i.ibs, i.selective
            FROM receipt_item i JOIN receipt r ON r.id = i.receipt_id
           WHERE i.product_id = ?1 ORDER BY r.date, i.line",
     )?;
     let points = stmt
         .query_map([id], |r| {
+            let (total, base_price): (i64, Option<i64>) = (r.get(5)?, r.get(8)?);
+            let (cbs, ibs, sel): (Option<i64>, Option<i64>, Option<i64>) =
+                (r.get(10)?, r.get(11)?, r.get(12)?);
+            let itemized = cbs
+                .or(ibs)
+                .or(sel)
+                .map(|_| cbs.unwrap_or(0) + ibs.unwrap_or(0) + sel.unwrap_or(0));
             Ok(PricePoint {
                 date: r.get(0)?,
                 store_name: r.get(1)?,
                 description: r.get(2)?,
                 quantity: r.get(3)?,
                 unit: r.get(4)?,
-                total: r.get(5)?,
+                total,
                 base_qty: r.get(6)?,
                 base_unit: r.get(7)?,
-                base_price: r.get(8)?,
+                base_price,
                 receipt_id: r.get(9)?,
+                itemized,
+                // The same share of the unit price that the taxes are of the item's total.
+                net_base_price: match (itemized, base_price) {
+                    (Some(tax), Some(price)) if total > 0 => {
+                        Some((price as f64 * (total - tax) as f64 / total as f64).round() as i64)
+                    }
+                    _ => None,
+                },
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -1255,6 +1279,142 @@ pub struct Summary {
     /// Itens ainda sem produto (cupons de antes da tela Alimentação).
     #[ts(type = "number")]
     pub unlinked_items: u32,
+    /// Brazil's consumption tax reform over the month's items (Brazilian vaults, from 2026
+    /// on; `null` otherwise or with no items).
+    #[serde(default)]
+    pub reform: Option<ReformSpend>,
+}
+
+/// How the month's purchase items fall under Brazil's consumption tax reform: how much was
+/// spent on items with no CBS and IBS, with a reduced rate and at the standard rate, and what
+/// the invoices itemize. An item's treatment comes from its invoice (the classification or
+/// the NCM) or, without those, from the likely range of its product category; an item whose
+/// range is not a single treatment counts as uncertain.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export, rename = "FoodReformSpend")]
+pub struct ReformSpend {
+    /// Zero rate, exempt or outside the taxes.
+    #[ts(type = "number")]
+    pub zero: i64,
+    #[ts(type = "number")]
+    pub reduced: i64,
+    /// Standard rate (and fuels and financial services).
+    #[ts(type = "number")]
+    pub standard: i64,
+    /// A range (from zero to standard, say) or no rule.
+    #[ts(type = "number")]
+    pub uncertain: i64,
+    /// Of the three first, how much has the treatment from the invoice itself.
+    #[ts(type = "number")]
+    pub from_invoice: i64,
+    /// Spent on items under the Imposto Seletivo.
+    #[ts(type = "number")]
+    pub selective_spent: i64,
+    /// CBS, IBS and Imposto Seletivo itemized on the month's items.
+    #[ts(type = "number")]
+    pub cbs: i64,
+    #[ts(type = "number")]
+    pub ibs: i64,
+    #[ts(type = "number")]
+    pub selective: i64,
+}
+
+/// The reform over the items of the purchases with a transaction in the period (the same
+/// items the summary adds up, with the discount shared by value).
+fn reform_spend(
+    conn: &Connection,
+    cats: &HashMap<String, Category>,
+    from: NaiveDate,
+    to: NaiveDate,
+    member: Option<&str>,
+) -> Result<Option<ReformSpend>> {
+    use crate::tax_burden::reform::{self, SelectiveScope, TreatmentOrigin};
+    if !crate::country::is_brazil(conn) || !reform::in_force(&fmt_date(to)) {
+        return Ok(None);
+    }
+    let mut stmt = conn.prepare(
+        "SELECT i.total, r.discount, r.items_total, p.category_id, i.tax_class, i.ncm,
+                i.cbs, i.ibs, i.selective
+           FROM receipt_item i JOIN receipt r ON r.id = i.receipt_id
+           LEFT JOIN product p ON p.id = i.product_id
+          WHERE r.date BETWEEN ?1 AND ?2 AND (?3 IS NULL OR r.member_id = ?3)
+            AND (r.txn_id IS NOT NULL OR EXISTS (SELECT 1 FROM receipt_payment x WHERE x.receipt_id = r.id))",
+    )?;
+    type Row = (
+        i64,
+        i64,
+        i64,
+        Option<String>,
+        Option<String>,
+        Option<String>,
+        Option<i64>,
+        Option<i64>,
+        Option<i64>,
+    );
+    let rows = stmt
+        .query_map(
+            params![fmt_date(from), fmt_date(to), member],
+            |r| -> rusqlite::Result<Row> {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                    r.get(6)?,
+                    r.get(7)?,
+                    r.get(8)?,
+                ))
+            },
+        )?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if rows.is_empty() {
+        return Ok(None);
+    }
+    let mut out = ReformSpend::default();
+    for (total, discount, items_total, category, class, ncm, cbs, ibs, selective) in rows {
+        let share = if items_total > 0 {
+            (discount as f64 * total as f64 / items_total as f64).round() as i64
+        } else {
+            0
+        };
+        let net = total - share;
+        out.cbs += cbs.unwrap_or(0);
+        out.ibs += ibs.unwrap_or(0);
+        out.selective += selective.unwrap_or(0);
+        let treatment = class
+            .as_deref()
+            .and_then(|c| reform::by_class(c, ncm.as_deref()))
+            .or_else(|| ncm.as_deref().and_then(reform::by_ncm))
+            .or_else(|| {
+                category
+                    .as_deref()
+                    .and_then(|c| category_treatment(cats, c))
+            });
+        let Some(t) = treatment else {
+            out.uncertain += net;
+            continue;
+        };
+        if t.selective == SelectiveScope::All || selective.is_some_and(|v| v > 0) {
+            out.selective_spent += net;
+        }
+        if t.low != t.high {
+            out.uncertain += net;
+            continue;
+        }
+        if t.low.is_untaxed() {
+            out.zero += net;
+        } else if t.low.reduction().is_some_and(|r| r > 0.0) {
+            out.reduced += net;
+        } else {
+            out.standard += net;
+        }
+        if t.origin != TreatmentOrigin::Category {
+            out.from_invoice += net;
+        }
+    }
+    Ok(Some(out))
 }
 
 fn month_range(month: &str) -> Result<(NaiveDate, NaiveDate)> {
@@ -1746,6 +1906,7 @@ pub fn summary(conn: &Connection, a: &SummaryArgs, today: NaiveDate) -> Result<S
         receipts_without_txn_amount: without_amount,
         receipts: rcount,
         unlinked_items: unlinked,
+        reform: reform_spend(conn, &cats, from, to, member)?,
     })
 }
 

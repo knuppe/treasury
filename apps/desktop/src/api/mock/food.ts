@@ -21,6 +21,7 @@ import type { FoodProduct } from '../generated/FoodProduct';
 import type { FoodSummary } from '../generated/FoodSummary';
 import type { ItemGroup } from '../generated/ItemGroup';
 import type { ProductCategory } from '../generated/ProductCategory';
+import type { FoodReformSpend } from '../generated/FoodReformSpend';
 import type { Purchase } from '../generated/Purchase';
 import type { PurchaseInput } from '../generated/PurchaseInput';
 import type { Receipt } from '../generated/Receipt';
@@ -39,7 +40,7 @@ import {
   mockSaveReceipt,
 } from './receipts';
 import { familyCountry } from './country';
-import { byProductCategory } from './taxReform';
+import { byClass, byNcm, byProductCategory, setProductTreatment } from './taxReform';
 import { sourceEnabled } from './sources';
 
 /** Segmentos (raízes) e os grupos do cupom dentro de cada um. */
@@ -294,6 +295,20 @@ function tree0(): Omit<ProductCategory, 'products'>[] {
   return out;
 }
 
+/** What the invoice itemizes for an item and its unit price without it (`food::PricePoint`). */
+function netPrice(it: ReceiptItem): { itemized: number | null; net_base_price: number | null } {
+  if (it.cbs == null && it.ibs == null && it.selective == null)
+    return { itemized: null, net_base_price: null };
+  const itemized = (it.cbs ?? 0) + (it.ibs ?? 0) + (it.selective ?? 0);
+  return {
+    itemized,
+    net_base_price:
+      it.base_price != null && it.total > 0
+        ? Math.round((it.base_price * (it.total - itemized)) / it.total)
+        : null,
+  };
+}
+
 const label = (c: FoodClass | null) =>
   c === 'essential'
     ? 'Essencial'
@@ -302,6 +317,43 @@ const label = (c: FoodClass | null) =>
       : c === 'superfluous'
         ? 'Supérfluo'
         : 'Sem classe';
+
+/** How the month's items fall under Brazil's tax reform (`food::reform_spend`): by each
+ * item's treatment; a range counts as uncertain. Only in a Brazilian vault, with items. */
+function reformSpend(items: readonly ReceiptItem[]): FoodReformSpend | null {
+  if (familyCountry() !== 'BR' || items.length === 0) return null;
+  const out: FoodReformSpend = {
+    zero: 0,
+    reduced: 0,
+    standard: 0,
+    uncertain: 0,
+    from_invoice: 0,
+    selective_spent: 0,
+    cbs: 0,
+    ibs: 0,
+    selective: 0,
+  };
+  for (const it of items) {
+    out.cbs += it.cbs ?? 0;
+    out.ibs += it.ibs ?? 0;
+    out.selective += it.selective ?? 0;
+    const x = it.treatment;
+    if (!x) {
+      out.uncertain += it.total;
+      continue;
+    }
+    if (x.selective === 'all' || (it.selective ?? 0) > 0) out.selective_spent += it.total;
+    if (x.low !== x.high) {
+      out.uncertain += it.total;
+      continue;
+    }
+    if (x.low === 'zero' || x.low === 'exempt' || x.low === 'not_taxed') out.zero += it.total;
+    else if (x.low.startsWith('reduced_')) out.reduced += it.total;
+    else out.standard += it.total;
+    if (x.origin !== 'category') out.from_invoice += it.total;
+  }
+  return out;
+}
 
 function summary(a: Record<string, unknown>): FoodSummary {
   const month = typeof a.month === 'string' ? a.month : today().slice(0, 7);
@@ -383,6 +435,7 @@ function summary(a: Record<string, unknown>): FoodSummary {
   const people = rows('member').filter((m) => !m.archived).length || 1;
   const without = mockReceipts().filter((r) => r.date.startsWith(month) && !linked(r));
   return {
+    reform: reformSpend(now.map((x) => x.it)),
     month,
     segment_id: segment,
     total: sum(now),
@@ -861,6 +914,21 @@ const sameLine = (name: string): FoodLineSibling[] =>
       ]
     : [];
 
+// The treatment of a product (`food::reform_treatment`): the classification or the NCM of its
+// latest invoice, else the likely range of its group.
+setProductTreatment((id) => {
+  const seen = mockReceipts()
+    .flatMap((r) => r.items.map((it) => ({ it, date: r.date })))
+    .filter((x) => productId(x.it.description) === id)
+    .sort((a, b) => b.date.localeCompare(a.date))[0]?.it;
+  if (!seen) return null;
+  return (
+    (seen.tax_class ? byClass(seen.tax_class, seen.ncm) : null) ??
+    (seen.ncm ? byNcm(seen.ncm) : null) ??
+    byProductCategory(seen.group)
+  );
+});
+
 registerMockHandlers(
   guarded({
     'food.basket_inflation': () => basket(),
@@ -900,6 +968,7 @@ registerMockHandlers(
             base_unit: it.base_unit,
             base_price: it.base_price,
             receipt_id: r.id,
+            ...netPrice(it),
           })),
       );
       return { product: p, points, same_line: sameLine(p.name), health: productHealth(p.name) };

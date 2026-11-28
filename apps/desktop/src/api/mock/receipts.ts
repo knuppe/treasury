@@ -22,7 +22,7 @@ import { familyCountry } from './country';
 import { guarded } from './ledger/boot';
 import { invalid, notFound } from './ledger/errors';
 import { newId, rows } from './ledger/store';
-import { byClass, byNcm, byProductCategory, legacyShare } from './taxReform';
+import { byClass, byNcm, byProductCategory, legacyShare, setReceiptsSource } from './taxReform';
 
 const LABELS: Record<ItemGroup, string> = {
   hortifruti: 'Hortifrúti',
@@ -227,6 +227,7 @@ let store: Stored[] = [];
 onMockReset(() => {
   store = [];
 });
+setReceiptsSource(() => store);
 
 /** Preço por kg, L ou unidade, como `food::pack` no núcleo (simplificado). */
 export function baseOf(

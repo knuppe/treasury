@@ -7,12 +7,16 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { AccountView } from '@/api/generated/AccountView';
+import type { FoodProductHistory } from '@/api/generated/FoodProductHistory';
+import type { FoodSummary } from '@/api/generated/FoodSummary';
 import type { Receipt } from '@/api/generated/Receipt';
 import type { ReformOverview } from '@/api/generated/ReformOverview';
 import type { TaxEstimate } from '@/api/generated/TaxEstimate';
+import type { TaxRefund } from '@/api/generated/TaxRefund';
 import type { TreatmentInfo } from '@/api/generated/TreatmentInfo';
 import { mockCall } from '@/api/mock';
-import { formatMoney } from '@/lib/format';
+import { formatMoney, todayIso } from '@/lib/format';
 import { renderApp } from '@/test/renderApp';
 
 vi.mock('@/charts/EChart', () => import('@/test/echartsMock'));
@@ -131,6 +135,91 @@ describe('Tax reform (Brazil)', () => {
     expect(within(card).getByText(/não se somam à estimativa/)).toBeTruthy();
   });
 
+  it('the cashback asks about the CadÚnico and shows what the invoices indicate', async () => {
+    const user = userEvent.setup();
+    await openTaxes();
+    await mockCall('receipts.import', { url: REFORM_LINK });
+    const card = await cardOf('Cashback de impostos');
+    const question = await within(card).findByRole('radiogroup', {
+      name: 'A família está no CadÚnico?',
+    });
+    const before = (await mockCall('tax_burden.refund', {})) as TaxRefund;
+    expect(before.enrollment).toBeNull();
+    // "Yes": the amounts show, with the note that the register decides.
+    await user.click(within(question).getByRole('radio', { name: 'Sim' }));
+    await waitFor(() =>
+      expect(
+        within(question).getByRole('radio', { name: 'Sim' }).getAttribute('aria-checked'),
+      ).toBe('true'),
+    );
+    const r = (await mockCall('tax_burden.refund', {})) as TaxRefund;
+    expect([r.enrollment, r.relevant]).toEqual(['yes', true]);
+    // 20% of the CBS of the toothpaste and of the washing powder; nothing for the beer.
+    expect(r.indicated).toMatchObject({ cbs: r.started ? 76 : 0, receipts: 1, unidentified: 0 });
+    expect(await within(card).findByText('Indicado pelas notas lidas')).toBeTruthy();
+    expect(within(card).getByText(/não consulta o CadÚnico/)).toBeTruthy();
+    expect(within(card).getByText(/^Base legal: LC 214\/2025, arts\. 112 a 124/)).toBeTruthy();
+    // "No": the app sets the subject aside.
+    await user.click(within(question).getByRole('radio', { name: 'Não' }));
+    expect(await within(card).findByText(/deixa o cashback de lado/)).toBeTruthy();
+    expect(within(card).queryByText('Indicado pelas notas lidas')).toBeNull();
+    const no = (await mockCall('tax_burden.refund', {})) as TaxRefund;
+    expect([no.enrollment, no.may_qualify, no.relevant]).toEqual(['no', false, false]);
+  });
+
+  it('the Consumption screen splits the month by treatment and shows the price without tax', async () => {
+    const { queryClient } = renderApp('unlocked', {}, '#/consumo');
+    await screen.findByRole('heading', { level: 1, name: /Consumo/ });
+    // The purchase the invoice pays: its transaction, then the invoice read.
+    const [checking] = (await mockCall('accounts.list', {})) as AccountView[];
+    const today = todayIso();
+    await mockCall('transactions.create', {
+      account_id: checking!.id,
+      date: today,
+      amount: -9293,
+      kind: 'expense',
+      description: 'MERCADO EXEMPLO',
+    });
+    const r = (await mockCall('receipts.import', { url: REFORM_LINK })) as Receipt;
+    expect(r.txn_id).toBeTruthy();
+    await act(async () => {
+      await queryClient.invalidateQueries();
+    });
+    const s = (await mockCall('food.summary', {})) as FoodSummary;
+    expect(s.reform).toMatchObject({
+      zero: 2590,
+      reduced: 1045,
+      standard: 2319 + 3339,
+      uncertain: 0,
+      from_invoice: 9293,
+      selective_spent: 2319,
+      cbs: 614,
+      ibs: 5,
+      selective: 84,
+    });
+    const card = await cardOf('As compras do mês na reforma tributária');
+    const list = within(card).getByRole('list', {
+      name: 'As compras do mês na reforma tributária',
+    });
+    expect(within(list).getByText('Alíquota zero')).toBeTruthy();
+    expect(within(list).getByText(formatMoney(2590))).toBeTruthy();
+    expect(within(card).getByText(/100% do valor classificado/)).toBeTruthy();
+    expect(within(card).getByText(/não geram cashback/)).toBeTruthy();
+    // The price history of the beer: the unit price without what the invoice itemizes.
+    const beer = r.items[2]!;
+    const products = (await mockCall('food.products', {})) as { id: string; name: string }[];
+    const product = products.find((p) => p.name === beer.description)!;
+    const h = (await mockCall('food.product_history', { id: product.id })) as FoodProductHistory;
+    expect(h.points[0]!.itemized).toBe(319);
+    expect(h.points[0]!.net_base_price).toBe(
+      Math.round((h.points[0]!.base_price! * (2319 - 319)) / 2319),
+    );
+    const t = (await mockCall('tax_burden.reform_treatment', {
+      product_id: product.id,
+    })) as TreatmentInfo;
+    expect([t.low, t.selective, t.origin]).toEqual(['standard', 'all', 'document']);
+  });
+
   it('outside Brazil nothing about the reform exists', async () => {
     const { queryClient } = await openTaxes();
     await cardOf('Reforma tributária: o que muda e quando');
@@ -150,5 +239,7 @@ describe('Tax reform (Brazil)', () => {
     );
     expect(screen.queryByRole('heading', { name: 'Destacado nas notas' })).toBeNull();
     expect(screen.queryByRole('columnheader', { name: /Na reforma/ })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Cashback de impostos' })).toBeNull();
+    await expect(mockCall('tax_burden.refund', {})).rejects.toThrow();
   });
 });

@@ -1851,8 +1851,9 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         description: "Guide on how to collect and register data in Treasury: `discovery` (collect \
             from files, attachments and pages in few steps), `investments`, `foreign_broker`, \
             `assets`, `fixed_income`, `income`, `corporate_actions`, `bank_statement`, \
-            `card_bill`, `payslip`, `pension` (PGBL, VGBL and pension funds). Read it before \
-            registering what came from a page or attachment.",
+            `card_bill`, `payslip`, `pension` (PGBL, VGBL and pension funds), `fgts` and \
+            `tax_reform` (Brazil's consumption tax reform: how to explain what changes for the \
+            family). Read it before registering what came from a page or attachment.",
         command: "ai.playbook",
         list_key: Some("playbooks"),
         schema: schema::<PlaybookInput>,
@@ -2715,9 +2716,7 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         description: "Purchases recorded in the period, item by item (receipts and typed \
             purchases): by consumption segment (food, home and cleaning, clothing…), by member \
             and the items that weigh the most, with the tax of each segment (Brazil: printed on \
-            the receipt or estimated from the consumption group's rate) and, where the invoices \
-            itemize them, the CBS, IBS and Imposto Seletivo of the period and how much of the \
-            spending was in zero-rate items (`reform`). Cents.",
+            the receipt or estimated from the consumption group's rate). Cents.",
         command: "receipts.summary",
         list_key: None,
         schema: schema::<ReceiptPeriodInput>,
@@ -3158,7 +3157,11 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             month's, by segment (food, home and cleaning, clothing…), items from receipts, \
             market spending without a receipt, food at home versus eating out (with the \
             categories), and how many people share it. With `segment_id`, the classes, \
-            categories and products of that segment. Cents.",
+            categories and products of that segment. In a Brazilian vault, from 2026 on, \
+            `reform` says how the month's items fall under the tax reform: spent on items with \
+            no CBS and IBS (zero rate), with a reduced rate, at the standard rate and uncertain \
+            (a range or no rule), how much of that comes from the invoice itself, and the CBS, \
+            IBS and Imposto Seletivo the invoices itemize. Cents.",
         command: "food.summary",
         list_key: None,
         schema: schema::<ConsumptionSummaryInput>,
@@ -3184,7 +3187,9 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         title: "Price of a product over time",
         description: "Every purchase of one product: date, store, description on the receipt, \
             quantity and unit, amount paid (`total`) and price per kg, liter or unit \
-            (`base_price`), in cents, plus the other sizes of the same product line. Answers \
+            (`base_price`), in cents, plus the other sizes of the same product line. Where the \
+            invoice itemizes Brazil's reform taxes, `itemized` is the CBS, IBS and Imposto \
+            Seletivo of the item and `net_base_price` the unit price without them. Answers \
             \"how much did the coffee go up\".",
         command: "food.product_history",
         list_key: None,

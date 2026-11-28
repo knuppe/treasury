@@ -28,7 +28,7 @@ import { CompositionCard, ScenariosCard } from '@/features/taxburden/Composition
 import { ConsumptionCard } from '@/features/taxburden/ConsumptionPanel';
 import { PlaceControls, ScenarioBar, YearSelect } from '@/features/taxburden/Controls';
 import { GroupsDialog } from '@/features/taxburden/GroupsDialog';
-import { ItemizedCard, ReformCard } from '@/features/taxburden/Reform';
+import { CashbackCard, ItemizedCard, ReformCard } from '@/features/taxburden/Reform';
 import {
   DEFAULT_SCENARIO,
   defaultDisclaimer,
@@ -204,6 +204,7 @@ export default function Impostos() {
               />
               <UnestimatedCard estimate={e} editor={editor} />
               <ItemizedCard estimate={e} />
+              <CashbackCard estimate={e} />
               <DirectCard estimate={e} />
               <PropertyCard estimate={e} dataset={dataset} />
               <InvestmentsCard estimate={e} />

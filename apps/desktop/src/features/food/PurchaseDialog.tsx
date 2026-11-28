@@ -33,6 +33,7 @@ import {
 } from '@/api/hooks/food';
 import { useMembers } from '@/api/hooks/household';
 import { useImportReceipt, useUpdateReceipt } from '@/api/hooks/receipts';
+import { useTaxRefund } from '@/api/hooks/taxBurden';
 import { useTxn } from '@/api/hooks/transactions';
 import {
   Button,
@@ -533,6 +534,13 @@ export function PurchaseDialog({
     : purchase
       ? itemizedOf(purchase.cbs, purchase.ibs, purchase.selective, purchase.tax_refund)
       : null;
+  // The cashback only counts invoices that identify the buyer: a family that says it is in
+  // the CadÚnico is told when this one does not.
+  const buyerIdentified = fiscal
+    ? fiscal.preview.parsed.buyer_identified
+    : (purchase?.buyer_identified ?? null);
+  const refund = useTaxRefund(itemized != null && buyerIdentified === false);
+  const noCashback = refund.data?.enrollment === 'yes' && buyerIdentified === false;
   // No documento fiscal o pago é o da nota (os descontos por item já estão nele).
   const paid = fiscal
     ? fiscal.preview.parsed.paid
@@ -1085,6 +1093,7 @@ export function PurchaseDialog({
               {itemized.refund
                 ? ` ${t('reforma-nota-devolvido', { valor: formatMoney(itemized.refund) })}`
                 : ''}
+              {noCashback ? ` ${t('reforma-nota-sem-cpf')}` : ''}
             </p>
           ) : null}
 

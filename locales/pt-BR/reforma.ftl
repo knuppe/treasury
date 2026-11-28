@@ -57,3 +57,48 @@ reforma-nota-seletivo = Imposto Seletivo { $valor }.
 reforma-nota-devolvido = Devolvido na própria nota (cashback): { $valor }.
 reforma-item-destacado = CBS { $cbs } · IBS { $ibs }
 reforma-item-seletivo = Imposto Seletivo { $valor }
+
+## Cashback
+reforma-cashback-titulo = Cashback de impostos
+reforma-cashback-texto = Famílias do CadÚnico com renda de até meio salário mínimo por pessoa recebem de volta parte da CBS das compras com nota e CPF, a partir de janeiro de 2027, e do IBS a partir de 2029.
+reforma-cashback-pergunta = A família está no CadÚnico?
+reforma-cashback-sim = Sim
+reforma-cashback-nao = Não
+reforma-cashback-nao-sei = Não sei
+reforma-cashback-renda = Renda por pessoa lançada aqui
+reforma-cashback-renda-dica = média de { $de } a { $ate }, { $pessoas } na família
+reforma-cashback-limite = Limite: meio salário mínimo de { $ano }
+reforma-cashback-dentro = dentro do limite
+reforma-cashback-acima = acima do limite
+reforma-cashback-sem-renda = Sem renda lançada nos últimos três meses: o app não consegue comparar com o limite.
+reforma-cashback-pode = A família pode ter direito, se estiver no CadÚnico. Quem decide é o cadastro oficial.
+reforma-cashback-de-lado = Com a resposta "Não", o app deixa o cashback de lado. Dá para mudar a resposta quando quiser.
+reforma-cashback-acima-texto = A renda lançada aqui passa do limite. Se a família está no CadÚnico mesmo assim, responda "Sim" para ver os valores.
+reforma-cashback-recebido = Recebido em { $ano }
+reforma-cashback-indicado = Indicado pelas notas lidas
+reforma-cashback-notas-cpf = Notas com CPF que contam
+reforma-cashback-na-nota = Devolvido na própria nota
+reforma-cashback-sem-cpf = Notas sem CPF, que não contam
+reforma-cashback-sem-cpf-valor = { $notas } (deixaram de indicar { $valor })
+reforma-cashback-sem-categoria = Para registrar o que entrar, adicione a categoria "Cashback de tributos (CBS e IBS)" em Ajustes › Categorias.
+reforma-cashback-erro = Não deu para salvar a resposta
+reforma-nota-sem-cpf = Nota sem consumidor identificado: esta compra não conta para o cashback.
+
+## Tela Consumo
+reforma-consumo-titulo = As compras do mês na reforma tributária
+reforma-consumo-texto = Como a CBS e o IBS tratam os itens das compras do mês.
+reforma-consumo-zero = Alíquota zero
+reforma-consumo-reduzida = Alíquota reduzida
+reforma-consumo-cheia = Alíquota cheia
+reforma-consumo-incerto = Depende do produto
+reforma-consumo-da-nota = { $pct } do valor classificado tem o tratamento tirado da própria nota. O resto é o provável pela categoria do produto.
+reforma-consumo-destacado = Destacado nas notas do mês: CBS { $cbs }, IBS { $ibs }, Imposto Seletivo { $seletivo }.
+reforma-consumo-seletivo = { $valor } em itens com Imposto Seletivo, que não geram cashback.
+reforma-produto = Na reforma tributária
+reforma-preco-sem-imposto = Sem imposto destacado
+
+## Quem trabalha por conta própria ou recebe aluguel
+reforma-negocio-titulo = Trabalho por conta própria e aluguéis
+reforma-negocio-mei = MEI: continua com o valor fixo mensal; teto de { $valor } em { $ano }.
+reforma-negocio-nano = Quem fatura até { $valor } em { $ano } sem ser MEI fica fora da CBS e do IBS (motoristas e entregadores de aplicativo, até { $motoristas }).
+reforma-negocio-aluguel = Aluguéis: a pessoa física só vira contribuinte de CBS e IBS se recebeu mais de { $valor } no ano anterior e tinha mais de { $imoveis } imóveis alugados.

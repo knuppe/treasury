@@ -57,3 +57,48 @@ reforma-nota-seletivo = Imposto Seletivo { $valor }.
 reforma-nota-devolvido = Refunded on the invoice itself (cashback): { $valor }.
 reforma-item-destacado = CBS { $cbs } · IBS { $ibs }
 reforma-item-seletivo = Imposto Seletivo { $valor }
+
+## Cashback
+reforma-cashback-titulo = Tax cashback
+reforma-cashback-texto = Families in the CadÚnico with income of up to half a minimum wage per person get back part of the CBS on purchases with an invoice carrying their CPF, from January 2027 on, and of the IBS from 2029 on.
+reforma-cashback-pergunta = Is the family in the CadÚnico?
+reforma-cashback-sim = Yes
+reforma-cashback-nao = No
+reforma-cashback-nao-sei = I don't know
+reforma-cashback-renda = Income per person recorded here
+reforma-cashback-renda-dica = average from { $de } to { $ate }, { $pessoas } in the family
+reforma-cashback-limite = Limit: half the { $ano } minimum wage
+reforma-cashback-dentro = within the limit
+reforma-cashback-acima = above the limit
+reforma-cashback-sem-renda = No income recorded in the last three months: the app cannot compare with the limit.
+reforma-cashback-pode = The family may be entitled, if it is in the CadÚnico. The official register decides.
+reforma-cashback-de-lado = With the answer "No", the app sets the cashback aside. You can change the answer whenever you want.
+reforma-cashback-acima-texto = The income recorded here is above the limit. If the family is in the CadÚnico anyway, answer "Yes" to see the amounts.
+reforma-cashback-recebido = Received in { $ano }
+reforma-cashback-indicado = Indicated by the invoices read
+reforma-cashback-notas-cpf = Invoices with CPF that count
+reforma-cashback-na-nota = Refunded on the invoice itself
+reforma-cashback-sem-cpf = Invoices without CPF, which do not count
+reforma-cashback-sem-cpf-valor = { $notas } (they would have indicated { $valor })
+reforma-cashback-sem-categoria = To record what comes in, add the category "Tax cashback (CBS and IBS)" in Settings › Categories.
+reforma-cashback-erro = Could not save the answer
+reforma-nota-sem-cpf = Invoice with no buyer identified: this purchase does not count for the cashback.
+
+## Consumption screen
+reforma-consumo-titulo = The month's purchases under the tax reform
+reforma-consumo-texto = How CBS and IBS treat the items of the month's purchases.
+reforma-consumo-zero = Zero rate
+reforma-consumo-reduzida = Reduced rate
+reforma-consumo-cheia = Standard rate
+reforma-consumo-incerto = Depends on the product
+reforma-consumo-da-nota = { $pct } of the classified amount has the treatment taken from the invoice itself. The rest is the likely one for the product category.
+reforma-consumo-destacado = Itemized on the month's invoices: CBS { $cbs }, IBS { $ibs }, Imposto Seletivo { $seletivo }.
+reforma-consumo-seletivo = { $valor } on items under the Imposto Seletivo, which earn no cashback.
+reforma-produto = Under the tax reform
+reforma-preco-sem-imposto = Without itemized tax
+
+## Self-employment and rent
+reforma-negocio-titulo = Self-employment and rent
+reforma-negocio-mei = MEI: keeps the fixed monthly amount; ceiling of { $valor } in { $ano }.
+reforma-negocio-nano = Whoever bills up to { $valor } in { $ano } without being a MEI stays outside CBS and IBS (ride-hailing drivers and couriers, up to { $motoristas }).
+reforma-negocio-aluguel = Rent: an individual only becomes a CBS and IBS taxpayer after receiving more than { $valor } in the previous year with more than { $imoveis } rented properties.

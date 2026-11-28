@@ -18503,12 +18503,52 @@ export interface Messages {
   'reforma-base-legal': { texto: string | number };
   'reforma-calendario': never;
   'reforma-carregando': never;
+  'reforma-cashback-acima': never;
+  'reforma-cashback-acima-texto': never;
+  'reforma-cashback-de-lado': never;
+  'reforma-cashback-dentro': never;
+  'reforma-cashback-erro': never;
+  'reforma-cashback-indicado': never;
+  'reforma-cashback-limite': { ano: string | number };
+  'reforma-cashback-na-nota': never;
+  'reforma-cashback-nao': never;
+  'reforma-cashback-nao-sei': never;
   'reforma-cashback-none': never;
+  'reforma-cashback-notas-cpf': never;
   'reforma-cashback-other': never;
+  'reforma-cashback-pergunta': never;
+  'reforma-cashback-pode': never;
+  'reforma-cashback-recebido': { ano: string | number };
+  'reforma-cashback-renda': never;
+  'reforma-cashback-renda-dica': {
+    ate: string | number;
+    de: string | number;
+    pessoas: string | number;
+  };
+  'reforma-cashback-sem-categoria': never;
+  'reforma-cashback-sem-cpf': never;
+  'reforma-cashback-sem-cpf-valor': { notas: string | number; valor: string | number };
+  'reforma-cashback-sem-renda': never;
+  'reforma-cashback-sim': never;
+  'reforma-cashback-texto': never;
+  'reforma-cashback-titulo': never;
   'reforma-cashback-utilities': never;
   'reforma-cbs': never;
   'reforma-coluna': never;
   'reforma-coluna-dica': never;
+  'reforma-consumo-cheia': never;
+  'reforma-consumo-da-nota': { pct: string | number };
+  'reforma-consumo-destacado': {
+    cbs: string | number;
+    ibs: string | number;
+    seletivo: string | number;
+  };
+  'reforma-consumo-incerto': never;
+  'reforma-consumo-reduzida': never;
+  'reforma-consumo-seletivo': { valor: string | number };
+  'reforma-consumo-texto': never;
+  'reforma-consumo-titulo': never;
+  'reforma-consumo-zero': never;
   'reforma-dados-de': { data: string | number };
   'reforma-destacado-do-pago': { pct: string | number };
   'reforma-destacado-notas': never;
@@ -18527,13 +18567,24 @@ export interface Messages {
   'reforma-item-destacado': { cbs: string | number; ibs: string | number };
   'reforma-item-seletivo': { valor: string | number };
   'reforma-marco-vale': never;
+  'reforma-negocio-aluguel': { imoveis: string | number; valor: string | number };
+  'reforma-negocio-mei': { ano: string | number; valor: string | number };
+  'reforma-negocio-nano': {
+    ano: string | number;
+    motoristas: string | number;
+    valor: string | number;
+  };
+  'reforma-negocio-titulo': never;
   'reforma-nota-destacado': { cbs: string | number; ibs: string | number };
   'reforma-nota-devolvido': { valor: string | number };
   'reforma-nota-seletivo': { valor: string | number };
+  'reforma-nota-sem-cpf': never;
   'reforma-origem-category': never;
   'reforma-origem-document': never;
   'reforma-origem-group': never;
   'reforma-origem-ncm': never;
+  'reforma-preco-sem-imposto': never;
+  'reforma-produto': never;
   'reforma-seletivo': never;
   'reforma-seletivo-all': never;
   'reforma-seletivo-some': never;
@@ -36158,12 +36209,44 @@ export const KEYS: readonly MessageKey[] = [
   'reforma-base-legal',
   'reforma-calendario',
   'reforma-carregando',
+  'reforma-cashback-acima',
+  'reforma-cashback-acima-texto',
+  'reforma-cashback-de-lado',
+  'reforma-cashback-dentro',
+  'reforma-cashback-erro',
+  'reforma-cashback-indicado',
+  'reforma-cashback-limite',
+  'reforma-cashback-na-nota',
+  'reforma-cashback-nao',
+  'reforma-cashback-nao-sei',
   'reforma-cashback-none',
+  'reforma-cashback-notas-cpf',
   'reforma-cashback-other',
+  'reforma-cashback-pergunta',
+  'reforma-cashback-pode',
+  'reforma-cashback-recebido',
+  'reforma-cashback-renda',
+  'reforma-cashback-renda-dica',
+  'reforma-cashback-sem-categoria',
+  'reforma-cashback-sem-cpf',
+  'reforma-cashback-sem-cpf-valor',
+  'reforma-cashback-sem-renda',
+  'reforma-cashback-sim',
+  'reforma-cashback-texto',
+  'reforma-cashback-titulo',
   'reforma-cashback-utilities',
   'reforma-cbs',
   'reforma-coluna',
   'reforma-coluna-dica',
+  'reforma-consumo-cheia',
+  'reforma-consumo-da-nota',
+  'reforma-consumo-destacado',
+  'reforma-consumo-incerto',
+  'reforma-consumo-reduzida',
+  'reforma-consumo-seletivo',
+  'reforma-consumo-texto',
+  'reforma-consumo-titulo',
+  'reforma-consumo-zero',
   'reforma-dados-de',
   'reforma-destacado-do-pago',
   'reforma-destacado-notas',
@@ -36182,13 +36265,20 @@ export const KEYS: readonly MessageKey[] = [
   'reforma-item-destacado',
   'reforma-item-seletivo',
   'reforma-marco-vale',
+  'reforma-negocio-aluguel',
+  'reforma-negocio-mei',
+  'reforma-negocio-nano',
+  'reforma-negocio-titulo',
   'reforma-nota-destacado',
   'reforma-nota-devolvido',
   'reforma-nota-seletivo',
+  'reforma-nota-sem-cpf',
   'reforma-origem-category',
   'reforma-origem-document',
   'reforma-origem-group',
   'reforma-origem-ncm',
+  'reforma-preco-sem-imposto',
+  'reforma-produto',
   'reforma-seletivo',
   'reforma-seletivo-all',
   'reforma-seletivo-some',

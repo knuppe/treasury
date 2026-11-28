@@ -8,18 +8,22 @@
  * - `ItemizedCard`: CBS, IBS and Imposto Seletivo written on the invoices read in the period.
  *   They are part of the receipts' tax, not an addition to the estimate.
  * - `TreatmentBadge`: how the reform treats a consumption group or a receipt item.
+ * - `CashbackCard`: the family's answer about the CadÚnico, the income test ("may be
+ *   entitled", never "is"), what came in and what the invoices read indicate.
  */
+import type { Enrollment } from '@/api/generated/Enrollment';
 import type { ReformOverview } from '@/api/generated/ReformOverview';
 import type { ReformPeriod } from '@/api/generated/ReformPeriod';
 import type { ReformStatus } from '@/api/generated/ReformStatus';
 import type { TaxEstimate } from '@/api/generated/TaxEstimate';
 import type { TreatmentInfo } from '@/api/generated/TreatmentInfo';
 import { useCountryFeatures } from '@/api/hooks/country';
-import { useTaxReform } from '@/api/hooks/taxBurden';
-import { Icon, InstrumentCard, KeyValue, Money, Tooltip } from '@/design/components';
+import { useSetRefundEnrollment, useTaxRefund, useTaxReform } from '@/api/hooks/taxBurden';
+import { Icon, InstrumentCard, KeyValue, Money, toast, Tooltip } from '@/design/components';
+import { errorMessage } from '@/features/portfolio/components/States';
 import { cx } from '@/design/cx';
 import { t } from '@/i18n';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatMoney, formatMonthShort } from '@/lib/format';
 
 import { formatRate } from './model';
 import { sourceDate } from './SourcesDialog';
@@ -174,6 +178,37 @@ export function ReformCard({ year }: { year: number }) {
                 <SourceLinks overview={o} ids={o.period.source_ids} />
               </section>
             ) : null}
+            <section className="flex flex-col gap-1.5" aria-label={t('reforma-negocio-titulo')}>
+              <h3 className="label-caps text-fg">{t('reforma-negocio-titulo')}</h3>
+              <ul className="flex flex-col gap-1.5 text-[12.5px] leading-snug text-dim">
+                {o.business.limits.map((l) => (
+                  <li key={l.year} className="flex flex-col gap-0.5">
+                    <span>
+                      {t('reforma-negocio-mei', {
+                        valor: formatMoney(l.mei),
+                        ano: String(l.year),
+                      })}
+                    </span>
+                    <span>
+                      {t('reforma-negocio-nano', {
+                        valor: formatMoney(l.nano),
+                        ano: String(l.year),
+                        motoristas: formatMoney(l.nano_drivers),
+                      })}
+                    </span>
+                  </li>
+                ))}
+                <li>
+                  {t('reforma-negocio-aluguel', {
+                    valor: formatMoney(o.business.rent_income),
+                    imoveis: String(o.business.rent_properties),
+                  })}
+                </li>
+              </ul>
+              <p className="text-[11.5px] leading-snug text-dim/80">
+                {t('reforma-base-legal', { texto: o.business.legal })}
+              </p>
+            </section>
             <section className="flex flex-col gap-2" aria-label={t('reforma-aberto-titulo')}>
               <h3 className="label-caps text-fg">{t('reforma-aberto-titulo')}</h3>
               <ul className="flex flex-col gap-2 text-[12.5px] leading-snug text-dim">
@@ -320,5 +355,187 @@ export function TreatmentBadge({
         ) : null}
       </span>
     </Tooltip>
+  );
+}
+
+const ANSWERS: readonly { value: Enrollment; label: () => string }[] = [
+  { value: 'yes', label: () => t('reforma-cashback-sim') },
+  { value: 'no', label: () => t('reforma-cashback-nao') },
+  { value: 'unknown', label: () => t('reforma-cashback-nao-sei') },
+];
+
+/** The cashback: the question about the CadÚnico, the income test and the amounts. */
+export function CashbackCard({ estimate: e }: { estimate: TaxEstimate }) {
+  const on = useCountryFeatures().tax_reform && e.dataset.country === 'BR' && e.year >= 2026;
+  const today = new Date().getFullYear();
+  const refund = useTaxRefund(on, e.year === today ? null : e.year);
+  const save = useSetRefundEnrollment();
+  if (!on) return null;
+  const r = refund.data;
+  const answer = (value: Enrollment) =>
+    save.mutate(
+      // Choosing the current answer again clears it.
+      { enrollment: r?.enrollment === value ? null : value },
+      {
+        onError: (err) =>
+          toast({
+            tone: 'error',
+            title: t('reforma-cashback-erro'),
+            description: errorMessage(err),
+          }),
+      },
+    );
+  return (
+    <InstrumentCard
+      index="10.15"
+      title={t('reforma-cashback-titulo')}
+      className="@min-[1040px]:col-span-6"
+      headingLevel={2}
+    >
+      {!r ? (
+        <p className="text-[13px] text-dim">{t('reforma-carregando')}</p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <p className="text-[12.5px] leading-relaxed text-dim">{t('reforma-cashback-texto')}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <span id="cashback-pergunta" className="text-[13px] text-fg">
+              {t('reforma-cashback-pergunta')}
+            </span>
+            <div role="radiogroup" aria-labelledby="cashback-pergunta" className="flex gap-1.5">
+              {ANSWERS.map((a) => (
+                <button
+                  key={a.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={r.enrollment === a.value}
+                  disabled={save.isPending}
+                  onClick={() => answer(a.value)}
+                  className="chip"
+                >
+                  {a.label()}
+                </button>
+              ))}
+            </div>
+          </div>
+          {r.enrollment === 'no' ? (
+            <p className="text-[12.5px] leading-relaxed text-dim">
+              {t('reforma-cashback-de-lado')}
+            </p>
+          ) : (
+            <>
+              {r.income.no_income ? (
+                <p className="text-[12.5px] leading-relaxed text-dim">
+                  {t('reforma-cashback-sem-renda')}
+                </p>
+              ) : (
+                <KeyValue
+                  layout="stacked"
+                  items={[
+                    {
+                      label: t('reforma-cashback-renda'),
+                      value: (
+                        <span className="inline-flex flex-wrap items-baseline gap-x-2">
+                          <Money cents={r.income.per_person} currency={r.currency} />
+                          <span className={r.income.within ? 'text-accent' : 'text-dim'}>
+                            {r.income.within
+                              ? t('reforma-cashback-dentro')
+                              : t('reforma-cashback-acima')}
+                          </span>
+                          <span className="text-dim">
+                            {t('reforma-cashback-renda-dica', {
+                              de: formatMonthShort(r.income.from_month),
+                              ate: formatMonthShort(r.income.to_month),
+                              pessoas: String(r.income.members),
+                            })}
+                          </span>
+                        </span>
+                      ),
+                    },
+                    {
+                      label: t('reforma-cashback-limite', { ano: String(r.income.min_wage_year) }),
+                      value: <Money cents={r.income.limit} currency={r.currency} />,
+                    },
+                  ]}
+                />
+              )}
+              {r.may_qualify && r.enrollment !== 'yes' ? (
+                <p className="text-[12.5px] leading-relaxed text-fg">
+                  {t('reforma-cashback-pode')}
+                </p>
+              ) : null}
+              {!r.relevant && !r.income.no_income ? (
+                <p className="text-[12.5px] leading-relaxed text-dim">
+                  {t('reforma-cashback-acima-texto')}
+                </p>
+              ) : null}
+              {r.relevant ? (
+                <>
+                  <KeyValue
+                    layout="stacked"
+                    items={[
+                      {
+                        label: t('reforma-cashback-recebido', { ano: String(r.year) }),
+                        value: <Money cents={r.received.total} currency={r.currency} />,
+                      },
+                      {
+                        label: t('reforma-cashback-indicado'),
+                        value: (
+                          <Money
+                            cents={r.indicated.cbs + r.indicated.ibs}
+                            currency={r.currency}
+                            estimated
+                          />
+                        ),
+                      },
+                      {
+                        label: t('reforma-cashback-notas-cpf'),
+                        value: String(r.indicated.receipts),
+                      },
+                      ...(r.indicated.on_invoices > 0
+                        ? [
+                            {
+                              label: t('reforma-cashback-na-nota'),
+                              value: (
+                                <Money cents={r.indicated.on_invoices} currency={r.currency} />
+                              ),
+                            },
+                          ]
+                        : []),
+                      ...(r.indicated.unidentified > 0
+                        ? [
+                            {
+                              label: t('reforma-cashback-sem-cpf'),
+                              value: t('reforma-cashback-sem-cpf-valor', {
+                                notas: String(r.indicated.unidentified),
+                                valor: formatMoney(r.indicated.unidentified_amount, r.currency),
+                              }),
+                            },
+                          ]
+                        : []),
+                    ]}
+                  />
+                  {!r.received.has_category ? (
+                    <p className="text-[12.5px] leading-relaxed text-dim">
+                      {t('reforma-cashback-sem-categoria')}
+                    </p>
+                  ) : null}
+                  <ul className="flex flex-col gap-1.5 text-[12px] leading-snug text-dim">
+                    {r.notes.map((n) => (
+                      <li key={n} className="flex gap-2">
+                        <Icon name="info" size={12} className="mt-0.5 shrink-0" />
+                        <span>{n}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </>
+          )}
+          <p className="text-[11.5px] leading-snug text-dim/80">
+            {t('reforma-base-legal', { texto: r.rules.legal })}
+          </p>
+        </div>
+      )}
+    </InstrumentCard>
   );
 }

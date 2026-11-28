@@ -7,6 +7,11 @@
  */
 import type { CashbackKind } from '@/api/generated/CashbackKind';
 import type { CashbackRules } from '@/api/generated/CashbackRules';
+import type { Enrollment } from '@/api/generated/Enrollment';
+import type { Receipt } from '@/api/generated/Receipt';
+import type { RefundIncomeTest } from '@/api/generated/RefundIncomeTest';
+import type { RefundIndicated } from '@/api/generated/RefundIndicated';
+import type { TaxRefund } from '@/api/generated/TaxRefund';
 import type { BusinessRules } from '@/api/generated/BusinessRules';
 import type { ReformOverview } from '@/api/generated/ReformOverview';
 import type { ReformPeriod } from '@/api/generated/ReformPeriod';
@@ -19,6 +24,7 @@ import type { TaxSource } from '@/api/generated/TaxSource';
 import type { Treatment } from '@/api/generated/Treatment';
 import type { TreatmentInfo } from '@/api/generated/TreatmentInfo';
 import type { TreatmentOrigin } from '@/api/generated/TreatmentOrigin';
+import { onMockReset } from '@/api/mockRegistry';
 import { t } from '@/i18n';
 import type { MessageKey } from '@/i18n/keys';
 
@@ -28,7 +34,8 @@ import { familyCountry } from './country';
 import { mockToday } from './ledger/clock';
 import { register } from './ledger/common';
 import { invalid, notFound } from './ledger/errors';
-import { CATEGORIES } from './ledger/fixture';
+import { BASE, CATEGORIES } from './ledger/fixture';
+import { rows } from './ledger/store';
 import { resolve, type CategoryNode } from './taxBurden/mapping';
 
 interface Milestone {
@@ -356,7 +363,186 @@ function lookup(a: Record<string, unknown>): TreatmentInfo | null {
   return invalid(core('nucleo-reforma-erro-sem-alvo'));
 }
 
+// ── Cashback (`tax_burden::cashback`) ───────────────────────────────
+
+/** Minimum wage of the core's table (`goals::inss::TABLE`), in cents, and its year. */
+const MIN_WAGE = 162_100;
+const MIN_WAGE_YEAR = 2026;
+/** Name of the starter income category for the refund. */
+export const REFUND_CATEGORY = 'Cashback de tributos (CBS e IBS)';
+/** Income roots that are not income for the test (`cashback::NOT_INCOME`). */
+const NOT_INCOME = [
+  'Reembolsos',
+  'Restituição de IR',
+  'Indenizações',
+  'Presentes recebidos',
+  'Herança',
+  'Resgate de investimentos',
+  'Venda de bens',
+  'Recebimento de dívidas',
+  'Empréstimos recebidos',
+];
+
+let enrollment: Enrollment | null = null;
+onMockReset(() => {
+  enrollment = null;
+});
+
+const firstOfMonth = (iso: string, back: number) => {
+  const d = new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 - back, 1));
+  return d.toISOString().slice(0, 10);
+};
+
+function incomeTest(today: string): RefundIncomeTest {
+  const from = firstOfMonth(today, 3);
+  const to = firstOfMonth(today, 0);
+  const out = new Set(
+    rows('category')
+      .filter((c) => {
+        let cur: typeof c | undefined = c;
+        while (cur) {
+          if (NOT_INCOME.includes(cur.name) || cur.name === REFUND_CATEGORY) return true;
+          const parent: string | null = cur.parent_id;
+          cur = parent ? rows('category').find((x) => x.id === parent) : undefined;
+        }
+        return false;
+      })
+      .map((c) => c.id),
+  );
+  const total = rows('txn')
+    .filter(
+      (t) =>
+        t.kind === 'income' &&
+        t.status !== 'planned' &&
+        t.currency === BASE &&
+        t.date >= from &&
+        t.date < to &&
+        !(t.category_id && out.has(t.category_id)),
+    )
+    .reduce((s, t) => s + t.amount, 0);
+  const members = Math.max(1, rows('member').filter((m) => !m.archived).length);
+  const monthly = Math.trunc(total / 3);
+  const perPerson = Math.trunc(monthly / members);
+  const limit = Math.round(MIN_WAGE * DATA.cashback.min_wage_fraction);
+  return {
+    members,
+    from_month: from.slice(0, 7),
+    to_month: firstOfMonth(today, 1).slice(0, 7),
+    monthly_income: monthly,
+    per_person: perPerson,
+    limit,
+    min_wage: MIN_WAGE,
+    min_wage_year: MIN_WAGE_YEAR,
+    within: total > 0 && perPerson <= limit,
+    no_income: total <= 0,
+  };
+}
+
+/** Refund of CBS and IBS indicated by one invoice item (`cashback::item_refund`). */
+function itemRefund(
+  date: string,
+  it: { ncm: string | null; cbs: number | null; ibs: number | null; selective: number | null },
+): [number, number] {
+  const kind: CashbackKind =
+    (it.selective ?? 0) > 0 || (it.ncm != null && selectiveNcm(it.ncm))
+      ? 'none'
+      : it.ncm?.startsWith('271119')
+        ? 'utilities'
+        : 'other';
+  const [pc, pi] = cashbackShare(kind, date);
+  return [Math.round(((it.cbs ?? 0) * pc) / 100), Math.round(((it.ibs ?? 0) * pi) / 100)];
+}
+
+function refund(a: Record<string, unknown>): TaxRefund {
+  ensureBrazil();
+  const today = mockToday();
+  const year = typeof a.year === 'number' ? a.year : Number(today.slice(0, 4));
+  const from = `${year}-01-01`;
+  const to = `${year}-12-31`;
+  const income = incomeTest(today);
+  const indicated: RefundIndicated = {
+    cbs: 0,
+    ibs: 0,
+    receipts: 0,
+    unidentified: 0,
+    unidentified_amount: 0,
+    on_invoices: 0,
+  };
+  for (const r of receiptsOf()) {
+    if (r.date < from || r.date > to || (r.cbs == null && r.ibs == null)) continue;
+    if (r.buyer_identified == null) continue;
+    const sum = r.items.reduce(
+      (s, it) => {
+        const [c, i] = itemRefund(r.date, it);
+        return [s[0] + c, s[1] + i] as [number, number];
+      },
+      [0, 0] as [number, number],
+    );
+    if (r.buyer_identified) {
+      indicated.cbs += sum[0];
+      indicated.ibs += sum[1];
+      indicated.receipts += 1;
+      indicated.on_invoices += r.tax_refund ?? 0;
+    } else {
+      indicated.unidentified += 1;
+      indicated.unidentified_amount += sum[0] + sum[1];
+    }
+  }
+  const category = rows('category').find((c) => c.name === REFUND_CATEGORY);
+  const got = rows('txn').filter(
+    (t) =>
+      category != null &&
+      t.category_id === category.id &&
+      t.kind === 'income' &&
+      t.status !== 'planned' &&
+      t.date >= from &&
+      t.date <= to,
+  );
+  const started = to >= DATA.cashback.cbs_from;
+  const notes = [core('nucleo-reforma-cashback-nota-cadunico')];
+  if (!started) notes.push(core('nucleo-reforma-cashback-nota-inicio'));
+  notes.push(core('nucleo-reforma-cashback-nota-limite'));
+  notes.push(core('nucleo-reforma-cashback-nota-contas'));
+  if (indicated.unidentified > 0) notes.push(core('nucleo-reforma-cashback-nota-sem-cpf'));
+  return {
+    year,
+    currency: BASE,
+    enrollment,
+    income,
+    may_qualify: income.within && enrollment !== 'no',
+    relevant: enrollment === 'yes' ? true : enrollment === 'no' ? false : income.within,
+    received: {
+      total: got.reduce((s, t) => s + t.amount, 0),
+      count: got.length,
+      last_date:
+        got
+          .map((t) => t.date)
+          .sort()
+          .at(-1) ?? null,
+      has_category: category != null,
+    },
+    indicated,
+    rules: DATA.cashback,
+    started,
+    notes,
+  };
+}
+
+/** The receipts mock registers its store here (it imports this file, so not the other way). */
+let receiptsOf: () => readonly Receipt[] = () => [];
+export function setReceiptsSource(fn: () => readonly Receipt[]): void {
+  receiptsOf = fn;
+}
+
 register({
   'tax_burden.reform': (a) => overview(a),
   'tax_burden.reform_treatment': (a) => lookup(a),
+  'tax_burden.refund': (a) => refund(a),
+  'tax_burden.set_refund_enrollment': (a) => {
+    ensureBrazil();
+    const v = a.enrollment;
+    if (v != null && v !== 'yes' && v !== 'no' && v !== 'unknown') invalid('resposta inválida');
+    enrollment = (v as Enrollment | null | undefined) ?? null;
+    return refund({});
+  },
 });

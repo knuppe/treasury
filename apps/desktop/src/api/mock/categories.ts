@@ -123,6 +123,7 @@ const FAMILY: [CategoryKind, string, string[]][] = [
       'Bolsa Família',
       'BPC/LOAS',
       'Abono salarial (PIS/Pasep)',
+      'Cashback de tributos (CBS e IBS)',
       'Outros programas sociais',
     ],
   ],

@@ -4,6 +4,7 @@ import type { FoodClassSpend } from "./FoodClassSpend";
 import type { FoodMonth } from "./FoodMonth";
 import type { FoodProduct } from "./FoodProduct";
 import type { FoodProductSpend } from "./FoodProductSpend";
+import type { FoodReformSpend } from "./FoodReformSpend";
 import type { FoodSegmentSpend } from "./FoodSegmentSpend";
 
 export type FoodSummary = { month: string, segment_id: string | null, 
@@ -58,4 +59,9 @@ receipts_without_txn: number, receipts_without_txn_amount: number, receipts: num
 /**
  * Itens ainda sem produto (cupons de antes da tela Alimentação).
  */
-unlinked_items: number, };
+unlinked_items: number, 
+/**
+ * Brazil's consumption tax reform over the month's items (Brazilian vaults, from 2026
+ * on; `null` otherwise or with no items).
+ */
+reform: FoodReformSpend | null, };

@@ -392,3 +392,120 @@ fn outside_brazil_the_estimate_has_no_reform_block() {
             .all(|c| c["treatment"].is_null())
     );
 }
+
+/// The Consumption summary of the month says how the items fall under the reform, and the
+/// product's price history carries the price without the itemized taxes.
+#[test]
+fn the_consumption_summary_splits_the_month_by_treatment() {
+    let (_d, api) = api("BR");
+    let date = crate::time::fmt_date(crate::time::today_local());
+    let acc = api
+        .call(
+            "accounts.create",
+            json!({"name": "Conta", "kind": "checking", "opening_date": "2024-01-01"}),
+        )
+        .unwrap()["id"]
+        .clone();
+    let mut args = file(&xml(&date, None, None, true));
+    args["payment"] = json!({"mode": "create", "account_id": acc});
+    let r = api.call("receipts.import", args).unwrap();
+    let s = api
+        .call("food.summary", json!({"month": &date[..7]}))
+        .unwrap();
+    let reform = &s["reform"];
+    // Rice (zero rate), toothpaste (60% reduction), beer and washing powder (standard rate):
+    // every treatment comes from the classification written on the invoice.
+    assert_eq!(reform["zero"], 2_590);
+    assert_eq!(reform["reduced"], 1_000);
+    assert_eq!(reform["standard"], 2_000 + 3_000);
+    assert_eq!(reform["uncertain"], 0);
+    assert_eq!(reform["from_invoice"], 8_590);
+    assert_eq!(reform["selective_spent"], 2_000);
+    assert_eq!(
+        (
+            reform["cbs"].clone(),
+            reform["ibs"].clone(),
+            reform["selective"].clone()
+        ),
+        (json!(614), json!(5), json!(84))
+    );
+    // The price history of the beer: what the invoice itemizes and the price without it.
+    let beer = r["items"][2]["product_id"].as_str().unwrap();
+    let h = api
+        .call("food.product_history", json!({"id": beer}))
+        .unwrap();
+    let point = &h["points"][0];
+    assert_eq!(point["itemized"], 233 + 2 + 84);
+    let price = point["base_price"].as_i64().unwrap();
+    let net = point["net_base_price"].as_i64().unwrap();
+    assert_eq!(
+        net,
+        (price as f64 * (2_000 - 319) as f64 / 2_000.0).round() as i64
+    );
+    // The treatment of the product follows its latest invoice.
+    let t = api
+        .call("tax_burden.reform_treatment", json!({"product_id": beer}))
+        .unwrap();
+    assert_eq!(
+        (
+            t["low"].clone(),
+            t["selective"].clone(),
+            t["origin"].clone()
+        ),
+        (json!("standard"), json!("all"), json!("document"))
+    );
+
+    // A typed purchase has no invoice data: the likely range of the category, and what is
+    // not a single treatment counts as uncertain.
+    let cats = api.call("food.categories", json!({})).unwrap();
+    let id = |seed: &str| {
+        cats.as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["seed_key"] == seed)
+            .unwrap_or_else(|| panic!("category {seed}"))["id"]
+            .clone()
+    };
+    api.call(
+        "food.purchase_save",
+        json!({"date": date, "store_name": "Feira",
+               "items": [
+                   {"description": "Banana", "total": 800, "category_id": id("hortifruti.frutas")},
+                   {"description": "Pão de queijo", "total": 1_200, "category_id": id("padaria.paes")}],
+               "payment": {"mode": "create", "account_id": acc}}),
+    )
+    .unwrap();
+    let s = api
+        .call("food.summary", json!({"month": &date[..7]}))
+        .unwrap();
+    assert_eq!(s["reform"]["zero"], 2_590 + 800);
+    assert_eq!(s["reform"]["uncertain"], 1_200);
+    assert_eq!(s["reform"]["from_invoice"], 8_590);
+}
+
+#[test]
+fn outside_brazil_the_consumption_summary_has_no_reform_block() {
+    let (_d, api) = api("US");
+    let acc = api
+        .call(
+            "accounts.create",
+            json!({"name": "Checking", "kind": "checking", "opening_date": "2024-01-01"}),
+        )
+        .unwrap()["id"]
+        .clone();
+    let date = crate::time::fmt_date(crate::time::today_local());
+    api.call(
+        "food.purchase_save",
+        json!({"date": date, "store_name": "Market",
+               "items": [{"description": "Banana", "total": 800}],
+               "payment": {"mode": "create", "account_id": acc}}),
+    )
+    .unwrap();
+    let s = api
+        .call("food.summary", json!({"month": &date[..7]}))
+        .unwrap();
+    assert!(s["reform"].is_null());
+    let r = api.call("receipts.list", json!({})).unwrap();
+    let full = api.call("receipts.get", json!({"id": r[0]["id"]})).unwrap();
+    assert!(full["items"][0]["treatment"].is_null());
+}

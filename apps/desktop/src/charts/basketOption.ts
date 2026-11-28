@@ -15,6 +15,9 @@ export interface BasketChartInput {
   basket: readonly (number | null)[];
   official: readonly (number | null)[];
   officialName: string | null;
+  /** Dated marks on the chart (a month of `months` and its label): the steps of Brazil's tax
+   * reform. Only the mark and its name; the chart claims no effect. */
+  markers?: readonly { month: string; label: string }[];
 }
 
 const fmt = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 1 });
@@ -24,6 +27,9 @@ export function basketOption(t: ChartTheme, input: BasketChartInput): EChartsOpt
   const mine = tr('alimentacao-cesta-serie');
   const official = input.officialName ?? tr('alimentacao-cesta-oficial');
   const hasOfficial = input.official.some((v) => v !== null);
+  const marks = (input.markers ?? [])
+    .map((m) => ({ at: input.months.indexOf(m.month), label: m.label }))
+    .filter((m) => m.at >= 0);
   return {
     ...base,
     ...motion(),
@@ -65,6 +71,22 @@ export function basketOption(t: ChartTheme, input: BasketChartInput): EChartsOpt
         lineStyle: { width: 2.5, color: t.accent },
         z: 5,
         data: [...input.basket],
+        ...(marks.length
+          ? {
+              markLine: {
+                symbol: 'none',
+                silent: true,
+                lineStyle: { color: t.textDim, type: 'dashed' as const },
+                label: {
+                  color: t.textDim,
+                  fontFamily: t.fontNumeric,
+                  fontSize: 10,
+                  formatter: (p: { dataIndex: number }) => marks[p.dataIndex]?.label ?? '',
+                },
+                data: marks.map((m) => ({ xAxis: m.at })),
+              },
+            }
+          : {}),
       },
       ...(hasOfficial
         ? [
