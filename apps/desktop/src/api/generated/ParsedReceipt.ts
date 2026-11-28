@@ -9,4 +9,17 @@ date: string | null,
 /**
  * `YYYY-MM-DDTHH:MM:SS`, quando o cupom traz a hora.
  */
-issued_at: string | null, items: Array<ParsedItem>, items_total: number, discount: number, paid: number, tax_total: number | null, tax_federal: number | null, tax_state: number | null, tax_municipal: number | null, warnings: Array<string>, };
+issued_at: string | null, items: Array<ParsedItem>, items_total: number, discount: number, paid: number, tax_total: number | null, tax_federal: number | null, tax_state: number | null, tax_municipal: number | null, 
+/**
+ * CBS, IBS and Imposto Seletivo itemized on the invoice, in cents (`None`: not itemized).
+ */
+cbs_total?: number, ibs_total?: number, selective_total?: number, 
+/**
+ * Tax refunded on the invoice itself (`vDevTrib`: the cashback given as a discount).
+ */
+tax_refund?: number, 
+/**
+ * The invoice identifies the buyer (it counts for the cashback). Only yes or no: the
+ * CPF is not read.
+ */
+buyer_identified?: boolean, warnings: Array<string>, };

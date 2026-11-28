@@ -177,6 +177,7 @@ mcp-valida-partes = informe de 2 a 20 partes (ou nenhuma, para desfazer a divis�
 mcp-valida-transferencia-positiva = valores da transferência são positivos
 mcp-valida-transferencia-contas = origem e destino precisam ser contas diferentes
 mcp-valida-valor-projeto = `amount` precisa ser positivo (ou ligue a um projeto)
+mcp-valida-reforma-alvo = informe `tax_class`, `ncm`, `product_id`, `category_id` ou `group`
 mcp-valida-valor-fluxo = `amount` tem de ser positivo (receita ou despesa vem de `flow`)
 mcp-valida-ativo-ou-ticker = informe `asset_id` (ativo cadastrado) ou `ticker` (ex.: PETR4)
 mcp-valida-limit = `limit` deve ser positivo
@@ -330,6 +331,12 @@ mcp-resumo-n-feedbacks = { $n ->
 mcp-resumo-impostos-estimados = Impostos estimados (provável): { $valor }.
 mcp-resumo-cidade = { $cidade }: { $valor } de tributos municipais por habitante em 12 meses.
 mcp-resumo-cidade-vazio = Sem arrecadação da cidade guardada: a pessoa escolhe a cidade e atualiza na tela Impostos.
+mcp-resumo-reforma = { $periodo }: CBS + IBS de { $aliquota }% na alíquota cheia.
+mcp-resumo-reforma-sem-aliquota = { $periodo }: alíquota ainda não definida.
+mcp-resumo-reforma-antes = A reforma tributária do consumo ainda não tinha começado nessa data.
+mcp-resumo-reforma-tratamento = Tratamento na reforma: { $tratamento }.
+mcp-resumo-reforma-tratamento-vazio = Sem regra da reforma para isso nos dados.
+mcp-resumo-cashback = Cashback: { $recebido } recebido e { $indicado } indicado pelas notas.
 mcp-resumo-projetos =
     { $n ->
         [one] { $n } projeto.

@@ -39,6 +39,7 @@ import {
   mockSaveReceipt,
 } from './receipts';
 import { familyCountry } from './country';
+import { byProductCategory } from './taxReform';
 import { sourceEnabled } from './sources';
 
 /** Segmentos (raízes) e os grupos do cupom dentro de cada um. */
@@ -566,6 +567,13 @@ function savePurchase(p: PurchaseInput): Receipt {
       gtin: null,
       product_id: id,
       category_id: i.category_id ?? productCategory.get(id) ?? null,
+      ncm: null,
+      tax_class: null,
+      cbs: null,
+      ibs: null,
+      selective: null,
+      // A typed purchase has no invoice data: the likely treatment of the item's group.
+      treatment: familyCountry() === 'BR' ? byProductCategory(group) : null,
       ...baseOf(i.description, i.quantity ?? null, i.unit ?? null, i.total),
     };
   });
@@ -591,6 +599,11 @@ function savePurchase(p: PurchaseInput): Receipt {
     member_id: member,
     member_name: member ? (rows('member').find((m) => m.id === member)?.name ?? null) : null,
     item_count: items.length,
+    cbs: null,
+    ibs: null,
+    selective: null,
+    tax_refund: null,
+    buyer_identified: null,
     items,
   };
   mockSaveReceipt(r);

@@ -1,0 +1,4668 @@
+{
+ "version": "2026-11",
+ "updated": "2026-11-28",
+ "sources": [
+  {
+   "id": "ec_132_2023",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Emenda Constitucional nº 132, de 20 de dezembro de 2023",
+   "url": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm",
+   "published": "2023-12-20",
+   "accessed": "2026-11-28"
+  },
+  {
+   "id": "lc_214_2025",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei Complementar nº 214, de 16 de janeiro de 2025 (com as alterações da Lei Complementar nº 227, de 2026)",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+   "published": "2025-01-16",
+   "accessed": "2026-11-28"
+  },
+  {
+   "id": "decreto_12955_2026",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Decreto nº 12.955, de 29 de abril de 2026 (Regulamento da CBS)",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/D12955.htm",
+   "published": "2026-04-29",
+   "accessed": "2026-11-28"
+  },
+  {
+   "id": "mp_1399_2026",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Medida Provisória nº 1.399, de 4 de novembro de 2026 (alíquotas do Imposto Seletivo para 2027)",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/Mpv/mpv1399.htm",
+   "published": "2026-11-04",
+   "accessed": "2026-11-28"
+  },
+  {
+   "id": "tcu_cbs_2027",
+   "publisher": "Tribunal de Contas da União",
+   "title": "Cálculo da alíquota de referência da CBS para 2027 (TC 006.529/2026-7)",
+   "url": "https://sites.tcu.gov.br/reforma-tributaria/visao-cbs-2027.html",
+   "published": "2026-10-28",
+   "accessed": "2026-11-28"
+  },
+  {
+   "id": "senado_cbs_2027",
+   "publisher": "Agência Senado",
+   "title": "Senado deve receber cálculo da CBS na próxima terça para definir alíquota",
+   "url": "https://www12.senado.leg.br/noticias/materias/2026/11/03/senado-deve-receber-calculo-da-cbs-na-proxima-terca-para-definir-aliquota",
+   "published": "2026-11-03",
+   "accessed": "2026-11-28"
+  },
+  {
+   "id": "secom_reforma_2027",
+   "publisher": "Secretaria de Comunicação Social da Presidência da República",
+   "title": "Reforma Tributária: entenda as regras que passam a valer a partir de 2027",
+   "url": "https://www.gov.br/secom/pt-br/acompanhe-a-secom/noticias/2026/11/reforma-tributaria-entenda-as-regras-que-passam-a-valer-a-partir-de-2027-3",
+   "published": "2026-11",
+   "accessed": "2026-11-28"
+  },
+  {
+   "id": "cgibs_res_14_2026",
+   "publisher": "Comitê Gestor do IBS",
+   "title": "Resolução CGIBS nº 14, de 29 de julho de 2026",
+   "url": "https://www.cgibs.gov.br/upload/arquivos/202607/31144942-resoluc-ao-cgibs-n-14-de-29-de-julho-de-2026-proposta-percentual-ibs-cgibs-2027.pdf",
+   "published": "2026-07-31",
+   "accessed": "2026-11-28"
+  },
+  {
+   "id": "rfb_calculadora",
+   "publisher": "Receita Federal do Brasil",
+   "title": "Calculadora de Tributos, regime regular (código-fonte e tabelas, licença MIT)",
+   "url": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
+   "published": "2026-11-26",
+   "accessed": "2026-11-28"
+  }
+ ],
+ "milestones": [
+  {
+   "date": "2026-01-01",
+   "key": "teste",
+   "status": "law",
+   "legal": "LC 214/2025, arts. 343, 346 e 348",
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "date": "2027-01-01",
+   "key": "cbs",
+   "status": "law",
+   "legal": "ADCT, arts. 126 e 127 (EC 132/2023); LC 214/2025, arts. 344 e 347",
+   "source_ids": [
+    "ec_132_2023",
+    "lc_214_2025"
+   ]
+  },
+  {
+   "date": "2027-01-01",
+   "key": "cashback-cbs",
+   "status": "law",
+   "legal": "LC 214/2025, art. 123; Decreto 12.955/2026, art. 508",
+   "source_ids": [
+    "lc_214_2025",
+    "decreto_12955_2026"
+   ]
+  },
+  {
+   "date": "2027-02-02",
+   "key": "seletivo",
+   "status": "provisional",
+   "legal": "LC 214/2025, arts. 409 a 438; MP 1.399/2026, art. 19",
+   "source_ids": [
+    "lc_214_2025",
+    "mp_1399_2026"
+   ]
+  },
+  {
+   "date": "2029-01-01",
+   "key": "transicao",
+   "factor": 90,
+   "status": "law",
+   "legal": "ADCT, art. 128, I (EC 132/2023)",
+   "source_ids": [
+    "ec_132_2023"
+   ]
+  },
+  {
+   "date": "2029-01-01",
+   "key": "cashback-ibs",
+   "status": "law",
+   "legal": "LC 214/2025, art. 123",
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "date": "2030-01-01",
+   "key": "transicao",
+   "factor": 80,
+   "status": "law",
+   "legal": "ADCT, art. 128, II (EC 132/2023)",
+   "source_ids": [
+    "ec_132_2023"
+   ]
+  },
+  {
+   "date": "2031-01-01",
+   "key": "transicao",
+   "factor": 70,
+   "status": "law",
+   "legal": "ADCT, art. 128, III (EC 132/2023)",
+   "source_ids": [
+    "ec_132_2023"
+   ]
+  },
+  {
+   "date": "2032-01-01",
+   "key": "transicao",
+   "factor": 60,
+   "status": "law",
+   "legal": "ADCT, art. 128, IV (EC 132/2023)",
+   "source_ids": [
+    "ec_132_2023"
+   ]
+  },
+  {
+   "date": "2033-01-01",
+   "key": "completo",
+   "status": "law",
+   "legal": "ADCT, art. 129 (EC 132/2023)",
+   "source_ids": [
+    "ec_132_2023"
+   ]
+  }
+ ],
+ "periods": [
+  {
+   "from": "2026-01-01",
+   "to": "2026-12-31",
+   "key": "teste",
+   "cbs": 0.9,
+   "ibs_state": 0.1,
+   "ibs_city": 0.0,
+   "legacy_factor": 100,
+   "status": "law",
+   "legal": "LC 214/2025, arts. 343 e 346",
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "from": "2027-01-01",
+   "to": "2027-12-31",
+   "key": "cbs",
+   "cbs_reference": 11.3,
+   "cbs": 11.2,
+   "ibs_state": 0.05,
+   "ibs_city": 0.05,
+   "legacy_factor": 100,
+   "status": "provisional",
+   "legal": "LC 214/2025, arts. 344, 347 e 349; referência calculada pelo TCU em 28/10/2026, pendente de resolução do Senado",
+   "source_ids": [
+    "lc_214_2025",
+    "tcu_cbs_2027",
+    "senado_cbs_2027"
+   ]
+  },
+  {
+   "from": "2028-01-01",
+   "to": "2028-12-31",
+   "key": "cbs",
+   "ibs_state": 0.05,
+   "ibs_city": 0.05,
+   "legacy_factor": 100,
+   "status": "undefined",
+   "legal": "LC 214/2025, arts. 344, 347 e 349",
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "from": "2029-01-01",
+   "to": "2029-12-31",
+   "key": "transicao",
+   "legacy_factor": 90,
+   "status": "undefined",
+   "legal": "ADCT, art. 128 (EC 132/2023); LC 214/2025, art. 349",
+   "source_ids": [
+    "ec_132_2023",
+    "lc_214_2025"
+   ]
+  },
+  {
+   "from": "2030-01-01",
+   "to": "2030-12-31",
+   "key": "transicao",
+   "legacy_factor": 80,
+   "status": "undefined",
+   "legal": "ADCT, art. 128 (EC 132/2023); LC 214/2025, art. 349",
+   "source_ids": [
+    "ec_132_2023",
+    "lc_214_2025"
+   ]
+  },
+  {
+   "from": "2031-01-01",
+   "to": "2031-12-31",
+   "key": "transicao",
+   "legacy_factor": 70,
+   "status": "undefined",
+   "legal": "ADCT, art. 128 (EC 132/2023); LC 214/2025, art. 349",
+   "source_ids": [
+    "ec_132_2023",
+    "lc_214_2025"
+   ]
+  },
+  {
+   "from": "2032-01-01",
+   "to": "2032-12-31",
+   "key": "transicao",
+   "legacy_factor": 60,
+   "status": "undefined",
+   "legal": "ADCT, art. 128 (EC 132/2023); LC 214/2025, art. 349",
+   "source_ids": [
+    "ec_132_2023",
+    "lc_214_2025"
+   ]
+  },
+  {
+   "from": "2033-01-01",
+   "key": "completo",
+   "legacy_factor": 0,
+   "status": "undefined",
+   "legal": "ADCT, art. 129 (EC 132/2023); LC 214/2025, art. 349",
+   "source_ids": [
+    "ec_132_2023",
+    "lc_214_2025"
+   ]
+  }
+ ],
+ "open_points": [
+  {
+   "key": "senado-cbs",
+   "source_ids": [
+    "senado_cbs_2027",
+    "tcu_cbs_2027"
+   ]
+  },
+  {
+   "key": "mp-seletivo",
+   "source_ids": [
+    "mp_1399_2026"
+   ]
+  },
+  {
+   "key": "seletivo-2028",
+   "source_ids": [
+    "mp_1399_2026"
+   ]
+  },
+  {
+   "key": "ato-cashback",
+   "source_ids": [
+    "decreto_12955_2026"
+   ]
+  },
+  {
+   "key": "ibs-referencia",
+   "source_ids": [
+    "lc_214_2025",
+    "cgibs_res_14_2026"
+   ]
+  },
+  {
+   "key": "consulta-nfce",
+   "source_ids": [
+    "rfb_calculadora"
+   ]
+  }
+ ],
+ "cashback": {
+  "cbs_from": "2027-01-01",
+  "ibs_from": "2029-01-01",
+  "min_wage_fraction": 0.5,
+  "utilities": {
+   "cbs": 100,
+   "ibs": 20
+  },
+  "other": {
+   "cbs": 20,
+   "ibs": 20
+  },
+  "selective": {
+   "cbs": 0,
+   "ibs": 0
+  },
+  "pay_day": 25,
+  "expiry_months": 24,
+  "legal": "LC 214/2025, arts. 112 a 124; Decreto 12.955/2026, arts. 492 a 514",
+  "source_ids": [
+   "lc_214_2025",
+   "decreto_12955_2026"
+  ]
+ },
+ "selective": {
+  "from": "2027-02-02",
+  "to": "2027-12-31",
+  "status": "provisional",
+  "legal": "MP 1.399/2026, arts. 3º a 7º e Anexos I, IV e V",
+  "source_ids": [
+   "mp_1399_2026"
+  ],
+  "rates": [
+   {
+    "key": "bebidas-acucaradas",
+    "ncm": [
+     "22021000"
+    ],
+    "rate": 2.6
+   },
+   {
+    "key": "cerveja",
+    "ncm": [
+     "2203"
+    ],
+    "rate": 4.2
+   },
+   {
+    "key": "vinho",
+    "ncm": [
+     "2204",
+     "2206"
+    ],
+    "rate": 8.0
+   },
+   {
+    "key": "vermute",
+    "ncm": [
+     "2205"
+    ],
+    "rate": 12.0
+   },
+   {
+    "key": "cachaca",
+    "ncm": [
+     "22084000"
+    ],
+    "rate": 20.0
+   },
+   {
+    "key": "destilados",
+    "ncm": [
+     "2208"
+    ],
+    "rate": 24.0
+   },
+   {
+    "key": "cigarros",
+    "ncm": [
+     "24022000"
+    ],
+    "rate": 66.7,
+    "base_share": 15,
+    "specific": 350
+   },
+   {
+    "key": "fumo",
+    "ncm": [
+     "2401",
+     "2402",
+     "2403",
+     "2404"
+    ],
+    "rate": 37.5
+   },
+   {
+    "key": "veiculos",
+    "ncm": [
+     "8703",
+     "870421",
+     "870431",
+     "87044100",
+     "87045100",
+     "87046000",
+     "87049000"
+    ]
+   },
+   {
+    "key": "embarcacoes",
+    "ncm": [
+     "8903"
+    ]
+   },
+   {
+    "key": "aeronaves",
+    "ncm": [
+     "8802"
+    ]
+   },
+   {
+    "key": "apostas",
+    "ncm": [],
+    "rate": 0.5
+   }
+  ],
+  "ncm": [
+   "22021000",
+   "2203",
+   "2204",
+   "2205",
+   "2206",
+   "2208",
+   "2401",
+   "2402",
+   "2403",
+   "2404",
+   "2601",
+   "27090010",
+   "27111100",
+   "27112100",
+   "8703",
+   "870421",
+   "870431",
+   "87044100",
+   "87045100",
+   "87046000",
+   "87049000",
+   "8802",
+   "8903"
+  ]
+ },
+ "business": {
+  "legal": "LC 214/2025, arts. 26 e 251; Secom, novembro de 2026",
+  "source_ids": [
+   "lc_214_2025",
+   "secom_reforma_2027"
+  ],
+  "rent_income": 24000000,
+  "rent_properties": 3,
+  "limits": [
+   {
+    "year": 2027,
+    "mei": 11000000,
+    "nano": 5500000,
+    "nano_drivers": 22000000
+   },
+   {
+    "year": 2028,
+    "mei": 14000000,
+    "nano": 7000000,
+    "nano_drivers": 28000000
+   }
+  ]
+ },
+ "groups": [
+  {
+   "group": "alimentos_basicos",
+   "low": "zero",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 125 e 143 (Anexos I e XV)",
+   "legacy": 4.59,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "alimentos_industrializados",
+   "low": "reduced_60",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 135 (Anexo VII)",
+   "legacy": 9.63,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "mercado",
+   "low": "zero",
+   "high": "standard",
+   "selective": "some",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 125, 135 e 143 (Anexos I, VII e XV)",
+   "legacy": 6.45,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "bebidas_nao_alcoolicas",
+   "low": "reduced_60",
+   "high": "standard",
+   "selective": "some",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 135 (Anexo VII) e art. 409 (bebidas açucaradas)",
+   "legacy": 10.79,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "bebidas_alcoolicas",
+   "low": "standard",
+   "high": "standard",
+   "selective": "all",
+   "cashback": "none",
+   "legal": "LC 214/2025, art. 409",
+   "legacy": 10.79,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "cigarros",
+   "low": "standard",
+   "high": "standard",
+   "selective": "all",
+   "cashback": "none",
+   "legal": "LC 214/2025, art. 409",
+   "legacy": 14.45,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "restaurantes",
+   "low": "reduced_40",
+   "high": "reduced_40",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 273 a 276",
+   "legacy": 8.49,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "gasolina",
+   "low": "fuel",
+   "high": "fuel",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 172 a 180",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "group": "diesel",
+   "low": "fuel",
+   "high": "fuel",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 172 a 180",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "group": "etanol",
+   "low": "fuel",
+   "high": "fuel",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 172 a 180",
+   "legacy": 8.79,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "gnv",
+   "low": "fuel",
+   "high": "fuel",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 172 a 180",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "group": "glp",
+   "low": "fuel",
+   "high": "fuel",
+   "cashback": "utilities",
+   "legal": "LC 214/2025, arts. 118 e 172 a 180",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "group": "energia_eletrica",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "utilities",
+   "legal": "LC 214/2025, art. 118",
+   "legacy": 13.2,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "agua_esgoto",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "utilities",
+   "legal": "LC 214/2025, art. 118",
+   "legacy": 0.28,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "telefonia_internet",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "utilities",
+   "legal": "LC 214/2025, art. 118",
+   "legacy": 18.09,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "tv_assinatura_streaming",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 18.09,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "eletronicos_nacionais",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 8.13,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "eletronicos_importados",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 8.13,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "eletrodomesticos",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 13.69,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "moveis",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 7.92,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "vestuario",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 13.68,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "calcados",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 12.37,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "medicamentos",
+   "low": "zero",
+   "high": "reduced_60",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 133 e 146 (Anexo XIV)",
+   "legacy": 13.23,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "higiene_pessoal",
+   "low": "zero",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 136 e 147 (Anexo VIII)",
+   "legacy": 15.88,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "limpeza",
+   "low": "reduced_60",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 136 (Anexo VIII)",
+   "legacy": 15.88,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "cosmeticos_perfumes",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 15.88,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "servicos_pessoais",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 0.0,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "educacao_mensalidade",
+   "low": "reduced_60",
+   "high": "reduced_60",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 129 (Anexo II)",
+   "legacy": 0.0,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "educacao_livros",
+   "low": "exempt",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "Constituição, art. 150, VI, d; LC 214/2025, art. 9º",
+   "legacy": 0.02,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "material_escolar",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 10.42,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "saude_plano_consulta",
+   "low": "reduced_60",
+   "high": "reduced_60",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 130 e 237 (Anexo III)",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "group": "optica",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 12.2,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "transporte_publico",
+   "low": "exempt",
+   "high": "reduced_40",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 157 e 285",
+   "legacy": 7.92,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "transporte_aplicativo",
+   "low": "not_taxed",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 14 e 26",
+   "legacy": 7.92,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "passagens_aereas",
+   "low": "reduced_40",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 14 e 287",
+   "legacy": 0.61,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "hotel_turismo",
+   "low": "reduced_40",
+   "high": "reduced_40",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 277 a 283 e 289",
+   "legacy": 0.0,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "lazer",
+   "low": "reduced_60",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 139 (Anexo X)",
+   "legacy": 0.0,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "automovel_novo",
+   "low": "zero",
+   "high": "standard",
+   "selective": "all",
+   "cashback": "none",
+   "legal": "LC 214/2025, arts. 149 e 409",
+   "legacy": 8.23,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "motocicleta",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "group": "pecas_manutencao_veiculo",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 0.0,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "estacionamento",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 0.0,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "seguros",
+   "low": "financial",
+   "high": "financial",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 181 a 233",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "group": "tarifas_bancarias",
+   "low": "financial",
+   "high": "financial",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 181 a 233",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  },
+  {
+   "group": "brinquedos",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 12.2,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "pet",
+   "low": "reduced_30",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 14, 127 e 243",
+   "legacy": 3.78,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "materiais_construcao",
+   "low": "standard",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, art. 14",
+   "legacy": 6.34,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "aluguel",
+   "low": "not_taxed",
+   "high": "reduced_70",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 251, 260 e 261",
+   "legacy": 0.0,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "condominio",
+   "low": "not_taxed",
+   "high": "not_taxed",
+   "cashback": "none",
+   "legal": "LC 214/2025, art. 26, I",
+   "legacy": 0.0,
+   "source_ids": [
+    "lc_214_2025",
+    "ibge_scn_tru_2021"
+   ]
+  },
+  {
+   "group": "servicos_domesticos",
+   "low": "not_taxed",
+   "high": "standard",
+   "cashback": "other",
+   "legal": "LC 214/2025, arts. 14 e 26, IV",
+   "legacy": null,
+   "source_ids": [
+    "lc_214_2025"
+   ]
+  }
+ ],
+ "product_categories": [
+  {
+   "category": "hortifruti",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "hortifruti.frutas",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "hortifruti.legumes",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "carnes",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "carnes.bovina",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "carnes.aves_ovos",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "carnes.suinos",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "carnes.peixes",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "carnes.frios",
+   "low": "standard",
+   "high": "standard"
+  },
+  {
+   "category": "laticinios",
+   "low": "zero",
+   "high": "reduced_60"
+  },
+  {
+   "category": "laticinios.leite",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "laticinios.queijos",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "laticinios.iogurtes",
+   "low": "reduced_60",
+   "high": "reduced_60"
+  },
+  {
+   "category": "mercearia",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "mercearia.cereais",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "mercearia.farinhas",
+   "low": "zero",
+   "high": "reduced_60"
+  },
+  {
+   "category": "mercearia.oleos",
+   "low": "zero",
+   "high": "reduced_60"
+  },
+  {
+   "category": "mercearia.acucar_cafe",
+   "low": "zero",
+   "high": "zero"
+  },
+  {
+   "category": "mercearia.temperos",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "mercearia.conservas",
+   "low": "reduced_60",
+   "high": "standard"
+  },
+  {
+   "category": "padaria",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "padaria.paes",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "padaria.bolos",
+   "low": "standard",
+   "high": "standard"
+  },
+  {
+   "category": "doces_lanches",
+   "low": "standard",
+   "high": "standard"
+  },
+  {
+   "category": "congelados",
+   "low": "reduced_60",
+   "high": "standard"
+  },
+  {
+   "category": "bebidas",
+   "low": "reduced_60",
+   "high": "standard",
+   "selective": "some"
+  },
+  {
+   "category": "bebidas.agua",
+   "low": "standard",
+   "high": "standard"
+  },
+  {
+   "category": "bebidas.sucos",
+   "low": "reduced_60",
+   "high": "standard"
+  },
+  {
+   "category": "bebidas.refrigerantes",
+   "low": "standard",
+   "high": "standard",
+   "selective": "all"
+  },
+  {
+   "category": "bebidas_alcoolicas",
+   "low": "standard",
+   "high": "standard",
+   "selective": "all"
+  },
+  {
+   "category": "limpeza",
+   "low": "reduced_60",
+   "high": "standard"
+  },
+  {
+   "category": "higiene",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "bebe",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "pet",
+   "low": "standard",
+   "high": "standard"
+  },
+  {
+   "category": "farmacia",
+   "low": "zero",
+   "high": "standard"
+  },
+  {
+   "category": "cigarros",
+   "low": "standard",
+   "high": "standard",
+   "selective": "all"
+  }
+ ],
+ "product_categories_legal": "LC 214/2025, Anexos I, VII, VIII e XV e art. 409",
+ "upstream": {
+  "repository": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Receita Federal do Brasil",
+  "commit": "0d4b073da96db8d015e50736d1552bbc7623224e",
+  "date": "2026-11-26",
+  "release": "1.7.3",
+  "migrations": 74,
+  "table": "Nova tabela de Classificações Tributárias (IT 2025.002 v.1.71), publicada em 30/10/2026."
+ },
+ "classes": [
+  {
+   "code": "000001",
+   "cst": "000",
+   "description": "Situações tributadas integralmente pelo IBS e CBS.",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "000002",
+   "cst": "000",
+   "description": "Exploração de via",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "000003",
+   "cst": "000",
+   "description": "Regime automotivo - projetos incentivados (art. 311)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "000004",
+   "cst": "000",
+   "description": "Regime automotivo - projetos incentivados (art. 312)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "000005",
+   "cst": "000",
+   "description": "Operação com EAC destinado à mistura com gasolina A, mas com saída do biocombustível com destinação diversa",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "000006",
+   "cst": "000",
+   "description": "Situações tributadas integralmente pelo IBS e CBS realizadas por autônomo",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "010001",
+   "cst": "010",
+   "description": "Operações do FGTS não realizadas pela Caixa Econômica Federal",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "010002",
+   "cst": "010",
+   "description": "Operações do serviço financeiro",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "011001",
+   "cst": "011",
+   "description": "Planos de assistência funerária.",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "011002",
+   "cst": "011",
+   "description": "Planos de assistência à saúde",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "011003",
+   "cst": "011",
+   "description": "Intermediação de planos de assistência à saúde",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "011004",
+   "cst": "011",
+   "description": "Concursos e prognósticos",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "011005",
+   "cst": "011",
+   "description": "Planos de assistência à saúde de animais domésticos",
+   "cbs_reduction": 30.0,
+   "ibs_reduction": 30.0,
+   "treatment": "reduced_30"
+  },
+  {
+   "code": "200001",
+   "cst": "200",
+   "description": "Serviços de transporte de bens até as zonas de processamento de exportação e bens exportados a partir das zonas de processamento de exportação",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200002",
+   "cst": "200",
+   "description": "Fornecimento ou importação para produtor rural não contribuinte ou TAC",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200003",
+   "cst": "200",
+   "description": "Vendas de produtos destinados à alimentação humana (Anexo I)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero",
+   "annex": "I"
+  },
+  {
+   "code": "200004",
+   "cst": "200",
+   "description": "Fornecimento de dispositivos médicos (Anexo XII)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero",
+   "annex": "XII"
+  },
+  {
+   "code": "200005",
+   "cst": "200",
+   "description": "Fornecimento de dispositivos médicos para órgãos da administração pública e entidades de saúde imunes (Anexo IV)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200006",
+   "cst": "200",
+   "description": "Situação de emergência de saúde pública reconhecida pelo Poder público",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200007",
+   "cst": "200",
+   "description": "Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência (Anexo XIII)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero",
+   "annex": "XIII"
+  },
+  {
+   "code": "200008",
+   "cst": "200",
+   "description": "Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência adquiridos por órgãos da administração pública (Anexo V)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200009",
+   "cst": "200",
+   "description": "Fornecimento dos medicamentos registrados na Anvisa",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200010",
+   "cst": "200",
+   "description": "Fornecimento dos medicamentos registrados na Anvisa, adquiridos por órgãos da administração pública",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200011",
+   "cst": "200",
+   "description": "Fornecimento das composições para nutrição enteral e parenteral quando adquiridas por órgãos da administração pública (Anexo VI)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200012",
+   "cst": "200",
+   "description": "Situação de emergência de saúde pública reconhecida pelo Poder público",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200013",
+   "cst": "200",
+   "description": "Fornecimento de tampões higiênicos, absorventes higiênicos internos ou externos",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200014",
+   "cst": "200",
+   "description": "Fornecimento dos produtos hortícolas, frutas e ovos (Anexo XV)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero",
+   "annex": "XV"
+  },
+  {
+   "code": "200015",
+   "cst": "200",
+   "description": "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais ou pessoas com deficiência",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200016",
+   "cst": "200",
+   "description": "Prestação de serviços de pesquisa e desenvolvimento por Instituição Científica, Tecnológica e de Inovação (ICT)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200017",
+   "cst": "200",
+   "description": "Operações relacionadas ao FGTS",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200018",
+   "cst": "200",
+   "description": "Operações de resseguro e retrocessão",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200019",
+   "cst": "200",
+   "description": "Importador dos serviços financeiros contribuinte",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200020",
+   "cst": "200",
+   "description": "Operação praticada por sociedades cooperativas optantes por regime específico do IBS e CBS",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200021",
+   "cst": "200",
+   "description": "Serviços de transporte público coletivo de passageiros ferroviário e hidroviário",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200022",
+   "cst": "200",
+   "description": "Operação originada fora da ZFM que destine bem material industrializado a contribuinte estabelecido na ZFM",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200023",
+   "cst": "200",
+   "description": "Operação realizada por indústria incentivada que destine bem material intermediário para outra indústria incentivada na ZFM",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200024",
+   "cst": "200",
+   "description": "Operação originada fora das Áreas de Livre Comércio destinadas a contribuinte estabelecido nas Áreas de Livre Comércio",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200025",
+   "cst": "200",
+   "description": "Fornecimento dos serviços de educação relacionados ao Programa Universidade para Todos (Prouni)",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 60.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200026",
+   "cst": "200",
+   "description": "Locação de imóveis localizados nas zonas reabilitadas",
+   "cbs_reduction": 80.0,
+   "ibs_reduction": 80.0,
+   "treatment": "reduced_80"
+  },
+  {
+   "code": "200027",
+   "cst": "200",
+   "description": "Operações de locação, cessão onerosa e arrendamento de bens imóveis",
+   "cbs_reduction": 70.0,
+   "ibs_reduction": 70.0,
+   "treatment": "reduced_70"
+  },
+  {
+   "code": "200028",
+   "cst": "200",
+   "description": "Fornecimento dos serviços de educação (Anexo II)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200029",
+   "cst": "200",
+   "description": "Fornecimento dos serviços de saúde humana (Anexo III)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200030",
+   "cst": "200",
+   "description": "Venda dos dispositivos médicos (Anexo IV)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60",
+   "annex": "IV"
+  },
+  {
+   "code": "200031",
+   "cst": "200",
+   "description": "Fornecimento dos dispositivos de acessibilidade próprios para pessoas com deficiência (Anexo V)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60",
+   "annex": "V"
+  },
+  {
+   "code": "200032",
+   "cst": "200",
+   "description": "Fornecimento dos medicamentos registrados na Anvisa ou produzidos por farmácias de manipulação, ressalvados os medicamentos sujeitos à alíquota zero",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200033",
+   "cst": "200",
+   "description": "Fornecimento das composições para nutrição enteral e parenteral (Anexo VI)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60",
+   "annex": "VI"
+  },
+  {
+   "code": "200034",
+   "cst": "200",
+   "description": "Fornecimento dos alimentos destinados ao consumo humano (Anexo VII)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60",
+   "annex": "VII"
+  },
+  {
+   "code": "200035",
+   "cst": "200",
+   "description": "Fornecimento dos produtos de higiene pessoal e limpeza (Anexo VIII)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60",
+   "annex": "VIII"
+  },
+  {
+   "code": "200036",
+   "cst": "200",
+   "description": "Fornecimento de produtos agropecuários, aquícolas, pesqueiros, florestais e extrativistas vegetais in natura",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200037",
+   "cst": "200",
+   "description": "Fornecimento de serviços ambientais de conservação ou recuperação da vegetação nativa",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200038",
+   "cst": "200",
+   "description": "Fornecimento dos insumos agropecuários e aquícolas (Anexo IX)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200039",
+   "cst": "200",
+   "description": "Fornecimento dos bens e serviços relacionados com produções nacionais artísticas, culturais, de eventos, jornalísticas e audiovisuais (Anexo X)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200040",
+   "cst": "200",
+   "description": "Fornecimento de serviços de comunicação institucional à administração pública",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200041",
+   "cst": "200",
+   "description": "Fornecimento de serviço de educação desportiva (art. 141. I)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200042",
+   "cst": "200",
+   "description": "Fornecimento de serviço de gestão e exploração do desporto (art. 141. II)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200043",
+   "cst": "200",
+   "description": "Fornecimento à administração pública dos serviços e dos bens relativos à soberania (Anexo XI)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200044",
+   "cst": "200",
+   "description": "Operações e prestações de serviços de segurança da informação e segurança cibernética desenvolvidos por sociedade que tenha sócio brasileiro (Anexo XI)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200045",
+   "cst": "200",
+   "description": "Operações relacionadas a projetos de reabilitação urbana de zonas históricas e de áreas críticas de recuperação e reconversão urbanística",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200046",
+   "cst": "200",
+   "description": "Operações com bens imóveis",
+   "cbs_reduction": 50.0,
+   "ibs_reduction": 50.0,
+   "treatment": "reduced_50"
+  },
+  {
+   "code": "200047",
+   "cst": "200",
+   "description": "Bares e Restaurantes",
+   "cbs_reduction": 40.0,
+   "ibs_reduction": 40.0,
+   "treatment": "reduced_40"
+  },
+  {
+   "code": "200048",
+   "cst": "200",
+   "description": "Hotelaria, Parques de Diversão e Parques Temáticos",
+   "cbs_reduction": 40.0,
+   "ibs_reduction": 40.0,
+   "treatment": "reduced_40"
+  },
+  {
+   "code": "200049",
+   "cst": "200",
+   "description": "Transporte coletivo de passageiros rodoviário, ferroviário e hidroviário",
+   "cbs_reduction": 40.0,
+   "ibs_reduction": 40.0,
+   "treatment": "reduced_40"
+  },
+  {
+   "code": "200050",
+   "cst": "200",
+   "description": "Serviços de transporte aéreo regional coletivo de passageiros ou de carga",
+   "cbs_reduction": 40.0,
+   "ibs_reduction": 40.0,
+   "treatment": "reduced_40"
+  },
+  {
+   "code": "200051",
+   "cst": "200",
+   "description": "Agências de Turismo",
+   "cbs_reduction": 40.0,
+   "ibs_reduction": 40.0,
+   "treatment": "reduced_40"
+  },
+  {
+   "code": "200052",
+   "cst": "200",
+   "description": "Prestação de serviços de profissões intelectuais",
+   "cbs_reduction": 30.0,
+   "ibs_reduction": 30.0,
+   "treatment": "reduced_30"
+  },
+  {
+   "code": "200053",
+   "cst": "200",
+   "description": "Fornecimento de medicamentos registrados na Anvisa, quando classificados como soros ou vacinas",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200054",
+   "cst": "200",
+   "description": "Fornecimento de bem material pela cooperativa de produção agropecuária a associado não sujeito ao regime regular do IBS e da CBS",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "zero"
+  },
+  {
+   "code": "200055",
+   "cst": "200",
+   "description": "Fornecimento dos serviços com redução de alíquota de 60% realizado por autônomo",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "200056",
+   "cst": "200",
+   "description": "Fornecimento dos serviços com redução de alíquota de 30% realizado por autônomo",
+   "cbs_reduction": 30.0,
+   "ibs_reduction": 30.0,
+   "treatment": "reduced_30"
+  },
+  {
+   "code": "221001",
+   "cst": "221",
+   "description": "Locação, cessão onerosa ou arrendamento de bem imóvel com alíquota sobre a receita bruta",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "221002",
+   "cst": "221",
+   "description": "Incorporação imobiliária submetida ao regime especial de tributação",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "221003",
+   "cst": "221",
+   "description": "Incorporação imobiliária submetida ao regime especial de tributação",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "221004",
+   "cst": "221",
+   "description": "Alienação de imóvel decorrente de parcelamento do solo",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "222001",
+   "cst": "222",
+   "description": "Transporte internacional de passageiros, caso os trechos de ida e volta sejam vendidos em conjunto",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "400001",
+   "cst": "400",
+   "description": "Fornecimento de serviços de transporte público coletivo de passageiros rodoviário e metroviário",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "400002",
+   "cst": "400",
+   "description": "Fornecimento de serviços de transporte público coletivo de passageiros rodoviário e metroviário com medição por quilômetro rodado",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "400003",
+   "cst": "400",
+   "description": "Bagagens",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "400004",
+   "cst": "400",
+   "description": "Remessas internacionais",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410001",
+   "cst": "410",
+   "description": "Fornecimento de bonificações quando constem no documento fiscal e que não dependam de evento posterior",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410002",
+   "cst": "410",
+   "description": "Transferências entre estabelecimentos pertencentes ao mesmo contribuinte",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410003",
+   "cst": "410",
+   "description": "Doações e amostras grátis sem contraprestação em benefício do doador",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410004",
+   "cst": "410",
+   "description": "Exportações de bens e serviços",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410005",
+   "cst": "410",
+   "description": "Fornecimentos realizados pela União, pelos Estados, pelo Distrito Federal e pelos Municípios",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410006",
+   "cst": "410",
+   "description": "Fornecimentos realizados por entidades religiosas e templos de qualquer culto",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410007",
+   "cst": "410",
+   "description": "Fornecimentos realizados por partidos políticos, entidades sindicais e instituições de educação e de assistência social",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410008",
+   "cst": "410",
+   "description": "Fornecimentos de livros, jornais, periódicos e do papel destinado a sua impressão",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410009",
+   "cst": "410",
+   "description": "Fornecimentos de fonogramas e videofonogramas musicais produzidos no Brasil",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410010",
+   "cst": "410",
+   "description": "Fornecimentos de serviço de comunicação nas modalidades de radiodifusão sonora e de sons e imagens de recepção livre e gratuita",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410011",
+   "cst": "410",
+   "description": "Fornecimentos de ouro, quando definido em lei como ativo financeiro ou instrumento cambial",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410012",
+   "cst": "410",
+   "description": "Fornecimento de condomínio edilício não optante pelo regime regular",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410013",
+   "cst": "410",
+   "description": "Exportações de combustíveis",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410014",
+   "cst": "410",
+   "description": "Fornecimento de produtor rural não contribuinte",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410015",
+   "cst": "410",
+   "description": "Fornecimento por transportador autônomo não contribuinte",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410016",
+   "cst": "410",
+   "description": "Fornecimento ou aquisição de resíduos sólidos",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410017",
+   "cst": "410",
+   "description": "Aquisição de bem móvel com crédito presumido sob condição de revenda realizada",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410018",
+   "cst": "410",
+   "description": "Operações relacionadas aos fundos garantidores e executores de políticas públicas",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410019",
+   "cst": "410",
+   "description": "Exclusão da gorjeta na base de cálculo no fornecimento de alimentação",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410020",
+   "cst": "410",
+   "description": "Exclusão do valor de intermediação na base de cálculo no fornecimento de alimentação",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410021",
+   "cst": "410",
+   "description": "Contribuição de que trata o art. 149-A da Constituição Federal",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410022",
+   "cst": "410",
+   "description": "Consolidação da propriedade do bem pelo credor",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410023",
+   "cst": "410",
+   "description": "Alienação de bens móveis ou imóveis que tenham sido objeto de garantia em que o prestador da garantia não seja contribuinte",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410024",
+   "cst": "410",
+   "description": "Consolidação da propriedade do bem pelo grupo de consórcio",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410025",
+   "cst": "410",
+   "description": "Alienação de bem que tenha sido objeto de garantia em que o prestador da garantia não seja contribuinte",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410026",
+   "cst": "410",
+   "description": "Doação e amostras grátis com anulação de crédito",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410027",
+   "cst": "410",
+   "description": "Exportação de serviço ou de bem imaterial",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410028",
+   "cst": "410",
+   "description": "Operações com bens imóveis realizadas por pessoas físicas não consideradas contribuintes",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410029",
+   "cst": "410",
+   "description": "Operações acobertadas somente pelo ICMS",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410030",
+   "cst": "410",
+   "description": "Estorno de crédito por perecimento, deteriorização, roubo, furto ou extravio.",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410031",
+   "cst": "410",
+   "description": "Fornecimento em período anterior ao início de vigência de incidências de CBS e IBS",
+   "cbs_reduction": 100.0,
+   "ibs_reduction": 100.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410032",
+   "cst": "410",
+   "description": "Tributos incidentes na operação que não integram a base de cálculo do IBS e da CBS",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410033",
+   "cst": "410",
+   "description": "Operações de Fundos de Investimento Imobiliário (FII) e Fundos de Investimento nas Cadeias Produtivas do Agronegócio (Fiagro)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410034",
+   "cst": "410",
+   "description": "Operações de fundos de investimento",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410035",
+   "cst": "410",
+   "description": "Fornecimento realizado por nanoempreendedor",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410036",
+   "cst": "410",
+   "description": "Descontos financeiros em nota fatura",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410037",
+   "cst": "410",
+   "description": "Importação os bens materiais sem incidência de IBS e CBS",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "410999",
+   "cst": "410",
+   "description": "Operações não onerosas sem previsão de tributação, não especificadas anteriormente",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "exempt"
+  },
+  {
+   "code": "510001",
+   "cst": "510",
+   "description": "Operações, sujeitas a diferimento, com energia elétrica, relativas à importação, geração, comercialização, distribuição e transmissão",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "515001",
+   "cst": "515",
+   "description": "Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas (Anexo IX)",
+   "cbs_reduction": 60.0,
+   "ibs_reduction": 60.0,
+   "treatment": "reduced_60"
+  },
+  {
+   "code": "550001",
+   "cst": "550",
+   "description": "Exportações de bens materiais",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550002",
+   "cst": "550",
+   "description": "Regime de Trânsito",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550003",
+   "cst": "550",
+   "description": "Regimes de Depósito (art. 85)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550004",
+   "cst": "550",
+   "description": "Regimes de Depósito (art. 87)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550005",
+   "cst": "550",
+   "description": "Regimes de Depósito (art. 87, Parágrafo único)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550006",
+   "cst": "550",
+   "description": "Regimes de Permanência Temporária com suspensão total",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550007",
+   "cst": "550",
+   "description": "Regimes de Aperfeiçoamento (Recof)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550008",
+   "cst": "550",
+   "description": "Importação de bens para o Regime de Repetro-Temporário",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550009",
+   "cst": "550",
+   "description": "GNL-Temporário",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550010",
+   "cst": "550",
+   "description": "Repetro-Permanente",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550011",
+   "cst": "550",
+   "description": "Repetro-Industrialização",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550012",
+   "cst": "550",
+   "description": "Repetro-Nacional",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550013",
+   "cst": "550",
+   "description": "Repetro-Entreposto",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550014",
+   "cst": "550",
+   "description": "Zona de Processamento de Exportação",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550015",
+   "cst": "550",
+   "description": "Regime Tributário para Incentivo à Modernização e à Ampliação da Estrutura Portuária",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550016",
+   "cst": "550",
+   "description": "Regime Especial de Incentivos para o Desenvolvimento da Infraestrutura",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550017",
+   "cst": "550",
+   "description": "Regime Tributário para Incentivo à Atividade Naval - Renaval (Art. 107, I)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550018",
+   "cst": "550",
+   "description": "Desoneração da aquisição de bens de capital",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550019",
+   "cst": "550",
+   "description": "Importação de bem material por indústria incentivada para utilização na ZFM",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550020",
+   "cst": "550",
+   "description": "Áreas de livre comércio",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550021",
+   "cst": "550",
+   "description": "Industrialização destinada a exportações",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550022",
+   "cst": "550",
+   "description": "Regime Especial de Incentivos para a Produção de Hidrogênio de Baixa Emissão de Carbono (Rehidro)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550023",
+   "cst": "550",
+   "description": "Operações com hidrocarbonetos líquidos derivados de petróleo não combustíveis ou de gás natural, inclusive nafta",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550024",
+   "cst": "550",
+   "description": "Regime Tributário para Incentivo à Atividade Naval - Renaval (Art. 107, II)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550025",
+   "cst": "550",
+   "description": "Regime Tributário para Incentivo à Atividade Naval - Renaval (Art. 107, III)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550026",
+   "cst": "550",
+   "description": "Regimes de admissão temporária com suspensão total do pagamento dos tributos (ZFM)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550027",
+   "cst": "550",
+   "description": "Regimes de Aperfeiçoamento (Drawback)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550028",
+   "cst": "550",
+   "description": "Regimes de Aperfeiçoamento (Admissão temporária)",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "550029",
+   "cst": "550",
+   "description": "Zona de Processamento de Exportação",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "620001",
+   "cst": "620",
+   "description": "Tributação monofásica sobre combustíveis",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "fuel"
+  },
+  {
+   "code": "620002",
+   "cst": "620",
+   "description": "Tributação monofásica com responsabilidade pela retenção sobre combustíveis",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "fuel"
+  },
+  {
+   "code": "620003",
+   "cst": "620",
+   "description": "Tributação monofásica com responsabilidade de retenção de tributos por terceiros",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "fuel"
+  },
+  {
+   "code": "620004",
+   "cst": "620",
+   "description": "Tributação monofásica sobre mistura de EAC com gasolina A em percentual superior ao obrigatório",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "fuel"
+  },
+  {
+   "code": "620005",
+   "cst": "620",
+   "description": "Tributação monofásica sobre mistura de EAC com gasolina A em percentual inferior ao obrigatório",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "fuel"
+  },
+  {
+   "code": "620006",
+   "cst": "620",
+   "description": "Tributação monofásica sobre combustíveis cobrada anteriormente",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "fuel"
+  },
+  {
+   "code": "620007",
+   "cst": "620",
+   "description": "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "fuel"
+  },
+  {
+   "code": "800001",
+   "cst": "800",
+   "description": "Fusão, cisão ou incorporação",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "800002",
+   "cst": "800",
+   "description": "Transferência de crédito do associado, inclusive as cooperativas singulares",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "810001",
+   "cst": "810",
+   "description": "Crédito presumido de IBS sobre o valor apurado nos fornecimentos a partir da ZFM",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "811001",
+   "cst": "811",
+   "description": "Anulação de Crédito por Saídas Imunes/Isentas",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "811002",
+   "cst": "811",
+   "description": "Débitos de notas fiscais não processadas na apuração",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "811003",
+   "cst": "811",
+   "description": "Desenquadramento do Simples Nacional",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820001",
+   "cst": "820",
+   "description": "Documento com informações de fornecimento de serviços de planos de assistência à saúde elencados no art. 234 da Lei Complementar nº214, de 2025",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820002",
+   "cst": "820",
+   "description": "Documento com informações de fornecimento de serviços de planos de assistência funerária",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820003",
+   "cst": "820",
+   "description": "Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820004",
+   "cst": "820",
+   "description": "Documento com informações de prestação de serviços de consursos de prognósticos",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820005",
+   "cst": "820",
+   "description": "Documento com informações de alienação de bens imóveis",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820006",
+   "cst": "820",
+   "description": "Documento com informações de fornecimento de serviços de exploração de via",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820007",
+   "cst": "820",
+   "description": "Documento com informações de fornecimento de serviços financeiros",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820008",
+   "cst": "820",
+   "description": "Documento com informações de fornecimento de serviço continuado, mas com tributação realizada em fatura anterior",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "820009",
+   "cst": "820",
+   "description": "Fornecimentos declarados e tributados em outro documento",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  },
+  {
+   "code": "830001",
+   "cst": "830",
+   "description": "Documento com exclusão da BC da CBS e do IBS de energia elétrica fornecida pela distribuidora à UC",
+   "cbs_reduction": 0.0,
+   "ibs_reduction": 0.0,
+   "treatment": "standard"
+  }
+ ],
+ "ncm": [
+  {
+   "prefix": "0201",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "0202",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "0203",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "0204",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02061000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02062",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02063000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02064",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02068000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02069000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "0207",
+   "class": "200003",
+   "annex": "I",
+   "except": [
+    "02074300",
+    "02075300"
+   ]
+  },
+  {
+   "prefix": "020910",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02099000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02101",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02102000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "0210991",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02109920",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "02109990",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "0302",
+   "class": "200003",
+   "annex": "I",
+   "except": [
+    "03021",
+    "03023",
+    "03025100",
+    "03025200",
+    "03025300",
+    "03029"
+   ]
+  },
+  {
+   "prefix": "0303",
+   "class": "200003",
+   "annex": "I",
+   "except": [
+    "03031",
+    "03034",
+    "03036300",
+    "03036400",
+    "03036500",
+    "03039"
+   ]
+  },
+  {
+   "prefix": "0304",
+   "class": "200003",
+   "annex": "I",
+   "except": [
+    "03044",
+    "03045",
+    "03047",
+    "03048",
+    "03049"
+   ]
+  },
+  {
+   "prefix": "04011010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04011090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04012010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04012090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04014010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04015010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04021010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04021090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04022110",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04022120",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04022910",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04022920",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04051000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04061010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04061090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04062000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04069010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04069020",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "04069030",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "07133319",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "07133329",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "07133399",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "07133590",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "0901",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "0903",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "100620",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "100630",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "10064000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11010010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11022000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11029000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11031300",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11041200",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11041900",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11042200",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11042300",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "11062000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "15132120",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "15171000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "17011400",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "17019900",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19011010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19011090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19012010",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19012090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19019090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19021",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19021900",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19030000",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "19059090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "21011",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "21069090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2203",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2204",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2205",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2206",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2208",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2401",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2402",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2403",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2404",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "25010020",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "25010090",
+   "class": "200003",
+   "annex": "I"
+  },
+  {
+   "prefix": "2203",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "2204",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "2205",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "2206",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "2208",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "2401",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "2402",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "2403",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "2404",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90181100",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "901812",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90181300",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90181980",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90181990",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "901820",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90189010",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90189099",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90192040",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90211010",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90211020",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90213",
+   "class": "200004",
+   "annex": "XII",
+   "except": [
+    "90213991",
+    "90213999"
+   ]
+  },
+  {
+   "prefix": "90221200",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "902213",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "902214",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "902219",
+   "class": "200004",
+   "annex": "XII",
+   "except": [
+    "90221991"
+   ]
+  },
+  {
+   "prefix": "90222110",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90222120",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "90222190",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "9025",
+   "class": "200004",
+   "annex": "XII"
+  },
+  {
+   "prefix": "22021000",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2203",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2204",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2205",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2206",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2208",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2401",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2402",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2403",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2404",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "2601",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "27090010",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "27111100",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "27112100",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "83024100",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "8703",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "870421",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "870431",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "87044100",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "87045100",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "87046000",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "87049000",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "87131000",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "87139000",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "87142000",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "8802",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "8903",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "90214000",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "90219019",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "90219092",
+   "class": "200007",
+   "annex": "XIII"
+  },
+  {
+   "prefix": "04072",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "06",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0701",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "07020000",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0703",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0704",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0705",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0706",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "07070000",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0708",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0709",
+   "class": "200014",
+   "annex": "XV",
+   "except": [
+    "07095"
+   ]
+  },
+  {
+   "prefix": "0710",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0714",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "08011",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0803",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0804",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0805",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0806",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0807",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0808",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0809",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0810",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "0811",
+   "class": "200014",
+   "annex": "XV"
+  },
+  {
+   "prefix": "28444390",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30021221",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30021222",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30021223",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30021229",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30049099",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30059090",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "300610",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30061090",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30063021",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30064012",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30064020",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30067000",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30069110",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "30069190",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "37011010",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "37011029",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "37021010",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "37021020",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "38210000",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "38221",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "38249989",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "391740",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "39269030",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "39269040",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "39269050",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "40141000",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "40151",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "84198110",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "84198999",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "84199040",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "84212911",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "84212990",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "84798912",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "84798999",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90182010",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "901831",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "901832",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90183910",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "9018392",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90183929",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90183930",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "9018399",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90183991",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90183999",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "9018491",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90184920",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90185090",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90189010",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90189021",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90189040",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90189095",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90189099",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90211010",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90211020",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90212900",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90215000",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90219011",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90219012",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90219019",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90219080",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90219089",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90219091",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90219099",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90272012",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90272021",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90272029",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "902730",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90275020",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90275050",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90275090",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90278100",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90278999",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "90279010",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "9027909",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "940290",
+   "class": "200030",
+   "annex": "IV"
+  },
+  {
+   "prefix": "66020000",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84253110",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84289090",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84433222",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84701000",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84702900",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84716053",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84716090",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84718000",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "84729099",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "85171",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "85437099",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "87082999",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "87089910",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "90172000",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "90251990",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "91021110",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "91021190",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "91029100",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "91031000",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "91051100",
+   "class": "200031",
+   "annex": "V"
+  },
+  {
+   "prefix": "15131900",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "15132911",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "17023011",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "17025000",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "20021000",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "21069090",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "22029900",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "25010090",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28111990",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28272010",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28272090",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28273110",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28273190",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28273993",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28273995",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28273998",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28276012",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28332100",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28332970",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28352200",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28352400",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28363000",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "28429000",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29054400",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29152100",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29152910",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29152990",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29181400",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29181610",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29181990",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29199090",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29224110",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29224190",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29224210",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29224910",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29224990",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29225039",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29225099",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29232000",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29252919",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29304010",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29304090",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29309039",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29332992",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362113",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362210",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362290",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362310",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362320",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362520",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362610",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362710",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362811",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362812",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362911",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362921",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362929",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362931",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362940",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "29362952",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "30021236",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "31042010",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "31042090",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "35051000",
+   "class": "200033",
+   "annex": "VI"
+  },
+  {
+   "prefix": "03061",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "030611",
+    "03061500"
+   ]
+  },
+  {
+   "prefix": "03063",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "03063100",
+    "03063400",
+    "03063910"
+   ]
+  },
+  {
+   "prefix": "03073100",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "03073200",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "03074200",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "030743",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "03074900",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "03075100",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "03075200",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "03079100",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "03079200",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "04032000",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "04039000",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "04090000",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "07",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "0701",
+    "07020000",
+    "0703",
+    "0704",
+    "0705",
+    "0706",
+    "07070000",
+    "0708",
+    "0709",
+    "0710",
+    "0711",
+    "07133319",
+    "07133329",
+    "07133399",
+    "07133590",
+    "07141000",
+    "07142000",
+    "07143000",
+    "07144000",
+    "07145000",
+    "07149000"
+   ]
+  },
+  {
+   "prefix": "07095",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "07108000",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "08",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "08011",
+    "0803",
+    "0804",
+    "0805",
+    "0806",
+    "0807",
+    "0808",
+    "0809",
+    "0810",
+    "0811",
+    "0812",
+    "08140000"
+   ]
+  },
+  {
+   "prefix": "10",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "100620",
+    "100630",
+    "10064000"
+   ]
+  },
+  {
+   "prefix": "110100",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "11010010"
+   ]
+  },
+  {
+   "prefix": "1102",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "11022000",
+    "11029000"
+   ]
+  },
+  {
+   "prefix": "11031100",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "11031900",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "11041",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "11041200",
+    "11041900"
+   ]
+  },
+  {
+   "prefix": "11042",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "11042200",
+    "11042300"
+   ]
+  },
+  {
+   "prefix": "1105",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "1106",
+   "class": "200034",
+   "annex": "VII",
+   "except": [
+    "11062000"
+   ]
+  },
+  {
+   "prefix": "11081200",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "12",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "1208",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "150790",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "1508",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "1511",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "1512",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "1513",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "1514",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "1515",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "19022000",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "19023000",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "19059010",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "20021000",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "20029000",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "2004",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "2005",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "2008",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "20081",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "2009",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "22029900",
+   "class": "200034",
+   "annex": "VII"
+  },
+  {
+   "prefix": "33061000",
+   "class": "200035",
+   "annex": "VIII"
+  },
+  {
+   "prefix": "34011190",
+   "class": "200035",
+   "annex": "VIII"
+  },
+  {
+   "prefix": "34011900",
+   "class": "200035",
+   "annex": "VIII"
+  },
+  {
+   "prefix": "38089419",
+   "class": "200035",
+   "annex": "VIII"
+  },
+  {
+   "prefix": "48181000",
+   "class": "200035",
+   "annex": "VIII"
+  },
+  {
+   "prefix": "96032100",
+   "class": "200035",
+   "annex": "VIII"
+  },
+  {
+   "prefix": "96190000",
+   "class": "200035",
+   "annex": "VIII"
+  }
+ ]
+}

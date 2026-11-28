@@ -3,6 +3,7 @@ import type { AmountTriple } from "./AmountTriple";
 import type { ConsumptionLine } from "./ConsumptionLine";
 import type { DatasetInfo } from "./DatasetInfo";
 import type { DirectLine } from "./DirectLine";
+import type { ItemizedTaxes } from "./ItemizedTaxes";
 import type { PayrollLine } from "./PayrollLine";
 import type { PropertyLine } from "./PropertyLine";
 import type { RateTriple } from "./RateTriple";
@@ -42,7 +43,12 @@ work_days_reference: WorkDaysReference | null,
 /**
  * Para onde vai o imposto (só em cofre do Brasil, com imposto estimado).
  */
-destination: TaxDestination | null, context: TaxContext | null, 
+destination: TaxDestination | null, 
+/**
+ * CBS, IBS and Imposto Seletivo itemized on the period's invoices (Brazilian vault only;
+ * `null` when no invoice itemizes them).
+ */
+itemized: ItemizedTaxes | null, context: TaxContext | null, 
 /**
  * Avisos (categorias sem grupo, salário sem titular, IPTU não lançado…).
  */

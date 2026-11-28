@@ -17,6 +17,20 @@ txn_created: boolean,
  */
 tax_added: number, member_id: string | null, member_name: string | null, item_count: number, 
 /**
+ * CBS, IBS and Imposto Seletivo itemized on the invoice (Brazil's consumption tax reform),
+ * in cents; `null`: the invoice does not itemize them. They are part of `tax`, not an
+ * addition to it.
+ */
+cbs: number | null, ibs: number | null, selective: number | null, 
+/**
+ * Tax refunded on the invoice itself (the cashback given as a discount), in cents.
+ */
+tax_refund: number | null, 
+/**
+ * The invoice identifies the buyer (it counts for the cashback); `null`: unknown.
+ */
+buyer_identified: boolean | null, 
+/**
  * Só em `receipts.get`.
  */
 items: Array<ReceiptItem>, };

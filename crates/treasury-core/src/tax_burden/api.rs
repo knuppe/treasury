@@ -15,6 +15,9 @@ pub const READ_ONLY: &[&str] = &[
     "estimate",
     "city",
     "cities",
+    "reform",
+    "reform_treatment",
+    "refund",
 ];
 
 #[derive(Deserialize)]
@@ -86,6 +89,39 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             } else {
                 to_value(super::city::refresh(ctx.conn())?)
             }
+        }
+        // Brazil's consumption tax reform: the calendar and the rates on a date, and how one
+        // thing (an invoice classification, an NCM, a product, a category) is treated. Only
+        // for a family living in Brazil.
+        "reform" => to_value(super::reform::overview(
+            ctx.conn(),
+            &parse_args::<super::reform::ReformArgs>(args)?,
+        )?),
+        "reform_treatment" => to_value(super::reform::lookup(
+            ctx.conn(),
+            &parse_args::<super::reform::TreatmentArgs>(args)?,
+        )?),
+        // The cashback of the reform: the income test, what the invoices indicate and what
+        // came in. The answer about the CadÚnico is a preference of the person, outside the
+        // history, set only through the interface.
+        "refund" => to_value(super::cashback::refund(
+            ctx.conn(),
+            &parse_args::<super::cashback::RefundArgs>(args)?,
+            crate::time::today_local(),
+        )?),
+        "set_refund_enrollment" => {
+            if *ctx.actor != crate::api::Actor::User {
+                return Err(Error::Forbidden(t(
+                    "nucleo-impostos-erro-ajustes-interface",
+                )));
+            }
+            let a: super::cashback::EnrollmentArgs = parse_args(args)?;
+            super::cashback::set_enrollment(ctx.conn(), &a)?;
+            to_value(super::cashback::refund(
+                ctx.conn(),
+                &super::cashback::RefundArgs::default(),
+                crate::time::today_local(),
+            )?)
         }
         "categories" => to_value(super::categories(ctx.conn())?),
         "set_category" => {

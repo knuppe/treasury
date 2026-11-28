@@ -509,6 +509,9 @@ const INCOMES: &[Seed] = &[
             "Bolsa Família",
             "BPC/LOAS",
             "Abono salarial (PIS/Pasep)",
+            // Brazil's consumption tax reform: the refund of CBS and IBS to low-income
+            // families (LC 214/2025, arts. 112 to 124). Brazil only.
+            "Cashback de tributos (CBS e IBS)",
             "Outros programas sociais",
         ],
     ),
@@ -728,7 +731,7 @@ fn exists_in(country: &str, base: &str) -> bool {
     if country == "BR" {
         return true;
     }
-    if base == "Saque do FGTS" {
+    if base == "Saque do FGTS" || base == crate::tax_burden::cashback::CATEGORY {
         return false;
     }
     match country {

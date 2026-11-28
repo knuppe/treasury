@@ -717,3 +717,315 @@ fn the_family_city_is_set_by_the_person_and_only_in_brazil() {
         .unwrap();
     assert!(api.call("tax_burden.city", json!({})).unwrap()["city"].is_null());
 }
+
+/// Brazil's consumption tax reform: the calendar, the rates of the date and the treatments are
+/// offered only to a family living in Brazil.
+#[test]
+fn the_tax_reform_is_only_offered_to_families_in_brazil() {
+    let (_d, api, _) = api();
+    let o = api
+        .call("tax_burden.reform", json!({"date": "2027-03-10"}))
+        .unwrap();
+    assert_eq!(o["date"], "2027-03-10");
+    // 2027: CBS in force by the reference the TCU calculated, still provisional.
+    assert_eq!(o["period"]["key"], "cbs");
+    assert_eq!(o["period"]["status"], "provisional");
+    assert_eq!(o["period"]["cbs"], 11.2);
+    assert_eq!(o["period"]["standard_total"], 11.3);
+    let steps = o["milestones"].as_array().unwrap();
+    assert_eq!(steps.len(), 10);
+    let reached: Vec<&str> = steps
+        .iter()
+        .filter(|m| m["reached"] == true)
+        .map(|m| m["key"].as_str().unwrap())
+        .collect();
+    assert_eq!(reached, ["teste", "cbs", "cashback-cbs", "seletivo"]);
+    assert_eq!(steps[4]["title"], "ICMS e ISS caem para 90%");
+    // Every step and every open point says where it comes from.
+    let known: Vec<&str> = o["sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["id"].as_str().unwrap())
+        .collect();
+    for m in steps.iter().chain(o["open_points"].as_array().unwrap()) {
+        let ids = m["source_ids"].as_array().unwrap();
+        assert!(!ids.is_empty(), "{m}");
+        assert!(
+            ids.iter().all(|i| known.contains(&i.as_str().unwrap())),
+            "{m}"
+        );
+    }
+    assert!(!o["open_points"].as_array().unwrap().is_empty());
+    assert_eq!(o["cashback"]["utilities"]["cbs"], 100.0);
+    assert_eq!(o["upstream"]["license"], "MIT");
+    // A year with no rate fixed has none, instead of a guess.
+    let later = api
+        .call("tax_burden.reform", json!({"date": "2030-06-01"}))
+        .unwrap();
+    assert!(later["period"]["cbs"].is_null() && later["period"]["standard_total"].is_null());
+    assert_eq!(later["period"]["legacy_factor"], 80);
+
+    // The treatment of one thing: by NCM, by consumption group and by spending category.
+    let rice = api
+        .call("tax_burden.reform_treatment", json!({"ncm": "1006.30.21"}))
+        .unwrap();
+    assert_eq!(rice["low"], "zero");
+    assert_eq!(rice["label"], "alíquota zero");
+    let school = api
+        .call(
+            "tax_burden.reform_treatment",
+            json!({"category_id": cat(&api, "Escola")}),
+        )
+        .unwrap();
+    assert_eq!(
+        (school["low"].clone(), school["high"].clone()),
+        (json!("reduced_60"), json!("reduced_60"))
+    );
+    assert_eq!(school["origin"], "group");
+    let market = api
+        .call("tax_burden.reform_treatment", json!({"group": "mercado"}))
+        .unwrap();
+    assert_eq!(market["label"], "de alíquota zero a alíquota cheia");
+    // No rule: null, not an error; nothing to look up: an error.
+    assert!(
+        api.call("tax_burden.reform_treatment", json!({"ncm": "85287200"}))
+            .unwrap()
+            .is_null()
+    );
+    assert!(api.call("tax_burden.reform_treatment", json!({})).is_err());
+
+    // Outside Brazil, neither exists.
+    let dir = tempfile::tempdir().unwrap();
+    let us = Api::new_unlocked_process(TreasuryPaths::with_root(dir.path().join(".t")).unwrap())
+        .unwrap();
+    us.call(
+        "vault.create",
+        json!({"password": "senha-mestra-forte", "household_name": "F", "members": ["Ana"], "country": "US"}),
+    )
+    .unwrap();
+    let e = us.call("tax_burden.reform", json!({})).unwrap_err();
+    assert!(e.message().contains("moram no Brasil"), "{}", e.message());
+    assert!(
+        us.call("tax_burden.reform_treatment", json!({"group": "mercado"}))
+            .is_err()
+    );
+}
+
+/// Income of each of the three full months before today, in a category.
+fn monthly_income(api: &Api, acc: &str, category: &str, cents: i64) {
+    use chrono::Months;
+    let first = crate::time::today_local().with_day(1).unwrap();
+    for back in 1..=3 {
+        let date = crate::time::fmt_date(first - Months::new(back));
+        api.call(
+            "transactions.create",
+            json!({"account_id": acc, "date": date, "amount": cents, "description": "Renda",
+                   "kind": "income", "category_id": cat(api, category)}),
+        )
+        .unwrap();
+    }
+}
+
+/// The cashback of the reform: the income test only says "may be entitled", the family's
+/// answer about the CadÚnico decides whether the numbers concern it, and the invoices that
+/// identify the buyer indicate the refund.
+#[test]
+fn the_cashback_says_may_be_entitled_and_what_the_invoices_indicate() {
+    use crate::receipts::tests_reform::{file, xml};
+    let (_d, api, acc) = api();
+    // No income recorded: the test says nothing.
+    let r = api.call("tax_burden.refund", json!({})).unwrap();
+    assert_eq!(r["income"]["no_income"], true);
+    assert_eq!(
+        (r["may_qualify"].clone(), r["relevant"].clone()),
+        (json!(false), json!(false))
+    );
+    assert!(r["enrollment"].is_null());
+    // R$ 700 a month for one person: within half the minimum wage.
+    monthly_income(&api, &acc, "Salário", 70_000);
+    // A loan received and a redemption are not income.
+    monthly_income(&api, &acc, "Empréstimos recebidos", 900_000);
+    let r = api.call("tax_burden.refund", json!({})).unwrap();
+    assert_eq!(r["income"]["members"], 1);
+    assert_eq!(r["income"]["per_person"], 70_000);
+    assert_eq!(
+        r["income"]["limit"],
+        r["income"]["min_wage"].as_i64().unwrap() / 2
+    );
+    assert_eq!(r["income"]["within"], true);
+    assert_eq!(
+        (r["may_qualify"].clone(), r["relevant"].clone()),
+        (json!(true), json!(true))
+    );
+    // The reminder shows up while nobody answered.
+    let has_reminder = |api: &Api| {
+        api.call("attention.list", json!({})).unwrap()["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["id"] == "todo:tax_refund")
+    };
+    assert!(has_reminder(&api));
+
+    // Invoices of 2027: one that identifies the buyer, one that does not.
+    api.call(
+        "receipts.import",
+        file(&xml("2027-03-10", Some("92.93"), Some("1.00"), true)),
+    )
+    .unwrap();
+    let other = xml("2027-03-11", Some("92.93"), None, false).replace("0001234", "0005678");
+    api.call("receipts.import", file(&other)).unwrap();
+    let r = api
+        .call("tax_burden.refund", json!({"year": 2027}))
+        .unwrap();
+    assert_eq!(r["started"], true);
+    // 20% of the CBS of the toothpaste (45) and of the washing powder (336); nothing for the
+    // rice (no tax) nor for the beer (Imposto Seletivo). In 2027 the IBS does not return.
+    assert_eq!(r["indicated"]["cbs"], 9 + 67);
+    assert_eq!(r["indicated"]["ibs"], 0);
+    assert_eq!(r["indicated"]["receipts"], 1);
+    assert_eq!(r["indicated"]["on_invoices"], 100);
+    assert_eq!(r["indicated"]["unidentified"], 1);
+    assert_eq!(r["indicated"]["unidentified_amount"], 76);
+    let notes: Vec<&str> = r["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| n.as_str().unwrap())
+        .collect();
+    assert!(notes.iter().any(|n| n.contains("Peça a nota com CPF")));
+    assert!(notes.iter().any(|n| n.contains("não consulta o CadÚnico")));
+
+    // What came in: the starter category for the refund.
+    let today = crate::time::fmt_date(crate::time::today_local());
+    api.call(
+        "transactions.create",
+        json!({"account_id": acc, "date": today, "amount": 1_520, "description": "CASHBACK CBS",
+               "kind": "income", "category_id": cat(&api, "Cashback de tributos (CBS e IBS)")}),
+    )
+    .unwrap();
+    let r = api.call("tax_burden.refund", json!({})).unwrap();
+    assert_eq!(r["received"]["has_category"], true);
+    assert_eq!(
+        (
+            r["received"]["total"].clone(),
+            r["received"]["count"].clone()
+        ),
+        (json!(1_520), json!(1))
+    );
+    // The refund itself does not count as income for the test.
+    assert_eq!(r["income"]["per_person"], 70_000);
+
+    // The answer: "no" takes the subject away; "yes" keeps the numbers even above the limit.
+    let r = api
+        .call(
+            "tax_burden.set_refund_enrollment",
+            json!({"enrollment": "no"}),
+        )
+        .unwrap();
+    assert_eq!(r["enrollment"], "no");
+    assert_eq!(
+        (r["may_qualify"].clone(), r["relevant"].clone()),
+        (json!(false), json!(false))
+    );
+    assert!(!has_reminder(&api));
+    let r = api
+        .call(
+            "tax_burden.set_refund_enrollment",
+            json!({"enrollment": "yes"}),
+        )
+        .unwrap();
+    assert_eq!(
+        (r["may_qualify"].clone(), r["relevant"].clone()),
+        (json!(true), json!(true))
+    );
+    monthly_income(&api, &acc, "Salário", 900_000);
+    let r = api.call("tax_burden.refund", json!({})).unwrap();
+    assert_eq!(r["income"]["within"], false);
+    assert_eq!(
+        (r["may_qualify"].clone(), r["relevant"].clone()),
+        (json!(false), json!(true))
+    );
+    // Clearing the answer above the limit: nothing to remind.
+    api.call(
+        "tax_burden.set_refund_enrollment",
+        json!({"enrollment": null}),
+    )
+    .unwrap();
+    assert!(!has_reminder(&api));
+}
+
+#[test]
+fn the_cashback_does_not_exist_outside_brazil() {
+    let dir = tempfile::tempdir().unwrap();
+    let us = Api::new_unlocked_process(TreasuryPaths::with_root(dir.path().join(".t")).unwrap())
+        .unwrap();
+    us.call(
+        "vault.create",
+        json!({"password": "senha-mestra-forte", "household_name": "F", "members": ["Ana"], "country": "US"}),
+    )
+    .unwrap();
+    assert!(us.call("tax_burden.refund", json!({})).is_err());
+    assert!(
+        us.call(
+            "tax_burden.set_refund_enrollment",
+            json!({"enrollment": "yes"})
+        )
+        .is_err()
+    );
+    let names: Vec<String> = us
+        .call("categories.list", json!({}))
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["name"].as_str().unwrap().to_string())
+        .collect();
+    assert!(
+        !names
+            .iter()
+            .any(|n| n.to_lowercase().contains("cashback de tributos"))
+    );
+    assert!(!names.iter().any(|n| n.contains("CBS")));
+    let items = us.call("attention.list", json!({})).unwrap();
+    assert!(
+        items["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|i| i["kind"] != "tax_refund" && i["kind"] != "rental_taxpayer")
+    );
+}
+
+/// Rent above the threshold with more than three properties, in the previous year.
+#[test]
+fn the_rental_position_adds_last_years_rent_and_counts_the_properties() {
+    use crate::tax_burden::reform;
+    let (_d, api, acc) = api();
+    let year = crate::time::today_local().year() - 1;
+    for month in 1..=12 {
+        api.call(
+            "transactions.create",
+            json!({"account_id": acc, "date": format!("{year}-{month:02}-05"), "amount": 2_100_000,
+                   "description": "ALUGUEL", "kind": "income",
+                   "category_id": cat(&api, "Aluguéis recebidos")}),
+        )
+        .unwrap();
+    }
+    for n in 1..=4 {
+        api.call(
+            "physical.create",
+            json!({"kind": "real_estate", "name": format!("Apartamento {n}"),
+                   "purchase_date": "2020-01-10", "purchase_price": 30_000_000}),
+        )
+        .unwrap();
+    }
+    let rules = reform::business_rules().unwrap();
+    let (rent, properties) = api
+        .with_session(|s, _| reform::rental_position(s.db.conn(), year))
+        .unwrap();
+    assert_eq!((rent, properties), (25_200_000, 4));
+    assert!(rent > rules.rent_income && properties > i64::from(rules.rent_properties));
+    assert_eq!(rules.limits[0].mei, 11_000_000);
+}

@@ -67,6 +67,11 @@ pub struct CountryFeatures {
     pub receipts: bool,
     /// IPTU dos imóveis: o carnê do ano, os lembretes e o IPTU nos impostos pagos (docs/brazil/iptu.md).
     pub iptu: bool,
+    /// Brazil's consumption tax reform (CBS, IBS, Imposto Seletivo, cashback): the calendar, the
+    /// taxes itemized on invoices and the treatment of each purchase
+    /// (docs/brazil/consumption-tax-reform.md).
+    #[serde(default)]
+    pub tax_reform: bool,
 }
 
 /// Como o país chama as coisas da folha de pagamento.
@@ -324,6 +329,7 @@ pub fn info(conn: &Connection, code: &str) -> Result<CountryInfo> {
         payroll: false,
         receipts: false,
         iptu: false,
+        tax_reform: false,
     };
     let generic_payroll = PayrollTerms {
         contribution: t("nucleo-pais-folha-previdencia"),
@@ -346,6 +352,7 @@ pub fn info(conn: &Connection, code: &str) -> Result<CountryInfo> {
                 payroll: true,
                 receipts: true,
                 iptu: true,
+                tax_reform: true,
             },
             inflation_label: "IPCA".into(),
             rate_label: "CDI".into(),

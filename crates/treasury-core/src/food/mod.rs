@@ -600,6 +600,72 @@ pub fn link_items(tx: &Connection, receipt_id: Option<&str>) -> Result<u32> {
     Ok(n)
 }
 
+/// Likely treatment of a product category under Brazil's consumption tax reform: the rule of
+/// the category's seed key, or of the nearest ancestor that has one (a category the person
+/// created follows its parent).
+pub fn category_treatment(
+    cats: &HashMap<String, Category>,
+    category_id: &str,
+) -> Option<crate::tax_burden::reform::TreatmentInfo> {
+    let mut cur = cats.get(category_id);
+    // The depth of the tree is small; the bound only guards against a cycle in the data.
+    for _ in 0..16 {
+        let c = cur?;
+        if let Some(t) = c
+            .seed_key
+            .as_deref()
+            .and_then(crate::tax_burden::reform::by_product_category)
+        {
+            return Some(t);
+        }
+        cur = c.parent_id.as_ref().and_then(|p| cats.get(p));
+    }
+    None
+}
+
+/// How the reform treats a product of the vault (Brazil): the classification or the NCM of the
+/// latest invoice that itemized it, else the likely range of its category.
+pub fn reform_treatment(
+    conn: &Connection,
+    product_id: &str,
+) -> Result<Option<crate::tax_burden::reform::TreatmentInfo>> {
+    use crate::tax_burden::reform;
+    let category: Option<String> = conn
+        .query_row(
+            "SELECT category_id FROM product WHERE id = ?1",
+            [product_id],
+            |r| r.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| Error::not_found(t("nucleo-alimentacao-erro-produto")))?;
+    let seen: Option<(Option<String>, Option<String>)> = conn
+        .query_row(
+            "SELECT i.tax_class, i.ncm FROM receipt_item i JOIN receipt r ON r.id = i.receipt_id
+              WHERE i.product_id = ?1 AND (i.tax_class IS NOT NULL OR i.ncm IS NOT NULL)
+              ORDER BY r.date DESC, r.created_at DESC LIMIT 1",
+            [product_id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    if let Some((class, ncm)) = &seen {
+        let found = class
+            .as_deref()
+            .and_then(|c| reform::by_class(c, ncm.as_deref()))
+            .or_else(|| ncm.as_deref().and_then(reform::by_ncm));
+        if found.is_some() {
+            return Ok(found);
+        }
+    }
+    let Some(category) = category else {
+        return Ok(None);
+    };
+    let cats: HashMap<String, Category> = categories(conn)?
+        .into_iter()
+        .map(|c| (c.id.clone(), c))
+        .collect();
+    Ok(category_treatment(&cats, &category))
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export, rename = "FoodProduct")]
 pub struct Product {

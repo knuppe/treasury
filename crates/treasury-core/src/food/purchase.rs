@@ -354,7 +354,7 @@ pub fn save(tx: &Transaction<'_>, p: &PurchaseInput, today: NaiveDate) -> Result
             unit,
             unit_price: i.unit_price.filter(|v| *v > 0),
             total: i.total,
-            discount: 0,
+            ..ParsedItem::default()
         });
     }
     let items_total: i64 = parsed.iter().map(|i| i.total).sum();
@@ -409,7 +409,13 @@ pub fn save(tx: &Transaction<'_>, p: &PurchaseInput, today: NaiveDate) -> Result
             })
         })
         .collect();
-    let mut lines = receipts::with_tax(&parsed, None, &choices, &super::profile::family(tx).words);
+    let mut lines = receipts::with_tax(
+        &parsed,
+        None,
+        &choices,
+        &super::profile::family(tx).words,
+        None,
+    );
     if !crate::country::is_brazil(tx) {
         receipts::without_tax(&mut lines);
     }

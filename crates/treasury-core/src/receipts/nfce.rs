@@ -3,6 +3,12 @@
 //! `totalNumb`), o texto dessa página copiado, ou o texto do PDF do DANFE NFC-e. Tira a loja, a
 //! chave de acesso, a data, os itens, os totais e os tributos aproximados (Lei 12.741/2012).
 //! Nada do consumidor (CPF, nome) é lido.
+//!
+//! From the tax reform on (CBS and IBS, LC 214/2025), the invoice itemizes the new taxes: the
+//! XML carries, per item, the NCM, the official classification (`cClassTrib`) and the amounts
+//! of CBS, IBS and Imposto Seletivo, and in the totals the tax refund (the cashback given as a
+//! discount) and the total with the taxes charged on top (`vNFTot`). Whether the buyer is
+//! identified is kept as yes or no; the CPF itself is never read.
 
 use std::sync::OnceLock;
 
@@ -14,7 +20,7 @@ use crate::i18n::{args, t, t_args};
 use crate::import::text::fold_keep_punct as fold;
 use crate::transactions::util::money_text;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ParsedItem {
     pub code: Option<String>,
@@ -34,6 +40,25 @@ pub struct ParsedItem {
     #[serde(default)]
     #[ts(optional, type = "number")]
     pub discount: i64,
+    /// NCM code of the product (XML only), digits only.
+    #[serde(default)]
+    #[ts(optional)]
+    pub ncm: Option<String>,
+    /// Official CBS/IBS classification of the item (`cClassTrib`, XML only).
+    #[serde(default)]
+    #[ts(optional)]
+    pub tax_class: Option<String>,
+    /// CBS, IBS and Imposto Seletivo itemized for the item, in cents (`None`: the invoice
+    /// does not itemize them).
+    #[serde(default)]
+    #[ts(optional, type = "number")]
+    pub cbs: Option<i64>,
+    #[serde(default)]
+    #[ts(optional, type = "number")]
+    pub ibs: Option<i64>,
+    #[serde(default)]
+    #[ts(optional, type = "number")]
+    pub selective: Option<i64>,
 }
 
 /// GTIN válido (8, 12, 13 ou 14 dígitos, dígito verificador conferido), como veio no cupom.
@@ -69,6 +94,25 @@ pub struct ParsedReceipt {
     pub tax_state: Option<i64>,
     #[ts(type = "number | null")]
     pub tax_municipal: Option<i64>,
+    /// CBS, IBS and Imposto Seletivo itemized on the invoice, in cents (`None`: not itemized).
+    #[serde(default)]
+    #[ts(optional, type = "number")]
+    pub cbs_total: Option<i64>,
+    #[serde(default)]
+    #[ts(optional, type = "number")]
+    pub ibs_total: Option<i64>,
+    #[serde(default)]
+    #[ts(optional, type = "number")]
+    pub selective_total: Option<i64>,
+    /// Tax refunded on the invoice itself (`vDevTrib`: the cashback given as a discount).
+    #[serde(default)]
+    #[ts(optional, type = "number")]
+    pub tax_refund: Option<i64>,
+    /// The invoice identifies the buyer (it counts for the cashback). Only yes or no: the
+    /// CPF is not read.
+    #[serde(default)]
+    #[ts(optional)]
+    pub buyer_identified: Option<bool>,
     pub warnings: Vec<String>,
 }
 
@@ -309,6 +353,14 @@ fn parse_lines(lines: &[String], html: bool) -> ParsedReceipt {
                 r.tax_total = tax_total_of(l);
             }
             split_taxes(l, &mut r);
+        } else if let Some((tax, v)) = itemized_total(&f) {
+            // "Valor total da CBS R$ 1,23": the new taxes, where the page shows them. The
+            // layout of each SEFAZ is not known yet, so only a line that starts by the label.
+            match tax {
+                "cbs" => r.cbs_total = Some(v),
+                "ibs" => r.ibs_total = Some(v),
+                _ => r.selective_total = Some(v),
+            }
         } else if f.contains("desconto") && !f.contains("acrescimo") {
             if let Some(v) = v {
                 r.discount = r.discount.max(v);
@@ -347,6 +399,26 @@ fn parse_lines(lines: &[String], html: bool) -> ParsedReceipt {
         r.warnings.push(t("nucleo-importacao-cupom-aviso-sem-data"));
     }
     r
+}
+
+/// A totals line of one of the reform taxes: ("cbs" | "ibs" | "is", cents). The label has to
+/// open the line ("CBS", "Valor da CBS", "Total IBS", "Imposto Seletivo"), so that a store or
+/// a product with those letters in the name is not taken for a total.
+fn itemized_total(folded: &str) -> Option<(&'static str, i64)> {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    let re = RE.get_or_init(|| {
+        Regex::new(
+            r"^\s*(?:valor|vl\.?|total)?\s*(?:total)?\s*(?:d[aoe]\s+)?(cbs|ibs|imposto seletivo)\b[^0-9]*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})\s*$",
+        )
+        .expect("regex")
+    });
+    let c = re.captures(folded)?;
+    let tax = match &c[1] {
+        "cbs" => "cbs",
+        "ibs" => "ibs",
+        _ => "is",
+    };
+    Some((tax, money(&c[2])?))
 }
 
 fn clean(s: &str) -> String {
@@ -447,7 +519,7 @@ fn items_html(lines: &[String]) -> Vec<ParsedItem> {
             unit: after_colon(seg("RUN")),
             unit_price: after_colon(seg("RvlUnit")).and_then(|v| money(&v)),
             total,
-            discount: 0,
+            ..ParsedItem::default()
         });
     }
     out
@@ -499,7 +571,7 @@ fn items_text(lines: &[String]) -> Vec<ParsedItem> {
                     unit: c.name("un").map(|m| m.as_str().to_uppercase()),
                     unit_price,
                     total,
-                    discount: 0,
+                    ..ParsedItem::default()
                 });
             }
             i += used;
@@ -546,6 +618,25 @@ fn xml_blocks<'a>(s: &'a str, name: &str) -> Vec<&'a str> {
     out
 }
 
+/// The values of every `<name>` tag in `s`, in cents, in document order.
+fn xml_amounts(s: &str, name: &str) -> Vec<i64> {
+    let open = format!("<{name}>");
+    let close = format!("</{name}>");
+    let mut out = vec![];
+    let mut from = 0;
+    while let Some(i) = s[from..].find(&open) {
+        let body = from + i + open.len();
+        let Some(end) = s[body..].find(&close) else {
+            break;
+        };
+        if let Some(v) = xml_money(&s[body..body + end]) {
+            out.push(v);
+        }
+        from = body + end + close.len();
+    }
+    out
+}
+
 /// "25.90" (ponto decimal do XML) em centavos.
 fn xml_money(s: &str) -> Option<i64> {
     let d: rust_decimal::Decimal = s.trim().parse().ok()?;
@@ -575,8 +666,72 @@ fn xml_text(s: &str) -> String {
         .join(" ")
 }
 
+/// The reform totals of the XML (`total/IBSCBSTot`, `total/ISTot`, `total/vNFTot`) and what
+/// follows from them for the receipt.
+///
+/// CBS, IBS and the Imposto Seletivo are charged on top of the item value (`vProd` does not
+/// include them) and `vNFTot` is what the buyer pays. From 2027 on, when the invoice total
+/// with the taxes on top exceeds `vNF` and the items' own taxes explain the difference, each
+/// item's total becomes what was paid for it (value plus its taxes), so that prices stay
+/// comparable with the years in which the tax was inside the price. In the 2026 test year the
+/// amounts were informative and nothing is added.
+fn reform_totals(inf: &str, r: &mut ParsedReceipt) {
+    let total = xml_tag(inf, "total").unwrap_or("");
+    let tot = xml_tag(total, "IBSCBSTot");
+    let group = |name: &str| tot.and_then(|t| xml_tag(t, name));
+    let amount = |g: Option<&str>, name: &str| g.and_then(|g| xml_tag(g, name)).and_then(xml_money);
+    let mono = group("gMono");
+    let mono_sum = |tax: &str| -> Option<i64> {
+        let parts: Vec<i64> = [
+            format!("v{tax}Mono"),
+            format!("v{tax}MonoReten"),
+            format!("v{tax}MonoRet"),
+        ]
+        .iter()
+        .filter_map(|n| amount(mono, n))
+        .collect();
+        (!parts.is_empty()).then(|| parts.iter().sum())
+    };
+    let plus = |a: Option<i64>, b: Option<i64>| match (a, b) {
+        (None, None) => None,
+        (a, b) => Some(a.unwrap_or(0) + b.unwrap_or(0)),
+    };
+    let items = |f: fn(&ParsedItem) -> Option<i64>| -> Option<i64> {
+        let v: Vec<i64> = r.items.iter().filter_map(f).collect();
+        (!v.is_empty()).then(|| v.iter().sum())
+    };
+    r.cbs_total = plus(amount(group("gCBS"), "vCBS"), mono_sum("CBS")).or(items(|i| i.cbs));
+    r.ibs_total = plus(amount(group("gIBS"), "vIBS"), mono_sum("IBS")).or(items(|i| i.ibs));
+    r.selective_total = xml_tag(total, "ISTot")
+        .and_then(|t| xml_tag(t, "vIS"))
+        .and_then(xml_money)
+        .or(items(|i| i.selective));
+    let refund: i64 = tot.map_or(0, |t| xml_amounts(t, "vDevTrib").iter().sum());
+    r.tax_refund = (refund > 0).then_some(refund);
+
+    let with_taxes = xml_tag(total, "vNFTot").and_then(xml_money);
+    let from_2027 = r.date.as_deref().is_some_and(|d| d >= "2027-01-01");
+    let (Some(with_taxes), true) = (with_taxes, from_2027) else {
+        return;
+    };
+    let on_top = with_taxes - r.paid;
+    if on_top <= 0 {
+        return;
+    }
+    r.paid = with_taxes;
+    let own = |i: &ParsedItem| i.cbs.unwrap_or(0) + i.ibs.unwrap_or(0) + i.selective.unwrap_or(0);
+    let explained: i64 = r.items.iter().map(own).sum();
+    // The items' taxes explain what was added on top (rounding: a cent per item).
+    if (explained - on_top).abs() <= r.items.len() as i64 {
+        for i in &mut r.items {
+            i.total += own(i);
+        }
+        r.items_total += explained;
+    }
+}
+
 /// Lê o XML da NF-e ou NFC-e (o arquivo que a loja manda por e-mail). Do destinatário
-/// (CPF, nome) nada é lido.
+/// (CPF, nome) nada é lido além de haver ou não um identificado.
 pub fn parse_xml(xml: &str) -> ParsedReceipt {
     let mut r = ParsedReceipt::default();
     let Some(inf) = xml_tag(xml, "infNFe") else {
@@ -629,6 +784,22 @@ pub fn parse_xml(xml: &str) -> ParsedReceipt {
         let gtin = xml_tag(prod, "cEAN")
             .and_then(valid_gtin)
             .or_else(|| code.as_deref().and_then(valid_gtin));
+        // The reform groups of the item (`imposto/IBSCBS` and `imposto/IS`): the regular
+        // amounts, or the single-phase ones of fuels (`gIBSCBSMono`).
+        let tax = xml_tag(det, "IBSCBS");
+        let regular = tax.and_then(|x| xml_tag(x, "gIBSCBS"));
+        let mono = tax.and_then(|x| xml_tag(x, "gIBSCBSMono"));
+        let amount = |group: Option<&str>, name: &str| {
+            group.and_then(|g| xml_tag(g, name)).and_then(xml_money)
+        };
+        let sum = |a: Option<i64>, b: Option<i64>| match (a, b) {
+            (None, None) => None,
+            (a, b) => Some(a.unwrap_or(0) + b.unwrap_or(0)),
+        };
+        let digits = |s: &str| -> Option<String> {
+            let d: String = s.chars().filter(char::is_ascii_digit).collect();
+            (!d.is_empty() && d.chars().any(|c| c != '0')).then_some(d)
+        };
         r.items.push(ParsedItem {
             code,
             description: description.chars().take(120).collect(),
@@ -638,6 +809,13 @@ pub fn parse_xml(xml: &str) -> ParsedReceipt {
             total,
             gtin,
             discount: xml_tag(prod, "vDesc").and_then(xml_money).unwrap_or(0),
+            ncm: xml_tag(prod, "NCM").and_then(digits),
+            tax_class: tax.and_then(|x| xml_tag(x, "cClassTrib")).and_then(digits),
+            cbs: sum(amount(regular, "vCBS"), amount(mono, "vTotCBSMonoItem")),
+            ibs: sum(amount(regular, "vIBS"), amount(mono, "vTotIBSMonoItem")),
+            selective: xml_tag(det, "IS")
+                .and_then(|x| xml_tag(x, "vIS"))
+                .and_then(xml_money),
         });
     }
     let tot = xml_tag(inf, "ICMSTot").unwrap_or("");
@@ -652,6 +830,13 @@ pub fn parse_xml(xml: &str) -> ParsedReceipt {
         .and_then(xml_money)
         .unwrap_or(item_taxes);
     r.tax_total = (printed > 0).then_some(printed);
+    reform_totals(inf, &mut r);
+    // Only whether the buyer is identified (a CPF, a CNPJ or a foreign id in `dest`).
+    r.buyer_identified = Some(xml_tag(inf, "dest").is_some_and(|d| {
+        ["CPF", "CNPJ", "idEstrangeiro"]
+            .iter()
+            .any(|tag| xml_tag(d, tag).is_some_and(|v| !v.trim().is_empty()))
+    }));
     // A divisão federal/estadual/municipal só aparece no texto complementar.
     if let Some(cpl) = xml_tag(inf, "infCpl") {
         split_taxes(&xml_text(cpl), &mut r);

@@ -81,6 +81,7 @@ nucleo-impostos-sem-categoria = Uncategorized
 nucleo-impostos-cupons = Scanned receipts
 nucleo-impostos-grupo-cupons = Tax on the receipts (NFC-e)
 nucleo-impostos-nota-escolha-uf = Choose the state (UF): without it, IPVA isn't estimated.
+nucleo-impostos-nota-reforma = Since 2027 CBS has replaced PIS and Cofins, and ICMS and ISS remain. The percentages per category are still the ones from before the reform (IBGE, 2021); on purchases with an invoice read, the tax written on the invoice applies.
 nucleo-impostos-nota-escolha-estado = Choose the state: without it, sales tax isn't estimated.
 nucleo-impostos-nota-escolha-pais = Choose the country: without it, VAT isn't estimated.
 # parte: whole percentage (no decimals).

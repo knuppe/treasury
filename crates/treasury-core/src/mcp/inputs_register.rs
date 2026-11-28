@@ -1418,6 +1418,76 @@ impl ToolInput for EstimateTaxesInput {
     }
 }
 
+/// Brazil's consumption tax reform: the rules in force on a date.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ConsumptionTaxRulesInput {
+    /// Reference date, `YYYY-MM-DD` (default: today). The calendar marks what is already in
+    /// force on it, and `period` brings the rates of that date.
+    pub date: Option<String>,
+}
+
+impl ToolInput for ConsumptionTaxRulesInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        check_date("date", &self.date)?;
+        to_object(self)
+    }
+}
+
+/// What to look the treatment up by. Give one: the first present wins, in this order.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ConsumptionTaxTreatmentInput {
+    /// Official classification written on the invoice (`cClassTrib`, six digits). The most
+    /// certain answer. `ncm` may come along, to flag the Imposto Seletivo.
+    pub tax_class: Option<String>,
+    /// NCM code of the product, four to eight digits, with or without dots ("1006.30.21").
+    pub ncm: Option<String>,
+    /// A product of the vault (see `list_products`): the classification or NCM of its latest
+    /// invoice, else the likely range of its category.
+    pub product_id: Option<String>,
+    /// A spending category of the vault (see `list_categories`): the possible range of its
+    /// consumption group.
+    pub category_id: Option<String>,
+    /// A consumption group key, as in `estimate_taxes_paid` (`mercado`, `energia_eletrica`,
+    /// `educacao_mensalidade`…).
+    pub group: Option<String>,
+}
+
+impl ToolInput for ConsumptionTaxTreatmentInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        let given = [
+            &self.tax_class,
+            &self.ncm,
+            &self.product_id,
+            &self.category_id,
+            &self.group,
+        ]
+        .iter()
+        .any(|v| v.as_deref().is_some_and(|s| !s.trim().is_empty()));
+        if !given {
+            return Err(tx("mcp-valida-reforma-alvo"));
+        }
+        to_object(self)
+    }
+}
+
+/// The cashback of the tax reform in a year.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct TaxRefundInput {
+    /// Year (default: the current one). The cashback of the CBS starts with the purchases of
+    /// January 2027.
+    #[schemars(range(min = 2026, max = 2100))]
+    pub year: Option<i32>,
+}
+
+impl ToolInput for TaxRefundInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        to_object(self)
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ListProjectsInput {

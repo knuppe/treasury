@@ -123,6 +123,7 @@ export function info(code: string): CountryInfo {
     payroll: false,
     receipts: false,
     iptu: false,
+    tax_reform: false,
   };
   const payroll = (p: Partial<PayrollTerms>): PayrollTerms => ({
     contribution: 'Previdência',
@@ -168,6 +169,7 @@ export function info(code: string): CountryInfo {
         payroll: true,
         receipts: true,
         iptu: true,
+        tax_reform: true,
       },
       inflation_label: 'IPCA',
       rate_label: 'CDI',

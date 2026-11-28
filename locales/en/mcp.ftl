@@ -177,6 +177,7 @@ mcp-valida-partes = provide 2 to 20 parts (or none, to undo the split)
 mcp-valida-transferencia-positiva = transfer amounts are positive
 mcp-valida-transferencia-contas = source and destination must be different accounts
 mcp-valida-valor-projeto = `amount` must be positive (or link it to a project)
+mcp-valida-reforma-alvo = give `tax_class`, `ncm`, `product_id`, `category_id` or `group`
 mcp-valida-valor-fluxo = `amount` must be positive (income or expense comes from `flow`)
 mcp-valida-ativo-ou-ticker = provide `asset_id` (registered asset) or `ticker` (e.g. PETR4)
 mcp-valida-limit = `limit` must be positive
@@ -333,6 +334,12 @@ mcp-resumo-n-feedbacks = { $n ->
 mcp-resumo-impostos-estimados = Estimated taxes (probable): { $valor }.
 mcp-resumo-cidade = { $cidade }: { $valor } of municipal taxes per inhabitant over 12 months.
 mcp-resumo-cidade-vazio = No city revenue stored: the person chooses the city and refreshes it in the Taxes screen.
+mcp-resumo-reforma = { $periodo }: CBS + IBS of { $aliquota }% at the standard rate.
+mcp-resumo-reforma-sem-aliquota = { $periodo }: rate not defined yet.
+mcp-resumo-reforma-antes = The consumption tax reform had not started yet on that date.
+mcp-resumo-reforma-tratamento = Treatment under the reform: { $tratamento }.
+mcp-resumo-reforma-tratamento-vazio = No reform rule for it in the data.
+mcp-resumo-cashback = Cashback: { $recebido } received and { $indicado } indicated by the invoices.
 mcp-resumo-projetos = { $n ->
         [one] { $n } project.
        *[other] { $n } projects.

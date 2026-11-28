@@ -203,6 +203,9 @@ fn snooze_days(id: &str) -> i64 {
     if id.starts_with("due:")
         || id.starts_with("insight:")
         || id.starts_with("todo:purchase_items:")
+        // The tax reform reminders are information: dismissed, they stay away for a season.
+        || id.starts_with("todo:tax_refund")
+        || id.starts_with("todo:rental_taxpayer")
         || id == OUTDATED_TABLES_ID
     {
         90
@@ -630,6 +633,88 @@ fn alert_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionItem>
         .collect())
 }
 
+/// How long before the cashback starts the reminder shows up.
+const REFUND_NOTICE_DAYS: i64 = 60;
+
+/// Brazil's consumption tax reform (Brazilian vaults only):
+///
+/// - the family's income per person is within the cashback limit and nobody said yet whether
+///   the family is in the CadÚnico: it may be entitled (the app never says it is);
+/// - last year's rent passed the amount above which an individual with more than three
+///   properties becomes a CBS and IBS taxpayer (LC 214/2025, art. 251).
+fn reform_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionItem>> {
+    use crate::tax_burden::{cashback, reform};
+    use chrono::Datelike;
+    if !crate::country::is_brazil(conn) {
+        return Ok(vec![]);
+    }
+    let mut out = vec![];
+    let item =
+        |id: String, kind: &str, title: String, body: String, action: String| AttentionItem {
+            recurrence_id: None,
+            id,
+            source: AttentionSource::Todo,
+            kind: kind.into(),
+            severity: AttentionSeverity::Info,
+            title,
+            body,
+            action: Some(action),
+            route: Some("/impostos".into()),
+            target: None,
+            alert_id: None,
+            count: 1,
+            date: None,
+        };
+    let rules = reform::cashback_rules()?;
+    let starts = parse_date(&rules.cbs_from)?;
+    if today >= starts - Duration::days(REFUND_NOTICE_DAYS) && cashback::enrollment(conn)?.is_none()
+    {
+        let test = cashback::income_test(conn, today)?;
+        if test.within {
+            let currency = crate::household::base_currency(conn)?;
+            let money = |v: i64| i18n::money(i18n::current(), v, &currency);
+            out.push(item(
+                "todo:tax_refund".into(),
+                "tax_refund",
+                i18n::t("atencao-cashback-titulo"),
+                t_args(
+                    "atencao-cashback-corpo",
+                    &args(&[
+                        ("renda", money(test.per_person).into()),
+                        ("limite", money(test.limit).into()),
+                    ]),
+                ),
+                i18n::t("atencao-cashback-acao"),
+            ));
+        }
+    }
+    // Rent: the rule looks at the previous calendar year, from 2027 on.
+    let business = reform::business_rules()?;
+    if today.year() >= 2027 {
+        let (rent, properties) = reform::rental_position(conn, today.year() - 1)?;
+        if rent > business.rent_income && properties > i64::from(business.rent_properties) {
+            let currency = crate::household::base_currency(conn)?;
+            let money = |v: i64| i18n::money(i18n::current(), v, &currency);
+            out.push(item(
+                format!("todo:rental_taxpayer:{}", today.year()),
+                "rental_taxpayer",
+                i18n::t("atencao-aluguel-reforma-titulo"),
+                t_args(
+                    "atencao-aluguel-reforma-corpo",
+                    &args(&[
+                        ("ano", (today.year() - 1).to_string().into()),
+                        ("aluguel", money(rent).into()),
+                        ("limite", money(business.rent_income).into()),
+                        ("imoveis", properties.to_string().into()),
+                    ]),
+                ),
+                i18n::t("atencao-aluguel-reforma-acao"),
+            ));
+        }
+    }
+    Ok(out)
+}
+
 fn insight_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionItem>> {
     Ok(crate::insights::compute(conn, today)?
         .items
@@ -674,6 +759,7 @@ pub fn list(conn: &Connection, today: NaiveDate) -> Result<Attention> {
     items.extend(alert_items(conn, today)?);
     items.extend(data_items(conn, &stale, today)?);
     items.extend(todo_items(conn, today)?);
+    items.extend(reform_items(conn, today)?);
     items.extend(insight_items(conn, today)?);
 
     let today_s = fmt_date(today);

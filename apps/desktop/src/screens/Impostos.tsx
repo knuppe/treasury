@@ -28,6 +28,7 @@ import { CompositionCard, ScenariosCard } from '@/features/taxburden/Composition
 import { ConsumptionCard } from '@/features/taxburden/ConsumptionPanel';
 import { PlaceControls, ScenarioBar, YearSelect } from '@/features/taxburden/Controls';
 import { GroupsDialog } from '@/features/taxburden/GroupsDialog';
+import { ItemizedCard, ReformCard } from '@/features/taxburden/Reform';
 import {
   DEFAULT_SCENARIO,
   defaultDisclaimer,
@@ -202,12 +203,14 @@ export default function Impostos() {
                 onOpenGroups={() => setGroupsOpen(true)}
               />
               <UnestimatedCard estimate={e} editor={editor} />
+              <ItemizedCard estimate={e} />
               <DirectCard estimate={e} />
               <PropertyCard estimate={e} dataset={dataset} />
               <InvestmentsCard estimate={e} />
               <PayrollCard estimate={e} />
               <DestinationCard estimate={e} scenario={scenario} dataset={dataset} />
               <CityCard estimate={e} dataset={dataset} />
+              {e.dataset.country === 'BR' ? <ReformCard year={e.year} /> : null}
             </div>
             <TaxNotice
               source={e.dataset.name}
