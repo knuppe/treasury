@@ -87,3 +87,11 @@ componentes-nucleo-falha = Falha desconhecida ao falar com o núcleo.
 componentes-nucleo-sem-conexao = Não foi possível conectar ao núcleo do Treasury. Ele está rodando?
 componentes-nucleo-resposta-invalida = Resposta inválida do núcleo (HTTP { $status }).
 componentes-nucleo-resposta-inesperada = Resposta inesperada do núcleo (HTTP { $status }).
+
+## Nível de experiência (design/level): o que fica dobrado abaixo do nível
+
+componentes-mais = Mais
+componentes-menos = Menos
+componentes-mais-opcoes = Mais opções
+componentes-mais-filtros = Mais filtros
+componentes-mais-acoes = Mais ações

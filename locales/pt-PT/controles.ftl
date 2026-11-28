@@ -36,6 +36,7 @@ controles-tipo-pagamento-fatura = Pagamento do cartão
 controles-tipo-aporte = Reforço
 
 controles-status-efetivado = Efetuado
+    .simples = Feito
 
 ## Estado do extrato do cartão e das linhas importadas
 

@@ -57,7 +57,7 @@ describe('life line', () => {
     const { queryClient } = renderApp('unlocked', {}, '#/familia');
     await mockCall('profile.set', { tone: 'simples' });
     await enable(queryClient);
-    const card = await screen.findByRole('region', { name: 'Linha da vida' });
+    let card = await screen.findByRole('region', { name: 'Linha da vida' });
     const f = await family();
     const ana = f.members.find((m) => m.name === 'Ana')!;
     expect(ana.median_age).toBeGreaterThan(ana.age);
@@ -90,6 +90,9 @@ describe('life line', () => {
     // Technical tone: median with one decimal and the mean conditioned on age.
     await mockCall('profile.set', { tone: 'tecnico' });
     await queryClient.invalidateQueries();
+    // Leaving the plain wording draws the app again (app/PlainText): find the card anew.
+    await waitFor(() => expect(card.isConnected).toBe(false));
+    card = await screen.findByRole('region', { name: 'Linha da vida' });
     expect(
       await within(card).findAllByText(/^Mediana .* · P25 .* · P10 .* · e\(\d+\) = /),
     ).toHaveLength(2);

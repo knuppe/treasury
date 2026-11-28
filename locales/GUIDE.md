@@ -20,6 +20,17 @@ language (docs/i18n-design.md). The interface and the core read the same folder.
   the `?` appears. When translating a label, check that the language's search still matches it.
 - **One key, one file:** the same key in two `.ftl` files of the same language breaks the catalog
   load; the area prefix avoids this, and a core test checks it.
+- **Plain wording:** a label or subtitle may carry a `.simples` attribute, the same message in
+  everyday words, used while the profile language style is "Very simple" (docs/profile.md):
+
+  ```
+  contas-devido-cartoes = Devido nos cartões
+      .simples = A pagar nos cartões
+  ```
+
+  It must describe exactly the same value and take the same arguments. A variant written in
+  pt-BR is required in en and es (`i18n::tests`); pt-PT gets one where it has the message. The
+  names of screens and tabs take no variant: they are the same for everyone.
 - **Official terms stay in the original** in any language: DARF, IRRF, INSS, Pix, FGTS, 13º, IRS,
   FICA, NIF. A short explanation goes in the language's glossary.
 - **User data is not translated** (account name, created or renamed category).

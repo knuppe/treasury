@@ -10,9 +10,11 @@ contas-parcelamentos = Prestações
 ## Cabeçalho, resumo e grupos do ecrã
 
 contas-descricao = Saldos medidos (saldo inicial + lançamentos), previstos e conciliados; cartões com extratos e limite; contas noutra moeda convertidas para { $moeda }.
+    .simples = As suas contas e cartões, com o saldo de cada um.
 contas-carregando = A carregar as contas
 contas-vazio-titulo = Registe a primeira conta
 contas-vazio-descricao = Conta à ordem, poupança, dinheiro, cartão de crédito, corretora ou conta no estrangeiro. O saldo vem do saldo inicial mais os lançamentos.
+    .simples = Conta do banco, poupança, dinheiro em casa ou cartão de crédito. Comece pela que mais usa.
 contas-saldo-liquido-fonte = Contas que entram no património (sem investimentos a preço de mercado)
 contas-saldo-liquido-estimado = Há uma conta noutra moeda com câmbio de há mais de 7 dias.
 contas-cambio-origem = Câmbio (PTAX ou indicado à mão)
@@ -38,6 +40,7 @@ contas-menu-importar = Importar extrato de conta ou de cartão
 
 contas-patrimonio = Património
 contas-previsto-ate-fim-mes = Previsto até ao fim do mês
+    .simples = Como deve fechar o mês
 contas-cotas-capital = Quotas de capital
 contas-secoes-de = Secções de { $nome }
 
@@ -84,6 +87,7 @@ contas-erro-data = Indique a data do saldo inicial.
 contas-nome-exemplo = Conta do banco, Revolut, Carteira…
 contas-moeda-dica = As contas no estrangeiro usam o câmbio para o património em { $moeda }.
 contas-fatura-inicial = Extrato em aberto no início ({ $moeda })
+    .simples = Quanto já deve no cartão ({ $moeda })
 contas-agencia = Balcão
 contas-agencia-dica = Sem o dígito, se o banco não o usa.
 contas-sem-membros = Registe os membros no ecrã Família.

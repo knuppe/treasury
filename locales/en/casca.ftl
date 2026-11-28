@@ -100,12 +100,14 @@ casca-familia-toda = Whole family
 
 ## Profile levels
 
-casca-nivel-iniciante = Beginner
+casca-nivel-iniciante = Basic
 casca-nivel-intermediario = Intermediate
-casca-nivel-avancado = Advanced
-casca-nivel-iniciante-dica = A simple dashboard (what came in, what went out, what's left), an emergency fund goal and everyday-language tips. Advanced screens are under “More screens”.
+casca-nivel-avancado = Full
+casca-nivel-iniciante-dica = The essentials in view on each screen: few tabs, short forms and everyday words. The rest is under “More”, one click away.
 casca-nivel-intermediario-dica = A dashboard with categories and month-over-month comparison, budget and reports. Investments and taxes are under “More screens”.
 casca-nivel-avancado-dica = Everything in view: full dashboard, portfolio, assets, reports and taxes.
+casca-modo = Mode
+casca-modo-interface = Interface mode
 
 ## Themes
 

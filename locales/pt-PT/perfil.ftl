@@ -6,7 +6,7 @@
 perfil-confianca = As suas respostas ajudam a adaptar a aplicação a si. Pode mudar isto depois.
 perfil-boas-vindas-texto = Em 2 minutos a aplicação adapta-se a si: o que aparece no ecrã, como as coisas são explicadas e por onde começar.
 perfil-personalizar = Quero personalizar a aplicação para mim
-perfil-completo-dica = Modo avançado, com todos os ecrãs à vista. Sem perguntas.
+perfil-completo-dica = Modo completo, com todos os ecrãs à vista. Sem perguntas.
 perfil-demo-convite = Só quer conhecer a aplicação? { $botao } com dados de exemplo, separado deste.
 perfil-resultado = Preparámos a aplicação no modo { $nivel }
 perfil-resultado-dica = Pode mudar o nível quando quiser em Ajustes › Perfil, e tudo o que fica oculto continua a um clique.

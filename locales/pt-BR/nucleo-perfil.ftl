@@ -1,9 +1,9 @@
 # Perfil de quem usa o app (núcleo, `profile`; docs/profile.md): o questionário de boas-vindas
 # (perguntas e opções), os nomes dos níveis e os erros. pt-BR é o idioma de origem.
 
-nucleo-perfil-nivel-iniciante = Iniciante
+nucleo-perfil-nivel-iniciante = Básico
 nucleo-perfil-nivel-intermediario = Intermediário
-nucleo-perfil-nivel-avancado = Avançado
+nucleo-perfil-nivel-avancado = Completo
 nucleo-perfil-erro-pergunta = pergunta desconhecida: { $pergunta }
 nucleo-perfil-erro-uma-resposta = a pergunta { $pergunta } aceita uma resposta só
 nucleo-perfil-erro-opcao = opção desconhecida em { $pergunta }: { $opcao }

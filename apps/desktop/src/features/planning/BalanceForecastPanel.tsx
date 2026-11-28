@@ -157,6 +157,8 @@ export function BalanceForecastPanel() {
     <InstrumentCard
       index="03.F"
       title={t('planejamento-previsao-titulo')}
+      // Basic level: the forecast folds so the list of accounts comes right after the summary.
+      minLevel="intermediario"
       actions={
         <Segmented<Horizon>
           label={t('planejamento-previsao-horizonte')}

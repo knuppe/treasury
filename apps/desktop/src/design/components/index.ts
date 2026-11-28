@@ -29,11 +29,19 @@ export { Kbd, type KbdProps } from './Kbd';
 export { ScannerSweep, ScannerVoice, type ScannerSweepProps } from './ScannerParts';
 export { KeyValue, type KeyValueItem, type KeyValueProps } from './KeyValue';
 export { Label, type LabelProps } from './Label';
+export { LevelTabsList, primaryTabs, type LevelTab, type LevelTabsListProps } from './LevelTabs';
 export { LiveIndicator, type LiveIndicatorProps } from './LiveIndicator';
 export { Measure, type MeasureProps } from './Measure';
 export { useFitWidth } from './useFitWidth';
 export { useStickyHeader } from './useStickyHeader';
 export { Money, Private, PRIVACY_MASK, type MoneyProps } from './Money';
+export {
+  MoreOptions,
+  useFold,
+  type Fold,
+  type FoldOptions,
+  type MoreOptionsProps,
+} from './MoreOptions';
 export { MoneyInput, type MoneyInputProps } from './MoneyInput';
 export { OriginBadge, type Origin, type OriginBadgeProps, type OriginStatus } from './OriginBadge';
 export { PasswordInput, type PasswordInputProps } from './PasswordInput';

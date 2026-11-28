@@ -77,6 +77,42 @@ fn en_and_es_are_complete_with_the_same_arguments() {
     assert!(extra.is_empty(), "pt-PT has extra keys: {extra:?}");
 }
 
+/// Keys of the messages that carry a `.simples` attribute: the plain wording the interface
+/// uses while the profile language is "very simple" (docs/profile.md).
+fn plain_keys(l: Locale) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for (_, src) in sources(l) {
+        let mut current: Option<String> = None;
+        for line in src.lines() {
+            if line.chars().next().is_some_and(|c| c.is_ascii_alphabetic()) {
+                current = line.split_once('=').map(|(k, _)| k.trim().to_string());
+            } else if line.trim_start().starts_with(".simples")
+                && let Some(k) = &current
+            {
+                out.insert(k.clone());
+            }
+        }
+    }
+    out
+}
+
+/// A plain variant written in pt-BR exists in en and es as well (the arguments are covered by
+/// `en_and_es_are_complete_with_the_same_arguments`, which reads the attribute lines too).
+/// pt-PT may lack one: the message, variant included, then comes from pt-BR.
+#[test]
+fn plain_variants_exist_in_every_complete_locale() {
+    let base = plain_keys(Locale::PtBr);
+    assert!(!base.is_empty());
+    for l in [Locale::En, Locale::Es] {
+        assert_eq!(plain_keys(l), base, "{}: .simples variants", l.code());
+    }
+    let extra: Vec<_> = plain_keys(Locale::PtPt)
+        .difference(&base)
+        .cloned()
+        .collect();
+    assert!(extra.is_empty(), "pt-PT has extra .simples: {extra:?}");
+}
+
 #[test]
 fn every_file_exists_in_every_complete_locale() {
     let files = |l: Locale| -> BTreeSet<&str> { sources(l).iter().map(|(f, _)| *f).collect() };

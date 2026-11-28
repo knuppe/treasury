@@ -27,6 +27,8 @@ import { t } from '@/i18n';
 
 /** Pergunta do núcleo que liga a linha da vida (sem pontos; "Sim / Não / Decidir depois"). */
 const LONGEVITY_QUESTION = 'longevity';
+/** `#/boas-vindas?pronto=1`: the questionnaire was just answered; show the result. */
+const DONE_PARAM = 'pronto';
 
 function Welcome({ onStart, redo }: { onStart: () => void; redo: boolean }) {
   const skip = useSkipProfile();
@@ -130,13 +132,16 @@ export function Onboarding({ redo = false }: { redo?: boolean }) {
   const questions = useProfileQuestions();
   const answer = useAnswerProfile();
   const { memberId } = useViewAs();
+  const saved = useProfile(memberId).data;
+  const [params, setParams] = useSearchParams();
   const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
-  const [done, setDone] = useState<UserProfile | null>(null);
   // A pergunta da linha da vida é só da família.
   const qs = (questions.data ?? []).filter((q) => !memberId || q.id !== LONGEVITY_QUESTION);
 
-  if (done) return <Result profile={done} />;
+  // The result lives in the address, not in state: the answers may change the wording of the
+  // app, which redraws everything, and the result has to survive that.
+  if (params.has(DONE_PARAM) && saved) return <Result profile={saved} />;
   if (step < 0) return <Welcome redo={redo} onStart={() => setStep(0)} />;
 
   return (
@@ -163,7 +168,7 @@ export function Onboarding({ redo = false }: { redo?: boolean }) {
               );
               answer.mutate(
                 { answers: filled, ...(memberId ? { member_id: memberId } : {}) },
-                { onSuccess: setDone },
+                { onSuccess: () => setParams({ [DONE_PARAM]: '1' }, { replace: true }) },
               );
             };
             return (

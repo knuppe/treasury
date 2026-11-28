@@ -11,6 +11,7 @@ import { QuickActionsHost } from '@/commands/QuickActionsHost';
 import { LiveIndicator, PhosphorRainHost, toast } from '@/design/components';
 import { cx } from '@/design/cx';
 import { HelpProvider, type HelpSettings } from '@/design/help';
+import { LevelProvider } from '@/design/level';
 import { useCountryInfo } from '@/api/hooks/country';
 import { CompanionHost, CompanionLauncher } from '@/features/companion/CompanionPanel';
 import { listenApp } from '@/features/agent/tauriBridge';
@@ -26,6 +27,7 @@ import { useUi } from '@/state/ui';
 import { t } from '@/i18n';
 
 import { AutoLock } from './AutoLock';
+import { useLevel } from './profile';
 import { isAgentScreen } from './screens';
 import { Sidebar, SIDEBAR_WIDTH } from './Sidebar';
 import { TopBar } from './TopBar';
@@ -83,6 +85,15 @@ export function AppShell() {
   const sidebarWidth = sidebarCollapsed ? SIDEBAR_WIDTH.collapsed : SIDEBAR_WIDTH.open;
 
   const help = useHelpSettings();
+  // The level of whoever is in view reaches the design components (tabs, form sections,
+  // columns, cards) and, as `data-level` on the document, the styles and the dialogs.
+  const level = useLevel();
+  useEffect(() => {
+    document.documentElement.dataset.level = level;
+    return () => {
+      delete document.documentElement.dataset.level;
+    };
+  }, [level]);
 
   // Cofre novo, sem perfil: primeiro as boas-vindas (questionário ou modo avançado).
   const navigate = useNavigate();
@@ -105,67 +116,69 @@ export function AppShell() {
   }, [location.pathname]);
 
   return (
-    <HelpProvider value={help}>
-      <div
-        className="grid h-screen grid-rows-[auto_minmax(0,1fr)] bg-canvas"
-        style={{
-          gridTemplateColumns: companionOpen
-            ? `${sidebarWidth}px minmax(0,1fr) ${companionWidth}px`
-            : `${sidebarWidth}px minmax(0,1fr)`,
-        }}
-      >
-        <a
-          href="#conteudo"
-          onClick={(event) => {
-            event.preventDefault();
-            mainRef.current?.focus();
-          }}
-          className="sr-only-focusable fixed top-2 left-2 z-[90] rounded-control bg-accent px-3 py-1.5 text-[12px] font-medium text-accent-ink"
-        >
-          {t('casca-pular-conteudo')}
-        </a>
-        <div className="row-span-2 min-h-0">
-          <Sidebar
-            householdName={status?.household_name ?? null}
-            autoLockMinutes={status?.auto_lock_minutes ?? 0}
-            onLock={lock}
-            locking={locking}
-            collapsed={sidebarCollapsed}
-            onToggleCollapsed={toggleSidebar}
-          />
-        </div>
-        <TopBar householdName={status?.household_name ?? null} onLock={lock} />
-        {/* Sempre montado (fechar só esconde): a conversa sobrevive à navegação. */}
+    <LevelProvider value={level}>
+      <HelpProvider value={help}>
         <div
-          className={cx(
-            'col-start-3 row-span-2 row-start-1 min-h-0',
-            companionOpen ? 'flex' : 'hidden',
-          )}
+          className="grid h-screen grid-rows-[auto_minmax(0,1fr)] bg-canvas"
+          style={{
+            gridTemplateColumns: companionOpen
+              ? `${sidebarWidth}px minmax(0,1fr) ${companionWidth}px`
+              : `${sidebarWidth}px minmax(0,1fr)`,
+          }}
         >
-          <CompanionHost />
-          <UniversalImport />
-          <DataEventsListener />
-        </div>
-        <main
-          id="conteudo"
-          ref={mainRef}
-          tabIndex={-1}
-          className="@container min-h-0 overflow-y-auto focus:outline-none"
-        >
-          <AutoLock minutes={status?.auto_lock_minutes ?? 0} onLock={autoLock} />
-          <div className="mx-auto w-full max-w-[1440px] px-8 pt-7 pb-16">
-            <Suspense fallback={<ScreenLoading />}>
-              <Outlet />
-            </Suspense>
+          <a
+            href="#conteudo"
+            onClick={(event) => {
+              event.preventDefault();
+              mainRef.current?.focus();
+            }}
+            className="sr-only-focusable fixed top-2 left-2 z-[90] rounded-control bg-accent px-3 py-1.5 text-[12px] font-medium text-accent-ink"
+          >
+            {t('casca-pular-conteudo')}
+          </a>
+          <div className="row-span-2 min-h-0">
+            <Sidebar
+              householdName={status?.household_name ?? null}
+              autoLockMinutes={status?.auto_lock_minutes ?? 0}
+              onLock={lock}
+              locking={locking}
+              collapsed={sidebarCollapsed}
+              onToggleCollapsed={toggleSidebar}
+            />
           </div>
-        </main>
-        {onAgentScreen ? null : <CompanionLauncher />}
-        <CommandBar />
-        <QuickActionsHost />
-        <PhosphorRainHost />
-        <DownloadOffers />
-      </div>
-    </HelpProvider>
+          <TopBar householdName={status?.household_name ?? null} onLock={lock} />
+          {/* Sempre montado (fechar só esconde): a conversa sobrevive à navegação. */}
+          <div
+            className={cx(
+              'col-start-3 row-span-2 row-start-1 min-h-0',
+              companionOpen ? 'flex' : 'hidden',
+            )}
+          >
+            <CompanionHost />
+            <UniversalImport />
+            <DataEventsListener />
+          </div>
+          <main
+            id="conteudo"
+            ref={mainRef}
+            tabIndex={-1}
+            className="@container min-h-0 overflow-y-auto focus:outline-none"
+          >
+            <AutoLock minutes={status?.auto_lock_minutes ?? 0} onLock={autoLock} />
+            <div className="mx-auto w-full max-w-[1440px] px-8 pt-7 pb-16">
+              <Suspense fallback={<ScreenLoading />}>
+                <Outlet />
+              </Suspense>
+            </div>
+          </main>
+          {onAgentScreen ? null : <CompanionLauncher />}
+          <CommandBar />
+          <QuickActionsHost />
+          <PhosphorRainHost />
+          <DownloadOffers />
+        </div>
+      </HelpProvider>
+    </LevelProvider>
   );
 }
 

@@ -33,7 +33,7 @@ ajustes-grupo-treasury-dica = About the app and how to support the person who ma
 
 ajustes-secao-perfil = Profile
 ajustes-secao-perfil-dica = Experience level, language style and term explanations
-ajustes-secao-perfil-busca = profile,level,beginner,intermediate,advanced,language,help
+ajustes-secao-perfil-busca = profile,level,mode,basic,simple,intermediate,full,beginner,advanced,language,help
 ajustes-secao-familia = Family
 ajustes-secao-familia-dica = Name, country, members and institutions
 ajustes-secao-familia-busca = owner,member,bank,institution,person,country,currency,where you live
@@ -803,14 +803,14 @@ ajustes-perfil-origem-familia = no questionnaire of their own yet: the family's 
 ajustes-perfil-carregando = Loading the profile
 ajustes-perfil-nivel = Experience level
 ajustes-perfil-nivel-de = { $nome }'s experience level
-ajustes-perfil-texto = The level decides what shows by default: in Beginner, the dashboard is simple and the advanced screens go under “More screens”; in Advanced, everything is in view. Nothing is deleted when you change it. Each family member can have their own level and language style: choose the member in “View as”, at the top.
+ajustes-perfil-texto = The mode decides what shows by default: in Basic, each screen shows the essentials and the rest goes under “More”; in Full, everything is in view. Nothing is deleted when you change it. Each family member can have their own mode and language style: choose the member in “View as”, at the top.
 ajustes-perfil-atual = Current: { $nivel } ({ $origem }).
 ajustes-perfil-atual-em = Current: { $nivel } ({ $origem }, on { $data }).
 ajustes-perfil-modo = { $nivel } mode
 ajustes-perfil-linguagem = Language style
-ajustes-perfil-linguagem-dica = It's also how the agent talks to you.
+ajustes-perfil-linguagem-dica = “Very simple” swaps the technical terms on the screens for everyday words. It's also how the agent talks to you.
 ajustes-perfil-explicacoes = Term explanations
-ajustes-perfil-explicacoes-dica = { $icone } icons next to terms like CDI, XIRR and accrual; “By level” shows them in Beginner and Intermediate.
+ajustes-perfil-explicacoes-dica = { $icone } icons next to terms like CDI, XIRR and accrual; “By level” shows them in Basic and Intermediate.
 ajustes-perfil-respostas = Your answers
 
 ## Security

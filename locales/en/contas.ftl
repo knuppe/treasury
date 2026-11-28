@@ -34,6 +34,7 @@ contas-limite-moeda = Limit ({ $moeda })
 ## Header, summary and groups
 
 contas-descricao = Measured balances (opening balance + transactions), planned and reconciled; cards with bills and limit; accounts in other currencies converted to { $moeda }.
+    .simples = Your accounts and cards, with the balance of each one.
 contas-membros-familia = Family members
 contas-novo-cartao = New card
 contas-nova-conta = New account
@@ -41,8 +42,10 @@ contas-carregando = Loading accounts
 contas-vazio-kicker = No accounts
 contas-vazio-titulo = Add your first account
 contas-vazio-descricao = Checking, savings, cash, credit card, brokerage or foreign account. The balance is the opening balance plus the transactions.
+    .simples = Bank account, savings, cash at home or a credit card. Start with the one you use most.
 contas-resumo = Accounts summary
 contas-saldo-liquido = Net balance in { $moeda }
+    .simples = What you have, after the cards ({ $moeda })
 contas-saldo-liquido-fonte = Accounts that count toward net worth (without investments at market value)
 contas-saldo-liquido-estimado = An account in another currency has an exchange rate older than 7 days.
 contas-sem-cambio-fora = { $n ->
@@ -50,8 +53,11 @@ contas-sem-cambio-fora = { $n ->
        *[other] { $n } accounts without an exchange rate left out of the total
     }
 contas-em-contas = In accounts
+    .simples = In the accounts
 contas-devido-cartoes = Owed on cards
+    .simples = To pay on the cards
 contas-credito-disponivel = Available credit
+    .simples = Card limit left
 contas-mostrar-arquivadas = Show archived
 contas-convertidas-moeda = converted to { $moeda }
 contas-cambio-origem = Exchange rate (PTAX or entered by hand)
@@ -124,6 +130,7 @@ contas-cambio-nota-velha = 1 { $moeda } = { NUMBER($taxa, maximumFractionDigits:
 contas-abrir = Open { $nome }
 contas-detalhes = Details →
 contas-instituicao = Institution
+    .simples = Bank or broker
 contas-membros-rotulo = { $n ->
         [one] Member
        *[other] Members
@@ -165,6 +172,7 @@ contas-patrimonio-entra = included
 contas-patrimonio-fora = excluded
 contas-saldo-devedor = Balance owed
 contas-previsto-ate-fim-mes = Planned by the end of the month
+    .simples = Where the month should end
 contas-limite-de = of { $limite }
 contas-cotas-capital = Capital shares
 contas-secoes-de = Sections of { $nome }
@@ -273,13 +281,16 @@ contas-tipo-fixo = The type cannot change after the account is created.
 contas-moeda-fixa = The currency cannot change after the account is created.
 contas-moeda-dica = Foreign accounts use the exchange rate for net worth in { $moeda }.
 contas-fatura-inicial = Bill open at the start ({ $moeda })
+    .simples = How much you already owe on the card ({ $moeda })
 contas-saldo-inicial-moeda = Opening balance ({ $moeda })
+    .simples = How much is in the account to start with ({ $moeda })
 contas-na-data = On date
 contas-agencia = Branch
 contas-agencia-dica = Without the check digit, if your bank does not use one.
 contas-numero-conta = Account
 contas-numero-conta-dica = With the check digit; it recognizes the account in OFX statements.
 contas-membro-familia = Family member
+    .simples = Whose it is
 contas-sem-membros = Add the members on the Family screen.
 contas-membro-explicacao = With a single member, this account's transactions belong to them (you can change them one by one). With two or more, or none, they belong to the family.
 contas-dia-fechamento = Closing day
@@ -464,6 +475,7 @@ contas-ver-todos-lancamentos = See all in Transactions
 ## Balance adjustment
 
 contas-ajustar-saldo = Adjust balance
+    .simples = Fix the balance
 contas-ajuste-explicacao = Enter the balance the account had on a date (from the bank or the statement). Treasury records the difference as an adjustment: it counts in the account's balance and history but stays out of income, expenses and the budget. Transactions up to that date are marked reconciled.
 contas-ajuste-conta = Account
 contas-ajuste-data = Balance date

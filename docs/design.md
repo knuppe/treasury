@@ -153,11 +153,11 @@ the index changes when a screen enters.
 | Budget | Planned × actual, goals, projects, emergency fund, retirement, subscriptions, installments, scenarios |
 | Consumption | Purchases item by item and price per product ([consumption.md](consumption.md)) |
 | Debts | Contracts, schedule, simulators |
-| Portfolio (Advanced) | Positions, trades, dividends, nominal and real returns, risk, sales, physical assets |
-| Assets (Advanced) | Record and page of each asset, rankings, screener, comparator, dividend calendar, watchlist |
-| Market (Advanced, Brazil only) | Explore the universe of B3 assets |
+| Portfolio (Full level) | Positions, trades, dividends, nominal and real returns, risk, sales, physical assets |
+| Assets (Full level) | Record and page of each asset, rankings, screener, comparator, dividend calendar, watchlist |
+| Market (Full level, Brazil only) | Explore the universe of B3 assets |
 | Reports (Intermediate) | Reports, PDF and IR (monthly calculation, DARF, return) |
-| Taxes (Advanced, countries with data) | Estimate of the taxes paid in the year ([taxes.md](taxes.md)) |
+| Taxes (Full level, countries with data) | Estimate of the taxes paid in the year ([taxes.md](taxes.md)) |
 | Agent | Chat with the AI, approval queue, alerts and tool history |
 | Settings | AI engines, data sources, security, backups, change history, themes, profile, vaults |
 | Calculators | Quick math without saving anything ([calculators.md](calculators.md)) |

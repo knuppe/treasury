@@ -110,6 +110,8 @@ export function AccountList({
       key: 'projected',
       header: t('contas-previsto-fim-mes'),
       numeric: true,
+      // Basic level: today's balance is enough; the projection waits in the column picker.
+      minLevel: 'intermediario',
       cell: (a) => <Money cents={a.projected_balance} currency={a.currency} />,
     },
     {

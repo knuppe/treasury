@@ -20,7 +20,7 @@ describe('finances per family member', () => {
     renderApp('unlocked', {}, '#/painel');
     const card = await screen.findByRole('list', { name: 'Membros' });
     const bruno = within(card).getByText('Bruno').closest('li')!;
-    expect(within(bruno).getByText(/Avançado \(da família\)/)).toBeTruthy();
+    expect(within(bruno).getByText(/Completo \(da família\)/)).toBeTruthy();
 
     // Bruno's questionnaire: his level, not the family's.
     await user.click(within(bruno).getByRole('button', { name: 'Fazer o questionário' }));
@@ -45,7 +45,7 @@ describe('finances per family member', () => {
     expect(screen.queryByRole('region', { name: 'Resumo do mês' })).toBeNull();
     const again = await screen.findByRole('list', { name: 'Membros' });
     expect(
-      within(within(again).getByText('Bruno').closest('li')!).getByText('Iniciante'),
+      within(within(again).getByText('Bruno').closest('li')!).getByText('Básico'),
     ).toBeTruthy();
   });
 });

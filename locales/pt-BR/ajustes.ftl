@@ -32,7 +32,7 @@ ajustes-grupo-treasury-dica = Sobre o app e como apoiar quem faz
 
 ajustes-secao-perfil = Perfil
 ajustes-secao-perfil-dica = Nível de experiência, linguagem e explicações dos termos
-ajustes-secao-perfil-busca = perfil,nível,iniciante,intermediário,avançado,linguagem,ajuda
+ajustes-secao-perfil-busca = perfil,nível,modo,básico,simples,intermediário,completo,iniciante,avançado,linguagem,ajuda
 ajustes-secao-familia = Família
 ajustes-secao-familia-dica = Nome, país, membros e instituições
 ajustes-secao-familia-busca = titular,membro,banco,instituição,pessoa,país,moeda,onde mora
@@ -799,14 +799,14 @@ ajustes-perfil-origem-familia = ainda sem questionário próprio: vale o perfil 
 ajustes-perfil-carregando = Carregando o perfil
 ajustes-perfil-nivel = Nível de experiência
 ajustes-perfil-nivel-de = Nível de experiência de { $nome }
-ajustes-perfil-texto = O nível decide o que aparece por padrão: no Iniciante, o painel é simples e as telas avançadas ficam em “Mais telas”; no Avançado, tudo fica à vista. Nada é apagado ao mudar. Cada membro da família pode ter o próprio nível e linguagem: escolha o membro em “Ver como”, no topo.
+ajustes-perfil-texto = O modo decide o que aparece por padrão: no Básico, cada tela mostra o essencial e o resto fica em “Mais”; no Completo, tudo fica à vista. Nada é apagado ao mudar. Cada membro da família pode ter o próprio modo e linguagem: escolha o membro em “Ver como”, no topo.
 ajustes-perfil-atual = Atual: { $nivel } ({ $origem }).
 ajustes-perfil-atual-em = Atual: { $nivel } ({ $origem }, em { $data }).
 ajustes-perfil-modo = Modo { $nivel }
 ajustes-perfil-linguagem = Linguagem
-ajustes-perfil-linguagem-dica = Também é como o agente fala com você.
+ajustes-perfil-linguagem-dica = “Bem simples” troca os termos técnicos das telas por palavras do dia a dia. Também é como o agente fala com você.
 ajustes-perfil-explicacoes = Explicações dos termos
-ajustes-perfil-explicacoes-dica = Ícones { $icone } ao lado de termos como CDI, XIRR e competência; “Pelo nível” mostra no Iniciante e no Intermediário.
+ajustes-perfil-explicacoes-dica = Ícones { $icone } ao lado de termos como CDI, XIRR e competência; “Pelo nível” mostra no Básico e no Intermediário.
 ajustes-perfil-respostas = Suas respostas
 
 ## Segurança

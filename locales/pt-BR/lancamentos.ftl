@@ -23,6 +23,7 @@ lancamentos-contrato = contrato
 ## Cabeçalho, abas e barra de comando
 
 lancamentos-descricao = Receitas, despesas e transferências. Filtre, divida, categorize em lote, importe extratos e ensine regras.
+    .simples = Tudo o que entrou e saiu das suas contas. Anote um gasto ou traga o extrato do banco.
 lancamentos-importar = Importar
 lancamentos-transferencia = Transferência
 lancamentos-cambio = Câmbio
@@ -105,6 +106,7 @@ lancamentos-carregando = Carregando lançamentos
 lancamentos-vazio-kicker = Nenhum lançamento
 lancamentos-vazio-titulo = Comece pelo extrato do banco
 lancamentos-vazio-descricao = Importe um OFX ou CSV, ou lance à mão. Transferências entre contas próprias não contam como despesa.
+    .simples = Traga o extrato que você baixa no site ou no app do banco, ou anote à mão. Dinheiro que só passa de uma conta sua para outra não conta como gasto.
 lancamentos-importar-extrato = Importar extrato
 lancamentos-paginas = Páginas
 lancamentos-anterior = ← Anterior
@@ -156,6 +158,7 @@ lancamentos-sem-descricao-acoes = lançamento sem descrição
 lancamentos-filtros = Filtros de lançamentos
 lancamentos-buscar = Buscar lançamentos
 lancamentos-buscar-placeholder = Descrição, favorecido ou notas
+    .simples = Procurar um lançamento
 lancamentos-filtro-receita = receita
 lancamentos-filtro-arquivada = arquivada
 lancamentos-periodo = Período
@@ -295,6 +298,7 @@ lancamentos-editar = Editar lançamento
 lancamentos-salvando = Salvando…
 lancamentos-salvar-alteracoes = Salvar alterações
 lancamentos-lancar = Lançar
+    .simples = Salvar
 lancamentos-tipo-lancamento = Tipo de lançamento
 lancamentos-parcelado-cartao = Parcelado no cartão
 lancamentos-de-origem = De (origem)
@@ -324,11 +328,14 @@ lancamentos-nenhuma-terceiros = Nenhuma (terceiros)
 lancamentos-valor-em = Valor em { $conta } ({ $moeda })
 lancamentos-destinatario = Destinatário
 lancamentos-favorecido = Favorecido
+    .simples = Quem recebeu ou pagou
 lancamentos-destinatario-dica = Opcional: para quem foi (ou de quem veio), quando não é conta da família.
 lancamentos-favorecido-dica = Opcional: quem recebeu ou pagou.
+    .simples = Opcional.
 lancamentos-projeto-dica = Obra, reforma, festa ou viagem em 05 · Orçamento › Projetos.
 lancamentos-dividir = Dividir em categorias ou membros
 lancamentos-anexos = Anexos
+    .simples = Comprovantes
 lancamentos-anexos-dica = Comprovantes e notas (PDF ou imagem, até 20 MB). Enviados depois de lançar.
 lancamentos-anexo-salvar = Salvar { $nome }
 lancamentos-anexo-salvo = Anexo salvo
@@ -529,6 +536,7 @@ lancamentos-vinculados-nota = Vinculados, saem de receitas e despesas e viram ap
 lancamentos-nenhuma-operacao-marcados = Nenhuma operação combina com os marcados. Compras e vendas da carteira se vinculam a um lançamento por vez (menu da linha); para vários, use uma meta ou as cotas capital.
 
 lancamentos-ajuste-saldo = Ajuste de saldo
+    .simples = Corrigir o saldo
 lancamentos-ajustar = Ajustar saldo
 
 ## Cópias entre contas

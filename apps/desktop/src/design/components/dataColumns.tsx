@@ -16,12 +16,14 @@ import {
   type ReactNode,
 } from 'react';
 
+import type { ProfileLevel } from '@/api/generated/ProfileLevel';
 import { Checkbox } from '@/features/transactions/ui/controls';
 import { Popover } from '@/features/transactions/ui/Popover';
 import { t } from '@/i18n';
 
 import { cx } from '../cx';
 import { AutoHelp } from '../help';
+import { atLeast, useUiLevel } from '../level';
 import { useContextMenu, type ContextMenuEntry } from './ContextMenu';
 import { Icon } from './Icon';
 import { tableKey, useTablePrefs } from './tablePrefs';
@@ -56,6 +58,11 @@ export interface DataColumn<Row> {
   hideable?: boolean;
   /** Começa escondida; o usuário pode mostrar no seletor de colunas. */
   defaultHidden?: boolean;
+  /**
+   * Experience level from which the column shows by default (docs/profile.md). Below it the
+   * column starts hidden and stays in the column picker; a choice already made there wins.
+   */
+  minLevel?: ProfileLevel;
   /** Conteúdo da célula; sem `sortValue`, a coluna ordena pelo texto que ele mostra. */
   cell?: (row: Row, index: number) => ReactNode;
 }
@@ -161,6 +168,12 @@ export function useDataColumns<Row, C extends DataColumn<Row> = DataColumn<Row>>
 }: DataColumnsOptions<Row, C>) {
   const headerMenu = useContextMenu();
   const { prefs, update, reset } = useTablePrefs(tableKey(prefsId ?? label));
+  // Hidden until the person asks for it: by declaration, or because it is above their level.
+  const level = useUiLevel();
+  const startsHidden = useCallback(
+    (c: DataColumn<Row>) => Boolean(c.defaultHidden) || !atLeast(level, c.minLevel),
+    [level],
+  );
   const [sortInternal, setSortInternal] = useState<SortState | null>(
     customizable && prefs.sort !== undefined ? prefs.sort : defaultSort,
   );
@@ -203,12 +216,8 @@ export function useDataColumns<Row, C extends DataColumn<Row> = DataColumn<Row>>
 
   const hidden = useMemo(
     () =>
-      new Set(
-        customizable
-          ? (prefs.hidden ?? columns.filter((c) => c.defaultHidden).map((c) => c.key))
-          : [],
-      ),
-    [customizable, prefs.hidden, columns],
+      new Set(customizable ? (prefs.hidden ?? columns.filter(startsHidden).map((c) => c.key)) : []),
+    [customizable, prefs.hidden, columns, startsHidden],
   );
   const shown = useMemo(() => {
     const v = columns.filter((c) => !canHide(c) || !hidden.has(c.key));
@@ -225,7 +234,7 @@ export function useDataColumns<Row, C extends DataColumn<Row> = DataColumn<Row>>
 
   const setHidden = (key: string, hide: boolean) =>
     update((p) => {
-      const cur = new Set(p.hidden ?? columns.filter((c) => c.defaultHidden).map((c) => c.key));
+      const cur = new Set(p.hidden ?? columns.filter(startsHidden).map((c) => c.key));
       if (hide) cur.add(key);
       else cur.delete(key);
       return { hidden: [...cur] };

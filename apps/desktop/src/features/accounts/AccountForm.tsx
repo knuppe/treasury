@@ -21,6 +21,7 @@ import {
   MoneyInput,
   Select,
   toast,
+  useFold,
 } from '@/design/components';
 import { t } from '@/i18n';
 import { todayIso } from '@/lib/format';
@@ -172,6 +173,26 @@ export function AccountForm({
         ? { overdraft: null }
         : {};
   const editing = Boolean(account);
+  // Below the full level (docs/profile.md) the form asks for name, type, bank and balance
+  // (plus the card terms); the rest waits under "More options", which starts open when the
+  // account being edited already uses one of those fields.
+  const extra = useFold({
+    resetKey: nextKey,
+    defaultOpen: Boolean(
+      account &&
+      (account.branch ||
+        account.account_number ||
+        account.notes ||
+        account.overdraft ||
+        !account.include_in_net_worth ||
+        (account.currency !== base && account.kind !== 'foreign')),
+    ),
+  });
+  const folding = extra.toggle !== null;
+  // A foreign account cannot do without its currency; whose account it is matters in a family
+  // of two or more.
+  const currencyInView = !folding || form.kind === 'foreign';
+  const membersInView = !folding || members.length > 1;
 
   const card = (): CardDetails => ({
     credit_limit: form.limit,
@@ -257,6 +278,76 @@ export function AccountForm({
     ...institutions.map((i) => ({ value: i.id, label: i.name })),
     { value: NEW_INSTITUTION, label: t('contas-nova-instituicao-opcao') },
   ];
+
+  const currencyField = (
+    <Field
+      label={t('contas-moeda')}
+      hint={editing ? t('contas-moeda-fixa') : t('contas-moeda-dica', { moeda: base })}
+    >
+      <Select
+        value={form.currency}
+        disabled={editing || form.kind === 'fgts'}
+        onValueChange={(currency) => set({ currency })}
+        options={currencyOptions(base).map((c) => ({ value: c, label: c }))}
+      />
+    </Field>
+  );
+  const dateAndBankFields = (
+    <>
+      <Field label={t('contas-na-data')}>
+        <DateInput value={form.openingDate} onValueChange={(openingDate) => set({ openingDate })} />
+      </Field>
+      {hasBankRef ? (
+        <>
+          <Field label={t('contas-agencia')} hint={t('contas-agencia-dica')}>
+            <Input
+              value={form.branch}
+              onChange={(e) => set({ branch: e.target.value })}
+              placeholder="0001"
+              inputMode="numeric"
+              numeric
+            />
+          </Field>
+          <Field label={t('contas-numero-conta')} hint={t('contas-numero-conta-dica')}>
+            <Input
+              value={form.accountNumber}
+              onChange={(e) => set({ accountNumber: e.target.value })}
+              placeholder="12345-6"
+              inputMode="numeric"
+              numeric
+            />
+          </Field>
+        </>
+      ) : null}
+    </>
+  );
+  const membersFieldset = (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="label-caps mb-1">{t('contas-membro-familia')}</legend>
+      <div className="flex flex-wrap gap-4">
+        {members.map((m) => (
+          <Checkbox
+            key={m.id}
+            label={m.name}
+            checked={form.memberIds.includes(m.id)}
+            onChange={(on) =>
+              set({
+                memberIds: on
+                  ? [...form.memberIds, m.id]
+                  : form.memberIds.filter((x) => x !== m.id),
+              })
+            }
+          />
+        ))}
+        {members.length === 0 ? (
+          <span className="text-[12.5px] text-dim">{t('contas-sem-membros')}</span>
+        ) : null}
+      </div>
+      {members.length ? (
+        <p className="text-[12px] text-dim">{t('contas-membro-explicacao')}</p>
+      ) : null}
+    </fieldset>
+  );
 
   return (
     <Dialog
@@ -353,17 +444,7 @@ export function AccountForm({
               }).map((k) => ({ value: k, label: ACCOUNT_KIND[k] }))}
             />
           </Field>
-          <Field
-            label={t('contas-moeda')}
-            hint={editing ? t('contas-moeda-fixa') : t('contas-moeda-dica', { moeda: base })}
-          >
-            <Select
-              value={form.currency}
-              disabled={editing || form.kind === 'fgts'}
-              onValueChange={(currency) => set({ currency })}
-              options={currencyOptions(base).map((c) => ({ value: c, label: c }))}
-            />
-          </Field>
+          {currencyInView ? currencyField : null}
           {plan ? (
             <Field
               label={t('contas-plano-aposentadoria')}
@@ -429,61 +510,10 @@ export function AccountForm({
               onValueChange={(openingBalance) => set({ openingBalance })}
             />
           </Field>
-          <Field label={t('contas-na-data')}>
-            <DateInput
-              value={form.openingDate}
-              onValueChange={(openingDate) => set({ openingDate })}
-            />
-          </Field>
-          {hasBankRef ? (
-            <>
-              <Field label={t('contas-agencia')} hint={t('contas-agencia-dica')}>
-                <Input
-                  value={form.branch}
-                  onChange={(e) => set({ branch: e.target.value })}
-                  placeholder="0001"
-                  inputMode="numeric"
-                  numeric
-                />
-              </Field>
-              <Field label={t('contas-numero-conta')} hint={t('contas-numero-conta-dica')}>
-                <Input
-                  value={form.accountNumber}
-                  onChange={(e) => set({ accountNumber: e.target.value })}
-                  placeholder="12345-6"
-                  inputMode="numeric"
-                  numeric
-                />
-              </Field>
-            </>
-          ) : null}
+          {folding ? null : dateAndBankFields}
         </div>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="label-caps mb-1">{t('contas-membro-familia')}</legend>
-          <div className="flex flex-wrap gap-4">
-            {members.map((m) => (
-              <Checkbox
-                key={m.id}
-                label={m.name}
-                checked={form.memberIds.includes(m.id)}
-                onChange={(on) =>
-                  set({
-                    memberIds: on
-                      ? [...form.memberIds, m.id]
-                      : form.memberIds.filter((x) => x !== m.id),
-                  })
-                }
-              />
-            ))}
-            {members.length === 0 ? (
-              <span className="text-[12.5px] text-dim">{t('contas-sem-membros')}</span>
-            ) : null}
-          </div>
-          {members.length ? (
-            <p className="text-[12px] text-dim">{t('contas-membro-explicacao')}</p>
-          ) : null}
-        </fieldset>
+        {membersInView ? membersFieldset : null}
 
         {isCard ? (
           <fieldset className="grid gap-3 rounded-card border border-line p-3 sm:grid-cols-3">
@@ -554,23 +584,35 @@ export function AccountForm({
           </fieldset>
         ) : null}
 
-        {canOverdraft ? (
-          <OverdraftFields
-            draft={form.overdraft}
-            currency={form.currency}
-            onChange={(p) => set({ overdraft: { ...form.overdraft, ...p } })}
-          />
-        ) : null}
+        {extra.toggle}
+        {extra.hidden ? null : (
+          <>
+            {folding ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {currencyInView ? null : currencyField}
+                {dateAndBankFields}
+              </div>
+            ) : null}
+            {membersInView ? null : membersFieldset}
+            {canOverdraft ? (
+              <OverdraftFields
+                draft={form.overdraft}
+                currency={form.currency}
+                onChange={(p) => set({ overdraft: { ...form.overdraft, ...p } })}
+              />
+            ) : null}
 
-        <Switch
-          checked={form.includeInNetWorth}
-          onChange={(includeInNetWorth) => set({ includeInNetWorth })}
-          label={t('contas-entra-patrimonio')}
-          description={t('contas-entra-patrimonio-dica')}
-        />
-        <Field label={t('contas-notas')}>
-          <Input value={form.notes} onChange={(e) => set({ notes: e.target.value })} />
-        </Field>
+            <Switch
+              checked={form.includeInNetWorth}
+              onChange={(includeInNetWorth) => set({ includeInNetWorth })}
+              label={t('contas-entra-patrimonio')}
+              description={t('contas-entra-patrimonio-dica')}
+            />
+            <Field label={t('contas-notas')}>
+              <Input value={form.notes} onChange={(e) => set({ notes: e.target.value })} />
+            </Field>
+          </>
+        )}
         <InlineError error={error} />
       </div>
       {account ? (
