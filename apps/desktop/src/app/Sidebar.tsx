@@ -17,6 +17,7 @@ import { isMac } from '@/lib/platform';
 import { t } from '@/i18n';
 
 import { Brand, BrandMark } from './Brand';
+import { ModeSelect } from './ModeSelect';
 import { ScreenBadge } from './ScreenBadge';
 import { VaultMenu } from './VaultMenu';
 import { ViewAsMenu } from './ViewAsMenu';
@@ -197,19 +198,23 @@ export function Sidebar({
 
       <div className="flex flex-col gap-3 border-t border-line px-4 py-4">
         <LiveIndicator label={t('casca-cofre-aberto')} active={false} />
-        <KeyValue
-          layout="stacked"
-          items={[
-            {
-              label: t('casca-auto-bloqueio'),
-              value:
-                autoLockMinutes > 0
-                  ? t('casca-minutos', { minutos: autoLockMinutes })
-                  : t('casca-desligado'),
-            },
-            { label: t('casca-cifra'), value: 'AES-256' },
-          ]}
-        />
+        <ModeSelect />
+        {/* Basic level: the technical lines step aside (they stay in Settings › Security). */}
+        {level === 'iniciante' ? null : (
+          <KeyValue
+            layout="stacked"
+            items={[
+              {
+                label: t('casca-auto-bloqueio'),
+                value:
+                  autoLockMinutes > 0
+                    ? t('casca-minutos', { minutos: autoLockMinutes })
+                    : t('casca-desligado'),
+              },
+              { label: t('casca-cifra'), value: 'AES-256' },
+            ]}
+          />
+        )}
         <Button
           size="sm"
           variant="secondary"

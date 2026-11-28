@@ -1,19 +1,20 @@
 /**
- * Nível de experiência na interface (docs/profile.md): o perfil decide o que aparece por
- * padrão; o resto fica a um clique ("Mais telas", "Ver painel completo"). Enquanto o perfil
- * carrega, vale o avançado (nada some de repente para quem já usa o app).
+ * Experience level in the interface (docs/profile.md): the profile decides what shows by
+ * default; the rest stays one click away ("More screens", "More", "More options"). While the
+ * profile loads, the full level applies (nothing vanishes for someone who already uses the app).
  */
 import type { ProfileLevel } from '@/api/generated/ProfileLevel';
+import type { ProfileTone } from '@/api/generated/ProfileTone';
+import type { UserProfile } from '@/api/generated/UserProfile';
 import { useProfile } from '@/api/hooks/profile';
+import { atLeast, LEVEL_RANK } from '@/design/level';
 import { t } from '@/i18n';
 
 import { useViewAs } from './viewAs';
 
-export const LEVEL_RANK: Record<ProfileLevel, number> = {
-  iniciante: 0,
-  intermediario: 1,
-  avancado: 2,
-};
+export { atLeast, LEVEL_RANK };
+
+export const LEVELS: readonly ProfileLevel[] = ['iniciante', 'intermediario', 'avancado'];
 
 export const LEVEL_LABEL: Record<ProfileLevel, string> = {
   get iniciante() {
@@ -39,11 +40,28 @@ export const LEVEL_DESCRIPTION: Record<ProfileLevel, string> = {
   },
 };
 
-export function atLeast(level: ProfileLevel, min: ProfileLevel | undefined): boolean {
-  return !min || LEVEL_RANK[level] >= LEVEL_RANK[min];
+/** The wording that goes with each level until the person picks another one. */
+export const LEVEL_TONE: Record<ProfileLevel, ProfileTone> = {
+  iniciante: 'simples',
+  intermediario: 'equilibrado',
+  avancado: 'tecnico',
+};
+
+/**
+ * What to save when the person picks a level: the wording follows the level while it is still
+ * the one that came with the previous level; a wording chosen by hand stays.
+ */
+export function levelChange(
+  profile: Pick<UserProfile, 'level' | 'tone'>,
+  level: ProfileLevel,
+): { level: ProfileLevel; tone?: ProfileTone } {
+  const followed = profile.tone === LEVEL_TONE[profile.level];
+  return followed && LEVEL_TONE[level] !== profile.tone
+    ? { level, tone: LEVEL_TONE[level] }
+    : { level };
 }
 
-/** Nível atual: o do membro em vista ("Ver como") ou o da família (avançado enquanto carrega). */
+/** Current level: the member in view ("View as") or the family (full while it loads). */
 export function useLevel(): ProfileLevel {
   const { memberId } = useViewAs();
   return useProfile(memberId).data?.level ?? 'avancado';

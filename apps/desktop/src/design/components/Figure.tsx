@@ -21,8 +21,10 @@ export function Figure({ number, title, children, legend, source, className }: F
   return (
     <figure className={cx('flex min-w-0 flex-col gap-3', className)}>
       <figcaption className="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-line pb-2">
-        <span className="label-caps text-accent">{t('componentes-figura', { numero: label })}</span>
-        <span aria-hidden className="label-caps">
+        <span className="card-code label-caps text-accent">
+          {t('componentes-figura', { numero: label })}
+        </span>
+        <span aria-hidden className="card-code label-caps">
           ·
         </span>
         <span className="label-caps text-fg">{title}</span>

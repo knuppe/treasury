@@ -2,9 +2,9 @@
 # questionnaire (questions and options), level names and errors.
 # Revision: AI draft, not yet reviewed by a native speaker.
 
-nucleo-perfil-nivel-iniciante = Beginner
+nucleo-perfil-nivel-iniciante = Basic
 nucleo-perfil-nivel-intermediario = Intermediate
-nucleo-perfil-nivel-avancado = Advanced
+nucleo-perfil-nivel-avancado = Full
 nucleo-perfil-erro-pergunta = unknown question: { $pergunta }
 nucleo-perfil-erro-uma-resposta = question { $pergunta } accepts only one answer
 nucleo-perfil-erro-opcao = unknown option in { $pergunta }: { $opcao }

@@ -23,6 +23,7 @@ lancamentos-contrato = contract
 ## Header, tabs and command bar
 
 lancamentos-descricao = Income, expenses and transfers. Filter, split, categorize in bulk, import statements and teach rules.
+    .simples = Everything that came into and went out of your accounts. Record an expense or bring in your bank statement.
 lancamentos-importar = Import
 lancamentos-transferencia = Transfer
 lancamentos-cambio = Currency exchange
@@ -103,6 +104,7 @@ lancamentos-carregando = Loading transactions
 lancamentos-vazio-kicker = No transactions
 lancamentos-vazio-titulo = Start with your bank statement
 lancamentos-vazio-descricao = Import an OFX or CSV file, or enter them by hand. Transfers between your own accounts do not count as expenses.
+    .simples = Bring in the statement you download from your bank's site or app, or enter things by hand. Money that only moves from one of your accounts to another does not count as spending.
 lancamentos-importar-extrato = Import statement
 lancamentos-paginas = Pages
 lancamentos-anterior = ← Previous
@@ -153,6 +155,7 @@ lancamentos-sem-descricao-acoes = transaction without a description
 lancamentos-filtros = Transaction filters
 lancamentos-buscar = Search transactions
 lancamentos-buscar-placeholder = Description, payee or notes
+    .simples = Search for a transaction
 lancamentos-filtro-receita = income
 lancamentos-filtro-arquivada = archived
 lancamentos-periodo = Period
@@ -295,6 +298,7 @@ lancamentos-editar = Edit transaction
 lancamentos-salvando = Saving…
 lancamentos-salvar-alteracoes = Save changes
 lancamentos-lancar = Add
+    .simples = Save
 lancamentos-tipo-lancamento = Transaction type
 lancamentos-parcelado-cartao = Card installments
 lancamentos-de-origem = From (source)
@@ -324,11 +328,14 @@ lancamentos-nenhuma-terceiros = None (someone else)
 lancamentos-valor-em = Amount in { $conta } ({ $moeda })
 lancamentos-destinatario = Recipient
 lancamentos-favorecido = Payee
+    .simples = Who received or paid
 lancamentos-destinatario-dica = Optional: who it went to (or came from), when it is not a family account.
 lancamentos-favorecido-dica = Optional: who received or paid.
+    .simples = Optional.
 lancamentos-projeto-dica = Construction, renovation, party or trip in 05 · Budget › Projects.
 lancamentos-dividir = Split into categories or members
 lancamentos-anexos = Attachments
+    .simples = Receipts
 lancamentos-anexos-dica = Receipts and invoices (PDF or image, up to 20 MB). Uploaded after the transaction is added.
 lancamentos-anexo-salvar = Save { $nome }
 lancamentos-anexo-salvo = Attachment saved
@@ -531,6 +538,7 @@ lancamentos-vinculados-nota = Once linked, they leave income and expenses and be
 lancamentos-nenhuma-operacao-marcados = No operation matches the marked transactions. Portfolio buys and sells link to one transaction at a time (row menu); for several, use a goal or capital shares.
 
 lancamentos-ajuste-saldo = Balance adjustment
+    .simples = Fix the balance
 lancamentos-ajustar = Adjust balance
 
 ## Cópias entre contas

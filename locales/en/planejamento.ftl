@@ -63,6 +63,7 @@ planejamento-origem-parcela = Installment
 planejamento-origem-parcela-detectada = Detected installment (estimate)
 planejamento-origem-sazonal = yearly expense (estimate)
 planejamento-previsao-titulo = Balance forecast
+    .simples = Balance in the coming months
 planejamento-previsao-horizonte = Forecast horizon
 planejamento-previsao-total-hoje = Total today
 planejamento-previsao-em = On { $data }

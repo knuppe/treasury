@@ -74,8 +74,11 @@ controles-tipo-aporte = Aporte
 controles-tipo-ajuste = Ajuste
 
 controles-status-previsto = Previsto
+    .simples = Futuro
 controles-status-efetivado = Efetivado
+    .simples = Feito
 controles-status-conciliado = Conciliado
+    .simples = Conferido
 
 ## Status da fatura e das linhas importadas
 

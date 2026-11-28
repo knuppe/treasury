@@ -33,6 +33,7 @@ contas-limite-moeda = Limite ({ $moeda })
 ## Cabeçalho, resumo e grupos da tela
 
 contas-descricao = Saldos medidos (saldo inicial + lançamentos), previstos e conciliados; cartões com faturas e limite; contas em outra moeda convertidas para { $moeda }.
+    .simples = Suas contas e cartões, com o saldo de cada um.
 contas-membros-familia = Membros da família
 contas-novo-cartao = Novo cartão
 contas-nova-conta = Nova conta
@@ -40,8 +41,10 @@ contas-carregando = Carregando contas
 contas-vazio-kicker = Nenhuma conta
 contas-vazio-titulo = Cadastre a primeira conta
 contas-vazio-descricao = Conta corrente, poupança, dinheiro, cartão de crédito, corretora ou conta no exterior. O saldo vem do saldo inicial mais os lançamentos.
+    .simples = Conta do banco, poupança, dinheiro em casa ou cartão de crédito. Comece pela que você mais usa.
 contas-resumo = Resumo das contas
 contas-saldo-liquido = Saldo líquido em { $moeda }
+    .simples = O que você tem, descontando os cartões ({ $moeda })
 contas-saldo-liquido-fonte = Contas que entram no patrimônio (sem investimentos a mercado)
 contas-saldo-liquido-estimado = Há conta em outra moeda com câmbio de mais de 7 dias.
 contas-sem-cambio-fora = { $n ->
@@ -49,8 +52,11 @@ contas-sem-cambio-fora = { $n ->
        *[other] { $n } contas sem câmbio fora da soma
     }
 contas-em-contas = Em contas
+    .simples = Nas contas
 contas-devido-cartoes = Devido nos cartões
+    .simples = A pagar nos cartões
 contas-credito-disponivel = Crédito disponível
+    .simples = Limite livre nos cartões
 contas-mostrar-arquivadas = Mostrar arquivadas
 contas-convertidas-moeda = convertidas para { $moeda }
 contas-cambio-origem = Câmbio (PTAX ou informado à mão)
@@ -123,6 +129,7 @@ contas-cambio-nota-velha = 1 { $moeda } = { NUMBER($taxa, maximumFractionDigits:
 contas-abrir = Abrir { $nome }
 contas-detalhes = Detalhes →
 contas-instituicao = Instituição
+    .simples = Banco ou corretora
 contas-membros-rotulo = { $n ->
         [1] Membro
        *[other] Membros
@@ -164,6 +171,7 @@ contas-patrimonio-entra = entra
 contas-patrimonio-fora = fora
 contas-saldo-devedor = Saldo devedor
 contas-previsto-ate-fim-mes = Previsto até o fim do mês
+    .simples = Como deve fechar o mês
 contas-limite-de = de { $limite }
 contas-cotas-capital = Cotas capital
 contas-secoes-de = Seções de { $nome }
@@ -274,13 +282,16 @@ contas-tipo-fixo = O tipo não muda depois de criada.
 contas-moeda-fixa = A moeda não muda depois de criada.
 contas-moeda-dica = Contas no exterior usam o câmbio para o patrimônio em { $moeda }.
 contas-fatura-inicial = Fatura em aberto no início ({ $moeda })
+    .simples = Quanto já deve no cartão ({ $moeda })
 contas-saldo-inicial-moeda = Saldo inicial ({ $moeda })
+    .simples = Quanto há na conta para começar ({ $moeda })
 contas-na-data = Na data
 contas-agencia = Agência
 contas-agencia-dica = Sem o dígito, se o banco não usa.
 contas-numero-conta = Conta
 contas-numero-conta-dica = Com o dígito; reconhece a conta nos extratos OFX.
 contas-membro-familia = Membro da família
+    .simples = De quem é
 contas-sem-membros = Cadastre os membros na tela Família.
 contas-membro-explicacao = Com um membro só, os lançamentos desta conta já ficam com ele (dá para mudar um a um). Com dois ou mais, ou nenhum, ficam da família.
 contas-dia-fechamento = Dia do fechamento
@@ -467,6 +478,7 @@ contas-ver-todos-lancamentos = Ver todos em Lançamentos
 ## Ajuste de saldo
 
 contas-ajustar-saldo = Ajustar saldo
+    .simples = Corrigir o saldo
 contas-ajuste-explicacao = Informe o saldo que a conta tinha numa data (o do banco ou do extrato). O Treasury lança a diferença como ajuste: entra no saldo e no histórico da conta, mas fica fora de receitas, despesas e orçamento. Os lançamentos até a data ficam conciliados.
 contas-ajuste-conta = Conta
 contas-ajuste-data = Data do saldo

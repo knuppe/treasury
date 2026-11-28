@@ -87,3 +87,11 @@ componentes-nucleo-falha = Unknown failure talking to the core.
 componentes-nucleo-sem-conexao = Couldn't connect to the Treasury core. Is it running?
 componentes-nucleo-resposta-invalida = Invalid response from the core (HTTP { $status }).
 componentes-nucleo-resposta-inesperada = Unexpected response from the core (HTTP { $status }).
+
+## Experience level (design/level): what folds away below the level
+
+componentes-mais = More
+componentes-menos = Less
+componentes-mais-opcoes = More options
+componentes-mais-filtros = More filters
+componentes-mais-acoes = More actions

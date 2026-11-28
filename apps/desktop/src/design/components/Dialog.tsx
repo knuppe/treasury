@@ -81,7 +81,7 @@ export function Dialog({
         >
           <div className="flex h-10 shrink-0 items-center gap-3 border-b border-line pr-1.5 pl-3.5">
             <WindowDots />
-            {index ? <span className="num text-[11px] text-accent">{index}</span> : null}
+            {index ? <span className="card-code num text-[11px] text-accent">{index}</span> : null}
             <RDialog.Title className="label-caps min-w-0 flex-1 truncate text-fg">
               {title}
             </RDialog.Title>

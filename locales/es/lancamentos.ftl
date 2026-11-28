@@ -23,6 +23,7 @@ lancamentos-contrato = contrato
 ## Encabezado, pestañas y barra de comandos
 
 lancamentos-descricao = Ingresos, gastos y transferencias. Filtra, divide, categoriza en lote, importa extractos y enseña reglas.
+    .simples = Todo lo que entró y salió de tus cuentas. Anota un gasto o trae el extracto del banco.
 lancamentos-importar = Importar
 lancamentos-transferencia = Transferencia
 lancamentos-cambio = Cambio de moneda
@@ -103,6 +104,7 @@ lancamentos-carregando = Cargando movimientos
 lancamentos-vazio-kicker = Ningún movimiento
 lancamentos-vazio-titulo = Empieza por el extracto del banco
 lancamentos-vazio-descricao = Importa un OFX o CSV, o regístralos a mano. Las transferencias entre tus propias cuentas no cuentan como gasto.
+    .simples = Trae el extracto que descargas del sitio o de la app del banco, o anota a mano. El dinero que solo pasa de una cuenta tuya a otra no cuenta como gasto.
 lancamentos-importar-extrato = Importar extracto
 lancamentos-paginas = Páginas
 lancamentos-anterior = ← Anterior
@@ -153,6 +155,7 @@ lancamentos-sem-descricao-acoes = movimiento sin descripción
 lancamentos-filtros = Filtros de movimientos
 lancamentos-buscar = Buscar movimientos
 lancamentos-buscar-placeholder = Descripción, beneficiario o notas
+    .simples = Buscar un movimiento
 lancamentos-filtro-receita = ingreso
 lancamentos-filtro-arquivada = archivada
 lancamentos-periodo = Período
@@ -298,6 +301,7 @@ lancamentos-editar = Editar movimiento
 lancamentos-salvando = Guardando…
 lancamentos-salvar-alteracoes = Guardar cambios
 lancamentos-lancar = Registrar
+    .simples = Guardar
 lancamentos-tipo-lancamento = Tipo de movimiento
 lancamentos-parcelado-cartao = En cuotas con tarjeta
 lancamentos-de-origem = Desde (origen)
@@ -327,11 +331,14 @@ lancamentos-nenhuma-terceiros = Ninguna (terceros)
 lancamentos-valor-em = Monto en { $conta } ({ $moeda })
 lancamentos-destinatario = Destinatario
 lancamentos-favorecido = Beneficiario
+    .simples = Quién recibió o pagó
 lancamentos-destinatario-dica = Opcional: a quién fue (o de quién vino), cuando no es una cuenta de la familia.
 lancamentos-favorecido-dica = Opcional: quién recibió o pagó.
+    .simples = Opcional.
 lancamentos-projeto-dica = Obra, remodelación, fiesta o viaje en 05 · Presupuesto › Proyectos.
 lancamentos-dividir = Dividir en categorías o miembros
 lancamentos-anexos = Adjuntos
+    .simples = Comprobantes
 lancamentos-anexos-dica = Comprobantes y facturas (PDF o imagen, hasta 20 MB). Se envían después de registrar.
 lancamentos-anexo-salvar = Guardar { $nome }
 lancamentos-anexo-salvo = Adjunto guardado
@@ -534,6 +541,7 @@ lancamentos-vinculados-nota = Al vincularlos, salen de ingresos y gastos y pasan
 lancamentos-nenhuma-operacao-marcados = Ninguna operación coincide con los marcados. Las compras y ventas de la cartera se vinculan a un movimiento a la vez (menú de la fila); para varios, usa una meta o las cuotas de capital.
 
 lancamentos-ajuste-saldo = Ajuste de saldo
+    .simples = Corregir el saldo
 lancamentos-ajustar = Ajustar saldo
 
 ## Cópias entre contas

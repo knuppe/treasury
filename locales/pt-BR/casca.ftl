@@ -100,12 +100,14 @@ casca-familia-toda = Família toda
 
 ## Níveis do perfil
 
-casca-nivel-iniciante = Iniciante
+casca-nivel-iniciante = Básico
 casca-nivel-intermediario = Intermediário
-casca-nivel-avancado = Avançado
-casca-nivel-iniciante-dica = Painel simples (quanto entrou, quanto saiu, o que sobrou), meta de reserva e dicas em linguagem do dia a dia. As telas avançadas ficam em “Mais telas”.
+casca-nivel-avancado = Completo
+casca-nivel-iniciante-dica = O essencial à vista em cada tela: poucas abas, formulários curtos e palavras do dia a dia. O resto fica em “Mais”, a um clique.
 casca-nivel-intermediario-dica = Painel com categorias e comparação mês a mês, orçamento e relatórios. Investimentos e impostos ficam em “Mais telas”.
 casca-nivel-avancado-dica = Tudo à vista: painel completo, carteira, ativos, relatórios e impostos.
+casca-modo = Modo
+casca-modo-interface = Modo da interface
 
 ## Temas
 

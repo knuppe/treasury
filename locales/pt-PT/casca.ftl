@@ -48,7 +48,7 @@ casca-familia-toda = Toda a família
 ## Níveis do perfil
 
 casca-nivel-intermediario = Intermédio
-casca-nivel-iniciante-dica = Painel simples (quanto entrou, quanto saiu, o que sobrou), meta de reserva e dicas em linguagem do dia a dia. Os ecrãs avançados ficam em “Mais ecrãs”.
+casca-nivel-iniciante-dica = O essencial à vista em cada ecrã: poucos separadores, formulários curtos e palavras do dia a dia. O resto fica em “Mais”, a um clique.
 casca-nivel-intermediario-dica = Painel com categorias e comparação mês a mês, orçamento e relatórios. Investimentos e impostos ficam em “Mais ecrãs”.
 
 ## Temas

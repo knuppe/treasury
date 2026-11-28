@@ -25,13 +25,14 @@ import {
   Icon,
   InstrumentCard,
   Kbd,
+  LevelTabsList,
   Money,
+  MoreOptions,
   ScreenHeader,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
   toast,
+  type LevelTab,
 } from '@/design/components';
 import { pointerOrFocus } from '@/design/pointer';
 import { LoanPaymentDialog } from '@/features/debts/LoanPaymentDialog';
@@ -86,27 +87,32 @@ import { t } from '@/i18n';
 const meta = screenMeta('lancamentos');
 
 type Tab = 'lancamentos' | 'recorrencias' | 'regras' | 'importacoes' | 'caixa' | 'email';
-const TABS: { id: Tab; readonly label: string }[] = [
+/** The basic level keeps the three tabs of the daily routine; the others wait under "More". */
+export const TXN_TABS: LevelTab<Tab>[] = [
   {
     id: 'lancamentos',
+    level: 'iniciante',
     get label() {
       return t('lancamentos-aba-lancamentos');
     },
   },
   {
     id: 'recorrencias',
+    level: 'iniciante',
     get label() {
       return t('lancamentos-aba-recorrencias');
     },
   },
   {
     id: 'regras',
+    level: 'intermediario',
     get label() {
       return t('lancamentos-aba-regras');
     },
   },
   {
     id: 'importacoes',
+    level: 'iniciante',
     get label() {
       return t('lancamentos-aba-importacoes');
     },
@@ -114,6 +120,7 @@ const TABS: { id: Tab; readonly label: string }[] = [
   // Caixa de entrada de arquivos (docs/inbox.md).
   {
     id: 'caixa',
+    level: 'intermediario',
     get label() {
       return t('lancamentos-aba-caixa');
     },
@@ -121,6 +128,7 @@ const TABS: { id: Tab; readonly label: string }[] = [
   // E-mail de ingestão: a fila de revisão, as contas e as regras (docs/email-ingest.md).
   {
     id: 'email',
+    level: 'avancado',
     get label() {
       return t('lancamentos-aba-email');
     },
@@ -131,7 +139,7 @@ export default function Lancamentos() {
   const [params, setParams] = useSearchParams();
   const state = useMemo(() => readState(params), [params]);
   const aba = params.get('aba');
-  const tab = TABS.find((x) => x.id === aba)?.id ?? 'lancamentos';
+  const tab = TXN_TABS.find((x) => x.id === aba)?.id ?? 'lancamentos';
   const [exchangeOpen, setExchangeOpen] = useState(false);
   const query = useTxnQuery(queryFilter(state), tab === 'lancamentos');
   // Lista vazia: o cofre não tem nenhum lançamento (convite para começar) ou só o período e os
@@ -580,12 +588,14 @@ export default function Lancamentos() {
             >
               {t('lancamentos-importar')}
             </Button>
-            <Button variant="secondary" onClick={() => openNew('transfer')}>
-              {t('lancamentos-transferencia')}
-            </Button>
-            <Button variant="secondary" onClick={() => setExchangeOpen(true)}>
-              {t('lancamentos-cambio')}
-            </Button>
+            <MoreOptions label={t('componentes-mais-acoes')} minLevel="intermediario">
+              <Button variant="secondary" onClick={() => openNew('transfer')}>
+                {t('lancamentos-transferencia')}
+              </Button>
+              <Button variant="secondary" onClick={() => setExchangeOpen(true)}>
+                {t('lancamentos-cambio')}
+              </Button>
+            </MoreOptions>
             <Button
               variant="primary"
               icon={<Icon name="plus" size={13} />}
@@ -598,13 +608,7 @@ export default function Lancamentos() {
       />
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
-        <TabsList aria-label={t('lancamentos-abas')}>
-          {TABS.map((x) => (
-            <TabsTrigger key={x.id} value={x.id}>
-              {x.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <LevelTabsList aria-label={t('lancamentos-abas')} tabs={TXN_TABS} value={tab} />
 
         <TabsContent value="lancamentos" className="flex flex-col gap-4">
           <CopySuggestions />

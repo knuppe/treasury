@@ -410,6 +410,7 @@ export function TxnTable({
         sortValue: (row) => row.member_name,
         header: t('lancamentos-campo-membro'),
         width: '90px',
+        minLevel: 'intermediario',
         cell: (row) => <span className="block truncate text-dim">{row.member_name ?? '—'}</span>,
       },
       {
@@ -417,6 +418,8 @@ export function TxnTable({
         sortValue: (row) => row.status,
         header: t('lancamentos-campo-status'),
         width: '104px',
+        // Planned transactions already show in italics.
+        minLevel: 'intermediario',
         cell: (row) => <StatusBadge status={row.status} />,
       },
       {

@@ -9,7 +9,16 @@ import { useCategoryTree } from '@/api/hooks/categories';
 import { useMembers } from '@/api/hooks/household';
 import { useProjects } from '@/api/hooks/projects';
 import { useTags } from '@/api/hooks/transactions';
-import { Button, DateInput, Field, Icon, Input, Kbd, MoneyInput } from '@/design/components';
+import {
+  Button,
+  DateInput,
+  Field,
+  Icon,
+  Input,
+  Kbd,
+  MoneyInput,
+  useFold,
+} from '@/design/components';
 import { t } from '@/i18n';
 import { useBaseCurrency } from '@/state/currency';
 
@@ -93,6 +102,25 @@ export function TxnFilters({ filter, onChange, searchRef }: TxnFiltersProps) {
 
   const period = detectPeriod(filter);
   const active = hasActiveFilters(filter);
+  // Basic level (docs/profile.md): search, period, accounts and categories in view; the other
+  // filters wait under "More filters", which says how many of them are in use and opens by
+  // itself while one is.
+  const extraInUse = [
+    filter.member_ids?.length,
+    filter.kinds?.length,
+    filter.statuses?.length,
+    filter.tag_ids?.length,
+    filter.project_ids?.length,
+    filter.amount_min != null || filter.amount_max != null,
+    filter.basis,
+  ].filter(Boolean).length;
+  const extra = useFold({
+    label: extraInUse
+      ? `${t('componentes-mais-filtros')} (${extraInUse})`
+      : t('componentes-mais-filtros'),
+    minLevel: 'intermediario',
+    defaultOpen: extraInUse > 0,
+  });
 
   return (
     <div className="flex flex-col gap-2" role="search" aria-label={t('lancamentos-filtros')}>
@@ -157,68 +185,81 @@ export function TxnFilters({ filter, onChange, searchRef }: TxnFiltersProps) {
           onChange={(v) => set({ category_ids: v, uncategorized: undefined })}
           searchable
         />
-        <MultiSelect
-          label={t('lancamentos-membros')}
-          options={members.map((m) => ({ value: m.id, label: m.name }))}
-          value={filter.member_ids ?? []}
-          onChange={(v) => set({ member_ids: v })}
-        />
-        <MultiSelect
-          label={t('lancamentos-campo-tipo')}
-          options={KINDS.map((k) => ({ value: k, label: TXN_KIND[k] }))}
-          value={filter.kinds ?? []}
-          onChange={(v) => set({ kinds: v as TxnKind[] })}
-        />
-        <MultiSelect
-          label={t('lancamentos-campo-status')}
-          options={STATUSES.map((s) => ({ value: s, label: TXN_STATUS[s] }))}
-          value={filter.statuses ?? []}
-          onChange={(v) => set({ statuses: v as TxnStatus[] })}
-        />
+        {extra.hidden ? null : (
+          <>
+            <MultiSelect
+              label={t('lancamentos-membros')}
+              options={members.map((m) => ({ value: m.id, label: m.name }))}
+              value={filter.member_ids ?? []}
+              onChange={(v) => set({ member_ids: v })}
+            />
+            <MultiSelect
+              label={t('lancamentos-campo-tipo')}
+              options={KINDS.map((k) => ({ value: k, label: TXN_KIND[k] }))}
+              value={filter.kinds ?? []}
+              onChange={(v) => set({ kinds: v as TxnKind[] })}
+            />
+            <MultiSelect
+              label={t('lancamentos-campo-status')}
+              options={STATUSES.map((s) => ({ value: s, label: TXN_STATUS[s] }))}
+              value={filter.statuses ?? []}
+              onChange={(v) => set({ statuses: v as TxnStatus[] })}
+            />
+          </>
+        )}
+        {extra.toggle}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          {tags.length > 0 ? (
-            <MultiSelect
-              label={t('lancamentos-campo-tags')}
-              options={tags.map((tag) => ({ value: tag.id, label: tag.name, hint: tag.txn_count }))}
-              value={filter.tag_ids ?? []}
-              onChange={(v) => set({ tag_ids: v })}
+        {extra.hidden ? null : (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              {tags.length > 0 ? (
+                <MultiSelect
+                  label={t('lancamentos-campo-tags')}
+                  options={tags.map((tag) => ({
+                    value: tag.id,
+                    label: tag.name,
+                    hint: tag.txn_count,
+                  }))}
+                  value={filter.tag_ids ?? []}
+                  onChange={(v) => set({ tag_ids: v })}
+                />
+              ) : null}
+              {projects.length > 0 ? (
+                <MultiSelect
+                  label={t('lancamentos-projetos')}
+                  options={projects.map((p) => ({ value: p.id, label: p.name, hint: p.txn_count }))}
+                  value={filter.project_ids ?? []}
+                  onChange={(v) => set({ project_ids: v })}
+                />
+              ) : null}
+              <Popover
+                active={filter.amount_min != null || filter.amount_max != null}
+                ariaLabel={t('lancamentos-faixa-valor')}
+                label={
+                  <>
+                    <span className="label-caps">{t('lancamentos-campo-valor')}</span>
+                    <Icon name="chevronDown" size={12} className="text-dim" />
+                  </>
+                }
+                panelClassName="w-72"
+              >
+                {(close) => <AmountPanel filter={filter} onApply={(p) => (set(p), close())} />}
+              </Popover>
+            </div>
+            <Segmented
+              label={t('lancamentos-base-datas')}
+              size="sm"
+              value={filter.basis ?? 'accrual'}
+              onChange={(v) => set({ basis: v === 'accrual' ? undefined : v })}
+              options={[
+                { value: 'accrual', label: t('lancamentos-competencia') },
+                { value: 'cash', label: t('lancamentos-caixa') },
+              ]}
             />
-          ) : null}
-          {projects.length > 0 ? (
-            <MultiSelect
-              label={t('lancamentos-projetos')}
-              options={projects.map((p) => ({ value: p.id, label: p.name, hint: p.txn_count }))}
-              value={filter.project_ids ?? []}
-              onChange={(v) => set({ project_ids: v })}
-            />
-          ) : null}
-          <Popover
-            active={filter.amount_min != null || filter.amount_max != null}
-            ariaLabel={t('lancamentos-faixa-valor')}
-            label={
-              <>
-                <span className="label-caps">{t('lancamentos-campo-valor')}</span>
-                <Icon name="chevronDown" size={12} className="text-dim" />
-              </>
-            }
-            panelClassName="w-72"
-          >
-            {(close) => <AmountPanel filter={filter} onApply={(p) => (set(p), close())} />}
-          </Popover>
-        </div>
-        <Segmented
-          label={t('lancamentos-base-datas')}
-          size="sm"
-          value={filter.basis ?? 'accrual'}
-          onChange={(v) => set({ basis: v === 'accrual' ? undefined : v })}
-          options={[
-            { value: 'accrual', label: t('lancamentos-competencia') },
-            { value: 'cash', label: t('lancamentos-caixa') },
-          ]}
-        />
+          </>
+        )}
         <Checkbox
           label={t('lancamentos-so-sem-categoria')}
           checked={Boolean(filter.uncategorized)}

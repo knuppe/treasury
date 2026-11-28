@@ -2,9 +2,9 @@
 # (preguntas y opciones), los nombres de los niveles y los errores.
 # Revisión: borrador por IA, aún sin revisar por un hablante nativo.
 
-nucleo-perfil-nivel-iniciante = Principiante
+nucleo-perfil-nivel-iniciante = Básico
 nucleo-perfil-nivel-intermediario = Intermedio
-nucleo-perfil-nivel-avancado = Avanzado
+nucleo-perfil-nivel-avancado = Completo
 nucleo-perfil-erro-pergunta = pregunta desconocida: { $pergunta }
 nucleo-perfil-erro-uma-resposta = la pregunta { $pergunta } acepta una sola respuesta
 nucleo-perfil-erro-opcao = opción desconocida en { $pergunta }: { $opcao }

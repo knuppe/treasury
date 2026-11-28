@@ -75,8 +75,11 @@ controles-tipo-aporte = Investment
 controles-tipo-ajuste = Adjustment
 
 controles-status-previsto = Planned
+    .simples = Upcoming
 controles-status-efetivado = Cleared
+    .simples = Done
 controles-status-conciliado = Reconciled
+    .simples = Checked
 
 ## Card statement status and imported row status
 

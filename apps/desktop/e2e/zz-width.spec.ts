@@ -29,6 +29,9 @@ const SCREENS = [
   'calculadoras',
 ];
 
+/** Screens whose layout follows the experience level so far (walked again at the Basic level). */
+const BASIC_SCREENS = ['contas', 'lancamentos'];
+
 /** Tolerance for sub-pixel rounding and scrollbars. */
 const SLACK = 8;
 
@@ -65,6 +68,28 @@ function overflows(page: Page, where: string): Promise<Overflow[]> {
   );
 }
 
+/** Opens each screen and each of its tabs and collects what is wider than its box. */
+async function walk(page: Page, screens: readonly string[], prefix: string): Promise<Overflow[]> {
+  const all: Overflow[] = [];
+  for (const screen of screens) {
+    await page.evaluate((s) => {
+      window.location.hash = `#/${s}`;
+    }, screen);
+    await expect(page.locator('main h1').first()).toBeVisible();
+    await page.waitForTimeout(800);
+    all.push(...(await overflows(page, `${prefix}${screen}`)));
+    const tabs = page.locator('main [role=tab]');
+    const n = await tabs.count();
+    for (let i = 1; i < n; i += 1) {
+      const name = ((await tabs.nth(i).textContent()) ?? '').trim();
+      await tabs.nth(i).click();
+      await page.waitForTimeout(600);
+      all.push(...(await overflows(page, `${prefix}${screen} › ${name}`)));
+    }
+  }
+  return all;
+}
+
 test('every screen and tab fits the default window in the demo vault', async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -83,22 +108,24 @@ test('every screen and tab fits the default window in the demo vault', async ({ 
       '*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}',
   });
 
-  const all: Overflow[] = [];
-  for (const screen of SCREENS) {
-    await page.evaluate((s) => {
-      window.location.hash = `#/${s}`;
-    }, screen);
-    await expect(page.locator('main h1').first()).toBeVisible();
-    await page.waitForTimeout(800);
-    all.push(...(await overflows(page, screen)));
-    const tabs = page.locator('main [role=tab]');
-    const n = await tabs.count();
-    for (let i = 1; i < n; i += 1) {
-      const name = ((await tabs.nth(i).textContent()) ?? '').trim();
-      await tabs.nth(i).click();
-      await page.waitForTimeout(600);
-      all.push(...(await overflows(page, `${screen} › ${name}`)));
-    }
-  }
+  const all: Overflow[] = await walk(page, SCREENS, '');
+
+  // Basic mode (docs/profile.md): the screens that change with the level, drawn again at the
+  // Basic level, with the plain wording (longer labels in places).
+  await page.evaluate(() => {
+    window.location.hash = '#/ajustes?secao=perfil';
+  });
+  const levels = page.getByRole('radiogroup', { name: 'Nível de experiência' });
+  await levels.getByRole('radio', { name: /Básico/ }).click();
+  await expect(
+    page
+      .getByRole('radiogroup', { name: 'Nível de experiência' })
+      .getByRole('radio', { name: /Básico/ }),
+  ).toHaveAttribute('aria-checked', 'true');
+  await page.addStyleTag({
+    content:
+      '*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}',
+  });
+  all.push(...(await walk(page, BASIC_SCREENS, 'básico › ')));
   expect(all, JSON.stringify(all, null, 1)).toEqual([]);
 });

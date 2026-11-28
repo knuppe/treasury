@@ -34,6 +34,7 @@ contas-limite-moeda = Límite ({ $moeda })
 ## Encabezado, resumen y grupos
 
 contas-descricao = Saldos medidos (saldo inicial + movimientos), previstos y conciliados; tarjetas con resúmenes y límite; cuentas en otra moneda convertidas a { $moeda }.
+    .simples = Tus cuentas y tarjetas, con el saldo de cada una.
 contas-membros-familia = Miembros de la familia
 contas-novo-cartao = Nueva tarjeta
 contas-nova-conta = Nueva cuenta
@@ -41,8 +42,10 @@ contas-carregando = Cargando cuentas
 contas-vazio-kicker = Ninguna cuenta
 contas-vazio-titulo = Registra la primera cuenta
 contas-vazio-descricao = Cuenta corriente, de ahorros, efectivo, tarjeta de crédito, corredora o cuenta en el exterior. El saldo es el saldo inicial más los movimientos.
+    .simples = Cuenta del banco, ahorros, efectivo en casa o tarjeta de crédito. Empieza por la que más usas.
 contas-resumo = Resumen de las cuentas
 contas-saldo-liquido = Saldo neto en { $moeda }
+    .simples = Lo que tienes, descontando las tarjetas ({ $moeda })
 contas-saldo-liquido-fonte = Cuentas que entran en el patrimonio (sin inversiones a valor de mercado)
 contas-saldo-liquido-estimado = Hay una cuenta en otra moneda con un tipo de cambio de hace más de 7 días.
 contas-sem-cambio-fora = { $n ->
@@ -50,8 +53,11 @@ contas-sem-cambio-fora = { $n ->
        *[other] { $n } cuentas sin tipo de cambio fuera de la suma
     }
 contas-em-contas = En cuentas
+    .simples = En las cuentas
 contas-devido-cartoes = Deuda en tarjetas
+    .simples = A pagar en las tarjetas
 contas-credito-disponivel = Crédito disponible
+    .simples = Límite libre en las tarjetas
 contas-mostrar-arquivadas = Mostrar archivadas
 contas-convertidas-moeda = convertidas a { $moeda }
 contas-cambio-origem = Tipo de cambio (PTAX o ingresado a mano)
@@ -124,6 +130,7 @@ contas-cambio-nota-velha = 1 { $moeda } = { NUMBER($taxa, maximumFractionDigits:
 contas-abrir = Abrir { $nome }
 contas-detalhes = Detalles →
 contas-instituicao = Institución
+    .simples = Banco o corredora
 contas-membros-rotulo = { $n ->
         [one] Miembro
        *[other] Miembros
@@ -165,6 +172,7 @@ contas-patrimonio-entra = entra
 contas-patrimonio-fora = no entra
 contas-saldo-devedor = Saldo deudor
 contas-previsto-ate-fim-mes = Previsto hasta fin de mes
+    .simples = Cómo debería cerrar el mes
 contas-limite-de = de { $limite }
 contas-cotas-capital = Aportaciones de capital
 contas-secoes-de = Secciones de { $nome }
@@ -273,13 +281,16 @@ contas-tipo-fixo = El tipo no cambia después de creada.
 contas-moeda-fixa = La moneda no cambia después de creada.
 contas-moeda-dica = Las cuentas en el exterior usan el tipo de cambio para el patrimonio en { $moeda }.
 contas-fatura-inicial = Resumen abierto al inicio ({ $moeda })
+    .simples = Cuánto debes ya en la tarjeta ({ $moeda })
 contas-saldo-inicial-moeda = Saldo inicial ({ $moeda })
+    .simples = Cuánto hay en la cuenta para empezar ({ $moeda })
 contas-na-data = En la fecha
 contas-agencia = Sucursal
 contas-agencia-dica = Sin el dígito, si el banco no lo usa.
 contas-numero-conta = Cuenta
 contas-numero-conta-dica = Con el dígito; reconoce la cuenta en los extractos OFX.
 contas-membro-familia = Miembro de la familia
+    .simples = De quién es
 contas-sem-membros = Registra los miembros en la pantalla Familia.
 contas-membro-explicacao = Con un solo miembro, los movimientos de esta cuenta quedan con él (se pueden cambiar uno por uno). Con dos o más, o ninguno, quedan de la familia.
 contas-dia-fechamento = Día de cierre
@@ -464,6 +475,7 @@ contas-ver-todos-lancamentos = Ver todos en Movimientos
 ## Ajuste de saldo
 
 contas-ajustar-saldo = Ajustar saldo
+    .simples = Corregir el saldo
 contas-ajuste-explicacao = Indica el saldo que la cuenta tenía en una fecha (el del banco o del extracto). Treasury registra la diferencia como ajuste: cuenta en el saldo y el historial de la cuenta, pero queda fuera de ingresos, gastos y presupuesto. Los movimientos hasta esa fecha quedan conciliados.
 contas-ajuste-conta = Cuenta
 contas-ajuste-data = Fecha del saldo

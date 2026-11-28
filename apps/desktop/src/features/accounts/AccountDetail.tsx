@@ -16,16 +16,16 @@ import {
   Field,
   InstrumentCard,
   Input,
+  LevelTabsList,
   Measure,
   Money,
   MoneyInput,
   Private,
   Tabs,
   TabsContent,
-  TabsList,
-  TabsTrigger,
   TechTable,
   toast,
+  type LevelTab,
   type TechColumn,
 } from '@/design/components';
 import { t } from '@/i18n';
@@ -406,30 +406,58 @@ export function AccountDetail({
     .map((id) => members.find((m) => m.id === id)?.name)
     .filter(Boolean)
     .join(', ');
-  const tabs: { id: DetailTab; label: string }[] = [
+  // Basic level (docs/profile.md): the statement of the account (and the bills of a card) in
+  // the bar; history, reconciliation and the card details wait under "More".
+  const tabs: LevelTab<DetailTab>[] = [
     ...(isFgts
       ? [
-          { id: 'fgts' as const, label: t('fgts-aba-extrato') },
-          { id: 'fgts-conferencia' as const, label: t('fgts-aba-conferencia') },
-          { id: 'fgts-rendimento' as const, label: t('fgts-aba-rendimento') },
-          { id: 'fgts-saques' as const, label: t('fgts-aba-saques') },
+          { id: 'fgts' as const, level: 'iniciante' as const, label: t('fgts-aba-extrato') },
+          {
+            id: 'fgts-conferencia' as const,
+            level: 'avancado' as const,
+            label: t('fgts-aba-conferencia'),
+          },
+          {
+            id: 'fgts-rendimento' as const,
+            level: 'intermediario' as const,
+            label: t('fgts-aba-rendimento'),
+          },
+          {
+            id: 'fgts-saques' as const,
+            level: 'intermediario' as const,
+            label: t('fgts-aba-saques'),
+          },
         ]
       : []),
-    { id: 'lancamentos', label: t('contas-ultimos-lancamentos') },
-    { id: 'historico', label: t('contas-historico-saldo') },
+    { id: 'lancamentos', level: 'iniciante', label: t('contas-ultimos-lancamentos') },
+    { id: 'historico', level: 'intermediario', label: t('contas-historico-saldo') },
     ...(isCard
       ? [
-          { id: 'faturas' as const, label: t('contas-faturas') },
-          { id: 'parcelamentos' as const, label: t('contas-parcelamentos') },
-          { id: 'limite' as const, label: t('contas-limite-anuidade') },
-          { id: 'recompensas' as const, label: t('contas-recompensa-aba') },
-          { id: 'cartoes' as const, label: t('contas-cartoes') },
+          { id: 'faturas' as const, level: 'iniciante' as const, label: t('contas-faturas') },
+          {
+            id: 'parcelamentos' as const,
+            level: 'intermediario' as const,
+            label: t('contas-parcelamentos'),
+          },
+          {
+            id: 'limite' as const,
+            level: 'intermediario' as const,
+            label: t('contas-limite-anuidade'),
+          },
+          {
+            id: 'recompensas' as const,
+            level: 'avancado' as const,
+            label: t('contas-recompensa-aba'),
+          },
+          { id: 'cartoes' as const, level: 'intermediario' as const, label: t('contas-cartoes') },
         ]
       : []),
-    { id: 'conciliacao', label: t('contas-conciliacao') },
-    ...(foreign ? [{ id: 'cambio' as const, label: t('contas-cambio') }] : []),
+    { id: 'conciliacao', level: 'intermediario', label: t('contas-conciliacao') },
+    ...(foreign
+      ? [{ id: 'cambio' as const, level: 'avancado' as const, label: t('contas-cambio') }]
+      : []),
     ...(['checking', 'savings', 'other'].includes(account.kind)
-      ? [{ id: 'cotas' as const, label: t('contas-cotas-capital') }]
+      ? [{ id: 'cotas' as const, level: 'avancado' as const, label: t('contas-cotas-capital') }]
       : []),
   ];
   const current =
@@ -559,13 +587,11 @@ export function AccountDetail({
         </div>
       ) : null}
       <Tabs value={current} onValueChange={(v) => onTabChange(v as DetailTab)}>
-        <TabsList aria-label={t('contas-secoes-de', { nome: account.name })}>
-          {tabs.map((x) => (
-            <TabsTrigger key={x.id} value={x.id}>
-              {x.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+        <LevelTabsList
+          aria-label={t('contas-secoes-de', { nome: account.name })}
+          tabs={tabs}
+          value={current}
+        />
         {isFgts ? (
           <>
             <TabsContent value="fgts">

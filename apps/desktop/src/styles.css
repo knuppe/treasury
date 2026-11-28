@@ -489,6 +489,44 @@
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
+/* "More" at the end of a tab bar (design/components/LevelTabs): opens the tabs above the
+ * person's level in place. Quieter than a tab, so it does not read as one more section. */
+.tab-more {
+  gap: 4px;
+  padding: 0 8px;
+  color: var(--text-dim);
+}
+
+/* Toggle of a folded group of fields, filters or actions (design/components/MoreOptions). */
+.more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  height: 28px;
+  padding: 0 8px 0 4px;
+  justify-self: start;
+  border-radius: var(--radius-xs);
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--text-dim);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+.more-toggle:hover {
+  background: var(--tab-hover);
+  color: var(--text);
+}
+.more-toggle[aria-expanded='true'] {
+  color: var(--text);
+}
+
+/* Basic level (docs/profile.md): the card and figure codes ("03.F", "FIG. 03.F1") step aside. */
+:root[data-level='iniciante'] .card-code {
+  display: none;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;

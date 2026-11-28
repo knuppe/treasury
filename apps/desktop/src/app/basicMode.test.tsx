@@ -1,0 +1,186 @@
+/**
+ * Basic mode (docs/profile.md): the Basic level reaches the screens of the daily routine. Each
+ * one shows the essentials and keeps the rest one click away, in everyday words; the full level
+ * stays as it always was.
+ */
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import type { ProfileLevel } from '@/api/generated/ProfileLevel';
+import { primaryTabs, type LevelTab } from '@/design/components';
+import { TXN_TABS } from '@/screens/Lancamentos';
+import { renderApp } from '@/test/renderApp';
+
+import { levelChange, LEVELS } from './profile';
+
+/** Complexity budget of the Basic level: what a screen may put in front of the person. */
+const MAX_TABS = 4;
+const MAX_FIELDS = 6;
+
+/** Tab lists that follow the level. A screen that adopts `LevelTabsList` joins the list. */
+const TAB_LISTS: Record<string, readonly LevelTab[]> = {
+  lancamentos: TXN_TABS,
+};
+
+const fields = (el: HTMLElement) =>
+  el.querySelectorAll('input, select, textarea, [role="combobox"], [role="switch"]').length;
+
+/** Settings › Profile: pick the level the way a person does. */
+async function chooseLevel(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
+  window.location.hash = '#/ajustes?secao=perfil';
+  const levels = await screen.findByRole('radiogroup', { name: 'Nível de experiência' });
+  await user.click(within(levels).getByRole('radio', { name }));
+  await waitFor(async () =>
+    expect(
+      within(await screen.findByRole('radiogroup', { name: 'Nível de experiência' }))
+        .getByRole('radio', { name })
+        .getAttribute('aria-checked'),
+    ).toBe('true'),
+  );
+}
+
+describe('basic mode: declarations', () => {
+  it.each(Object.entries(TAB_LISTS))('%s: tabs fit the budget at every level', (_, tabs) => {
+    for (const level of LEVELS) {
+      expect(primaryTabs(tabs, level).length, level).toBeGreaterThan(0);
+    }
+    expect(primaryTabs(tabs, 'iniciante').length).toBeLessThanOrEqual(MAX_TABS);
+    // The full level sees every tab in the bar.
+    expect(primaryTabs(tabs, 'avancado')).toHaveLength(tabs.length);
+  });
+
+  it('the wording follows the level until the person picks one by hand', () => {
+    const at = (level: ProfileLevel, tone: 'simples' | 'equilibrado' | 'tecnico') => ({
+      level,
+      tone,
+    });
+    expect(levelChange(at('avancado', 'tecnico'), 'iniciante')).toEqual({
+      level: 'iniciante',
+      tone: 'simples',
+    });
+    expect(levelChange(at('iniciante', 'simples'), 'intermediario')).toEqual({
+      level: 'intermediario',
+      tone: 'equilibrado',
+    });
+    // A wording chosen by hand (not the one of the level) stays.
+    expect(levelChange(at('avancado', 'simples'), 'intermediario')).toEqual({
+      level: 'intermediario',
+    });
+  });
+});
+
+describe('basic mode: Lançamentos', () => {
+  it('shows three tabs, two actions and the main filters; the rest waits under "Mais"', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/ajustes?secao=perfil');
+    await chooseLevel(user, /Básico/);
+    window.location.hash = '#/lancamentos';
+
+    // Everyday words in the subtitle; the name of the screen is the same at every level.
+    expect(await screen.findByText(/Tudo o que entrou e saiu das suas contas/)).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: /Lançamentos/ })).toBeTruthy();
+
+    const tabs = screen.getByRole('tablist', { name: 'Seções de lançamentos' });
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((el) => el.textContent),
+    ).toEqual(['Lançamentos', 'Recorrências', 'Importações']);
+    await user.click(within(tabs).getByRole('button', { name: 'Mais' }));
+    expect(within(tabs).getAllByRole('tab')).toHaveLength(TXN_TABS.length);
+    await user.click(within(tabs).getByRole('button', { name: 'Menos' }));
+
+    // Actions: importing and the new transaction in view; transfer and exchange one click away.
+    expect(screen.getByRole('button', { name: /Novo lançamento/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Transferência' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Mais ações' }));
+    expect(screen.getByRole('button', { name: 'Transferência' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Câmbio' })).toBeTruthy();
+
+    // Filters: status, type and the others wait under "Mais filtros".
+    const filters = screen.getByRole('search', { name: 'Filtros de lançamentos' });
+    expect(within(filters).getByRole('button', { name: /Contas/ })).toBeTruthy();
+    expect(within(filters).queryByRole('button', { name: /Status/ })).toBeNull();
+    await user.click(within(filters).getByRole('button', { name: 'Mais filtros' }));
+    expect(within(filters).getByRole('button', { name: /Status/ })).toBeTruthy();
+
+    // Table: member and status start hidden.
+    await screen.findByRole('columnheader', { name: /Descrição/ });
+    expect(screen.queryByRole('columnheader', { name: /Status/ })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: /Membro/ })).toBeNull();
+  });
+
+  it('a new transaction asks for the essentials; the rest is under "Mais opções"', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/ajustes?secao=perfil');
+    await chooseLevel(user, /Básico/);
+    window.location.hash = '#/lancamentos';
+    await user.click(await screen.findByRole('button', { name: /Novo lançamento/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Novo lançamento' });
+    expect(fields(dialog)).toBeLessThanOrEqual(MAX_FIELDS);
+    expect(within(dialog).getByText('Categoria')).toBeTruthy();
+    expect(within(dialog).queryByText('Tags')).toBeNull();
+    // Fixing a balance is not an everyday entry.
+    expect(within(dialog).queryByRole('radio', { name: 'Corrigir o saldo' })).toBeNull();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Mais opções' }));
+    expect(within(dialog).getByText('Tags')).toBeTruthy();
+    expect(within(dialog).getByText('Quem recebeu ou pagou')).toBeTruthy();
+    expect(within(dialog).getByRole('radio', { name: 'Corrigir o saldo' })).toBeTruthy();
+  });
+});
+
+describe('basic mode: Contas', () => {
+  it('opens with the summary in everyday words and the list; the forecast is folded', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/ajustes?secao=perfil');
+    await chooseLevel(user, /Básico/);
+    window.location.hash = '#/contas';
+
+    expect(await screen.findByText('Suas contas e cartões, com o saldo de cada um.')).toBeTruthy();
+    const summary = await screen.findByRole('region', { name: 'Resumo das contas' });
+    expect(within(summary).getByText('A pagar nos cartões')).toBeTruthy();
+    // The forecast shows only its title until the person opens it (design/level.test.tsx).
+    const forecast = screen.getByRole('button', { name: 'Saldo nos próximos meses' });
+    expect(forecast.getAttribute('aria-expanded')).toBe('false');
+    // The list of accounts follows, without the projected balance.
+    await screen.findByRole('columnheader', { name: /Saldo/ });
+    expect(screen.queryByRole('columnheader', { name: /Previsto/ })).toBeNull();
+  });
+
+  it('a new account asks for name, type, bank and balance', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/ajustes?secao=perfil');
+    await chooseLevel(user, /Básico/);
+    window.location.hash = '#/contas';
+    await user.click(await screen.findByRole('button', { name: /Nova conta/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nova conta' });
+    expect(fields(dialog)).toBeLessThanOrEqual(MAX_FIELDS);
+    expect(within(dialog).getByText('Banco ou corretora')).toBeTruthy();
+    expect(within(dialog).queryByText('Agência')).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Mais opções' }));
+    expect(within(dialog).getByText('Agência')).toBeTruthy();
+    expect(within(dialog).getByText('Moeda')).toBeTruthy();
+  });
+});
+
+describe('full mode stays as it was', () => {
+  it('Lançamentos shows every tab, action, filter and field, with no "Mais"', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/lancamentos');
+    const tabs = await screen.findByRole('tablist', { name: 'Seções de lançamentos' });
+    expect(within(tabs).getAllByRole('tab')).toHaveLength(TXN_TABS.length);
+    expect(within(tabs).queryByRole('button', { name: 'Mais' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Transferência' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Mais ações' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mais filtros' })).toBeNull();
+    expect(screen.getByText(/Receitas, despesas e transferências\. Filtre/)).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: /Novo lançamento/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Novo lançamento' });
+    expect(within(dialog).getByText('Tags')).toBeTruthy();
+    expect(within(dialog).getByText('Favorecido')).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: 'Mais opções' })).toBeNull();
+  });
+});

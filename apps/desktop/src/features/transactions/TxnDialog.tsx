@@ -32,6 +32,7 @@ import {
   MoneyInput,
   Select,
   toast,
+  useFold,
 } from '@/design/components';
 import { ProjectSelect } from '@/features/projects/ProjectDialogs';
 import { t } from '@/i18n';
@@ -497,6 +498,56 @@ export function TxnDialog({
   };
 
   const adjusting = !editing && form.mode === 'adjustment';
+  // Below the full level (docs/profile.md) the form shows type, account, date, description,
+  // amount and category; the rest waits under "More options", which starts open when the
+  // transaction being edited already uses one of those fields.
+  const extra = useFold({
+    resetKey: nextKey,
+    defaultOpen: Boolean(
+      txn &&
+      (txn.payee ||
+        txn.notes ||
+        txn.tags.length ||
+        txn.splits.length ||
+        txn.project_id ||
+        txn.orig_currency ||
+        txn.card_plastic_id ||
+        txn.status !== 'cleared'),
+    ),
+  });
+  const folding = extra.toggle !== null;
+  const payeeField =
+    form.mode !== 'installments' &&
+    !(form.mode === 'transfer' && !editing) &&
+    !isLeg &&
+    !(asTransfer && form.linkAccountId) ? (
+      <Field
+        label={asTransfer ? t('lancamentos-destinatario') : t('lancamentos-favorecido')}
+        hint={asTransfer ? t('lancamentos-destinatario-dica') : t('lancamentos-favorecido-dica')}
+      >
+        <Input value={form.payee} onChange={(e) => set({ payee: e.target.value })} />
+      </Field>
+    ) : null;
+  const categoryField =
+    usesCategory && !(form.split && canSplit) ? (
+      <Field label={t('lancamentos-campo-categoria')}>
+        <CategoryPicker
+          kind={cashFlowKind}
+          value={form.categoryId}
+          onChange={(categoryId) => set({ categoryId })}
+          className="[&>button]:h-9 [&>button]:w-full"
+        />
+      </Field>
+    ) : null;
+  const memberField = (
+    <Field label={t('lancamentos-campo-membro')}>
+      <Select
+        value={form.memberId ?? NO_MEMBER}
+        onValueChange={(v) => set({ memberId: v === NO_MEMBER ? null : v })}
+        options={memberOptions}
+      />
+    </Field>
+  );
   const title = editing
     ? isLeg
       ? t('lancamentos-editar-tipo', { tipo: TXN_KIND[txn!.kind].toLowerCase() })
@@ -564,7 +615,9 @@ export function TxnDialog({
                 label: t('lancamentos-parcelado-cartao'),
                 disabled: !accounts.some((a) => a.kind === 'credit_card'),
               },
-              { value: 'adjustment', label: t('lancamentos-ajuste-saldo') },
+              ...(extra.hidden && form.mode !== 'adjustment'
+                ? []
+                : [{ value: 'adjustment' as const, label: t('lancamentos-ajuste-saldo') }]),
             ]}
           />
         ) : (
@@ -818,170 +871,167 @@ export function TxnDialog({
                     )}
                   </Row>
                 ) : null}
-                {form.mode !== 'installments' && !isLeg && !(asTransfer && form.linkAccountId) ? (
-                  <Field
-                    label={asTransfer ? t('lancamentos-destinatario') : t('lancamentos-favorecido')}
-                    hint={
-                      asTransfer
-                        ? t('lancamentos-destinatario-dica')
-                        : t('lancamentos-favorecido-dica')
-                    }
-                  >
-                    <Input value={form.payee} onChange={(e) => set({ payee: e.target.value })} />
-                  </Field>
-                ) : null}
+                {folding ? null : payeeField}
               </>
             )}
 
-            <Row>
-              {usesCategory && !(form.split && canSplit) ? (
-                <Field label={t('lancamentos-campo-categoria')}>
-                  <CategoryPicker
-                    kind={cashFlowKind}
-                    value={form.categoryId}
-                    onChange={(categoryId) => set({ categoryId })}
-                    className="[&>button]:h-9 [&>button]:w-full"
-                  />
-                </Field>
-              ) : (
-                <span />
-              )}
-              <Field label={t('lancamentos-campo-membro')}>
-                <Select
-                  value={form.memberId ?? NO_MEMBER}
-                  onValueChange={(v) => set({ memberId: v === NO_MEMBER ? null : v })}
-                  options={memberOptions}
-                />
-              </Field>
-            </Row>
-
-            {isCardAccount && form.mode === 'expense' ? (
+            {folding ? (
+              categoryField ? (
+                <Row>
+                  {categoryField}
+                  <span />
+                </Row>
+              ) : null
+            ) : (
               <Row>
-                <Field
-                  label={t('lancamentos-campo-moeda-origem')}
-                  hint={t('lancamentos-moeda-origem-dica')}
-                >
-                  <Input
-                    value={form.origCurrency}
-                    maxLength={3}
-                    placeholder="USD"
-                    onChange={(e) =>
-                      set({ origCurrency: e.target.value.replace(/[^a-z]/gi, '').toUpperCase() })
-                    }
-                  />
-                </Field>
-                <Field label={t('lancamentos-campo-valor-origem')}>
-                  <MoneyInput
-                    currency={
-                      origCurrency && origCurrency !== accountCurrency ? origCurrency : 'USD'
-                    }
-                    value={form.origAmount}
-                    onValueChange={(v) => set({ origAmount: v })}
-                    disabled={!origCurrency}
-                  />
-                </Field>
+                {categoryField ?? <span />}
+                {memberField}
               </Row>
-            ) : null}
-
-            {isCardAccount && plastics.length > 1 && form.mode !== 'installments' ? (
-              <Field label={t('lancamentos-campo-cartao')} hint={t('lancamentos-cartao-dica')}>
-                <Select
-                  value={plasticId ?? NO_PLASTIC}
-                  onValueChange={(v) => set({ plasticId: v === NO_PLASTIC ? null : v })}
-                  options={plasticOptions}
-                />
-              </Field>
-            ) : null}
-
-            {hasProjects &&
-            (editing || form.mode !== 'transfer') &&
-            form.mode !== 'installments' ? (
-              <Field label={t('lancamentos-campo-projeto')} hint={t('lancamentos-projeto-dica')}>
-                <ProjectSelect
-                  value={form.projectId}
-                  onChange={(v) => set({ projectId: v === 'new' ? null : v })}
-                />
-              </Field>
-            ) : null}
-
-            {form.mode !== 'installments' ? (
-              <Field label={t('lancamentos-campo-status')}>
-                <Segmented<TxnStatus>
-                  label={t('lancamentos-campo-status')}
-                  value={form.status}
-                  onChange={(status) => set({ status })}
-                  options={[
-                    { value: 'planned', label: TXN_STATUS.planned },
-                    { value: 'cleared', label: TXN_STATUS.cleared },
-                    { value: 'reconciled', label: TXN_STATUS.reconciled, disabled: !editing },
-                  ]}
-                />
-              </Field>
-            ) : null}
-
-            {canSplit && form.mode !== 'installments' ? (
+            )}
+            {extra.toggle}
+            {extra.hidden ? null : (
               <>
-                <Checkbox
-                  label={t('lancamentos-dividir')}
-                  checked={form.split}
-                  onChange={(split) =>
-                    set({
-                      split,
-                      parts:
-                        split && form.parts.every((p) => !p.amount)
-                          ? [
-                              newPart({ category_id: form.categoryId, amount: form.amount }),
-                              newPart(),
-                            ]
-                          : form.parts,
-                    })
-                  }
-                />
-                {form.split ? (
-                  <SplitEditor
-                    parts={form.parts}
-                    onChange={(parts) => set({ parts })}
-                    total={form.amount}
-                    currency={currency}
-                    kind={cashFlowKind}
-                    members={members}
-                  />
+                {folding ? (
+                  <Row>
+                    {memberField}
+                    {payeeField ?? <span />}
+                  </Row>
                 ) : null}
-              </>
-            ) : null}
 
-            {!isLeg ? (
-              <Row>
-                <Field label={t('lancamentos-campo-tags')}>
-                  <TagInput value={form.tags} onChange={(tags) => set({ tags })} />
-                </Field>
-                {form.mode !== 'installments' ? (
-                  <Field label={t('lancamentos-campo-notas')}>
-                    <TextArea
-                      value={form.notes}
-                      onChange={(e) => set({ notes: e.target.value })}
-                      rows={2}
+                {isCardAccount && form.mode === 'expense' ? (
+                  <Row>
+                    <Field
+                      label={t('lancamentos-campo-moeda-origem')}
+                      hint={t('lancamentos-moeda-origem-dica')}
+                    >
+                      <Input
+                        value={form.origCurrency}
+                        maxLength={3}
+                        placeholder="USD"
+                        onChange={(e) =>
+                          set({
+                            origCurrency: e.target.value.replace(/[^a-z]/gi, '').toUpperCase(),
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field label={t('lancamentos-campo-valor-origem')}>
+                      <MoneyInput
+                        currency={
+                          origCurrency && origCurrency !== accountCurrency ? origCurrency : 'USD'
+                        }
+                        value={form.origAmount}
+                        onValueChange={(v) => set({ origAmount: v })}
+                        disabled={!origCurrency}
+                      />
+                    </Field>
+                  </Row>
+                ) : null}
+
+                {isCardAccount && plastics.length > 1 && form.mode !== 'installments' ? (
+                  <Field label={t('lancamentos-campo-cartao')} hint={t('lancamentos-cartao-dica')}>
+                    <Select
+                      value={plasticId ?? NO_PLASTIC}
+                      onValueChange={(v) => set({ plasticId: v === NO_PLASTIC ? null : v })}
+                      options={plasticOptions}
                     />
                   </Field>
-                ) : (
-                  <span />
-                )}
-              </Row>
-            ) : null}
+                ) : null}
 
-            {form.mode === 'expense' || form.mode === 'income' ? (
-              txn ? (
-                <Attachments txnId={txn.id} />
-              ) : (
-                <Field label={t('lancamentos-anexos')} hint={t('lancamentos-anexos-dica')}>
-                  <FileInput
-                    multiple
-                    accept="application/pdf,image/*"
-                    onChange={(e) => setFiles([...(e.target.files ?? [])])}
-                  />
-                </Field>
-              )
-            ) : null}
+                {hasProjects &&
+                (editing || form.mode !== 'transfer') &&
+                form.mode !== 'installments' ? (
+                  <Field
+                    label={t('lancamentos-campo-projeto')}
+                    hint={t('lancamentos-projeto-dica')}
+                  >
+                    <ProjectSelect
+                      value={form.projectId}
+                      onChange={(v) => set({ projectId: v === 'new' ? null : v })}
+                    />
+                  </Field>
+                ) : null}
+
+                {form.mode !== 'installments' ? (
+                  <Field label={t('lancamentos-campo-status')}>
+                    <Segmented<TxnStatus>
+                      label={t('lancamentos-campo-status')}
+                      value={form.status}
+                      onChange={(status) => set({ status })}
+                      options={[
+                        { value: 'planned', label: TXN_STATUS.planned },
+                        { value: 'cleared', label: TXN_STATUS.cleared },
+                        { value: 'reconciled', label: TXN_STATUS.reconciled, disabled: !editing },
+                      ]}
+                    />
+                  </Field>
+                ) : null}
+
+                {canSplit && form.mode !== 'installments' ? (
+                  <>
+                    <Checkbox
+                      label={t('lancamentos-dividir')}
+                      checked={form.split}
+                      onChange={(split) =>
+                        set({
+                          split,
+                          parts:
+                            split && form.parts.every((p) => !p.amount)
+                              ? [
+                                  newPart({ category_id: form.categoryId, amount: form.amount }),
+                                  newPart(),
+                                ]
+                              : form.parts,
+                        })
+                      }
+                    />
+                    {form.split ? (
+                      <SplitEditor
+                        parts={form.parts}
+                        onChange={(parts) => set({ parts })}
+                        total={form.amount}
+                        currency={currency}
+                        kind={cashFlowKind}
+                        members={members}
+                      />
+                    ) : null}
+                  </>
+                ) : null}
+
+                {!isLeg ? (
+                  <Row>
+                    <Field label={t('lancamentos-campo-tags')}>
+                      <TagInput value={form.tags} onChange={(tags) => set({ tags })} />
+                    </Field>
+                    {form.mode !== 'installments' ? (
+                      <Field label={t('lancamentos-campo-notas')}>
+                        <TextArea
+                          value={form.notes}
+                          onChange={(e) => set({ notes: e.target.value })}
+                          rows={2}
+                        />
+                      </Field>
+                    ) : (
+                      <span />
+                    )}
+                  </Row>
+                ) : null}
+
+                {form.mode === 'expense' || form.mode === 'income' ? (
+                  txn ? (
+                    <Attachments txnId={txn.id} />
+                  ) : (
+                    <Field label={t('lancamentos-anexos')} hint={t('lancamentos-anexos-dica')}>
+                      <FileInput
+                        multiple
+                        accept="application/pdf,image/*"
+                        onChange={(e) => setFiles([...(e.target.files ?? [])])}
+                      />
+                    </Field>
+                  )
+                ) : null}
+              </>
+            )}
 
             <InlineError error={error} />
           </>

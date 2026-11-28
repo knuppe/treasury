@@ -4952,6 +4952,8 @@ export interface Messages {
   'casca-minutos': { minutos: string | number };
   'casca-mock': never;
   'casca-mock-dica': never;
+  'casca-modo': never;
+  'casca-modo-interface': never;
   'casca-modo-privacidade': never;
   'casca-nao-encontrada': never;
   'casca-nao-encontrada-texto': never;
@@ -5644,7 +5646,12 @@ export interface Messages {
   'componentes-linhas-selecionadas': { n: string | number };
   'componentes-link-abre': never;
   'componentes-link-enganoso': { endereco: string | number };
+  'componentes-mais': never;
+  'componentes-mais-acoes': never;
+  'componentes-mais-filtros': never;
+  'componentes-mais-opcoes': never;
   'componentes-maximizar': never;
+  'componentes-menos': never;
   'componentes-mostrar-senha': never;
   'componentes-nao-copiou': never;
   'componentes-nao-desfez': never;
@@ -24136,6 +24143,8 @@ export const KEYS: readonly MessageKey[] = [
   'casca-minutos',
   'casca-mock',
   'casca-mock-dica',
+  'casca-modo',
+  'casca-modo-interface',
   'casca-modo-privacidade',
   'casca-nao-encontrada',
   'casca-nao-encontrada-texto',
@@ -24828,7 +24837,12 @@ export const KEYS: readonly MessageKey[] = [
   'componentes-linhas-selecionadas',
   'componentes-link-abre',
   'componentes-link-enganoso',
+  'componentes-mais',
+  'componentes-mais-acoes',
+  'componentes-mais-filtros',
+  'componentes-mais-opcoes',
   'componentes-maximizar',
+  'componentes-menos',
   'componentes-mostrar-senha',
   'componentes-nao-copiou',
   'componentes-nao-desfez',

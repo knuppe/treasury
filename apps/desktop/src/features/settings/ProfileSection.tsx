@@ -4,10 +4,9 @@
  */
 import { useNavigate } from 'react-router';
 
-import type { ProfileLevel } from '@/api/generated/ProfileLevel';
 import type { ProfileTone } from '@/api/generated/ProfileTone';
 import { useProfile, useProfileQuestions, useSetProfile } from '@/api/hooks/profile';
-import { LEVEL_DESCRIPTION, LEVEL_LABEL } from '@/app/profile';
+import { LEVEL_DESCRIPTION, LEVEL_LABEL, levelChange, LEVELS } from '@/app/profile';
 import { useViewAs } from '@/app/viewAs';
 import { Button, InstrumentCard, toast } from '@/design/components';
 import { cx } from '@/design/cx';
@@ -19,7 +18,6 @@ import { useUi, type HelpTips } from '@/state/ui';
 
 import { tRich } from './richText';
 
-const LEVELS: ProfileLevel[] = ['iniciante', 'intermediario', 'avancado'];
 const tones = (): { value: ProfileTone; label: string }[] => [
   { value: 'simples', label: t('ajustes-perfil-tom-simples') },
   { value: 'equilibrado', label: t('ajustes-perfil-tom-equilibrado') },
@@ -106,7 +104,7 @@ export function ProfileSection() {
                       onClick={() =>
                         !on &&
                         save.mutate(
-                          { level: l, ...mine },
+                          { ...levelChange(profile.data, l), ...mine },
                           {
                             onSuccess: () =>
                               toast({

@@ -29,7 +29,7 @@ describe('profile: welcome, level and simple dashboard', () => {
       await user.click(screen.getByRole(i === 2 ? 'checkbox' : 'radio', { name: option }));
       await user.click(screen.getByRole('button', { name: i === 7 ? 'Concluir' : 'Continuar' }));
     }
-    expect(await screen.findByText('Preparamos o app no modo Iniciante')).toBeTruthy();
+    expect(await screen.findByText('Preparamos o app no modo Básico')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Começar' }));
 
     const summary = await screen.findByRole('region', { name: 'Resumo do mês' });
@@ -66,7 +66,7 @@ describe('profile: welcome, level and simple dashboard', () => {
     const levels = await screen.findByRole('radiogroup', { name: 'Nível de experiência' });
     expect(
       within(levels)
-        .getByRole('radio', { name: /Avançado/ })
+        .getByRole('radio', { name: /Completo/ })
         .getAttribute('aria-checked'),
     ).toBe('true');
     await user.click(within(levels).getByRole('radio', { name: /Intermediário/ }));

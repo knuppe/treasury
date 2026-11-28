@@ -75,8 +75,11 @@ controles-tipo-aporte = Aporte
 controles-tipo-ajuste = Ajuste
 
 controles-status-previsto = Previsto
+    .simples = Futuro
 controles-status-efetivado = Efectuado
+    .simples = Hecho
 controles-status-conciliado = Conciliado
+    .simples = Verificado
 
 ## Estado del resumen de la tarjeta y de las filas importadas
 

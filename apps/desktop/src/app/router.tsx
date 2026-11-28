@@ -4,6 +4,7 @@ import { createHashRouter, Navigate, type RouteObject } from 'react-router';
 import { VaultGate } from '@/vault/VaultGate';
 
 import { AppShell } from './AppShell';
+import { PlainTextScope } from './PlainText';
 import { RouteError } from './RouteError';
 import { DEFAULT_SCREEN, SCREEN_COMPONENTS, SCREENS, screenMeta } from './screens';
 
@@ -43,7 +44,9 @@ export function appRoutes(): RouteObject[] {
         {
           element: (
             <VaultGate>
-              <AppShell />
+              <PlainTextScope>
+                <AppShell />
+              </PlainTextScope>
             </VaultGate>
           ),
           children: [

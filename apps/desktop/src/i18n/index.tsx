@@ -105,6 +105,33 @@ export function pseudo(s: string): string {
 
 type ArgsOf<K extends MessageKey> = [Messages[K]] extends [never] ? [] : [Messages[K]];
 
+/**
+ * Plain wording (docs/profile.md): a message may carry a `.simples` attribute with the same
+ * meaning in everyday words. `t()` uses it while the profile language is "very simple".
+ */
+const PLAIN_ATTRIBUTE = 'simples';
+let plain = false;
+const plainListeners = new Set<() => void>();
+
+/** Turns the plain wording on or off. The caller remounts the tree (`PlainTextScope`). */
+export function setPlainText(on: boolean): void {
+  if (plain === on) return;
+  plain = on;
+  for (const listener of plainListeners) listener();
+}
+
+export function isPlainText(): boolean {
+  return plain;
+}
+
+/** Tells `listener` when the plain wording is turned on or off (for `useSyncExternalStore`). */
+export function subscribePlainText(listener: () => void): () => void {
+  plainListeners.add(listener);
+  return () => {
+    plainListeners.delete(listener);
+  };
+}
+
 /** Texto da chave no idioma atual (fora do React também). Sem a chave: a própria chave. */
 export function t<K extends MessageKey>(key: K, ...rest: ArgsOf<K>): string {
   const { bundles, locale } = useI18n.getState();
@@ -112,7 +139,8 @@ export function t<K extends MessageKey>(key: K, ...rest: ArgsOf<K>): string {
   for (const b of bundles) {
     const m = b.getMessage(key);
     if (m?.value) {
-      const s = b.formatPattern(m.value, args ?? null);
+      const pattern = (plain && m.attributes[PLAIN_ATTRIBUTE]) || m.value;
+      const s = b.formatPattern(pattern, args ?? null);
       return locale === 'xx' ? pseudo(s) : s;
     }
   }

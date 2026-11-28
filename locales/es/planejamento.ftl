@@ -63,6 +63,7 @@ planejamento-origem-parcela = Cuota
 planejamento-origem-parcela-detectada = Cuota detectada (estimación)
 planejamento-origem-sazonal = gasto anual (estimación)
 planejamento-previsao-titulo = Previsión de saldo
+    .simples = Saldo en los próximos meses
 planejamento-previsao-horizonte = Horizonte de la previsión
 planejamento-previsao-total-hoje = Total hoy
 planejamento-previsao-em = Al { $data }

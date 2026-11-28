@@ -100,12 +100,14 @@ casca-familia-toda = Toda la familia
 
 ## Niveles del perfil
 
-casca-nivel-iniciante = Principiante
+casca-nivel-iniciante = Básico
 casca-nivel-intermediario = Intermedio
-casca-nivel-avancado = Avanzado
-casca-nivel-iniciante-dica = Panel sencillo (cuánto entró, cuánto salió, qué sobró), meta de fondo de emergencia y consejos en lenguaje cotidiano. Las pantallas avanzadas están en “Más pantallas”.
+casca-nivel-avancado = Completo
+casca-nivel-iniciante-dica = Lo esencial a la vista en cada pantalla: pocas pestañas, formularios cortos y palabras de todos los días. El resto queda en “Más”, a un clic.
 casca-nivel-intermediario-dica = Panel con categorías y comparación mes a mes, presupuesto e informes. Inversiones e impuestos están en “Más pantallas”.
 casca-nivel-avancado-dica = Todo a la vista: panel completo, cartera, activos, informes e impuestos.
+casca-modo = Modo
+casca-modo-interface = Modo de la interfaz
 
 ## Temas
 

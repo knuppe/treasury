@@ -20,7 +20,7 @@ ajustes-grupo-treasury-dica = Sobre a aplicação e como apoiar quem a faz
 
 ## Secções (as palavras de pesquisa vão separadas por vírgula)
 
-ajustes-secao-perfil-busca = perfil,nível,iniciante,intermédio,intermediário,avançado,linguagem,ajuda
+ajustes-secao-perfil-busca = perfil,nível,modo,básico,simples,intermédio,intermediário,completo,iniciante,avançado,linguagem,ajuda
 ajustes-secao-familia-busca = titular,membro,banco,instituição,pessoa,país,moeda,onde vive,onde mora
 ajustes-secao-seguranca-dica = Palavra-passe mestra, PIN, kit de recuperação e bloqueio automático
 ajustes-secao-seguranca-busca = palavra-passe,senha,keychain,porta-chaves,recuperação,pin,bloqueio,touch id
@@ -319,9 +319,9 @@ ajustes-perfil-tom-simples = Muito simples
 ajustes-perfil-origem-pulou = ao saltar o questionário
 ajustes-perfil-origem-padrao = predefinição de quem já usava a aplicação
 ajustes-perfil-carregando = A carregar o perfil
-ajustes-perfil-texto = O nível decide o que aparece por predefinição: no Iniciante, o painel é simples e os ecrãs avançados ficam em “Mais ecrãs”; no Avançado, tudo fica à vista. Nada é eliminado ao mudar. Cada membro da família pode ter o próprio nível e linguagem: escolha o membro em “Ver como”, no topo.
-ajustes-perfil-linguagem-dica = É também a forma como o agente fala consigo.
-ajustes-perfil-explicacoes-dica = Ícones { $icone } ao lado de termos como CDI, XIRR e competência; “Pelo nível” mostra-os no Iniciante e no Intermédio.
+ajustes-perfil-texto = O modo decide o que aparece por predefinição: no Básico, cada ecrã mostra o essencial e o resto fica em “Mais”; no Completo, tudo fica à vista. Nada é eliminado ao mudar. Cada membro da família pode ter o próprio modo e linguagem: escolha o membro em “Ver como”, no topo.
+ajustes-perfil-linguagem-dica = “Muito simples” troca os termos técnicos dos ecrãs por palavras do dia a dia. É também a forma como o agente fala consigo.
+ajustes-perfil-explicacoes-dica = Ícones { $icone } ao lado de termos como CDI, XIRR e competência; “Pelo nível” mostra-os no Básico e no Intermédio.
 ajustes-perfil-respostas = As suas respostas
 
 ## Segurança

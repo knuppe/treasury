@@ -23,3 +23,11 @@ componentes-link-enganoso = O texto do link não é o endereço verdadeiro: { $e
 ## Valores e origem dos dados
 
 componentes-status = Estado
+
+## Nível de experiência (design/level): o que fica recolhido abaixo do nível
+
+componentes-mais = Mais
+componentes-menos = Menos
+componentes-mais-opcoes = Mais opções
+componentes-mais-filtros = Mais filtros
+componentes-mais-acoes = Mais ações
