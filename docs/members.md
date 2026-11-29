@@ -75,6 +75,15 @@ members; otherwise it waits in the column picker (at every level, Basic included
   family, both stored with `member_origin = 'manual'` and never recomputed. A forecast settled by
   the row does not overwrite a family answer.
 
+## Settlement between members
+
+Of what belongs to the house, how much each one paid, how much was each one's share and who
+owes whom, month by month: the **Settlement** tab of the Family screen, after a three-question
+setup. House expenses are the expenses in categories marked as the house's
+(`category.shared`); the hand choices above are the exceptions (a member chosen by hand makes one
+personal, "Family" chosen by hand makes one the house's). It is a report and changes no other
+number ([household-settlement.md](household-settlement.md)).
+
 ## Commands
 
 - `reports.dashboard`, `reports.month_flow`, `reports.net_worth_history` and `health.score`
@@ -86,4 +95,6 @@ members; otherwise it waits in the column picker (at every level, Basic included
   ([profile.md](profile.md)); without it, the family profile applies (`source = familia`).
 - `ai.chat_start {member_id}`: the agent knows who it is talking to and uses that person's level and tone
   (`profile::prompt_line_for`).
-- MCP: `get_dashboard` and `get_financial_health` accept `member_id`.
+- `household.settlement {month?}` and the setup commands: [household-settlement.md](household-settlement.md).
+- MCP: `get_dashboard` and `get_financial_health` accept `member_id`; `get_household_settlement`
+  reads the settlement.
