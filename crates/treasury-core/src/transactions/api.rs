@@ -25,6 +25,7 @@ pub const READ_ONLY: &[&str] = &[
     "same_description",
     "query_ids",
     "cross_account_duplicates",
+    "noted_repeats",
 ];
 
 #[derive(Deserialize)]
@@ -486,6 +487,46 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
                 skipped,
                 change_set_id: out.change_set_id,
             })
+        }
+        "noted_repeats" => to_value(super::duplicates::noted_repeats(ctx.conn())?),
+        "resolve_repeats" => {
+            // Old repeats (noted and imported): the person reviewed them pair by pair on the
+            // screen. Interface only, as with the copies between accounts.
+            if *ctx.actor != Actor::User {
+                return Err(Error::Forbidden(t(
+                    "nucleo-lancamentos-erro-repetidos-so-interface",
+                )));
+            }
+            let a: super::duplicates::ResolveRepeatsArgs = parse_args(args)?;
+            if a.pairs.is_empty() {
+                return to_value(super::duplicates::ResolveRepeatsResult {
+                    resolved: 0,
+                    balance_syncs_adjusted: 0,
+                    skipped: vec![],
+                    change_set_id: None,
+                });
+            }
+            let reason = with_n("nucleo-lancamentos-historico-repetidos", a.pairs.len());
+            let out = ctx.write(&reason, |tx| {
+                super::duplicates::resolve_repeats(tx, &a.pairs, today)
+            })?;
+            let (resolved, syncs, skipped) = out.value;
+            to_value(super::duplicates::ResolveRepeatsResult {
+                resolved: resolved as i64,
+                balance_syncs_adjusted: syncs as i64,
+                skipped,
+                change_set_id: out.change_set_id,
+            })
+        }
+        "ignore_repeat" => {
+            if *ctx.actor != Actor::User {
+                return Err(Error::Forbidden(t(
+                    "nucleo-lancamentos-erro-repetidos-so-interface",
+                )));
+            }
+            let a: super::duplicates::IgnoreRepeatArgs = parse_args(args)?;
+            super::duplicates::ignore_repeat(ctx.conn(), &a)?;
+            Ok(Value::Null)
         }
         "save_attachment" => {
             // Salvar no disco o anexo, no caminho escolhido no diálogo de salvar (o WebKit do

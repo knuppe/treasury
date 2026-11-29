@@ -45,12 +45,12 @@ pub(crate) fn engine_sha256(bytes: &[u8]) -> String {
     engine::sha256_hex(bytes)
 }
 
-pub(crate) use engine::is_bill_payment;
 #[cfg(test)]
 pub(crate) use engine::statement_text;
 pub use engine::{
     BACKUP_THRESHOLD, card_pdf_preview, commit, detect, list_batches, preview, preview_rows,
 };
+pub(crate) use engine::{adopt_manual, adopted_external_id, is_bill_payment, manual_match};
 
 /// Máximo de lançamentos por chamada de `import.rows` (o agente divide extratos longos).
 pub const MAX_AGENT_ROWS: usize = 500;

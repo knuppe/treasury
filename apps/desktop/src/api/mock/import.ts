@@ -857,10 +857,11 @@ function suggestFromHistory(list: Pending[]) {
   }
 }
 
-/** Mirror of `adopt_manual` (import/engine.rs): the noted transaction takes the bank's data. */
-function adoptManual(
+/** Mirror of `adopt_manual` (import/engine.rs): the noted transaction takes the bank's data.
+ * Also used to clean old repeats (`./repeats.ts`), with the imported copy as the bank side. */
+export function adoptManual(
   id: string,
-  r: PreviewRow,
+  r: Pick<PreviewRow, 'date' | 'amount' | 'description' | 'external_id'>,
   accountId: string,
   batch: string,
   suggested: string | null,

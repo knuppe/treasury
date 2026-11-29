@@ -19,7 +19,7 @@ use crate::paths::TreasuryPaths;
 const PASSWORD: &str = "senha-mestra-forte";
 
 /// Query tools (what an external client gets by default).
-const EXPECTED_TOOLS: [(&str, &str); 165] = [
+const EXPECTED_TOOLS: [(&str, &str); 166] = [
     ("get_net_worth", "reports.net_worth"),
     ("list_accounts", "accounts.list"),
     ("get_account_balance", "accounts.get"),
@@ -119,6 +119,7 @@ const EXPECTED_TOOLS: [(&str, &str); 165] = [
         "list_cross_account_duplicates",
         "transactions.cross_account_duplicates",
     ),
+    ("list_noted_repeats", "transactions.noted_repeats"),
     (
         "list_operation_candidates",
         "transactions.operation_candidates",

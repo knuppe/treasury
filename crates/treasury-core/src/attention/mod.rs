@@ -13,8 +13,8 @@
 //!   30 dias. É o estado de agora: uma conta paga sai da lista sem ninguém resolver alerta;
 //! - **dados** (`data`): as contas do dia a dia sem extrato recente (`accounts::freshness`), os
 //!   arquivos esperando na caixa de entrada, as tabelas anuais embutidas que passaram da
-//!   validade (`datasets`) and the sales without a recorded purchase
-//!   (`portfolio::uncovered`);
+//!   validade (`datasets`), the sales without a recorded purchase
+//!   (`portfolio::uncovered`) and the repeated transactions (`transactions::duplicates`);
 //! - **tarefas** (`todo`): as sugestões determinísticas (sem categoria, orçamento estourado,
 //!   ativo sem cotação, propostas a aprovar…) e as regras de categoria prontas para criar
 //!   (`rules::learned`);
@@ -68,6 +68,9 @@ pub const LIVE_ALERT_KINDS: &[&str] = &["due_soon", "budget_over", "stale_accoun
 pub const OUTDATED_TABLES_ID: &str = "data:outdated_tables";
 /// Key of the sales without a recorded purchase ([`crate::portfolio::uncovered`]).
 pub const UNCOVERED_SALES_ID: &str = "data:uncovered_sales";
+/// Key of the repeated transactions: copies between accounts and old repeats, noted by hand
+/// and imported ([`crate::transactions::duplicates`]).
+pub const REPEATED_TXNS_ID: &str = "data:repeated_txns";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
@@ -462,6 +465,25 @@ fn data_items(
             target: None,
             alert_id: None,
             count: uncovered,
+            date: None,
+        });
+    }
+    // The same expense twice: in two accounts, or noted by hand and imported.
+    let repeated = crate::transactions::duplicates::repeated_count(conn)?;
+    if repeated > 0 {
+        out.push(AttentionItem {
+            recurrence_id: None,
+            id: REPEATED_TXNS_ID.into(),
+            source: AttentionSource::Data,
+            kind: "repeated_txns".into(),
+            severity: AttentionSeverity::Info,
+            title: t_args("atencao-repetidos-titulo", &args(&[("n", repeated.into())])),
+            body: i18n::t("atencao-repetidos-corpo"),
+            action: None,
+            route: Some("/lancamentos".into()),
+            target: None,
+            alert_id: None,
+            count: repeated,
             date: None,
         });
     }

@@ -17,6 +17,11 @@ atencao-vendas-sem-compra-titulo = { $n ->
    *[other] { $n } sales without a recorded purchase
 }
 atencao-vendas-sem-compra-corpo = The sale was imported, but the purchase is older than the history Treasury has. It stays out of the average cost, the result and the tax until you record the purchase or accept it without a cost.
+atencao-repetidos-titulo = { $n ->
+    [one] 1 repeated transaction to review
+   *[other] { $n } repeated transactions to review
+}
+atencao-repetidos-corpo = The same expense shows up twice: noted by hand and imported from the statement, or recorded in two accounts. It counts twice in the cash flow until you review it.
 
 
 ## Core: embedded yearly tables

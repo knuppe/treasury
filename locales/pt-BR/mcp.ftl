@@ -491,6 +491,12 @@ mcp-resumo-copias =
         [one] { $n } lançamento repetido em outra conta, com o mesmo identificador do banco.
        *[other] { $n } lançamentos repetidos em outra conta, com o mesmo identificador do banco.
     }
+mcp-resumo-repetidos-nenhum = Nenhum lançamento anotado à mão que também veio do extrato.
+mcp-resumo-repetidos =
+    { $n ->
+        [one] { $n } lançamento anotado à mão que também veio do extrato, na mesma conta.
+       *[other] { $n } lançamentos anotados à mão que também vieram do extrato, na mesma conta.
+    }
 mcp-resumo-transferencias =
     { $n ->
         [one] { $n } par parece transferência entre contas próprias.

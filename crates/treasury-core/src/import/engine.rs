@@ -2240,8 +2240,9 @@ struct NotedRow {
 /// same file again still finds it after the person edits it. The bank's description goes into
 /// the notes. The previous values stay in the import's change set: undoing the import puts the
 /// transaction back as it was. `false` when the noted transaction is gone or no longer
-/// hand-noted (the caller inserts the row instead).
-fn adopt_manual(
+/// hand-noted (the caller inserts the row instead). Also used to clean old repeats
+/// (`transactions::duplicates`), with the imported copy as the bank side.
+pub(crate) fn adopt_manual(
     tx: &Transaction<'_>,
     manual_id: &str,
     bank: &NewTxn,

@@ -572,6 +572,12 @@ mcp-resumo-copias =
         [one] { $n } movimiento repetido en otra cuenta con el mismo identificador del banco.
        *[other] { $n } movimientos repetidos en otra cuenta con el mismo identificador del banco.
     }
+mcp-resumo-repetidos-nenhum = Ningún movimiento anotado a mano que también vino del extracto.
+mcp-resumo-repetidos =
+    { $n ->
+        [one] { $n } movimiento anotado a mano que también vino del extracto, en la misma cuenta.
+       *[other] { $n } movimientos anotados a mano que también vinieron del extracto, en la misma cuenta.
+    }
 mcp-resumo-transferencias = { $n ->
         [one] { $n } par parece una transferencia entre cuentas propias.
        *[other] { $n } pares parecen transferencias entre cuentas propias.

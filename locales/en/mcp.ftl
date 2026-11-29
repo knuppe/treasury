@@ -542,6 +542,12 @@ mcp-resumo-copias =
         [one] { $n } transaction repeated in another account with the same bank identifier.
        *[other] { $n } transactions repeated in another account with the same bank identifier.
     }
+mcp-resumo-repetidos-nenhum = No transaction noted by hand that also came from the statement.
+mcp-resumo-repetidos =
+    { $n ->
+        [one] { $n } transaction noted by hand that also came from the statement, in the same account.
+       *[other] { $n } transactions noted by hand that also came from the statement, in the same account.
+    }
 mcp-resumo-transferencias = { $n ->
         [one] { $n } pair looks like a transfer between own accounts.
        *[other] { $n } pairs look like transfers between own accounts.

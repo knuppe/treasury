@@ -71,6 +71,43 @@ duplicate of it and does not come back as new.
 are adopted and listed in `report.already_noted`; possible matches are imported as new and
 listed in `report.possible_noted`, for the agent to tell the person.
 
+## Old repeats: noted and imported before this check
+
+Vaults from before this check may already hold both copies: the "Bakery" the person noted and
+the bank's "PAG*BAKERY" imported later, in the same account. They are found and cleaned in
+**Transactions**, by a notice above the list ("3 transactions noted by hand also came from the
+statement") that opens a review, next to the copies between accounts
+(`transactions::duplicates`, commands `transactions.noted_repeats`, `resolve_repeats` and
+`ignore_repeat`; interface only).
+
+**The pair** uses the import's own rule (`manual_match`), with the **same amount** only: the
+imported copy has an import batch (income, expense, transfer or investment, not forecast, not an
+installment); the noted one is a hand-noted transaction as above, with the bank date from 3 days
+before to 5 days after it. One to one, oldest bank date first. A pair the person marked as "Not
+a repeat" is kept in the setting `transactions.repeats_ignored` and not offered again; the other
+bank rows may still match that noted transaction.
+
+**What stays.** By default the noted transaction stays and adopts the bank data with the same
+`adopt_manual` as the import (date, amount, bank id or the bank fingerprint, batch, statement;
+the bank description goes into the notes), and the imported copy is deleted. Nothing is lost
+silently: what only the copy has moves to the one that stays (category, splits when the other
+has neither splits nor a category, tags, attachments, project, member, payee, card, foreign
+amount, recurrence, notes, and links to receipts, payslips, loan installments, tax payments and
+any other record pointing at the transaction, read from the schema). Each pair shows what moves
+over. When keeping the noted one would lose something (two different categories, splits or
+projects, a member chosen by hand, different kinds, or a copy linked as a transfer leg), the
+other way round is suggested if it loses nothing (the noted description then goes into the
+imported one's notes); otherwise the pair comes **unchecked** with the reason ("This way you
+lose: category"). The person can switch the side of any pair. Both linked to records of the same
+kind (two receipts): the pair cannot be resolved here and is skipped.
+
+Everything confirmed goes in one change set: undo puts both transactions back. The balance
+milestones of the account are redone from the earliest date of the pairs, as with the copies.
+
+**To solve** counts both kinds in one informational item, `data:repeated_txns` ("3 repeated
+transactions to review"), that opens Transactions. At the Basic level the notice and the review
+use plain wording ("1 expense shows up twice: you noted it and the bank brought it too").
+
 ## In the screen
 
 The preview has the "Already noted" status chip, a summary ("12 new · 5 already noted · 2
@@ -86,7 +123,11 @@ plain ("You noted it", "Not this one"), with no extra filter.
   `adopted_external_id`.
 - `RowStatus::AlreadyNoted`, `PreviewRow.manual_id` and `manual_possible`,
   `PreviewCounts.already_noted`, `RowOverride.same_as_noted`, `ImportResult.manual_matched`.
-- The UI mock repeats the rules (`apps/desktop/src/api/mock/import.ts`).
+- Old repeats: `transactions/duplicates.rs` (`repeat_pairs`, `noted_repeats`, `plan`, `carry`,
+  `resolve_repeats`), `NotedRepeat`, `RepeatPlan`, `RepeatField`; the review is
+  `RepeatSuggestions` in `features/transactions/CopySuggestions.tsx`.
+- The UI mock repeats the rules (`apps/desktop/src/api/mock/import.ts` and `repeats.ts`; the mock
+  has no link tables).
 - No migration.
 
 ## Limitations
@@ -98,4 +139,7 @@ plain ("You noted it", "Not this one"), with no extra filter.
   transaction that is edited afterwards loses its bank fingerprint (the `fingerprint` column
   follows the new description), as before.
 - A noted transaction that matches a bank row of another account (noted in the wrong account)
-  is not found.
+  is not found, in the import or among the old repeats.
+- Old repeats match by amount and date only, as the import does: two real expenses of the same
+  amount a few days apart, one noted and one imported, come up as a pair. Different categories
+  leave it unchecked; "Not a repeat" sets it aside for good.

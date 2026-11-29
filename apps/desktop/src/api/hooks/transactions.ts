@@ -3,6 +3,10 @@ import { keepPreviousData } from '@tanstack/react-query';
 
 import type { CrossAccountDuplicate } from '../generated/CrossAccountDuplicate';
 import type { RemoveCopiesResult } from '../generated/RemoveCopiesResult';
+import type { IgnoreRepeatArgs } from '../generated/IgnoreRepeatArgs';
+import type { NotedRepeat } from '../generated/NotedRepeat';
+import type { ResolveRepeatsArgs } from '../generated/ResolveRepeatsArgs';
+import type { ResolveRepeatsResult } from '../generated/ResolveRepeatsResult';
 import type { AttachmentContent } from '../generated/AttachmentContent';
 import type { AttachmentInput } from '../generated/AttachmentInput';
 import type { AttachmentMeta } from '../generated/AttachmentMeta';
@@ -124,6 +128,20 @@ export const useRemoveCopies = () =>
   useCoreMutation<{ ids: string[] }, RemoveCopiesResult>('transactions.remove_copies', {
     affects: ['ledger'],
   });
+
+/** Old repeats: the same expense noted by hand and imported in the same account. */
+export const useNotedRepeats = (enabled = true) =>
+  useCore<NotedRepeat[]>('transactions', 'noted_repeats', {}, { enabled });
+
+/** Resolves the confirmed pairs (one change set, undoable). */
+export const useResolveRepeats = () =>
+  useCoreMutation<ResolveRepeatsArgs, ResolveRepeatsResult>('transactions.resolve_repeats', {
+    affects: ['ledger'],
+  });
+
+/** "Not the same": the pair is not offered again. */
+export const useIgnoreRepeat = () =>
+  useCoreMutation<IgnoreRepeatArgs, null>('transactions.ignore_repeat', { affects: ['ledger'] });
 
 export const useLinkTransfers = () =>
   useCoreMutation<LinkTransfersArgs, LinkTransfersResult>('transactions.link_transfers', {

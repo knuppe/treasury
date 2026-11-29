@@ -17,6 +17,11 @@ atencao-vendas-sem-compra-titulo = { $n ->
    *[other] { $n } vendas sem compra registrada
 }
 atencao-vendas-sem-compra-corpo = A venda foi importada, mas a compra é anterior ao histórico que o Treasury tem. Ela fica fora do preço médio, do resultado e do imposto até você informar a compra ou aceitar sem custo.
+atencao-repetidos-titulo = { $n ->
+    [one] 1 lançamento repetido para revisar
+   *[other] { $n } lançamentos repetidos para revisar
+}
+atencao-repetidos-corpo = O mesmo gasto aparece duas vezes: anotado à mão e importado do extrato, ou gravado em duas contas. Conta em dobro no fluxo até você revisar.
 
 
 ## Núcleo: tabelas anuais embutidas

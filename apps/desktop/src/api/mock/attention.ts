@@ -143,6 +143,27 @@ function list(): Attention {
       count: uncovered,
     });
   }
+  // The same expense twice: in two accounts, or noted by hand and imported.
+  const repeated =
+    invoke<unknown[]>('transactions.cross_account_duplicates').length +
+    invoke<unknown[]>('transactions.noted_repeats').length;
+  if (repeated > 0) {
+    items.push({
+      ...item({
+        id: 'data:repeated_txns',
+        source: 'data',
+        kind: 'repeated_txns',
+        severity: 'info',
+        title:
+          repeated === 1
+            ? '1 lançamento repetido para revisar'
+            : `${repeated} lançamentos repetidos para revisar`,
+        body: 'O mesmo gasto aparece duas vezes: anotado à mão e importado do extrato, ou gravado em duas contas. Conta em dobro no fluxo até você revisar.',
+      }),
+      route: '/lancamentos',
+      count: repeated,
+    });
+  }
   for (const s of invoke<Suggestion[]>('ai.suggestions', { limit: 20 })) {
     if (!TODO_KINDS.has(s.kind)) continue;
     items.push({
