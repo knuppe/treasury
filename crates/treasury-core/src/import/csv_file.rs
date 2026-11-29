@@ -282,6 +282,21 @@ pub struct CsvRow {
     pub payee: Option<String>,
     pub external_id: Option<String>,
     pub error: Option<String>,
+    /// The optional columns of a file from another app (`CsvMapping::account_column`…),
+    /// trimmed; `None` when the column is not mapped or the cell is empty.
+    pub extra: Extra,
+}
+
+/// The cells of the optional columns of one row.
+#[derive(Debug, Clone, Default)]
+pub struct Extra {
+    pub account: Option<String>,
+    pub category: Option<String>,
+    pub subcategory: Option<String>,
+    pub tags: Option<String>,
+    pub notes: Option<String>,
+    pub kind: Option<String>,
+    pub member: Option<String>,
 }
 
 pub struct ParsedCsv {
@@ -299,6 +314,8 @@ struct Cols {
     description: Vec<usize>,
     payee: Option<Vec<usize>>,
     external_id: Option<Vec<usize>>,
+    /// account, category, subcategory, tags, notes, kind, member.
+    extra: [Option<Vec<usize>>; 7],
 }
 
 fn joined(cells: &[String], cols: &[usize]) -> String {
@@ -368,6 +385,15 @@ pub fn parse(text: &str, mapping: &CsvMapping, currency: &str) -> Result<ParsedC
         description: resolve_columns(&mapping.description_column, h)?,
         payee: opt(&mapping.payee_column)?,
         external_id: opt(&mapping.external_id_column)?,
+        extra: [
+            opt(&mapping.account_column)?,
+            opt(&mapping.category_column)?,
+            opt(&mapping.subcategory_column)?,
+            opt(&mapping.tags_column)?,
+            opt(&mapping.notes_column)?,
+            opt(&mapping.kind_column)?,
+            opt(&mapping.member_column)?,
+        ],
     };
     if cols.amount.is_none() && cols.debit.is_none() && cols.credit.is_none() {
         return Err(Error::invalid(t("nucleo-importacao-csv-erro-sem-valor")));
@@ -406,6 +432,21 @@ pub fn parse(text: &str, mapping: &CsvMapping, currency: &str) -> Result<ParsedC
                 .map(|c| joined(cells, c))
                 .filter(|s| !s.is_empty()),
             ..Default::default()
+        };
+        let cell = |i: usize| {
+            cols.extra[i]
+                .as_ref()
+                .map(|c| joined(cells, c))
+                .filter(|s| !s.is_empty())
+        };
+        row.extra = Extra {
+            account: cell(0),
+            category: cell(1),
+            subcategory: cell(2),
+            tags: cell(3),
+            notes: cell(4),
+            kind: cell(5),
+            member: cell(6),
         };
         row.date = parse_date(&date_cell, &mapping.date_format);
         if row.date.is_none() {
@@ -484,6 +525,7 @@ fn mapping(
         invert_sign,
         encoding: None,
         card_descriptor: None,
+        ..Default::default()
     }
 }
 
@@ -622,6 +664,7 @@ pub fn presets() -> Vec<CsvPreset> {
                 invert_sign: false,
                 encoding: None,
                 card_descriptor: None,
+                ..Default::default()
             },
         ),
     ]
@@ -764,7 +807,7 @@ fn is_amount(v: &str) -> bool {
 }
 
 /// Coluna pelo nome do cabeçalho (palavras sem acento, em vários idiomas).
-fn header_like(headers: &[String], words: &[&str]) -> Option<usize> {
+pub(crate) fn header_like(headers: &[String], words: &[&str]) -> Option<usize> {
     headers.iter().position(|h| {
         let h = fold(h);
         words
@@ -887,6 +930,7 @@ pub fn guess_mapping(
         invert_sign: false,
         encoding: None,
         card_descriptor: None,
+        ..Default::default()
     })
 }
 

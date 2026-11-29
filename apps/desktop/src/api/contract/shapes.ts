@@ -530,6 +530,13 @@ export const CsvMappingShape = shape<CsvMapping>('CsvMapping', {
   invert_sign: 'boolean',
   encoding: '?string',
   card_descriptor: '?boolean',
+  account_column: '?string',
+  category_column: '?string',
+  subcategory_column: '?string',
+  tags_column: '?string',
+  notes_column: '?string',
+  kind_column: '?string',
+  member_column: '?string',
 });
 
 export const CsvPresetShape = shape<CsvPreset>('CsvPreset', {

@@ -433,3 +433,13 @@ nucleo-caixa-erro-caminho-arquivo = could not read { $caminho }: { $erro }
 nucleo-caixa-erro-ferramenta = this tool doesn't read files; `inbox_id` and `path` work in the previews and imports
 nucleo-documento-nao-pdf = the file is neither PDF nor text; for images, use the image reading
 nucleo-importacao-cupom-erro-qr = Could not read this invoice's QR: the date, the issuer's tax number or the total is missing. Check that the code is complete or use a photo of the receipt.
+
+## History from another app (docs/migration-from-another-app.md)
+
+nucleo-importacao-migracao-historico = History brought from { $arquivo }
+nucleo-importacao-migracao-ref-previa = migration preview (expired or already saved); make the preview again
+nucleo-importacao-migracao-erro-nome = Give the new account a name.
+nucleo-importacao-migracao-erro-cartao = To create the card “{ $nome }”, enter the closing day and the due day.
+nucleo-importacao-migracao-erro-conta = Choose an account for the transactions of “{ $nome }”.
+nucleo-importacao-migracao-aviso-repetido = This file was brought before: what is already in the vault shows as a duplicate and is not saved again.
+nucleo-importacao-migracao-aviso-membros = People in the file who are not in the family: { $nomes }. Those transactions keep the account holder.

@@ -435,3 +435,13 @@ nucleo-caixa-erro-caminho-arquivo = não deu para ler { $caminho }: { $erro }
 nucleo-caixa-erro-ferramenta = esta ferramenta não lê arquivos; `inbox_id` e `path` valem nas prévias e importações
 nucleo-documento-nao-pdf = o arquivo não é PDF nem texto; para imagens, use a leitura de imagem
 nucleo-importacao-cupom-erro-qr = Não deu para ler o QR dessa fatura: faltam a data, a identificação de quem emitiu ou o total. Confira se o código está inteiro ou use a foto do cupom.
+
+## Histórico de outro app (docs/migration-from-another-app.md)
+
+nucleo-importacao-migracao-historico = Histórico trazido de { $arquivo }
+nucleo-importacao-migracao-ref-previa = prévia da migração (expirada ou já gravada); gere a prévia de novo
+nucleo-importacao-migracao-erro-nome = Dê um nome para a conta nova.
+nucleo-importacao-migracao-erro-cartao = Para criar o cartão “{ $nome }”, informe o dia do fechamento e o do vencimento.
+nucleo-importacao-migracao-erro-conta = Escolha uma conta para os lançamentos de “{ $nome }”.
+nucleo-importacao-migracao-aviso-repetido = Este arquivo já foi trazido antes: o que já está no cofre aparece como duplicado e não é gravado de novo.
+nucleo-importacao-migracao-aviso-membros = Pessoas do arquivo que não estão na família: { $nomes }. Esses lançamentos ficam com o titular da conta.

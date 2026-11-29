@@ -126,30 +126,30 @@ fn detect_format(bytes: &[u8], filename: &str) -> Result<ImportFormat> {
 // Linhas lidas
 
 #[derive(Debug, Clone, Default)]
-struct RawRow {
-    line: Option<u32>,
-    date: Option<String>,
-    amount: Option<i64>,
-    description: String,
-    payee: Option<String>,
-    notes: Option<String>,
-    external_id: Option<String>,
-    trn_type: Option<String>,
-    error: Option<String>,
+pub(super) struct RawRow {
+    pub(super) line: Option<u32>,
+    pub(super) date: Option<String>,
+    pub(super) amount: Option<i64>,
+    pub(super) description: String,
+    pub(super) payee: Option<String>,
+    pub(super) notes: Option<String>,
+    pub(super) external_id: Option<String>,
+    pub(super) trn_type: Option<String>,
+    pub(super) error: Option<String>,
     /// Final do cartão (adicional ou virtual) da linha, quando o arquivo ou o agente informa.
-    card_last4: Option<String>,
+    pub(super) card_last4: Option<String>,
     /// Compra no exterior: valor positivo e moeda de origem.
-    orig: Option<(i64, String)>,
+    pub(super) orig: Option<(i64, String)>,
 }
 
-struct Parsed {
-    format: ImportFormat,
-    encoding: String,
-    rows: Vec<RawRow>,
-    warnings: Vec<String>,
-    ofx: Option<OfxAccountInfo>,
-    mapping: Option<CsvMapping>,
-    preset_id: Option<String>,
+pub(super) struct Parsed {
+    pub(super) format: ImportFormat,
+    pub(super) encoding: String,
+    pub(super) rows: Vec<RawRow>,
+    pub(super) warnings: Vec<String>,
+    pub(super) ofx: Option<OfxAccountInfo>,
+    pub(super) mapping: Option<CsvMapping>,
+    pub(super) preset_id: Option<String>,
 }
 
 /// Junta dois textos sem repetir: se um contém o outro, fica o mais longo.
@@ -589,6 +589,7 @@ fn parse_csv(
             payee: r.payee,
             external_id: r.external_id,
             error: r.error,
+            notes: r.extra.notes,
             ..Default::default()
         })
         .collect();
@@ -728,30 +729,30 @@ fn classify(
 // Prévia guardada na sessão
 
 #[derive(Debug, Clone)]
-struct PendingRow {
-    row: PreviewRow,
-    notes: Option<String>,
+pub(super) struct PendingRow {
+    pub(super) row: PreviewRow,
+    pub(super) notes: Option<String>,
     /// Regras que definiram algum campo (acertos no commit).
-    applied_rules: Vec<Id>,
+    pub(super) applied_rules: Vec<Id>,
     /// Fatura informada para a linha (mês de vencimento), quando o agente a leu da tela.
-    statement_month: Option<String>,
+    pub(super) statement_month: Option<String>,
 }
 
 #[derive(Debug, Clone)]
-struct StoredPreview {
-    token: String,
-    account_id: Id,
-    currency: String,
-    filename: String,
-    format: ImportFormat,
-    file_sha256: String,
-    rows: Vec<PendingRow>,
+pub(super) struct StoredPreview {
+    pub(super) token: String,
+    pub(super) account_id: Id,
+    pub(super) currency: String,
+    pub(super) filename: String,
+    pub(super) format: ImportFormat,
+    pub(super) file_sha256: String,
+    pub(super) rows: Vec<PendingRow>,
     /// Conta lida do OFX, para lembrar a conta escolhida ao gravar.
-    ofx: Option<OfxAccountInfo>,
+    pub(super) ofx: Option<OfxAccountInfo>,
     /// Fatura em PDF: mês de vencimento e total impresso.
     /// Fatura em PDF: o que ela imprime (vencimento, total, mínimo, limite).
-    statement: Option<super::CardPdfInfo>,
-    created: Instant,
+    pub(super) statement: Option<super::CardPdfInfo>,
+    pub(super) created: Instant,
 }
 
 #[derive(Default)]
@@ -1220,11 +1221,12 @@ fn resolve_plastics(
     Ok(())
 }
 
-fn build_rows(
+pub(super) fn build_rows(
     conn: &Connection,
     account_id: &str,
     parsed: &mut Parsed,
     account_kind: AccountKind,
+    currency: &str,
 ) -> Result<Vec<PendingRow>> {
     // A valid calendar date outside the plausible range (a typo in the year) is a row error:
     // it would be refused when recorded.
@@ -1308,8 +1310,7 @@ fn build_rows(
     // Order (docs/import-matching.md): duplicate by bank id → already noted → planned →
     // possible duplicate.
     dedupe(conn, account_id, &mut rows, &mut parsed.warnings)?;
-    let currency = crate::accounts::currency_and_kind(conn, account_id)?.0;
-    mark_manual(conn, account_id, &currency, &mut rows)?;
+    mark_manual(conn, account_id, currency, &mut rows)?;
     mark_planned(conn, account_id, &mut rows)?;
     dedupe_possible(conn, account_id, &mut rows)?;
 
@@ -1414,7 +1415,7 @@ fn history_slot(r: &PreviewRow) -> Option<(&str, TxnKind)> {
     (importable && r.suggested_category_id.is_none()).then_some((key, kind))
 }
 
-fn counts(rows: &[PendingRow]) -> PreviewCounts {
+pub(super) fn counts(rows: &[PendingRow]) -> PreviewCounts {
     let mut c = PreviewCounts::default();
     for r in rows {
         match r.row.status {
@@ -1633,7 +1634,7 @@ pub fn preview(ctx: &mut Ctx<'_>, args: &ImportPreviewArgs) -> Result<ImportPrev
             "nucleo-importacao-erro-nenhum-lancamento",
         )));
     }
-    let rows = build_rows(conn, &args.account_id, &mut parsed, account_kind)?;
+    let rows = build_rows(conn, &args.account_id, &mut parsed, account_kind, &currency)?;
     let previous = already_imported(conn, &args.account_id, &sha)?;
     if previous.is_some() {
         parsed
@@ -1748,7 +1749,7 @@ pub fn preview_rows(ctx: &mut Ctx<'_>, args: &super::RowsImportArgs) -> Result<I
         mapping: None,
         preset_id: None,
     };
-    let mut rows = build_rows(conn, &args.account_id, &mut parsed, account_kind)?;
+    let mut rows = build_rows(conn, &args.account_id, &mut parsed, account_kind, &currency)?;
     // Vencimento da fatura informado (por linha ou para o lote): só em cartão.
     let due_month = |d: &str| -> Result<String> {
         crate::time::parse_date(d.trim())
@@ -1851,17 +1852,44 @@ struct ToInsert {
     adopt: Option<Id>,
 }
 
-/// `import.commit`: grava a prévia num único conjunto de alterações.
-pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult> {
-    let preview = ctx
-        .scratch
-        .get_mut::<ImportScratch>(SCRATCH_KEY)
-        .previews
-        .iter()
-        .find(|p| p.token == args.token)
-        .cloned()
-        .ok_or_else(|| Error::not_found(t("nucleo-importacao-ref-previa")))?;
-    let conn = ctx.conn();
+/// What `commit` will write for one preview: the rows to insert (with their preview index),
+/// the rules to learn and what is counted as left out.
+pub(super) struct CommitPlan {
+    to_insert: Vec<ToInsert>,
+    /// Preview index of each `to_insert` entry.
+    indexes: Vec<u32>,
+    learn_plans: Vec<LearnPlan>,
+    pub(super) rule_conflicts: Vec<super::ImportLearnedRule>,
+    duplicates: u32,
+    errors: Vec<ImportRowError>,
+}
+
+impl CommitPlan {
+    /// Rows that will be inserted or adopted.
+    pub(super) fn len(&self) -> usize {
+        self.to_insert.len()
+    }
+}
+
+/// What one preview's write did.
+pub(super) struct Written {
+    pub(super) inserted: u32,
+    pub(super) installments_paid: u32,
+    pub(super) transfers_linked: u32,
+    pub(super) planned_settled: u32,
+    pub(super) rules_created: Vec<super::ImportLearnedRule>,
+    pub(super) adopted: u32,
+    /// Preview index → id of the transaction inserted for it (adopted rows are left out).
+    pub(super) ids_by_index: HashMap<u32, Id>,
+}
+
+/// Decides, before writing, what a preview commits: the rows the person keeps, with their
+/// category, member, description and tags.
+pub(super) fn plan_commit(
+    conn: &Connection,
+    preview: &StoredPreview,
+    args: &ImportCommitArgs,
+) -> Result<CommitPlan> {
     crate::accounts::currency_and_kind(conn, &preview.account_id)?;
     let skip: HashSet<u32> = args.skip_indexes.iter().flatten().copied().collect();
     let include_possible = args.include_possible_duplicates.unwrap_or(false);
@@ -1892,9 +1920,10 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         |id: &str| ensure_exists(conn, "member", id, transactions::util::member_ref).is_ok();
 
     let (learn_plans, rule_conflicts) =
-        plan_learning(conn, &preview, args, &skip, include_possible, &overrides)?;
+        plan_learning(conn, preview, args, &skip, include_possible, &overrides)?;
 
     let mut to_insert = Vec::new();
+    let mut indexes = Vec::new();
     let mut duplicates = 0u32;
     let mut errors = Vec::new();
     for p in &preview.rows {
@@ -2009,6 +2038,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
             ));
         }
         t.notes = (!notes.is_empty()).then(|| notes.join(" · "));
+        indexes.push(r.index);
         to_insert.push(ToInsert {
             txn: t,
             original_description: r.description.clone(),
@@ -2033,12 +2063,197 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         });
     }
 
-    let backup_id = if to_insert.len() > BACKUP_THRESHOLD {
+    Ok(CommitPlan {
+        to_insert,
+        indexes,
+        learn_plans,
+        rule_conflicts,
+        duplicates,
+        errors,
+    })
+}
+
+/// Writes a planned preview inside the caller's transaction: the import batch, the rows, the
+/// learned rules, the contract installments paid and (with `auto_link`) the transfers between
+/// accounts marked "always link".
+pub(super) fn write_commit(
+    tx: &Transaction<'_>,
+    preview: &StoredPreview,
+    plan: &CommitPlan,
+    batch_id: &str,
+    auto_link: bool,
+) -> Result<Written> {
+    let total_rows = preview.rows.len() as i64;
+    let now = now_utc();
+    tx.execute(
+        "INSERT INTO import_batch (id, filename, format, file_sha256, account_id, total_rows, inserted, duplicates,
+                                   errors, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 0, '[]', ?7, ?7)",
+        params![
+            batch_id,
+            preview.filename,
+            format_str(preview.format),
+            preview.file_sha256,
+            preview.account_id,
+            total_rows,
+            now
+        ],
+    )?;
+    let statement_id = match &preview.statement {
+        Some(info) => {
+            let month = info.reference_month.as_deref().unwrap_or_default();
+            let id = crate::cards::ensure_statement(tx, &preview.account_id, month)?;
+            if info.total.is_some() {
+                crate::cards::set_informed_total(tx, &id, info.total)?;
+            }
+            crate::cards::apply_printed(
+                tx,
+                &id,
+                &crate::cards::Printed {
+                    due_date: info.due_date.clone(),
+                    minimum: info.minimum,
+                    credit_limit: info.credit_limit,
+                    previous_balance: info.previous_balance,
+                },
+            )?;
+            Some(id)
+        }
+        None => None,
+    };
+    let mut inserted = 0u32;
+    let mut late_duplicates = 0u32;
+    let mut seen_ext: HashSet<String> = HashSet::new();
+    let mut hits: HashMap<Id, i64> = HashMap::new();
+    let mut ids: Vec<Id> = Vec::new();
+    let mut by_index: HashMap<u32, Id> = HashMap::new();
+    let mut by_month: HashMap<String, Id> = HashMap::new();
+    let mut settled = 0u32;
+    let mut adopted = 0u32;
+    let today = crate::time::today_local();
+    for (item, index) in plan.to_insert.iter().zip(&plan.indexes) {
+        let mut t = item.txn.clone();
+        if let Some(ext) = &t.external_id {
+            let taken: bool = tx.query_row(
+                "SELECT EXISTS (SELECT 1 FROM txn WHERE account_id = ?1 AND external_id = ?2)",
+                params![t.account_id, ext],
+                |r| r.get(0),
+            )?;
+            if taken || !seen_ext.insert(ext.clone()) {
+                late_duplicates += 1;
+                continue;
+            }
+        }
+        t.import_id = Some(batch_id.to_string());
+        // Fatura informada na linha ou no lote (o agente leu da tela); senão, a da fatura
+        // em PDF: tudo na fatura do vencimento impresso (parcelas incluídas).
+        if let Some(month) = &item.statement_month {
+            let sid = match by_month.get(month) {
+                Some(id) => id.clone(),
+                None => {
+                    let id = crate::cards::ensure_statement(tx, &preview.account_id, month)?;
+                    by_month.insert(month.clone(), id.clone());
+                    id
+                }
+            };
+            t.statement_id = Some(sid);
+        } else if let Some(sid) = &statement_id {
+            t.statement_id = Some(sid.clone());
+        }
+        // Adopted by the statement: the noted transaction takes the bank's data, nothing is
+        // inserted. If it changed since the preview (deleted, imported), the row is new.
+        if let Some(manual) = &item.adopt
+            && adopt_manual(tx, manual, &t, &item.original_description, today)?
+        {
+            adopted += 1;
+            continue;
+        }
+        let id = transactions::insert(tx, &t)?;
+        if item.family_chosen {
+            tx.execute(
+                "UPDATE txn SET member_id = NULL, member_origin = 'manual' WHERE id = ?1",
+                [&id],
+            )?;
+        }
+        if item.renamed {
+            // A impressão digital segue a descrição do banco, para reimportações.
+            tx.execute(
+                "UPDATE txn SET fingerprint = ?2 WHERE id = ?1",
+                params![
+                    id,
+                    transactions::fingerprint(&t.date, t.amount, &item.original_description)
+                ],
+            )?;
+        }
+        if !item.tags.is_empty() {
+            transactions::replace_tags(tx, &id, &item.tags)?;
+        }
+        for r in &item.rules {
+            *hits.entry(r.clone()).or_default() += 1;
+        }
+        if let Some(pid) = &item.planned_id
+            && settle_planned(tx, &id, pid)?
+        {
+            settled += 1;
+        }
+        by_index.insert(*index, id.clone());
+        ids.push(id);
+        inserted += 1;
+    }
+    tx.execute(
+        "UPDATE import_batch SET inserted = ?2, duplicates = ?3, errors = ?4 WHERE id = ?1",
+        params![
+            batch_id,
+            inserted,
+            plan.duplicates + late_duplicates,
+            serde_json::to_string(&plan.errors)?
+        ],
+    )?;
+    crate::rules::record_hits(tx, &hits)?;
+    let mut created = Vec::with_capacity(plan.learn_plans.len());
+    for l in &plan.learn_plans {
+        let rule_id = crate::rules::create(tx, &l.input)?;
+        created.push(super::ImportLearnedRule {
+            index: l.index,
+            rule_id,
+            rule_name: l.input.name.trim().to_string(),
+            text: l.text.clone(),
+            category_id: Some(l.category_id.clone()),
+        });
+    }
+    let paid = crate::debt::link_category_payments(tx, &ids)?;
+    // Transferências entre contas marcadas como "sempre ligar": já entram ligadas.
+    let linked = if auto_link {
+        crate::transactions::transfers::auto_link(tx, &ids, crate::time::today_local())?
+    } else {
+        0
+    };
+    Ok(Written {
+        inserted,
+        installments_paid: paid,
+        transfers_linked: linked,
+        planned_settled: settled,
+        rules_created: created,
+        adopted,
+        ids_by_index: by_index,
+    })
+}
+
+/// `import.commit`: grava a prévia num único conjunto de alterações.
+pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult> {
+    let preview = ctx
+        .scratch
+        .get_mut::<ImportScratch>(SCRATCH_KEY)
+        .previews
+        .iter()
+        .find(|p| p.token == args.token)
+        .cloned()
+        .ok_or_else(|| Error::not_found(t("nucleo-importacao-ref-previa")))?;
+    let plan = plan_commit(ctx.conn(), &preview, args)?;
+    let backup_id = if plan.len() > BACKUP_THRESHOLD {
         Some(crate::backup::create(ctx.db, &ctx.paths.backups_dir, BackupKind::PreImport)?.id)
     } else {
         None
     };
-
     let batch_id = new_id();
     let total_rows = preview.rows.len() as i64;
     // O autor é sempre "importação"; quando um cliente MCP importa, ele fica no detalhe.
@@ -2053,145 +2268,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         &crate::i18n::args(&[("arquivo", preview.filename.clone().into())]),
     );
     let written = ctx.write_as(&author, &reason, |tx| {
-        let now = now_utc();
-        tx.execute(
-            "INSERT INTO import_batch (id, filename, format, file_sha256, account_id, total_rows, inserted, duplicates,
-                                       errors, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 0, '[]', ?7, ?7)",
-            params![
-                batch_id,
-                preview.filename,
-                format_str(preview.format),
-                preview.file_sha256,
-                preview.account_id,
-                total_rows,
-                now
-            ],
-        )?;
-        let statement_id = match &preview.statement {
-            Some(info) => {
-                let month = info.reference_month.as_deref().unwrap_or_default();
-                let id = crate::cards::ensure_statement(tx, &preview.account_id, month)?;
-                if info.total.is_some() {
-                    crate::cards::set_informed_total(tx, &id, info.total)?;
-                }
-                crate::cards::apply_printed(
-                    tx,
-                    &id,
-                    &crate::cards::Printed {
-                        due_date: info.due_date.clone(),
-                        minimum: info.minimum,
-                        credit_limit: info.credit_limit,
-                        previous_balance: info.previous_balance,
-                    },
-                )?;
-                Some(id)
-            }
-            None => None,
-        };
-        let mut inserted = 0u32;
-        let mut late_duplicates = 0u32;
-        let mut seen_ext: HashSet<String> = HashSet::new();
-        let mut hits: HashMap<Id, i64> = HashMap::new();
-        let mut ids: Vec<Id> = Vec::new();
-        let mut by_month: HashMap<String, Id> = HashMap::new();
-        let mut settled = 0u32;
-        let mut adopted = 0u32;
-        let today = crate::time::today_local();
-        for item in &to_insert {
-            let mut t = item.txn.clone();
-            if let Some(ext) = &t.external_id {
-                let taken: bool = tx.query_row(
-                    "SELECT EXISTS (SELECT 1 FROM txn WHERE account_id = ?1 AND external_id = ?2)",
-                    params![t.account_id, ext],
-                    |r| r.get(0),
-                )?;
-                if taken || !seen_ext.insert(ext.clone()) {
-                    late_duplicates += 1;
-                    continue;
-                }
-            }
-            t.import_id = Some(batch_id.clone());
-            // Fatura informada na linha ou no lote (o agente leu da tela); senão, a da fatura
-            // em PDF: tudo na fatura do vencimento impresso (parcelas incluídas).
-            if let Some(month) = &item.statement_month {
-                let sid = match by_month.get(month) {
-                    Some(id) => id.clone(),
-                    None => {
-                        let id = crate::cards::ensure_statement(tx, &preview.account_id, month)?;
-                        by_month.insert(month.clone(), id.clone());
-                        id
-                    }
-                };
-                t.statement_id = Some(sid);
-            } else if let Some(sid) = &statement_id {
-                t.statement_id = Some(sid.clone());
-            }
-            // Adopted by the statement: the noted transaction takes the bank's data, nothing is
-            // inserted. If it changed since the preview (deleted, imported), the row is new.
-            if let Some(manual) = &item.adopt
-                && adopt_manual(tx, manual, &t, &item.original_description, today)?
-            {
-                adopted += 1;
-                continue;
-            }
-            let id = transactions::insert(tx, &t)?;
-            if item.family_chosen {
-                tx.execute(
-                    "UPDATE txn SET member_id = NULL, member_origin = 'manual' WHERE id = ?1",
-                    [&id],
-                )?;
-            }
-            if item.renamed {
-                // A impressão digital segue a descrição do banco, para reimportações.
-                tx.execute(
-                    "UPDATE txn SET fingerprint = ?2 WHERE id = ?1",
-                    params![id, transactions::fingerprint(&t.date, t.amount, &item.original_description)],
-                )?;
-            }
-            if !item.tags.is_empty() {
-                transactions::replace_tags(tx, &id, &item.tags)?;
-            }
-            for r in &item.rules {
-                *hits.entry(r.clone()).or_default() += 1;
-            }
-            if let Some(pid) = &item.planned_id
-                && settle_planned(tx, &id, pid)?
-            {
-                settled += 1;
-            }
-            ids.push(id);
-            inserted += 1;
-        }
-        tx.execute(
-            "UPDATE import_batch SET inserted = ?2, duplicates = ?3, errors = ?4 WHERE id = ?1",
-            params![
-                batch_id,
-                inserted,
-                duplicates + late_duplicates,
-                serde_json::to_string(&errors)?
-            ],
-        )?;
-        crate::rules::record_hits(tx, &hits)?;
-        let mut created = Vec::with_capacity(learn_plans.len());
-        for l in &learn_plans {
-            let rule_id = crate::rules::create(tx, &l.input)?;
-            created.push(super::ImportLearnedRule {
-                index: l.index,
-                rule_id,
-                rule_name: l.input.name.trim().to_string(),
-                text: l.text.clone(),
-                category_id: Some(l.category_id.clone()),
-            });
-        }
-        let paid = crate::debt::link_category_payments(tx, &ids)?;
-        // Transferências entre contas marcadas como "sempre ligar": já entram ligadas.
-        let linked = crate::transactions::transfers::auto_link(
-            tx,
-            &ids,
-            crate::time::today_local(),
-        )?;
-        Ok((inserted, paid, linked, settled, created, adopted))
+        write_commit(tx, &preview, &plan, &batch_id, true)
     });
     // A conta escolhida para o OFX fica lembrada também quando a importação vira proposta
     // da IA (a aprovação é genérica e não passa por aqui).
@@ -2203,20 +2280,19 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         .get_mut::<ImportScratch>(SCRATCH_KEY)
         .previews
         .retain(|p| p.token != args.token);
-    let (inserted, installments_paid, transfers_linked, planned_settled, rules_created, adopted) =
-        rec.value;
+    let w = rec.value;
     Ok(ImportResult {
         batch_id,
-        inserted,
-        installments_paid,
-        transfers_linked,
-        planned_settled,
-        manual_matched: adopted,
-        skipped: total_rows as u32 - inserted - adopted,
+        inserted: w.inserted,
+        installments_paid: w.installments_paid,
+        transfers_linked: w.transfers_linked,
+        planned_settled: w.planned_settled,
+        manual_matched: w.adopted,
+        skipped: total_rows as u32 - w.inserted - w.adopted,
         change_set_id: rec.change_set_id,
         backup_id,
-        rules_created,
-        rule_conflicts,
+        rules_created: w.rules_created,
+        rule_conflicts: plan.rule_conflicts,
     })
 }
 
@@ -2458,7 +2534,7 @@ fn remember_ofx_account(conn: &Connection, p: &StoredPreview) {
     }
 }
 
-fn format_str(f: ImportFormat) -> &'static str {
+pub(super) fn format_str(f: ImportFormat) -> &'static str {
     match f {
         ImportFormat::Ofx => "ofx",
         ImportFormat::Csv => "csv",

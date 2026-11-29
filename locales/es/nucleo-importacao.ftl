@@ -433,3 +433,13 @@ nucleo-caixa-erro-caminho-arquivo = no se pudo leer { $caminho }: { $erro }
 nucleo-caixa-erro-ferramenta = esta herramienta no lee archivos; `inbox_id` y `path` sirven en las vistas previas e importaciones
 nucleo-documento-nao-pdf = el archivo no es PDF ni texto; para imágenes, usa la lectura de imagen
 nucleo-importacao-cupom-erro-qr = No se pudo leer el QR de esta factura: falta la fecha, la identificación del emisor o el total. Compruebe que el código está completo o use la foto del ticket.
+
+## Historial de otra app (docs/migration-from-another-app.md)
+
+nucleo-importacao-migracao-historico = Historial traído de { $arquivo }
+nucleo-importacao-migracao-ref-previa = vista previa de la migración (vencida o ya guardada); genera la vista previa de nuevo
+nucleo-importacao-migracao-erro-nome = Ponle un nombre a la cuenta nueva.
+nucleo-importacao-migracao-erro-cartao = Para crear la tarjeta “{ $nome }”, indica el día de cierre y el de vencimiento.
+nucleo-importacao-migracao-erro-conta = Elige una cuenta para los movimientos de “{ $nome }”.
+nucleo-importacao-migracao-aviso-repetido = Este archivo ya se trajo antes: lo que ya está en la bóveda aparece como duplicado y no se guarda de nuevo.
+nucleo-importacao-migracao-aviso-membros = Personas del archivo que no están en la familia: { $nomes }. Esos movimientos quedan con el titular de la cuenta.

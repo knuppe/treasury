@@ -17,6 +17,7 @@ pub mod csv_file;
 mod engine;
 pub mod image;
 pub mod inbox;
+pub mod migrate;
 pub mod norma43;
 pub mod notes;
 pub mod ofx;
@@ -29,6 +30,8 @@ mod tests;
 mod tests_learn;
 #[cfg(test)]
 mod tests_member;
+#[cfg(test)]
+mod tests_migrate;
 #[cfg(test)]
 mod tests_noted;
 #[cfg(test)]
@@ -132,7 +135,7 @@ pub enum ImportFormat {
 }
 
 /// Mapeamento de colunas do CSV (índice 0-based ou nome do cabeçalho).
-#[derive(Debug, Clone, Serialize, Deserialize, TS, PartialEq)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize, TS, PartialEq)]
 #[ts(export)]
 pub struct CsvMapping {
     /// `,`, `;` ou `\t`. Padrão: detectar.
@@ -177,6 +180,34 @@ pub struct CsvMapping {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub card_descriptor: Option<bool>,
+    /// The account of each row (a file with several accounts: docs/migration-from-another-app.md).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub account_column: Option<String>,
+    /// The category; `Parent > Child` becomes a parent and a child.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub category_column: Option<String>,
+    /// The subcategory (child of the category of the same row).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub subcategory_column: Option<String>,
+    /// Tags separated by `,`, `;` or `|`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub tags_column: Option<String>,
+    /// Notes kept on the transaction.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub notes_column: Option<String>,
+    /// Income, expense or transfer, in Portuguese, English or Spanish; fixes the sign of a file that writes every amount as positive.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kind_column: Option<String>,
+    /// The family member, matched by name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub member_column: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

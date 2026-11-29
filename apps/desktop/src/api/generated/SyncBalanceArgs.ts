@@ -12,4 +12,10 @@ balance: number, note?: string,
 /**
  * Marcar como conciliados os efetivados até a data (padrão: sim).
  */
-reconcile?: boolean, };
+reconcile?: boolean, 
+/**
+ * History brought from another app (docs/migration-from-another-app.md): the adjustment
+ * goes on this earlier date (the first day of the history) instead of `date`, so the
+ * balance is right from the start. The mark still records the balance on `date`.
+ */
+adjust_from?: string, };
