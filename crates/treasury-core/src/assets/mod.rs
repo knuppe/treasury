@@ -204,6 +204,44 @@ impl FixedIncomeTerms {
     }
 }
 
+/// Type of a crypto asset for the tax report (Brazil, Bens e Direitos group 08; Perguntas e
+/// Respostas IRPF 2026, question 473): Bitcoin 01, altcoins 02, stablecoins 03, NFTs 10, other
+/// tokens 99. An asset without a chosen type is classified by its ticker
+/// (`tax::engine::crypto_kind_of`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum CryptoKind {
+    Bitcoin,
+    Altcoin,
+    Stablecoin,
+    Nft,
+    Other,
+}
+
+impl CryptoKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            CryptoKind::Bitcoin => "bitcoin",
+            CryptoKind::Altcoin => "altcoin",
+            CryptoKind::Stablecoin => "stablecoin",
+            CryptoKind::Nft => "nft",
+            CryptoKind::Other => "other",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Some(match s {
+            "bitcoin" => CryptoKind::Bitcoin,
+            "altcoin" => CryptoKind::Altcoin,
+            "stablecoin" => CryptoKind::Stablecoin,
+            "nft" => CryptoKind::Nft,
+            "other" => CryptoKind::Other,
+            _ => return None,
+        })
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Asset {
@@ -235,6 +273,10 @@ pub struct Asset {
     pub exchange: Option<ExchangeBrief>,
     /// Símbolo usado na coleta de cotações do Yahoo (ticker + sufixo da bolsa), se houver.
     pub quote_symbol: Option<String>,
+    /// Crypto type chosen for the tax report; absent is automatic (by the ticker).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub crypto_kind: Option<CryptoKind>,
 }
 
 /// Resumo da bolsa de um ativo (o catálogo completo está em `market.exchanges`).
@@ -296,6 +338,10 @@ pub struct AssetInput {
     #[serde(default)]
     #[ts(optional)]
     pub account_id: Option<Id>,
+    /// Crypto type for the tax report (only `crypto`); absent is automatic.
+    #[serde(default)]
+    #[ts(optional)]
+    pub crypto_kind: Option<CryptoKind>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -357,6 +403,10 @@ pub struct AssetPatch {
     #[serde(default, deserialize_with = "crate::patch::double")]
     #[ts(optional)]
     pub account_id: Option<Option<Id>>,
+    /// Crypto type for the tax report (`null` goes back to automatic).
+    #[serde(default, deserialize_with = "crate::patch::double")]
+    #[ts(optional)]
+    pub crypto_kind: Option<Option<CryptoKind>>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, TS)]
@@ -524,6 +574,10 @@ fn row_to_asset(r: &Row<'_>) -> rusqlite::Result<Asset> {
         fixed_income,
         exchange,
         quote_symbol: None,
+        crypto_kind: r
+            .get::<_, Option<String>>("crypto_kind")?
+            .as_deref()
+            .and_then(CryptoKind::parse),
     };
     asset.quote_symbol = match crate::market::sync::default_source(&asset) {
         Some((crate::market::sync::Provider::Yahoo, s)) => Some(s),
@@ -752,8 +806,9 @@ pub fn create(tx: &Transaction<'_>, a: &AssetInput) -> Result<Id> {
     let now = now_utc();
     tx.execute(
         "INSERT INTO asset (id, ticker, name, class, market, currency, country, isin, cnpj, treasury_code, sector, segment,
-                            price_provider, provider_symbol, notes, created_at, updated_at, official_name, account_id)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16, ?17, ?18)",
+                            price_provider, provider_symbol, notes, created_at, updated_at, official_name, account_id,
+                            crypto_kind)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?16, ?17, ?18, ?19)",
         params![
             id,
             ticker,
@@ -773,6 +828,9 @@ pub fn create(tx: &Transaction<'_>, a: &AssetInput) -> Result<Id> {
             now,
             official(&a.official_name, name),
             custody(tx, a.account_id.as_deref())?,
+            a.crypto_kind
+                .filter(|_| a.class == AssetClass::Crypto)
+                .map(CryptoKind::as_str),
         ],
     )?;
     if let Some(t) = &a.fixed_income {
@@ -892,6 +950,12 @@ pub fn update(tx: &Transaction<'_>, p: &AssetPatch) -> Result<()> {
         tx.execute(
             "UPDATE asset SET archived = ?2, updated_at = ?3 WHERE id = ?1",
             params![p.id, a as i64, now],
+        )?;
+    }
+    if let Some(k) = p.crypto_kind {
+        tx.execute(
+            "UPDATE asset SET crypto_kind = ?2, updated_at = ?3 WHERE id = ?1",
+            params![p.id, k.map(CryptoKind::as_str), now],
         )?;
     }
     if let Some(t) = &p.fixed_income {

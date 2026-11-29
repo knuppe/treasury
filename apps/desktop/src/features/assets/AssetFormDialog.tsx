@@ -14,6 +14,7 @@
 import { useState, type FormEvent } from 'react';
 
 import { useCreateAsset, useUpdateAsset } from '@/api/hooks/assets';
+import { useCountryInfo } from '@/api/hooks/country';
 import { useCustodyAccounts } from '@/api/hooks/portfolio';
 import { ACCOUNT_KIND } from '@/features/transactions/ui/labels';
 import { useExchanges } from '@/api/hooks/market';
@@ -22,6 +23,7 @@ import type { TickerSuggestion } from '@/api/generated/TickerSuggestion';
 import type { Asset } from '@/api/generated/Asset';
 import type { AssetClass } from '@/api/generated/AssetClass';
 import type { AssetPatch } from '@/api/generated/AssetPatch';
+import type { CryptoKind } from '@/api/generated/CryptoKind';
 import type { FixedIncomeKind } from '@/api/generated/FixedIncomeKind';
 import type { FixedIncomeTerms } from '@/api/generated/FixedIncomeTerms';
 import type { Indexer } from '@/api/generated/Indexer';
@@ -41,6 +43,9 @@ import { t } from '@/i18n';
 
 /** Valor do seletor de conta sem conta (o Radix não aceita item vazio). */
 const NO_ACCOUNT = '__sem_conta__';
+/** Crypto type left to the app (by the ticker). */
+const AUTO_KIND = 'auto';
+const CRYPTO_KINDS: readonly CryptoKind[] = ['bitcoin', 'altcoin', 'stablecoin', 'nft', 'other'];
 import { FormError } from '@/vault/FormError';
 
 import { describeSuggestion } from '../market/AssetPicker';
@@ -229,6 +234,9 @@ function AssetForm({
   const [segment, setSegment] = useState(asset?.segment ?? '');
   const [provider, setProvider] = useState<string>(asset?.price_provider ?? 'auto');
   const [symbol, setSymbol] = useState(asset?.provider_symbol ?? '');
+  // Crypto type for the Brazilian tax report (Bens e Direitos, group 08).
+  const [cryptoKind, setCryptoKind] = useState<string>(asset?.crypto_kind ?? AUTO_KIND);
+  const brazil = (useCountryInfo()?.code ?? 'BR') === 'BR';
   const [notes, setNotes] = useState(asset?.notes ?? '');
   const [withTerms, setWithTerms] = useState(Boolean(asset?.fixed_income));
   const [terms, setTerms] = useState<Terms>(() =>
@@ -327,6 +335,10 @@ function AssetForm({
       const no = nullable(notes, asset.notes);
       if (no !== undefined) patch.notes = no;
       if (fixed) patch.fixed_income = fixed;
+      if (cls === 'crypto') {
+        const kind = CRYPTO_KINDS.find((k) => k === cryptoKind) ?? null;
+        if (kind !== (asset.crypto_kind ?? null)) patch.crypto_kind = kind;
+      }
       // CNPJ do banco emissor da renda fixa: editável (o score do emissor depende dele).
       if (cls === 'fixed_income') {
         const cn = nullable(cnpj, asset.cnpj);
@@ -363,6 +375,9 @@ function AssetForm({
         fixed_income: fixed,
         pension: form.pension ? planTerms(plan) : undefined,
         ...(custody !== NO_ACCOUNT ? { account_id: custody } : {}),
+        ...(cls === 'crypto' && cryptoKind !== AUTO_KIND
+          ? { crypto_kind: CRYPTO_KINDS.find((k) => k === cryptoKind) }
+          : {}),
       },
       { onSuccess: success },
     );
@@ -604,6 +619,23 @@ function AssetForm({
                   value={segment}
                   onChange={(e) => setSegment(e.target.value)}
                   placeholder={form.segment.placeholder}
+                />
+              </Field>
+            ) : null}
+            {cls === 'crypto' && brazil ? (
+              <Field label={t('ativos-cripto-tipo')} hint={t('ativos-cripto-tipo-dica')}>
+                <Select
+                  aria-label={t('ativos-cripto-tipo')}
+                  value={cryptoKind}
+                  onValueChange={setCryptoKind}
+                  options={[
+                    { value: AUTO_KIND, label: t('ativos-cripto-tipo-auto') },
+                    { value: 'bitcoin', label: t('ativos-cripto-tipo-bitcoin') },
+                    { value: 'altcoin', label: t('ativos-cripto-tipo-altcoin') },
+                    { value: 'stablecoin', label: t('ativos-cripto-tipo-stablecoin') },
+                    { value: 'nft', label: t('ativos-cripto-tipo-nft') },
+                    { value: 'other', label: t('ativos-cripto-tipo-outro') },
+                  ]}
                 />
               </Field>
             ) : null}

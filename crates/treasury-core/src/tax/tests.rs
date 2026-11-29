@@ -32,6 +32,7 @@ fn asset(db: &mut Db, ticker: &str, class: AssetClass) -> String {
         name: ticker.into(),
         official_name: None,
         account_id: None,
+        crypto_kind: None,
         class,
         market: None,
         currency: None,
@@ -52,6 +53,18 @@ fn asset(db: &mut Db, ticker: &str, class: AssetClass) -> String {
     })
     .unwrap()
     .value
+}
+
+/// A crypto asset quoted in reais (the default currency of the class is the dollar).
+fn crypto_brl(db: &mut Db, ticker: &str) -> String {
+    let id = asset(db, ticker, AssetClass::Crypto);
+    record(db.conn_mut(), &Author::user(), "a", |tx| {
+        let p: crate::assets::AssetPatch =
+            serde_json::from_value(serde_json::json!({"id": id, "currency": "BRL"})).unwrap();
+        assets::update(tx, &p)
+    })
+    .unwrap();
+    id
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -699,6 +712,7 @@ fn assets_and_rights_codes_follow_the_irpf_2026_table() {
             name: ticker.into(),
             official_name: None,
             account_id: None,
+            crypto_kind: None,
             class: AssetClass::FixedIncome,
             market: None,
             currency: None,
@@ -1064,6 +1078,311 @@ fn crypto_darf_4600_and_custody_choice_per_account() {
     .unwrap();
     let m = api.call("tax.month", json!({"month": "2026-04"})).unwrap();
     assert_eq!(m["crypto"]["gain"], 1_000_000);
+}
+
+/// Perguntas e Respostas IRPF 2026, question 473: self-custody follows the holder's residence
+/// (Brazil for a resident), whatever the currency of the account; the older boolean choice of a
+/// vault is still honoured; and clearing the choice goes back to the guess by currency.
+#[test]
+fn crypto_custody_has_three_places_and_self_custody_is_brazil() {
+    let (_d, mut db) = db();
+    record(db.conn_mut(), &Author::system("t"), "seed", |tx| {
+        tx.execute(
+            "INSERT INTO account (id, name, kind, currency, opening_date, created_at, updated_at)
+             VALUES ('wallet', 'Carteira própria', 'other', 'USD', '2024-01-01', 'x', 'x')",
+            [],
+        )?;
+        tx.execute(
+            "INSERT INTO fx_rate (id, date, base, quote, rate, source, fetched_at, created_at, updated_at)
+             VALUES ('fx1', '2026-01-02', 'USD', 'BRL', '5', 'manual', 'x', 'x', 'x')",
+            [],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    let btc = asset(&mut db, "BTC", AssetClass::Crypto);
+    trade(
+        &mut db,
+        &btc,
+        "wallet",
+        "2026-02-02",
+        TradeSide::Buy,
+        "1",
+        "60000",
+        0,
+        0,
+    );
+    trade(
+        &mut db,
+        &btc,
+        "wallet",
+        "2026-04-10",
+        TradeSide::Sell,
+        "0.2",
+        "70000",
+        0,
+        0,
+    );
+    let place = |db: &Db| {
+        engine::crypto_custody(db.conn())
+            .unwrap()
+            .into_iter()
+            .find(|c| c.account_id == "wallet")
+            .unwrap()
+    };
+    // Unchosen: the guess by the currency says abroad, and the month has no gain in Brazil.
+    let c = place(&db);
+    assert_eq!(
+        (c.place, c.abroad, c.chosen),
+        (CryptoPlace::Abroad, true, false)
+    );
+    let m = engine::month(db.conn(), None, "2026-04").unwrap();
+    assert_eq!(m.crypto.as_ref().unwrap().sales_brazil, 0);
+
+    // Self-custody: Brazil. The sale (0.2 × US$ 70,000 × 5 = R$ 70,000) is a monthly capital
+    // gain: (70,000 − 60,000) × 0.2 × 5 = R$ 10,000.
+    engine::set_crypto_custody(db.conn(), "wallet", Some(CryptoPlace::SelfCustody)).unwrap();
+    let c = place(&db);
+    assert_eq!(
+        (c.place, c.abroad, c.chosen),
+        (CryptoPlace::SelfCustody, false, true)
+    );
+    let m = engine::month(db.conn(), None, "2026-04").unwrap();
+    let cm = m.crypto.as_ref().unwrap();
+    assert_eq!(
+        (cm.sales_brazil, cm.gain, cm.exempt),
+        (7_000_000, 1_000_000, false)
+    );
+
+    // A vault from before the three places: the boolean map still decides.
+    engine::set_crypto_custody(db.conn(), "wallet", None).unwrap();
+    crate::settings::set(
+        db.conn(),
+        engine::CRYPTO_ABROAD_SETTING,
+        &std::collections::BTreeMap::from([("wallet".to_string(), false)]),
+    )
+    .unwrap();
+    let c = place(&db);
+    assert_eq!((c.place, c.chosen), (CryptoPlace::Brazil, true));
+    // Clearing the choice clears the older setting too.
+    engine::set_crypto_custody(db.conn(), "wallet", None).unwrap();
+    let c = place(&db);
+    assert_eq!((c.place, c.chosen), (CryptoPlace::Abroad, false));
+}
+
+/// Bens e Direitos of crypto (Perguntas e Respostas IRPF 2026, question 473): one item per
+/// asset and custodian, with where it is held (institution and CNPJ, or self-custody), the
+/// country for what is abroad, the codes 08.10 and 08.99 chosen on the asset, every stablecoin
+/// list together, and the R$ 5,000 threshold.
+#[test]
+fn crypto_holdings_are_listed_per_custodian_with_the_r5000_threshold() {
+    let (_d, mut db) = db();
+    record(db.conn_mut(), &Author::system("t"), "seed", |tx| {
+        tx.execute(
+            "INSERT INTO institution (id, name, kind, cnpj, created_at, updated_at)
+             VALUES ('i1', 'Corretora Exemplo', 'broker', '11222333000181', 'x', 'x')",
+            [],
+        )?;
+        tx.execute("UPDATE account SET institution_id = 'i1' WHERE id = 'xp'", [])?;
+        for (id, name, cur) in [("wallet", "Carteira fria", "BRL"), ("fora", "Exchange lá fora", "BRL")] {
+            tx.execute(
+                "INSERT INTO account (id, name, kind, currency, opening_date, created_at, updated_at)
+                 VALUES (?1, ?2, 'other', ?3, '2024-01-01', 'x', 'x')",
+                params![id, name, cur],
+            )?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    engine::set_crypto_custody(db.conn(), "wallet", Some(CryptoPlace::SelfCustody)).unwrap();
+    engine::set_crypto_custody(db.conn(), "fora", Some(CryptoPlace::Abroad)).unwrap();
+    let btc = crypto_brl(&mut db, "BTC");
+    // Brazil pool: 1 BTC at R$ 300,000 and 1 BTC at R$ 400,000, in two custodians; the average
+    // cost of the pool (R$ 350,000) is what each item carries.
+    trade(
+        &mut db,
+        &btc,
+        "xp",
+        "2026-02-02",
+        TradeSide::Buy,
+        "1",
+        "300000",
+        0,
+        0,
+    );
+    trade(
+        &mut db,
+        &btc,
+        "wallet",
+        "2026-03-02",
+        TradeSide::Buy,
+        "1",
+        "400000",
+        0,
+        0,
+    );
+    trade(
+        &mut db,
+        &btc,
+        "fora",
+        "2026-03-10",
+        TradeSide::Buy,
+        "0.5",
+        "500000",
+        0,
+        0,
+    );
+    // Stablecoins: one from the Receita's examples only (PAXG), one from the score list only
+    // (EURC); a small position (R$ 1,000) is optional.
+    let paxg = crypto_brl(&mut db, "PAXG");
+    let eurc = crypto_brl(&mut db, "EURC");
+    trade(
+        &mut db,
+        &paxg,
+        "xp",
+        "2026-02-02",
+        TradeSide::Buy,
+        "1",
+        "20000",
+        0,
+        0,
+    );
+    trade(
+        &mut db,
+        &eurc,
+        "xp",
+        "2026-02-02",
+        TradeSide::Buy,
+        "200",
+        "5",
+        0,
+        0,
+    );
+    // An NFT and a fan token: only by the choice on the asset.
+    let nft = crypto_brl(&mut db, "ARTE1");
+    let fan = crypto_brl(&mut db, "FAN1");
+    record(db.conn_mut(), &Author::user(), "kind", |tx| {
+        for (id, kind) in [
+            (&nft, crate::assets::CryptoKind::Nft),
+            (&fan, crate::assets::CryptoKind::Other),
+        ] {
+            let p: crate::assets::AssetPatch =
+                serde_json::from_value(serde_json::json!({"id": id, "crypto_kind": kind})).unwrap();
+            assets::update(tx, &p)?;
+        }
+        Ok(())
+    })
+    .unwrap();
+    trade(
+        &mut db,
+        &nft,
+        "wallet",
+        "2026-02-02",
+        TradeSide::Buy,
+        "1",
+        "6000",
+        0,
+        0,
+    );
+    trade(
+        &mut db,
+        &fan,
+        "xp",
+        "2026-02-02",
+        TradeSide::Buy,
+        "10",
+        "600",
+        0,
+        0,
+    );
+
+    let y = engine::year(db.conn(), None, 2026).unwrap();
+    let of = |ticker: &str| -> Vec<&AssetHolding> {
+        y.holdings
+            .iter()
+            .filter(|h| h.ticker.as_deref() == Some(ticker))
+            .collect()
+    };
+    let b = of("BTC");
+    assert_eq!(b.len(), 3, "one item per custodian");
+    let by_acc = |acc: &str| {
+        *b.iter()
+            .find(|h| h.account_id.as_deref() == Some(acc))
+            .unwrap()
+    };
+    let xp = by_acc("xp");
+    assert_eq!(
+        (xp.cost, xp.quantity.as_str(), xp.country.as_str()),
+        (35_000_000, "1", "Brasil")
+    );
+    assert!(
+        xp.description
+            .contains("Corretora Exemplo (CNPJ 11.222.333/0001-81)"),
+        "{}",
+        xp.description
+    );
+    let w = by_acc("wallet");
+    assert_eq!(w.cost, 35_000_000);
+    assert!(
+        w.description.contains("custódia própria"),
+        "{}",
+        w.description
+    );
+    let f = by_acc("fora");
+    assert_eq!((f.cost, f.quantity.as_str()), (25_000_000, "0.5"));
+    assert_ne!(f.country, "Brasil");
+    assert!(b.iter().all(|h| h.group_code == "08.01" && !h.optional));
+
+    let code = |t: &str| (of(t)[0].group_code.clone(), of(t)[0].optional);
+    assert_eq!(code("PAXG"), ("08.03".to_string(), false));
+    assert_eq!(code("EURC"), ("08.03".to_string(), true));
+    assert_eq!(code("ARTE1"), ("08.10".to_string(), false));
+    assert_eq!(code("FAN1"), ("08.99".to_string(), false));
+}
+
+/// The gains of the months within the R$ 35,000 exemption are exempt income of the year; a
+/// taxed month does not enter the sum.
+#[test]
+fn exempt_crypto_gains_are_summed_in_the_year() {
+    let (_d, mut db) = db();
+    let btc = crypto_brl(&mut db, "BTC");
+    trade(
+        &mut db,
+        &btc,
+        "xp",
+        "2026-01-05",
+        TradeSide::Buy,
+        "1",
+        "300000",
+        0,
+        0,
+    );
+    // March: sells R$ 32,000 (exempt), gain of R$ 2,000.
+    trade(
+        &mut db,
+        &btc,
+        "xp",
+        "2026-03-10",
+        TradeSide::Sell,
+        "0.1",
+        "320000",
+        0,
+        0,
+    );
+    // May: sells R$ 70,000 (taxed), gain of R$ 10,000.
+    trade(
+        &mut db,
+        &btc,
+        "xp",
+        "2026-05-10",
+        TradeSide::Sell,
+        "0.2",
+        "350000",
+        0,
+        0,
+    );
+    let y = engine::year(db.conn(), None, 2026).unwrap();
+    assert_eq!(y.exempt_crypto_gains, 200_000);
 }
 
 /// Sale bigger than the recorded position (purchase history missing): the result of the

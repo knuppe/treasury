@@ -1879,6 +1879,7 @@ mod tests {
             fixed_income: None,
             exchange: None,
             quote_symbol: None,
+            crypto_kind: None,
         };
         assert!(match_treasury(&all, &asset("Tesouro Renda+ Aposentadoria Extra 2030")).is_ok());
         assert!(match_treasury(&all, &asset("Tesouro Educa+ 2026")).is_ok());

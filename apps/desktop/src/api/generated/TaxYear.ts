@@ -25,6 +25,11 @@ irrf_day_trade_left: number, total_tax: number, total_darf: number,
  */
 exempt_stock_gains: number, 
 /**
+ * Exempt crypto gains: the gains of the months whose total crypto sales stayed within
+ * R$ 35,000 (Perguntas e Respostas IRPF 2026, question 653). Exempt income in the return.
+ */
+exempt_crypto_gains: number, 
+/**
  * Dividendos recebidos (isentos).
  */
 dividends: Array<IncomeLine>, 

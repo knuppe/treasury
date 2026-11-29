@@ -119,7 +119,14 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             let a: SetCryptoCustodyArgs = parse_args(args)?;
             crate::accounts::currency_and_kind(ctx.conn(), &a.account_id)?;
             ctx.write(&t("nucleo-impostos-ir-motivo-custodia-cripto"), |tx| {
-                engine::set_crypto_custody(tx, &a.account_id, a.abroad)
+                let place = a.place.or(a.abroad.map(|abroad| {
+                    if abroad {
+                        CryptoPlace::Abroad
+                    } else {
+                        CryptoPlace::Brazil
+                    }
+                }));
+                engine::set_crypto_custody(tx, &a.account_id, place)
             })?;
             to_value(engine::crypto_custody(ctx.conn())?)
         }

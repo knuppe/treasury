@@ -225,6 +225,7 @@ pub fn observe(tx: &Transaction<'_>, ticker: &str) -> Result<Id> {
                     name,
                     official_name: None,
                     account_id: None,
+                    crypto_kind: None,
                     class,
                     market: Some("B3".into()),
                     currency: None,

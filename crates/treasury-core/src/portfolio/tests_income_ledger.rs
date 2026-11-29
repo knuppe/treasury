@@ -35,6 +35,7 @@ fn asset(db: &mut Db, ticker: &str, class: AssetClass) -> String {
         name: format!("{ticker} Exemplo"),
         official_name: None,
         account_id: None,
+        crypto_kind: None,
         class,
         market: None,
         currency: None,

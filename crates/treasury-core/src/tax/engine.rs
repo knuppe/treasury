@@ -14,7 +14,7 @@ use rust_decimal::prelude::*;
 
 use super::rules::TaxRules;
 use super::*;
-use crate::assets::AssetClass;
+use crate::assets::{AssetClass, CryptoKind};
 use crate::error::{Error, Result};
 use crate::finance::average_cost::{Position, PositionEvent};
 use crate::finance::calendar::is_business_day;
@@ -270,19 +270,27 @@ fn replay_for_tax(
     Ok(())
 }
 
-/// Ajuste com o lugar da custódia de cripto escolhido por conta (`true` = exterior).
+/// Older setting with the choice per account as a boolean (`true` = abroad). Still read, so a
+/// vault from before the three places keeps its choices; new choices go to
+/// [`CRYPTO_CUSTODY_SETTING`].
 pub const CRYPTO_ABROAD_SETTING: &str = "tax.crypto_abroad_accounts";
+/// Setting with the place of the crypto of each account chosen by the person.
+pub const CRYPTO_CUSTODY_SETTING: &str = "tax.crypto_custody";
 
-/// Onde a cripto de cada conta está custodiada: a escolha do usuário, senão pela moeda da
-/// conta (em reais = Brasil, ganho de capital mensal; outra moeda = exterior, Lei 14.754/2023).
+/// Where the crypto of each account is held: the person's choice, otherwise a guess by the
+/// account's currency (reais = Brazil, another currency = abroad). The guess is only the
+/// starting point: `chosen` tells the interface which accounts still need an answer.
 pub fn crypto_custody(conn: &Connection) -> Result<Vec<CryptoCustody>> {
-    let chosen: BTreeMap<String, bool> =
+    let places: BTreeMap<String, CryptoPlace> =
+        crate::settings::get_or(conn, CRYPTO_CUSTODY_SETTING, BTreeMap::new())?;
+    let legacy: BTreeMap<String, bool> =
         crate::settings::get_or(conn, CRYPTO_ABROAD_SETTING, BTreeMap::new())?;
     let mut stmt = conn.prepare(
         "SELECT a.id, a.name, a.currency,
                 EXISTS (SELECT 1 FROM trade t JOIN asset s ON s.id = t.asset_id
-                         WHERE t.account_id = a.id AND s.class = 'crypto')
-           FROM account a ORDER BY a.name",
+                         WHERE t.account_id = a.id AND s.class = 'crypto'),
+                i.name, i.cnpj
+           FROM account a LEFT JOIN institution i ON i.id = a.institution_id ORDER BY a.name",
     )?;
     let rows = stmt
         .query_map([], |r| {
@@ -291,42 +299,71 @@ pub fn crypto_custody(conn: &Connection) -> Result<Vec<CryptoCustody>> {
                 r.get::<_, String>(1)?,
                 r.get::<_, String>(2)?,
                 r.get::<_, bool>(3)?,
+                r.get::<_, Option<String>>(4)?,
+                r.get::<_, Option<String>>(5)?,
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows
         .into_iter()
-        .map(|(id, name, currency, has_crypto)| {
-            let user = chosen.get(&id).copied();
+        .map(|(id, name, currency, has_crypto, institution, cnpj)| {
+            let user = places.get(&id).copied().or_else(|| {
+                legacy.get(&id).map(|abroad| {
+                    if *abroad {
+                        CryptoPlace::Abroad
+                    } else {
+                        CryptoPlace::Brazil
+                    }
+                })
+            });
+            let place = user.unwrap_or(if currency == "BRL" {
+                CryptoPlace::Brazil
+            } else {
+                CryptoPlace::Abroad
+            });
             CryptoCustody {
-                abroad: user.unwrap_or(currency != "BRL"),
+                place,
+                abroad: place.abroad(),
                 chosen: user.is_some(),
                 account_id: id,
                 name,
                 currency,
                 has_crypto,
+                institution,
+                institution_cnpj: cnpj.filter(|c| !c.trim().is_empty()),
             }
         })
         .collect())
 }
 
-/// Grava (ou, com `None`, apaga) a escolha de uma conta.
-pub fn set_crypto_custody(conn: &Connection, account_id: &str, abroad: Option<bool>) -> Result<()> {
-    let mut map: BTreeMap<String, bool> =
-        crate::settings::get_or(conn, CRYPTO_ABROAD_SETTING, BTreeMap::new())?;
-    match abroad {
+/// Records the place of an account (or, with `None`, clears the choice, in the older setting
+/// too).
+pub fn set_crypto_custody(
+    conn: &Connection,
+    account_id: &str,
+    place: Option<CryptoPlace>,
+) -> Result<()> {
+    let mut places: BTreeMap<String, CryptoPlace> =
+        crate::settings::get_or(conn, CRYPTO_CUSTODY_SETTING, BTreeMap::new())?;
+    match place {
         Some(v) => {
-            map.insert(account_id.to_string(), v);
+            places.insert(account_id.to_string(), v);
         }
         None => {
-            map.remove(account_id);
+            places.remove(account_id);
         }
     }
-    crate::settings::set(conn, CRYPTO_ABROAD_SETTING, &map)
+    crate::settings::set(conn, CRYPTO_CUSTODY_SETTING, &places)?;
+    let mut legacy: BTreeMap<String, bool> =
+        crate::settings::get_or(conn, CRYPTO_ABROAD_SETTING, BTreeMap::new())?;
+    if legacy.remove(account_id).is_some() {
+        crate::settings::set(conn, CRYPTO_ABROAD_SETTING, &legacy)?;
+    }
+    Ok(())
 }
 
-/// Contas cuja cripto conta como custodiada no Brasil.
-fn brl_accounts(conn: &Connection) -> Result<Vec<String>> {
+/// Accounts whose crypto counts as held in Brazil (a Brazilian institution or self-custody).
+pub(crate) fn brl_accounts(conn: &Connection) -> Result<Vec<String>> {
     Ok(crypto_custody(conn)?
         .into_iter()
         .filter(|c| !c.abroad)
@@ -794,12 +831,48 @@ fn country_name(iso: &str) -> &'static str {
     }
 }
 
-/// Stablecoins da tabela do programa IRPF 2026 (código 08.03); o resto, fora o Bitcoin, é
-/// altcoin (08.02).
-const STABLECOINS: [&str; 13] = [
-    "USDT", "USDC", "BRZ", "BUSD", "DAI", "TUSD", "GUSD", "USDP", "PAX", "PAXG", "FDUSD", "PYUSD",
-    "USDE",
+/// Stablecoins the Receita names as examples of code 08.03 (IRPF 2026 program table and
+/// Perguntas e Respostas IRPF 2026, question 473), which includes the gold-pegged PAXG. The
+/// score has its own list (methodology `classes/crypto.json`) and registry; the tax side takes
+/// the three together ([`is_stablecoin_for_tax`]).
+const RECEITA_STABLECOINS: [&str; 10] = [
+    "USDT", "USDC", "BRZ", "BUSD", "DAI", "TUSD", "GUSD", "USDP", "PAX", "PAXG",
 ];
+
+/// The asset is a stablecoin for the tax report: by the Receita's examples, by the score's
+/// list, or by the score registry (the stablecoin list collected from the data source).
+pub fn is_stablecoin_for_tax(conn: &Connection, a: &crate::assets::Asset) -> Result<bool> {
+    let symbol = crate::score::crypto::symbol_of(a);
+    if symbol
+        .as_deref()
+        .is_some_and(|s| RECEITA_STABLECOINS.contains(&s))
+    {
+        return Ok(true);
+    }
+    let reg = crate::score::crypto::load(conn)?;
+    let id = crate::score::crypto::local_id(a, &reg);
+    Ok(crate::score::crypto::is_stablecoin(
+        &reg,
+        id.as_deref(),
+        symbol.as_deref(),
+    ))
+}
+
+/// Crypto type for Bens e Direitos: the one chosen on the asset, otherwise Bitcoin, stablecoin
+/// or altcoin by the ticker. NFTs and other tokens only come from the choice.
+pub fn crypto_kind_of(conn: &Connection, a: &crate::assets::Asset) -> Result<CryptoKind> {
+    if let Some(k) = a.crypto_kind {
+        return Ok(k);
+    }
+    let symbol = crate::score::crypto::symbol_of(a);
+    Ok(if symbol.as_deref() == Some("BTC") {
+        CryptoKind::Bitcoin
+    } else if is_stablecoin_for_tax(conn, a)? {
+        CryptoKind::Stablecoin
+    } else {
+        CryptoKind::Altcoin
+    })
+}
 
 /// Grupo/código sugerido em Bens e Direitos (confira no programa da Receita).
 ///
@@ -807,7 +880,8 @@ const STABLECOINS: [&str; 13] = [
 /// do guia da Receita citado em docs/brazil/income-tax-validation.md (E6): poupança 04.01; títulos tributados
 /// (Tesouro, CDB, RDB) 04.02; isentos (LCI, LCA, CRI, CRA, debênture incentivada) 04.03; BDR
 /// 04.04; fundos com come-cotas 07.01; fundos de ações 07.04; FII 07.03; ETF (entidade de
-/// investimento) 07.06, de renda fixa 07.08; Bitcoin 08.01, altcoins 08.02, stablecoins 08.03.
+/// investimento) 07.06, de renda fixa 07.08; Bitcoin 08.01, altcoins 08.02, stablecoins 08.03,
+/// NFTs 08.10, outros criptoativos 08.99.
 fn bens_code(conn: &Connection, a: &crate::assets::Asset) -> Result<(&'static str, &'static str)> {
     use crate::assets::FixedIncomeKind as K;
     Ok(match a.class {
@@ -843,21 +917,142 @@ fn bens_code(conn: &Connection, a: &crate::assets::Asset) -> Result<(&'static st
         | AssetClass::Reit
         | AssetClass::StockIntl
         | AssetClass::EtfIntl => ("03.01", "Ações/ETFs no exterior"),
-        AssetClass::Crypto => {
-            let ticker = a.ticker.as_deref().unwrap_or_default().to_uppercase();
-            let base = ticker.split(['-', '/']).next().unwrap_or_default();
-            if base == "BTC" {
-                ("08.01", "Criptoativo Bitcoin (BTC)")
-            } else if STABLECOINS.contains(&base) {
-                ("08.03", "Criptoativos stablecoins")
-            } else {
-                ("08.02", "Outras criptomoedas (altcoins)")
-            }
-        }
+        AssetClass::Crypto => match crypto_kind_of(conn, a)? {
+            CryptoKind::Bitcoin => ("08.01", "Criptoativo Bitcoin (BTC)"),
+            CryptoKind::Altcoin => ("08.02", "Outras criptomoedas (altcoins)"),
+            CryptoKind::Stablecoin => ("08.03", "Criptoativos stablecoins"),
+            CryptoKind::Nft => ("08.10", "Criptoativos NFTs (Non-Fungible Tokens)"),
+            CryptoKind::Other => ("08.99", "Outros criptoativos"),
+        },
         // VGBL: grupo 99, código 06, pelo valor aplicado (o PGBL não vai em Bens e Direitos).
         AssetClass::Pension => ("99.06", "VGBL – Vida Gerador de Benefício Livre"),
         AssetClass::Other => ("99.99", "Outros bens e direitos"),
     })
+}
+
+/// Acquisition cost of a crypto type, all custodians together, from which listing it in Bens e
+/// Direitos is mandatory (Perguntas e Respostas IRPF 2026, question 473), in cents.
+pub const CRYPTO_HOLDING_MINIMUM: i64 = 500_000;
+
+/// Where the crypto of an account is held, in the words the Bens e Direitos description asks
+/// for: the institution with its CNPJ, or self-custody.
+fn custodian_text(c: &CryptoCustody) -> String {
+    if c.place == CryptoPlace::SelfCustody {
+        return "custódia própria".into();
+    }
+    match (&c.institution, &c.institution_cnpj) {
+        (Some(name), Some(cnpj)) => {
+            format!("{name} (CNPJ {})", crate::research::format_cnpj(cnpj))
+        }
+        (Some(name), None) if c.abroad => name.clone(),
+        (Some(name), None) => format!("{name} (informe o CNPJ)"),
+        (None, _) if c.abroad => format!("{} (informe o nome da instituição)", c.name),
+        (None, _) => format!("{} (informe o nome e o CNPJ da instituição)", c.name),
+    }
+}
+
+/// Bens e Direitos items of one crypto asset: one per custodian account. The cost is the
+/// average cost of the pool the tax uses (the accounts in Brazil together, the accounts abroad
+/// together), shared by the quantity each account holds, so the items add up to the cost the
+/// gains were computed with.
+fn crypto_holdings(
+    conn: &Connection,
+    a: &crate::assets::Asset,
+    accounts: Option<&[String]>,
+    (end, prev): (NaiveDate, NaiveDate),
+    (code, label): (&str, &str),
+    custody: &[CryptoCustody],
+) -> Result<Vec<AssetHolding>> {
+    let mut stmt = conn
+        .prepare_cached("SELECT DISTINCT account_id FROM trade WHERE asset_id = ?1 ORDER BY 1")?;
+    let traded: Vec<String> = stmt
+        .query_map([&a.id], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    let held: Vec<&CryptoCustody> = custody
+        .iter()
+        .filter(|c| traded.contains(&c.account_id))
+        .filter(|c| accounts.is_none_or(|m| m.contains(&c.account_id)))
+        .collect();
+    let mut out = vec![];
+    for abroad in [false, true] {
+        let pool: Vec<&CryptoCustody> = held
+            .iter()
+            .copied()
+            .filter(|c| c.abroad == abroad)
+            .collect();
+        if pool.is_empty() {
+            continue;
+        }
+        let ids: Vec<String> = pool.iter().map(|c| c.account_id.clone()).collect();
+        let book = load_book(conn, &a.id, Some(&ids))?;
+        let st = crate::portfolio::engine::replay(conn, &book, end)?;
+        let sp = crate::portfolio::engine::replay(conn, &book, prev)?;
+        // The quantity each account holds, on its own book.
+        let mut parts = vec![];
+        for c in &pool {
+            let own = load_book(conn, &a.id, Some(std::slice::from_ref(&c.account_id)))?;
+            let q_end = crate::portfolio::engine::replay(conn, &own, end)?.quantity();
+            let q_prev = crate::portfolio::engine::replay(conn, &own, prev)?.quantity();
+            parts.push((*c, q_end.max(Decimal::ZERO), q_prev.max(Decimal::ZERO)));
+        }
+        let sum_end: Decimal = parts.iter().map(|p| p.1).sum();
+        let sum_prev: Decimal = parts.iter().map(|p| p.2).sum();
+        // A sale recorded in an account other than the one of the purchase leaves the accounts'
+        // own quantities above the pool's: each one takes its share of what the pool holds.
+        let share = |q: Decimal, sum: Decimal, st: &crate::portfolio::engine::State| {
+            if sum.is_zero() || q.is_zero() {
+                (Decimal::ZERO, 0)
+            } else if sum == st.quantity() {
+                (q, cents(st.cost_base() * q / sum))
+            } else {
+                (
+                    (st.quantity() * q / sum).round_dp(10),
+                    cents(st.cost_base() * q / sum),
+                )
+            }
+        };
+        for (c, q_end, q_prev) in parts {
+            let (qty, cost) = share(q_end, sum_end, &st);
+            let (qty_prev, cost_prev) = share(q_prev, sum_prev, &sp);
+            if qty.is_zero() && qty_prev.is_zero() {
+                continue;
+            }
+            let custodian = custodian_text(c);
+            out.push(AssetHolding {
+                asset_id: a.id.clone(),
+                ticker: a.ticker.clone(),
+                name: a.name.clone(),
+                class_label: a.class_label.clone(),
+                group_code: code.into(),
+                description: format!(
+                    "{label}: {} {} — {}. Custódia: {custodian}. Custo médio de aquisição.",
+                    qty.normalize(),
+                    a.ticker.clone().unwrap_or_default(),
+                    a.name
+                ),
+                quantity_prev: qty_prev.normalize().to_string(),
+                cost_prev,
+                quantity: qty.normalize().to_string(),
+                cost,
+                country: if abroad {
+                    country_name("").into()
+                } else {
+                    "Brasil".into()
+                },
+                account_id: Some(c.account_id.clone()),
+                custodian: Some(custodian),
+                optional: false,
+            });
+        }
+    }
+    // Under R$ 5,000 of acquisition cost for this crypto type: listing it is optional.
+    let total: i64 = out.iter().map(|h| h.cost).sum();
+    if total < CRYPTO_HOLDING_MINIMUM {
+        for h in &mut out {
+            h.optional = true;
+        }
+    }
+    Ok(out)
 }
 
 /// Países com acordo para evitar a dupla tributação em vigor (Receita, página "Acordos para
@@ -1137,6 +1332,7 @@ pub fn year(conn: &Connection, member_id: Option<&str>, year: i32) -> Result<Tax
     }
     // Bens e direitos: posições em 31/12 do ano e do ano anterior, pelo custo.
     let mut holdings = vec![];
+    let custody = crypto_custody(conn)?;
     let ids_all = traded_assets(conn)?;
     let end = NaiveDate::from_ymd_opt(year, 12, 31).expect("data");
     let prev = NaiveDate::from_ymd_opt(year - 1, 12, 31).expect("data");
@@ -1149,6 +1345,17 @@ pub fn year(conn: &Connection, member_id: Option<&str>, year: i32) -> Result<Tax
             continue;
         }
         let (mut code, mut label) = bens_code(conn, a)?;
+        if a.class == AssetClass::Crypto {
+            holdings.extend(crypto_holdings(
+                conn,
+                a,
+                accounts.as_deref(),
+                (end, prev),
+                (code, label),
+                &custody,
+            )?);
+            continue;
+        }
         let plan = if a.class == AssetClass::Pension {
             crate::pension::get_plan(conn, &a.id)?.map(|p| p.plan_type)
         } else {
@@ -1193,6 +1400,9 @@ pub fn year(conn: &Connection, member_id: Option<&str>, year: i32) -> Result<Tax
             quantity: st.quantity().normalize().to_string(),
             cost: cents(st.cost_base()),
             country: country.into(),
+            account_id: None,
+            custodian: None,
+            optional: false,
         });
     }
     holdings.sort_by(|a, b| {
@@ -1227,6 +1437,12 @@ pub fn year(conn: &Connection, member_id: Option<&str>, year: i32) -> Result<Tax
             .flat_map(|m| &m.categories)
             .filter(|c| c.category == TaxCategory::Stocks)
             .map(|c| c.exempt_gain)
+            .sum(),
+        exempt_crypto_gains: months
+            .iter()
+            .filter_map(|m| m.crypto.as_ref())
+            .filter(|c| c.exempt)
+            .map(|c| c.gain)
             .sum(),
         dividends: div.into_values().collect(),
         dividends_over_limit: dividends_over_limit(conn, accounts.as_deref(), year)?,

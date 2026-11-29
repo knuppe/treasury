@@ -13,8 +13,11 @@
 import type { Asset } from '@/api/generated/Asset';
 import type { AssetBrief } from '@/api/generated/AssetBrief';
 import type { AssetClass } from '@/api/generated/AssetClass';
+import type { AccountView } from '@/api/generated/AccountView';
 import type { AssetHolding } from '@/api/generated/AssetHolding';
 import type { CategoryMonth } from '@/api/generated/CategoryMonth';
+import type { CryptoCustody } from '@/api/generated/CryptoCustody';
+import type { CryptoPlace } from '@/api/generated/CryptoPlace';
 import type { Darf } from '@/api/generated/Darf';
 import type { IncomeEvent } from '@/api/generated/IncomeEvent';
 import type { IncomeLine } from '@/api/generated/IncomeLine';
@@ -27,6 +30,7 @@ import type { RealizedItem } from '@/api/generated/RealizedItem';
 import type { TaxCategory } from '@/api/generated/TaxCategory';
 import type { TaxMonth } from '@/api/generated/TaxMonth';
 import type { TaxYear } from '@/api/generated/TaxYear';
+import type { Trade } from '@/api/generated/Trade';
 
 import { extraMockHandler, onMockReset, registerMockHandlers } from '../mockRegistry';
 import { guarded } from './ledger/boot';
@@ -280,6 +284,8 @@ function nextMonth(month: string): string {
 // ── Estado (DARFs) ───────────────────────────────────────────────
 
 interface State {
+  /** Place of the crypto of each account chosen by the person (`tax.set_crypto_custody`). */
+  custody: Record<string, CryptoPlace>;
   darfs: Darf[];
   seq: number;
 }
@@ -292,7 +298,7 @@ onMockReset(() => {
 
 function st(): State {
   if (state) return state;
-  state = { darfs: [], seq: 0 };
+  state = { custody: {}, darfs: [], seq: 0 };
   // Fevereiro pago em dia; maio gerado e ainda não pago.
   const feb = computeMonths(null, '2026-02', today()).find((m) => m.month === '2026-02');
   if (feb && feb.darf_amount > 0) {
@@ -550,6 +556,39 @@ function bensOf(asset: AssetBrief): [string, string] {
   return BENS[asset.class];
 }
 
+const PLACES: readonly CryptoPlace[] = ['brazil', 'abroad', 'self_custody'];
+
+/** As `tax::engine::crypto_custody`: the accounts with crypto trades and their place. */
+function cryptoCustody(): CryptoCustody[] {
+  const crypto = new Set(
+    call<Asset[]>('assets.list', { classes: ['crypto'], include_archived: true }, []).map(
+      (a) => a.id,
+    ),
+  );
+  const withCrypto = new Set(
+    call<Trade[]>('portfolio.list_trades', { limit: 5000 }, [])
+      .filter((x) => crypto.has(x.asset_id))
+      .map((x) => x.account_id),
+  );
+  return call<AccountView[]>('accounts.list', { include_archived: true }, [])
+    .filter((a) => a.kind !== 'credit_card')
+    .map((a) => {
+      const chosen = st().custody[a.id];
+      const place = chosen ?? (a.currency === 'BRL' ? 'brazil' : 'abroad');
+      return {
+        account_id: a.id,
+        name: a.name,
+        currency: a.currency,
+        place,
+        abroad: place === 'abroad',
+        chosen: chosen !== undefined,
+        has_crypto: withCrypto.has(a.id),
+        institution: a.institution_name,
+        institution_cnpj: null,
+      };
+    });
+}
+
 const FOREIGN: ReadonlySet<AssetClass> = new Set([
   'stock_us',
   'etf_us',
@@ -680,6 +719,8 @@ function yearReport(memberId: string | null, year: number): TaxYear {
           : FOREIGN.has(asset.class)
             ? 'Estados Unidos'
             : 'Brasil',
+      // As the core: a crypto type under R$ 5,000 of acquisition cost is optional.
+      optional: asset.class === 'crypto' && (p?.cost_base ?? 0) < 500_000,
     });
   }
   holdings.sort(
@@ -707,6 +748,8 @@ function yearReport(memberId: string | null, year: number): TaxYear {
       .flatMap((m) => m.categories)
       .filter((c) => c.category === 'stocks')
       .reduce((s, c) => s + c.exempt_gain, 0),
+    // The mock does not compute the monthly crypto gain.
+    exempt_crypto_gains: 0,
     dividends: sortLines(div),
     dividends_over_limit: [],
     fii_income: sortLines(fii),
@@ -753,9 +796,17 @@ registerMockHandlers(
         .filter((d) => !year || d.period.startsWith(year))
         .sort((x, y) => y.period.localeCompare(x.period));
     },
-    // O mock não apura cripto no Brasil: nenhuma conta com cripto para escolher.
-    'tax.crypto_custody': () => [],
-    'tax.set_crypto_custody': () => [],
+    // The mock does not compute the monthly crypto gain; the place of each account with
+    // crypto is kept so the screens can show and change it.
+    'tax.crypto_custody': () => cryptoCustody(),
+    'tax.set_crypto_custody': (a) => {
+      const id = str(a, 'account_id');
+      const place = PLACES.find((p) => p === a.place);
+      const next = place ?? (a.abroad === true ? 'abroad' : a.abroad === false ? 'brazil' : null);
+      if (next) st().custody[id] = next;
+      else delete st().custody[id];
+      return cryptoCustody();
+    },
     'tax.generate_darf': (a) => {
       // Sem apuração de cripto no mock: não há DARF 4600 a gerar.
       if (a.revenue_code === '4600') invalid('não há imposto a pagar neste mês');

@@ -1082,6 +1082,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &NoteCommitArgs) -> Result<NoteCommitResu
                                         name: a.name.clone(),
                                         official_name: None,
                                         account_id: None,
+                                        crypto_kind: None,
                                         class: a.class,
                                         market: None,
                                         currency: None,

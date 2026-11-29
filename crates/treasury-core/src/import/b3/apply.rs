@@ -229,6 +229,7 @@ impl Runner<'_, '_> {
             name: name.clone(),
             official_name: None,
             account_id: None,
+            crypto_kind: None,
             class,
             market: None,
             currency: None,

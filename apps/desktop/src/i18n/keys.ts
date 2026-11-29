@@ -2578,6 +2578,14 @@ export interface Messages {
   'ativos-cotacao-informada-em': { data: string | number; preco: string | number };
   'ativos-cotacao-manual': never;
   'ativos-cotacao-titulo': { nome: string | number };
+  'ativos-cripto-tipo': never;
+  'ativos-cripto-tipo-altcoin': never;
+  'ativos-cripto-tipo-auto': never;
+  'ativos-cripto-tipo-bitcoin': never;
+  'ativos-cripto-tipo-dica': never;
+  'ativos-cripto-tipo-nft': never;
+  'ativos-cripto-tipo-outro': never;
+  'ativos-cripto-tipo-stablecoin': never;
   'ativos-custo': never;
   'ativos-data': never;
   'ativos-desarquivar': never;
@@ -10131,8 +10139,10 @@ export interface Messages {
   'ir-aviso-regras': never;
   'ir-aviso-titulo': never;
   'ir-base': never;
+  'ir-bens-cripto-nota': never;
   'ir-bens-direitos': never;
   'ir-bens-em': { ano: string | number };
+  'ir-bens-opcional': never;
   'ir-bens-situacao': never;
   'ir-bens-vazio': never;
   'ir-cancelar': never;
@@ -10164,9 +10174,12 @@ export interface Messages {
   'ir-copiar-de': { ativo: string | number; titulo: string | number };
   'ir-credito-exterior': never;
   'ir-cripto-brasil': never;
+  'ir-cripto-carteira-propria': never;
+  'ir-cripto-confirmar': never;
   'ir-cripto-custodia-auto': { lugar: string | number };
   'ir-cripto-custodia-de': { conta: string | number };
   'ir-cripto-custodia-dica': never;
+  'ir-cripto-custodia-titulo': never;
   'ir-cripto-darf-gerado': never;
   'ir-cripto-darf-pago': never;
   'ir-cripto-exterior': never;
@@ -10231,6 +10244,8 @@ export interface Messages {
   'ir-ganho-realizado': never;
   'ir-ganhos-isentos': never;
   'ir-ganhos-isentos-copiar': never;
+  'ir-ganhos-isentos-cripto': never;
+  'ir-ganhos-isentos-cripto-copiar': never;
   'ir-gerar-darf': { valor: string | number };
   'ir-grupo': never;
   'ir-grupo-codigo': never;
@@ -10274,6 +10289,7 @@ export interface Messages {
   'ir-linha-dividendos': never;
   'ir-linha-fii': never;
   'ir-linha-isentos-acoes': never;
+  'ir-linha-isentos-cripto': never;
   'ir-linha-jcp': never;
   'ir-marcar-como-pago': never;
   'ir-marcar-pago': never;
@@ -22064,6 +22080,14 @@ export const KEYS: readonly MessageKey[] = [
   'ativos-cotacao-informada-em',
   'ativos-cotacao-manual',
   'ativos-cotacao-titulo',
+  'ativos-cripto-tipo',
+  'ativos-cripto-tipo-altcoin',
+  'ativos-cripto-tipo-auto',
+  'ativos-cripto-tipo-bitcoin',
+  'ativos-cripto-tipo-dica',
+  'ativos-cripto-tipo-nft',
+  'ativos-cripto-tipo-outro',
+  'ativos-cripto-tipo-stablecoin',
   'ativos-custo',
   'ativos-data',
   'ativos-desarquivar',
@@ -29254,8 +29278,10 @@ export const KEYS: readonly MessageKey[] = [
   'ir-aviso-regras',
   'ir-aviso-titulo',
   'ir-base',
+  'ir-bens-cripto-nota',
   'ir-bens-direitos',
   'ir-bens-em',
+  'ir-bens-opcional',
   'ir-bens-situacao',
   'ir-bens-vazio',
   'ir-cancelar',
@@ -29287,9 +29313,12 @@ export const KEYS: readonly MessageKey[] = [
   'ir-copiar-de',
   'ir-credito-exterior',
   'ir-cripto-brasil',
+  'ir-cripto-carteira-propria',
+  'ir-cripto-confirmar',
   'ir-cripto-custodia-auto',
   'ir-cripto-custodia-de',
   'ir-cripto-custodia-dica',
+  'ir-cripto-custodia-titulo',
   'ir-cripto-darf-gerado',
   'ir-cripto-darf-pago',
   'ir-cripto-exterior',
@@ -29345,6 +29374,8 @@ export const KEYS: readonly MessageKey[] = [
   'ir-ganho-realizado',
   'ir-ganhos-isentos',
   'ir-ganhos-isentos-copiar',
+  'ir-ganhos-isentos-cripto',
+  'ir-ganhos-isentos-cripto-copiar',
   'ir-gerar-darf',
   'ir-grupo',
   'ir-grupo-codigo',
@@ -29388,6 +29419,7 @@ export const KEYS: readonly MessageKey[] = [
   'ir-linha-dividendos',
   'ir-linha-fii',
   'ir-linha-isentos-acoes',
+  'ir-linha-isentos-cripto',
   'ir-linha-jcp',
   'ir-marcar-como-pago',
   'ir-marcar-pago',

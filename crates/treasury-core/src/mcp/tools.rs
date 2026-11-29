@@ -3010,10 +3010,12 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
     },
     ToolSpec {
         name: "get_crypto_custody",
-        title: "Crypto custody (Brazil or abroad)",
-        description: "Brazil: for each account that holds crypto, whether it counts as custody \
-            in Brazil or abroad for the income tax (`abroad`) and whether the family chose it \
-            (`chosen`) or it is the app's default from the account.",
+        title: "Crypto custody (Brazil, abroad or own wallet)",
+        description: "Brazil: for each account that holds crypto, where it is held for the \
+            income tax (`place`: `brazil`, `abroad` or `self_custody`; an own wallet counts as \
+            Brazil, so only `abroad` goes to the yearly summary of investments abroad) and \
+            whether the family chose it (`chosen`) or it is the app's guess from the account's \
+            currency, still to be confirmed.",
         command: "tax.crypto_custody",
         list_key: Some("accounts"),
         schema: schema::<EmptyInput>,

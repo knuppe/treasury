@@ -180,6 +180,7 @@ fn ids_from_the_asset_the_table_and_the_lists() {
         fixed_income: None,
         exchange: None,
         quote_symbol: None,
+        crypto_kind: None,
     };
     let reg = CryptoRegistry::default();
     assert_eq!(symbol_of(&a).as_deref(), Some("BTC"));

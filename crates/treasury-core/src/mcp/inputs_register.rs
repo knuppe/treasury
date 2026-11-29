@@ -609,6 +609,18 @@ pub enum PriceProvider {
     Manual,
 }
 
+/// Crypto type for the Brazilian tax report (Bens e Direitos, group 08).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+pub enum CryptoKindInput {
+    Bitcoin,
+    Altcoin,
+    Stablecoin,
+    Nft,
+    Other,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct CreateAssetInput {
@@ -650,6 +662,10 @@ pub struct CreateAssetInput {
     /// Account where the asset is held (see `list_accounts`): the brokerage, the bank of a
     /// CDB/LCI/LCA or bank fund, or a foreign account. Trades use it by default.
     pub account_id: Option<String>,
+    /// Crypto only, Brazilian tax report: `nft` or `other` for tokens that are neither a coin
+    /// nor a stablecoin. Leave it out for the automatic type (Bitcoin, stablecoin or altcoin by
+    /// the ticker).
+    pub crypto_kind: Option<CryptoKindInput>,
 }
 
 impl ToolInput for CreateAssetInput {
@@ -685,6 +701,8 @@ pub enum ClearableAssetField {
     PriceProvider,
     ProviderSymbol,
     Notes,
+    /// Back to the automatic crypto type.
+    CryptoKind,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
@@ -727,6 +745,9 @@ pub struct UpdateAssetInput {
     /// Pension plan (class `pension` only): plan type and tax regime (progressive or
     /// regressive), insurer and fees. Only the fields given change.
     pub pension: Option<PensionPlanUpdate>,
+    /// Crypto only, Brazilian tax report: the type in Bens e Direitos (`nft` and `other` are
+    /// only set by hand).
+    pub crypto_kind: Option<CryptoKindInput>,
     /// Fields to clear.
     pub clear: Option<Vec<ClearableAssetField>>,
 }
@@ -791,6 +812,7 @@ impl ToolInput for UpdateAssetInput {
                 ClearableAssetField::PriceProvider => "price_provider",
                 ClearableAssetField::ProviderSymbol => "provider_symbol",
                 ClearableAssetField::Notes => "notes",
+                ClearableAssetField::CryptoKind => "crypto_kind",
             })
             .collect();
         with_clears(v, &keys)
@@ -1744,6 +1766,7 @@ mod tests {
             provider_symbol: None,
             notes: None,
             fixed_income: Some(fi.clone()),
+            crypto_kind: None,
         });
         assert!(asset.fixed_income.unwrap().ir_exempt, "LCI is exempt");
         let stock: crate::assets::AssetInput = dto(&CreateAssetInput {
@@ -1764,6 +1787,7 @@ mod tests {
             provider_symbol: None,
             notes: None,
             fixed_income: None,
+            crypto_kind: None,
         });
         assert_eq!(stock.price_provider.as_deref(), Some("b3_cotahist"));
         let ap: crate::assets::AssetPatch = dto(&UpdateAssetInput {
@@ -1782,6 +1806,7 @@ mod tests {
             provider_symbol: Some("PETR4.SA".into()),
             notes: None,
             archived: None,
+            crypto_kind: None,
             fixed_income: Some(fi),
             pension: Some(PensionPlanUpdate {
                 plan_type: None,

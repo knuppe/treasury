@@ -16,6 +16,7 @@ import { Notice } from '@/features/portfolio/components/States';
 
 import { AnnualReturn } from './AnnualReturn';
 import { CopyButton, CopyValue } from './CopyValue';
+import { CryptoCustodyPicker, useCryptoAccounts } from './CryptoCustodyPicker';
 import { POOL_LABEL } from './labels';
 import { declarationLines, lossesAtYearEnd, type DeclarationLine } from './transform';
 
@@ -52,6 +53,7 @@ function IncomeDetail({ title, lines }: { title: string; lines: readonly IncomeL
 export function YearReport({ data, memberId }: { data: TaxYear; memberId: string | null }) {
   const lines = declarationLines(data);
   const losses = lossesAtYearEnd(data);
+  const cryptoAccounts = useCryptoAccounts();
   const y = data.year;
   return (
     <div className="flex flex-col gap-6">
@@ -139,6 +141,19 @@ export function YearReport({ data, memberId }: { data: TaxYear; memberId: string
                     />
                   ),
                 },
+                ...(data.exempt_crypto_gains > 0
+                  ? [
+                      {
+                        label: t('ir-ganhos-isentos-cripto'),
+                        value: (
+                          <CopyValue
+                            cents={data.exempt_crypto_gains}
+                            label={t('ir-ganhos-isentos-cripto-copiar')}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
                 ...(data.irrf_lei_11033_left > 0
                   ? [
                       {
@@ -197,7 +212,7 @@ export function YearReport({ data, memberId }: { data: TaxYear; memberId: string
           prefsId="Bens e direitos"
           dense
           rows={data.holdings}
-          getRowId={(h) => h.asset_id}
+          getRowId={(h) => (h.account_id ? `${h.asset_id}:${h.account_id}` : h.asset_id)}
           empty={t('ir-bens-vazio')}
           columns={[
             {
@@ -216,6 +231,8 @@ export function YearReport({ data, memberId }: { data: TaxYear; memberId: string
                     <span className="text-[12px] text-dim">
                       <Private>{formatQuantity(h.quantity)}</Private> · {h.class_label}
                       {h.country !== 'Brasil' ? ` · ${h.country}` : ''}
+                      {h.custodian ? ` · ${h.custodian}` : ''}
+                      {h.optional ? ` · ${t('ir-bens-opcional')}` : ''}
                     </span>
                   </span>
                   <CopyButton
@@ -253,6 +270,13 @@ export function YearReport({ data, memberId }: { data: TaxYear; memberId: string
             cost: <Money cents={data.holdings.reduce((s, h) => s + h.cost, 0)} />,
           }}
         />
+        {cryptoAccounts.length > 0 ? (
+          <div className="mt-3 border-t border-line pt-3">
+            <SectionTitle>{t('ir-cripto-custodia-titulo')}</SectionTitle>
+            <CryptoCustodyPicker />
+            <p className="mt-2 text-[12px] text-dim">{t('ir-bens-cripto-nota')}</p>
+          </div>
+        ) : null}
       </InstrumentCard>
 
       {data.foreign.realized !== 0 || data.foreign.income !== 0 ? (

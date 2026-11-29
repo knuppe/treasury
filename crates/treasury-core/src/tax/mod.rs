@@ -231,6 +231,26 @@ pub struct CryptoMonth {
     pub paid: bool,
 }
 
+/// Where the crypto of an account is held, for the tax (Perguntas e Respostas IRPF 2026,
+/// question 473): at an institution in Brazil, at an institution abroad, or in the person's own
+/// wallet. Self-custody follows the holder's residence, so for a resident it counts as Brazil.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum CryptoPlace {
+    Brazil,
+    Abroad,
+    SelfCustody,
+}
+
+impl CryptoPlace {
+    /// Abroad for the tax: the yearly summary of investments abroad (Lei 14.754/2023). Brazil and
+    /// self-custody stay in the monthly capital gain.
+    pub fn abroad(self) -> bool {
+        self == CryptoPlace::Abroad
+    }
+}
+
 /// Onde a cripto de uma conta está custodiada, para o imposto.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -238,20 +258,30 @@ pub struct CryptoCustody {
     pub account_id: Id,
     pub name: String,
     pub currency: String,
+    /// The place that applies: the person's choice, or the guess by the account's currency.
+    pub place: CryptoPlace,
     /// `true`: exterior (resumo anual, Lei 14.754/2023); `false`: Brasil (ganho de capital mensal).
     pub abroad: bool,
     /// Escolhido pelo usuário (senão, pela moeda da conta).
     pub chosen: bool,
     /// A conta tem operações com criptoativos.
     pub has_crypto: bool,
+    /// The account's institution (name and CNPJ go in the Bens e Direitos description).
+    pub institution: Option<String>,
+    pub institution_cnpj: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct SetCryptoCustodyArgs {
     pub account_id: Id,
-    /// `null` volta ao automático (pela moeda da conta).
+    /// The place chosen. Without it and without `abroad`, the account goes back to automatic.
     #[serde(default)]
+    #[ts(optional)]
+    pub place: Option<CryptoPlace>,
+    /// Older form of the choice (`true` abroad, `false` Brazil); `place` wins when both come.
+    #[serde(default)]
+    #[ts(optional)]
     pub abroad: Option<bool>,
 }
 
@@ -333,6 +363,19 @@ pub struct AssetHolding {
     #[ts(type = "number")]
     pub cost: i64,
     pub country: String,
+    /// Crypto: the account that holds this part (one item per asset and custodian).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub account_id: Option<Id>,
+    /// Crypto: where it is held, as the description says it (institution with CNPJ, or
+    /// self-custody).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub custodian: Option<String>,
+    /// Crypto: the acquisition cost of this crypto type, all custodians together, is under
+    /// R$ 5,000, so listing it is optional (Perguntas e Respostas IRPF 2026, question 473).
+    #[serde(default)]
+    pub optional: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -395,6 +438,11 @@ pub struct TaxYear {
     /// Ganhos isentos de ações (vendas até R$ 20 mil no mês) — "rendimentos isentos".
     #[ts(type = "number")]
     pub exempt_stock_gains: i64,
+    /// Exempt crypto gains: the gains of the months whose total crypto sales stayed within
+    /// R$ 35,000 (Perguntas e Respostas IRPF 2026, question 653). Exempt income in the return.
+    #[serde(default)]
+    #[ts(type = "number")]
+    pub exempt_crypto_gains: i64,
     /// Dividendos recebidos (isentos).
     pub dividends: Vec<IncomeLine>,
     /// Meses em que uma mesma empresa pagou mais de R$ 50 mil em dividendos: retenção de 10%

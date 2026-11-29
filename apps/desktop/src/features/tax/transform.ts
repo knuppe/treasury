@@ -85,6 +85,19 @@ export function declarationLines(y: TaxYear): DeclarationLine[] {
       label: t('ir-linha-isentos-acoes'),
       amount: y.exempt_stock_gains,
     },
+    // Crypto sold within R$ 35,000 in the month: exempt income. The Receita's Q&A does not name
+    // the line, so the code stays blank.
+    ...(y.exempt_crypto_gains > 0
+      ? [
+          {
+            key: 'exempt-crypto',
+            sheet: t('ir-ficha-isentos'),
+            code: null,
+            label: t('ir-linha-isentos-cripto'),
+            amount: y.exempt_crypto_gains,
+          },
+        ]
+      : []),
     {
       key: 'fii',
       sheet: t('ir-ficha-isentos'),

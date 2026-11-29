@@ -8,4 +8,18 @@ group_code: string, description: string, quantity_prev: string, cost_prev: numbe
 /**
  * Situação em 31/12: custo de aquisição em reais (preço médio).
  */
-cost: number, country: string, };
+cost: number, country: string, 
+/**
+ * Crypto: the account that holds this part (one item per asset and custodian).
+ */
+account_id?: string, 
+/**
+ * Crypto: where it is held, as the description says it (institution with CNPJ, or
+ * self-custody).
+ */
+custodian?: string, 
+/**
+ * Crypto: the acquisition cost of this crypto type, all custodians together, is under
+ * R$ 5,000, so listing it is optional (Perguntas e Respostas IRPF 2026, question 473).
+ */
+optional: boolean, };

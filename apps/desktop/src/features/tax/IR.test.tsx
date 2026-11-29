@@ -7,6 +7,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { CryptoCustody } from '@/api/generated/CryptoCustody';
 import type { Darf } from '@/api/generated/Darf';
 import type { TaxMonth } from '@/api/generated/TaxMonth';
 import type { TxnPage } from '@/api/generated/TxnPage';
@@ -136,6 +137,28 @@ describe('Relatórios › IR with the mock', () => {
     expect(writeText).toHaveBeenLastCalledWith(expect.stringMatching(/^Ações: 250 BBAS3/));
     expect(screen.getByText('Prejuízos a compensar em 31/12')).toBeTruthy();
     expect(screen.getByText('Não é aconselhamento tributário')).toBeTruthy();
+  });
+});
+
+describe('09 · IR › where the crypto is held', () => {
+  it('asks to confirm the place and takes the own wallet as a choice', async () => {
+    const user = userEvent.setup();
+    open('?v=ir&ir=declaracao');
+    await screen.findByRole('grid', { name: 'Bens e direitos' });
+    // The account in dollars is guessed as abroad and still has to be confirmed.
+    const group = await screen.findByRole('radiogroup', { name: 'Custódia da cripto em Binance' });
+    expect(screen.getByText('confirme')).toBeTruthy();
+    expect(
+      within(group)
+        .getByRole('radio', { name: 'Automático (Exterior)' })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
+    await user.click(within(group).getByRole('radio', { name: 'Carteira própria' }));
+    await waitFor(() => expect(screen.queryByText('confirme')).toBeNull());
+    const custody = await mockCall<CryptoCustody[]>('tax.crypto_custody', {});
+    const binance = custody.find((c) => c.account_id === 'acc-binance');
+    // An own wallet counts as Brazil for the tax.
+    expect(binance).toMatchObject({ place: 'self_custody', abroad: false, chosen: true });
   });
 });
 

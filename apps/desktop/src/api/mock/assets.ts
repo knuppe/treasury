@@ -6,6 +6,7 @@
 import type { Asset } from '../generated/Asset';
 import type { AssetClass } from '../generated/AssetClass';
 import type { AssetInput } from '../generated/AssetInput';
+import type { CryptoKind } from '../generated/CryptoKind';
 import type { FixedIncomeTerms } from '../generated/FixedIncomeTerms';
 import type { PriceOn } from '../generated/PriceOn';
 import type { PricePoint } from '../generated/PricePoint';
@@ -359,6 +360,13 @@ const SEEDS: Seed[] = [
 ];
 
 /** Nome oficial só quando difere do mostrado (como no núcleo). */
+const CRYPTO_KINDS: readonly CryptoKind[] = ['bitcoin', 'altcoin', 'stablecoin', 'nft', 'other'];
+
+/** The crypto type chosen for the tax report, or `undefined` for automatic. */
+function cryptoKind(v: unknown): CryptoKind | undefined {
+  return CRYPTO_KINDS.find((k) => k === v);
+}
+
 function officialOf(v: string | null, name: string): string | null {
   return v && v.toLowerCase() !== name.trim().toLowerCase() ? v : null;
 }
@@ -670,6 +678,9 @@ registerMockHandlers({
       fixed_income: a.fixed_income ? validTerms(a.fixed_income) : null,
       exchange: brief(market),
       quote_symbol: null,
+      ...(a.class === 'crypto' && cryptoKind(a.crypto_kind)
+        ? { crypto_kind: cryptoKind(a.crypto_kind) }
+        : {}),
     };
     asset.quote_symbol = quoteSymbol(asset);
     state.assets.set(asset.id, asset);
@@ -711,6 +722,11 @@ registerMockHandlers({
       cur.class_label = LABEL[cur.class];
     }
     if (typeof p.archived === 'boolean') cur.archived = p.archived;
+    if ('crypto_kind' in p) {
+      const kind = cryptoKind(p.crypto_kind);
+      if (kind) cur.crypto_kind = kind;
+      else delete cur.crypto_kind;
+    }
     if (p.fixed_income) cur.fixed_income = validTerms(p.fixed_income);
     if ((cur.class === 'stock_intl' || cur.class === 'etf_intl') && !cur.exchange) {
       mockFail(
