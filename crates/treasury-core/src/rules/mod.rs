@@ -522,6 +522,13 @@ impl RuleSet {
         out
     }
 
+    /// The first active rule (by priority) that matches and sets a category.
+    pub fn category_rule(&self, s: &Subject<'_>) -> Option<&CompiledRule> {
+        self.rules
+            .iter()
+            .find(|r| r.actions.category_id.is_some() && r.matches(s))
+    }
+
     /// Aplica as regras a um lançamento ainda não gravado: preenche categoria e titular
     /// vazios, renomeia e troca o tipo quando a regra manda. Categoria não é aplicada a
     /// pagamentos de fatura, aportes e ajustes. As tags ficam em `RuleOutcome::tags`
@@ -1178,17 +1185,38 @@ pub fn suggest_from_txn(conn: &Connection, txn_id: &str) -> Result<RuleInput> {
         .into_iter()
         .next()
         .ok_or_else(|| Error::not_found(crate::transactions::util::txn_ref(txn_id)))?;
-    let run = significant_run(&f.description);
+    suggest_for(
+        conn,
+        &f.description,
+        f.kind,
+        f.category_id.as_deref(),
+        Some(txn_id),
+    )
+}
+
+/// The rule "description contains <run>" that gives `category_id` to `description`, for a
+/// transaction already saved (`exclude`: its id, left out of the check) or a row not yet
+/// saved (an import preview). The run is the shortest prefix of the significant run that does
+/// not match transactions already categorized differently. Transfer-like kinds follow their
+/// link, so the rule carries no category for them.
+pub fn suggest_for(
+    conn: &Connection,
+    description: &str,
+    kind: TxnKind,
+    category_id: Option<&str>,
+    exclude: Option<&str>,
+) -> Result<RuleInput> {
+    let run = significant_run(description);
     if run.is_empty() {
         return Err(Error::invalid(t(
             "nucleo-lancamentos-regra-erro-sem-palavras",
         )));
     }
-    let mut stmt = conn.prepare(
+    let mut stmt = conn.prepare_cached(
         "SELECT description, category_id FROM txn WHERE category_id IS NOT NULL AND id <> ?1",
     )?;
     let others: Vec<(String, Id)> = stmt
-        .query_map([txn_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .query_map([exclude.unwrap_or("")], |r| Ok((r.get(0)?, r.get(1)?)))?
         .collect::<rusqlite::Result<_>>()?;
     let others: Vec<(String, Id)> = others.into_iter().map(|(d, c)| (fold(&d), c)).collect();
     let mut chosen = run.join(" ");
@@ -1199,7 +1227,7 @@ pub fn suggest_from_txn(conn: &Connection, txn_id: &str) -> Result<RuleInput> {
         }
         let conflicts = others
             .iter()
-            .any(|(d, c)| d.contains(&candidate) && Some(c) != f.category_id.as_ref());
+            .any(|(d, c)| d.contains(&candidate) && Some(c.as_str()) != category_id);
         if !conflicts {
             chosen = candidate;
             break;
@@ -1221,14 +1249,21 @@ pub fn suggest_from_txn(conn: &Connection, txn_id: &str) -> Result<RuleInput> {
             value2: None,
         }],
         actions: RuleActions {
-            category_id: if f.kind.is_transfer_like() {
+            category_id: if kind.is_transfer_like() {
                 None
             } else {
-                f.category_id.clone()
+                category_id.map(str::to_string)
             },
             ..Default::default()
         },
     })
+}
+
+/// The merchant key of a description: its significant run joined with a space (`None` when the
+/// description has no words). Import previews group rows by it.
+pub fn merchant_key(description: &str) -> Option<String> {
+    let run = significant_run(description);
+    (!run.is_empty()).then(|| run.join(" "))
 }
 
 #[cfg(test)]

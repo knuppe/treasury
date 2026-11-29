@@ -48,6 +48,7 @@ fn commit_all(env: &mut TestEnv, p: &ImportPreview) -> ImportResult {
             skip_indexes: None,
             include_possible_duplicates: None,
             overrides: None,
+            learn: None,
         },
     )
     .unwrap()
@@ -422,6 +423,7 @@ fn possible_duplicates_by_fingerprint_and_similarity() {
             skip_indexes: None,
             include_possible_duplicates: Some(true),
             overrides: None,
+            learn: None,
         },
     )
     .unwrap();
@@ -545,7 +547,8 @@ fn commit_then_undo_removes_the_whole_import() {
                 token: p.token.clone(),
                 skip_indexes: None,
                 include_possible_duplicates: None,
-                overrides: None
+                overrides: None,
+                learn: None,
             }
         ),
         Err(Error::NotFound(_))
@@ -589,6 +592,7 @@ fn overrides_and_skips() {
                 kind: None,
                 tags: Some(vec!["família".into()]),
             }]),
+            learn: None,
         },
     )
     .unwrap();
@@ -623,6 +627,7 @@ fn overrides_and_skips() {
                 kind: None,
                 tags: None,
             }]),
+            learn: None,
         },
     );
     assert!(matches!(bad, Err(Error::NotFound(_))));
@@ -1389,6 +1394,7 @@ fn statement_row_of_a_redemption_already_recorded_by_the_portfolio_is_not_added_
         include_possible_duplicates: None,
         statement_due_date: None,
         card_last4: None,
+        learn: None,
     };
     let p = preview_rows(&mut env.ctx(), &rows).unwrap();
     use RowStatus::*;
@@ -1443,6 +1449,7 @@ fn a_row_with_a_typo_in_the_year_is_an_error_row() {
             include_possible_duplicates: None,
             statement_due_date: None,
             card_last4: None,
+            learn: None,
         },
     )
     .unwrap();

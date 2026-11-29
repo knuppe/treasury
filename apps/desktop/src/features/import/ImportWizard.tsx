@@ -40,6 +40,8 @@ import { fileToBase64, formatBytes } from '@/features/transactions/ui/hooks';
 import { ROW_STATUS, TXN_KIND } from '@/features/transactions/ui/labels';
 import { t } from '@/i18n';
 
+import { learnEntries, pickCategory, undoStrip, type Strips } from './learn';
+
 type Step = 'file' | 'mapping' | 'preview';
 
 const STEPS: readonly { id: Step; readonly label: string }[] = [
@@ -187,6 +189,8 @@ export function ImportWizard({
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [skip, setSkip] = useState<Set<number>>(new Set());
   const [overrides, setOverrides] = useState<Map<number, RowOverride>>(new Map());
+  /** Category picks applied to the other rows of the same merchant (one strip per merchant). */
+  const [strips, setStrips] = useState<Strips>(new Map());
   const [includePossible, setIncludePossible] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | PreviewRow['status']>('all');
   const [busy, setBusy] = useState(false);
@@ -207,6 +211,7 @@ export function ImportWizard({
       setError(null);
       setSkip(new Set());
       setOverrides(new Map());
+      setStrips(new Map());
       setIncludePossible(false);
       setStatusFilter('all');
       if (initialAccountId) setAccountId(initialAccountId);
@@ -385,6 +390,7 @@ export function ImportWizard({
       setPreview(p);
       setSkip(new Set());
       setOverrides(new Map());
+      setStrips(new Map());
       setStep('preview');
     });
 
@@ -401,7 +407,20 @@ export function ImportWizard({
         skip_indexes: [...skip],
         include_possible_duplicates: includePossible,
         overrides: [...overrides.values()],
+        learn: learnEntries(strips, (i) => {
+          const r = preview.rows[i];
+          return r != null && willImport(r);
+        }),
       });
+      const learnedText = (list: typeof res.rules_created) =>
+        list
+          .map((l) =>
+            t('importacao-resultado-regra-item', {
+              trecho: l.text,
+              categoria: categories.find((c) => c.id === l.category_id)?.path ?? '—',
+            }),
+          )
+          .join(', ');
       onImported?.();
       supportEvent('import');
       // Importou: a janela fecha (não volta para a prévia nem para a escolha do arquivo) e o
@@ -425,6 +444,18 @@ export function ImportWizard({
           res.planned_settled > 0
             ? t('importacao-resultado-previstos', { n: res.planned_settled })
             : '',
+          res.rules_created.length > 0
+            ? t('importacao-resultado-regras', {
+                n: res.rules_created.length,
+                lista: learnedText(res.rules_created),
+              })
+            : '',
+          res.rule_conflicts.length > 0
+            ? t('importacao-resultado-regras-existentes', {
+                n: res.rule_conflicts.length,
+                lista: learnedText(res.rule_conflicts),
+              })
+            : '',
           t('importacao-desfazer-historico'),
         ]
           .filter(Boolean)
@@ -444,6 +475,23 @@ export function ImportWizard({
       if (v === undefined || v === '') delete (cur as Record<string, unknown>)[k];
     next.set(index, cur);
     setOverrides(next);
+  };
+
+  const pick = (index: number, categoryId: string | null) => {
+    if (!preview) return;
+    const next = pickCategory(preview, overrides, strips, index, categoryId);
+    setOverrides(next.overrides);
+    setStrips(next.strips);
+  };
+  const undo = (key: string) => {
+    const next = undoStrip(overrides, strips, key);
+    setOverrides(next.overrides);
+    setStrips(next.strips);
+  };
+  const remember = (key: string, on: boolean) => {
+    const cur = strips.get(key);
+    if (!cur) return;
+    setStrips(new Map(strips).set(key, { ...cur, remember: on }));
   };
 
   const headers = useMemo(() => detect?.headers ?? [], [detect]);
@@ -1052,6 +1100,38 @@ export function ImportWizard({
               description={t('importacao-incluir-possiveis-dica')}
             />
           ) : null}
+          {strips.size > 0 ? (
+            <ul className="flex flex-col gap-1" aria-label={t('importacao-aprendido-faixa')}>
+              {[...strips.values()].map((s) => (
+                <li
+                  key={s.key}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-control border border-line bg-surface-2 px-2.5 py-1 text-[12px] text-dim"
+                >
+                  <span>
+                    {s.filled.length > 0
+                      ? t('importacao-aprendido-aplicado', { n: s.filled.length, trecho: s.key })
+                      : t('importacao-aprendido-so-esta', { trecho: s.key })}
+                  </span>
+                  {s.filled.length > 0 ? (
+                    <button
+                      type="button"
+                      className="text-accent hover:underline"
+                      onClick={() => undo(s.key)}
+                      aria-label={t('importacao-aprendido-desfazer-de', { trecho: s.key })}
+                    >
+                      {t('importacao-aprendido-desfazer')}
+                    </button>
+                  ) : null}
+                  <Checkbox
+                    className="text-[12px]"
+                    checked={s.remember}
+                    onChange={(on) => remember(s.key, on)}
+                    label={t('importacao-aprendido-lembrar')}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <div className="min-h-[220px] flex-1 overflow-auto rounded-card border border-line">
             <table
               className="border-separate border-spacing-0 text-[12.5px]"
@@ -1171,9 +1251,7 @@ export function ImportWizard({
                                       n: String(r.index + 1),
                                     })}
                                     value={o?.category_id ?? r.suggested_category_id}
-                                    onChange={(id) =>
-                                      setOverride(r.index, { category_id: id ?? undefined })
-                                    }
+                                    onChange={(id) => pick(r.index, id ?? null)}
                                   />
                                 ) : (
                                   <span className="text-dim">

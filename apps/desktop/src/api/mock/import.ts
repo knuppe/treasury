@@ -13,7 +13,10 @@ import type { InboxItem } from '@/api/generated/InboxItem';
 import type { InboxStatus } from '@/api/generated/InboxStatus';
 import type { ImportFormat } from '@/api/generated/ImportFormat';
 import type { ImportPreview } from '@/api/generated/ImportPreview';
+import type { ImportLearnedRule } from '@/api/generated/ImportLearnedRule';
 import type { ImportResult } from '@/api/generated/ImportResult';
+import type { LearnInput } from '@/api/generated/LearnInput';
+import type { RuleInput } from '@/api/generated/RuleInput';
 import type { ImportRowError } from '@/api/generated/ImportRowError';
 import type { OfxAccountInfo } from '@/api/generated/OfxAccountInfo';
 import type { PreviewCounts } from '@/api/generated/PreviewCounts';
@@ -45,7 +48,16 @@ import {
   write,
 } from './ledger/store';
 import { fingerprint, fold, hashHex, verySimilar } from './ledger/text';
-import { evaluate, loadRules, recordHits } from './rules';
+import {
+  categoryRule,
+  compileRule,
+  evaluate,
+  loadRules,
+  merchantKey,
+  recordHits,
+  suggestFor,
+  type CompiledRule,
+} from './rules';
 
 /** Previsto (fora transferências e parcelas) que um lançamento real efetiva: mesma conta e
  * sentido, valor até 5% diferente (mínimo R$ 1,00) e data até 7 dias; o mais perto em valor e
@@ -668,6 +680,7 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       orig_amount: null,
       orig_currency: null,
       planned_id: null,
+      merchant_key: merchantKey(r.description),
     };
   });
 
@@ -990,6 +1003,13 @@ function commit(args: Record<string, unknown>): ImportResult {
     if (o.category_id && !find('category', o.category_id)) notFound(`categoria ${o.category_id}`);
     if (o.member_id && !find('member', o.member_id)) notFound(`membro ${o.member_id}`);
   }
+  const { plans: learnPlans, conflicts: ruleConflicts } = planLearning(
+    stored,
+    Array.isArray(args.learn) ? (args.learn as LearnInput[]) : [],
+    skip,
+    includePossible,
+    overrides,
+  );
   let duplicates = 0;
   const errors: ImportRowError[] = [];
   const toInsert: { p: Pending; o?: RowOverride }[] = [];
@@ -1045,6 +1065,21 @@ function commit(args: Record<string, unknown>): ImportResult {
             ? r.suggested_category_id
             : null);
         if (isTransferLike(kind) && !o?.category_id) category = null;
+        // "Remember always": the row itself, and the untouched rows the new rule matches.
+        if (!category && (kind === 'income' || kind === 'expense')) {
+          const subject = {
+            description: r.description,
+            payee: r.payee,
+            notes: p.notes,
+            amount: r.amount!,
+            account_id: stored.account_id,
+            kind,
+          };
+          const plan =
+            learnPlans.find((l) => l.index === r.index) ??
+            (o ? undefined : learnPlans.find((l) => l.compiled.matches(subject)));
+          if (plan) category = plan.category_id;
+        }
         const member =
           o?.member_id ??
           (r.suggested_member_id && find('member', r.suggested_member_id)
@@ -1090,7 +1125,28 @@ function commit(args: Record<string, unknown>): ImportResult {
       }
       patch('import_batch', batch, { inserted, duplicates: duplicates + late, errors });
       recordHits(hits);
-      return { batch, inserted, paid: linkCategoryPayments(ids), settled };
+      const created: ImportLearnedRule[] = learnPlans.map((l) => {
+        const now = nowIso();
+        const id = put('rule', {
+          id: newId(),
+          name: l.input.name.trim(),
+          priority: l.input.priority ?? 100,
+          active: true,
+          match_all: true,
+          conditions: l.input.conditions,
+          actions: l.input.actions,
+          created_at: now,
+          updated_at: now,
+        }).id;
+        return {
+          index: l.index,
+          rule_id: id,
+          rule_name: l.input.name.trim(),
+          text: l.text,
+          category_id: l.category_id,
+        };
+      });
+      return { batch, inserted, paid: linkCategoryPayments(ids), settled, created };
     },
     author('import', stored.filename),
   );
@@ -1106,7 +1162,81 @@ function commit(args: Record<string, unknown>): ImportResult {
     skipped: stored.rows.length - rec.value.inserted,
     change_set_id: rec.changeSetId,
     backup_id: toInsert.length > 200 ? newId() : null,
+    rules_created: rec.value.created,
+    rule_conflicts: ruleConflicts,
   };
+}
+
+const nowIso = () => new Date().toISOString();
+
+interface LearnPlan {
+  index: number;
+  category_id: string;
+  text: string;
+  input: RuleInput;
+  compiled: CompiledRule;
+}
+
+const ruleText = (input: Pick<RuleInput, 'conditions'>) =>
+  String(input.conditions.find((c) => c.field === 'description')?.value ?? '');
+
+/** Mirror of `plan_learning` (import/engine.rs). */
+function planLearning(
+  stored: { rows: Pending[]; account_id: string },
+  entries: LearnInput[],
+  skip: Set<number>,
+  includePossible: boolean,
+  overrides: Map<number, RowOverride>,
+): { plans: LearnPlan[]; conflicts: ImportLearnedRule[] } {
+  const plans: LearnPlan[] = [];
+  const conflicts: ImportLearnedRule[] = [];
+  if (!entries.length) return { plans, conflicts };
+  const active = loadRules();
+  for (const l of entries) {
+    const p = stored.rows[l.index];
+    if (!p) invalid(`linha ${l.index} não existe na prévia`);
+    if (!find('category', l.category_id)) notFound(`categoria ${l.category_id}`);
+    const r = p.row;
+    const insertable = r.status === 'new' || (r.status === 'possible_duplicate' && includePossible);
+    const kind = overrides.get(r.index)?.kind ?? r.kind;
+    if (kind !== 'income' && kind !== 'expense') continue;
+    if (!insertable || skip.has(r.index)) continue;
+    const subject = {
+      description: r.description,
+      payee: r.payee,
+      notes: p.notes,
+      amount: r.amount ?? 0,
+      account_id: stored.account_id,
+      kind,
+    };
+    if (plans.some((x) => x.compiled.matches(subject))) continue;
+    const existing = categoryRule(active, subject);
+    if (existing) {
+      const rule = find('rule', existing.id)!;
+      conflicts.push({
+        index: l.index,
+        rule_id: rule.id,
+        rule_name: rule.name,
+        text: ruleText(rule),
+        category_id: existing.actions.category_id ?? null,
+      });
+      continue;
+    }
+    let input: RuleInput;
+    try {
+      input = suggestFor(r.description, kind, l.category_id, null);
+    } catch {
+      continue;
+    }
+    plans.push({
+      index: l.index,
+      category_id: l.category_id,
+      text: ruleText(input),
+      input,
+      compiled: compileRule('learn', 100, input),
+    });
+  }
+  return { plans, conflicts };
 }
 
 function listBatches(args: Record<string, unknown>): ImportBatch[] {

@@ -124,6 +124,7 @@ mcp-cli-app-recusou = the open Treasury app did not accept the connection (socke
 ## Parameter validation (fields in backticks stay as they are)
 
 mcp-valida-data = `{ $campo }` must be a date YYYY-MM-DD
+mcp-valida-indice-linha = `{ $campo }` must be the position of a row in `rows`
 mcp-valida-mes = `{ $campo }` must be a month YYYY-MM
 mcp-valida-ordem = `{ $de }` can't be after `{ $ate }`
 mcp-valida-informe = provide `{ $campo }`

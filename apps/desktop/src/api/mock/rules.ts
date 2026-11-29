@@ -388,16 +388,27 @@ export function significantRun(description: string): string[] {
 
 function suggestFromTxn(txnId: string): RuleInput {
   const f = find('txn', txnId) ?? notFound(`lançamento ${txnId}`);
-  const run = significantRun(f.description);
+  return suggestFor(f.description, f.kind, f.category_id, txnId);
+}
+
+/** Mirror of `rules::suggest_for`: the shortest prefix of the significant run that does not
+ * match transactions already categorized differently. */
+export function suggestFor(
+  description: string,
+  kind: TxnKind,
+  categoryId: string | null,
+  exclude: string | null,
+): RuleInput {
+  const run = significantRun(description);
   if (run.length === 0) invalid('a descrição do lançamento não tem palavras para montar uma regra');
   const others = rows('txn')
-    .filter((t) => t.category_id && t.id !== txnId)
+    .filter((t) => t.category_id && t.id !== exclude)
     .map((t) => [fold(t.description), t.category_id] as const);
   let chosen = run.join(' ');
   for (let n = 1; n <= run.length; n++) {
     const candidate = run.slice(0, n).join(' ');
     if (candidate.length < 4 && n < run.length) continue;
-    if (!others.some(([d, c]) => d.includes(candidate) && c !== f.category_id)) {
+    if (!others.some(([d, c]) => d.includes(candidate) && c !== categoryId)) {
       chosen = candidate;
       break;
     }
@@ -408,8 +419,19 @@ function suggestFromTxn(txnId: string): RuleInput {
     active: true,
     match_all: true,
     conditions: [{ field: 'description', op: 'contains', value: chosen }],
-    actions: isTransferLike(f.kind) || !f.category_id ? {} : { category_id: f.category_id },
+    actions: isTransferLike(kind) || !categoryId ? {} : { category_id: categoryId },
   };
+}
+
+/** Mirror of `rules::merchant_key`: the significant run joined with a space. */
+export function merchantKey(description: string): string | null {
+  const run = significantRun(description);
+  return run.length ? run.join(' ') : null;
+}
+
+/** Mirror of `RuleSet::category_rule`: the first rule that matches and sets a category. */
+export function categoryRule(rules: CompiledRule[], s: Subject): CompiledRule | undefined {
+  return rules.find((r) => r.actions.category_id && r.matches(s));
 }
 
 let learnedIgnored = new Set<string>();

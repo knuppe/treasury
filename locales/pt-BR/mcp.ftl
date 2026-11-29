@@ -124,6 +124,7 @@ mcp-cli-app-recusou = o Treasury aberto não aceitou a conexão (token do socket
 ## Validação dos parâmetros (campos entre crases ficam como estão)
 
 mcp-valida-data = `{ $campo }` deve ser uma data AAAA-MM-DD
+mcp-valida-indice-linha = `{ $campo }` deve ser a posição de uma linha de `rows`
 mcp-valida-mes = `{ $campo }` deve ser um mês AAAA-MM
 mcp-valida-ordem = `{ $de }` não pode ser depois de `{ $ate }`
 mcp-valida-informe = informe `{ $campo }`

@@ -239,6 +239,24 @@ importacao-importar-linha = Importar fila { $n }
 importacao-descricao-linha = Descripción de la fila { $n }
 importacao-categoria-linha = Categoría de la fila { $n }
 importacao-sugestao-regra = sugerencia de regla
+importacao-aprendido-faixa = Categorías aplicadas a filas parecidas
+importacao-aprendido-aplicado = { $n ->
+        [one] Aplicado a { $n } fila más de “{ $trecho }”
+       *[other] Aplicado a { $n } filas más de “{ $trecho }”
+    }
+importacao-aprendido-so-esta = Categoría elegida para “{ $trecho }”
+importacao-aprendido-desfazer = Deshacer
+importacao-aprendido-desfazer-de = Deshacer las filas de “{ $trecho }”
+importacao-aprendido-lembrar = Recordar siempre
+importacao-resultado-regra-item = “{ $trecho }” → { $categoria }
+importacao-resultado-regras = { $n ->
+        [one] Regla creada: { $lista }.
+       *[other] { $n } reglas creadas: { $lista }.
+    }
+importacao-resultado-regras-existentes = { $n ->
+        [one] Ya había una regla para { $lista }; no se creó otra.
+       *[other] Ya había reglas para { $lista }; no se crearon otras.
+    }
 importacao-importar-n = { $n ->
         [one] Importar { $n } movimiento
        *[other] Importar { $n } movimientos

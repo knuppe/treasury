@@ -76,6 +76,24 @@ pub struct ImportTransactionsInput {
     /// Card only: last 4 digits of the card used for the whole batch.
     #[schemars(pattern(r"^\d{4}$"))]
     pub card_last4: Option<String>,
+    /// "Remember always": rows whose merchant should always get this category from now on.
+    /// Each entry becomes a rule "description contains <merchant>" (one per merchant), created
+    /// in the same proposal as the import; that row and the other rows of the batch the rule
+    /// matches take the category. If an active rule already sets a category for the merchant,
+    /// nothing is created and the result lists it in `rule_conflicts`. Only when the user asked
+    /// for it; use `list_categories` for the id.
+    #[schemars(length(max = 50))]
+    pub learn: Option<Vec<LearnRowInput>>,
+}
+
+/// A row whose merchant gets a category rule.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct LearnRowInput {
+    /// Position of the row in `rows` (0 = the first).
+    pub index: u32,
+    /// The category the merchant should always get.
+    pub category_id: String,
 }
 
 impl ToolInput for ImportTransactionsInput {
@@ -86,6 +104,15 @@ impl ToolInput for ImportTransactionsInput {
             return Err(tx("mcp-valida-rows-1-500"));
         }
         check_date("statement_due_date", &self.statement_due_date)?;
+        for (i, l) in self.learn.iter().flatten().enumerate() {
+            check_non_empty(&format!("learn[{i}].category_id"), &l.category_id)?;
+            if l.index as usize >= self.rows.len() {
+                return Err(tx_campo(
+                    "mcp-valida-indice-linha",
+                    &format!("learn[{i}].index"),
+                ));
+            }
+        }
         for (i, r) in self.rows.iter().enumerate() {
             check_date(&format!("rows[{i}].date"), &Some(r.date.clone()))?;
             check_date(

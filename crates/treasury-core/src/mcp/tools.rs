@@ -3768,8 +3768,12 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             batch. Card: `statement_due_date` (batch or per row) puts the purchases in the \
             statement the issuer shows, instead of the one by the closing day; `card_last4` \
             (batch or per row) is the card used (additional or virtual, see \
-            `list_card_plastics`), whose family member the purchase takes. Read the \
-            `bank_statement` or `card_bill` guide (get_playbook) first.",
+            `list_card_plastics`), whose family member the purchase takes. `learn` (\
+            `{index, category_id}`, index = position in `rows`) turns the category the user \
+            gave a merchant into a rule in the same proposal (\"remember always\"); the result \
+            lists `rules_created` and, when an active rule already covers the merchant, \
+            `rule_conflicts`. Read the `bank_statement` or `card_bill` guide (get_playbook) \
+            first.",
         command: "import.rows",
         list_key: None,
         schema: schema::<ImportTransactionsInput>,

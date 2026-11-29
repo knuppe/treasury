@@ -589,6 +589,7 @@ export const PreviewRowShape = shape<PreviewRow>('PreviewRow', {
   orig_amount: 'number|null',
   orig_currency: 'string|null',
   planned_id: 'string|null',
+  merchant_key: 'string|null',
 });
 
 export const PreviewCountsShape = shape<PreviewCounts>('PreviewCounts', {
@@ -627,6 +628,8 @@ export const ImportResultShape = shape<ImportResult>('ImportResult', {
   planned_settled: 'number',
   change_set_id: 'string|null',
   backup_id: 'string|null',
+  rules_created: ['any'],
+  rule_conflicts: ['any'],
 });
 
 export const ImportBatchShape = shape<ImportBatch>('ImportBatch', {

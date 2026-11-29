@@ -181,3 +181,24 @@ importacao-pagamento-salvar-comprovante = Guardar os dados do comprovativo
 importacao-pagamento-comprovante-salvo = Comprovativo ligado ao movimento
 importacao-pagamento-ja-ligado = Este comprovativo já está ligado a { $descricao } ({ $data }).
 importacao-desfazer-historico = Para anular, use Ajustes › Histórico.
+
+## Learning categories in the preview
+
+importacao-aprendido-faixa = Categorias aplicadas a linhas semelhantes
+importacao-aprendido-aplicado = { $n ->
+        [one] Aplicado a mais { $n } linha de “{ $trecho }”
+       *[other] Aplicado a mais { $n } linhas de “{ $trecho }”
+    }
+importacao-aprendido-so-esta = Categoria escolhida para “{ $trecho }”
+importacao-aprendido-desfazer = Anular
+importacao-aprendido-desfazer-de = Anular as linhas de “{ $trecho }”
+importacao-aprendido-lembrar = Lembrar sempre
+importacao-resultado-regra-item = “{ $trecho }” → { $categoria }
+importacao-resultado-regras = { $n ->
+        [one] Regra criada: { $lista }.
+       *[other] { $n } regras criadas: { $lista }.
+    }
+importacao-resultado-regras-existentes = { $n ->
+        [one] Já existia uma regra para { $lista }; não foi criada outra.
+       *[other] Já existiam regras para { $lista }; não foram criadas outras.
+    }

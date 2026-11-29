@@ -26,6 +26,8 @@ pub mod text;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_learn;
+#[cfg(test)]
 pub(crate) mod testutil;
 
 use serde::{Deserialize, Serialize};
@@ -108,6 +110,11 @@ pub struct RowsImportArgs {
     #[serde(default)]
     #[ts(optional)]
     pub card_last4: Option<String>,
+    /// Rows whose category becomes a rule (`index` = position in `rows`), created with the
+    /// import.
+    #[serde(default)]
+    #[ts(optional)]
+    pub learn: Option<Vec<LearnInput>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -284,6 +291,11 @@ pub struct PreviewRow {
     /// Lançamento previsto (recorrência, conta a pagar) que esta linha efetiva ao importar.
     #[serde(default)]
     pub planned_id: Option<Id>,
+    /// The merchant of the row: the significant run of the description joined with a space
+    /// (`rules::merchant_key`; `null` when the description has no words). Rows with the same
+    /// key are the same merchant: the interface groups them by it.
+    #[serde(default)]
+    pub merchant_key: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, TS)]
@@ -442,6 +454,35 @@ pub struct ImportCommitArgs {
     pub include_possible_duplicates: Option<bool>,
     #[ts(optional)]
     pub overrides: Option<Vec<RowOverride>>,
+    /// Rows whose category becomes a rule ("remember always"), created in the same change set
+    /// as the import: undoing the import removes the rule too.
+    #[serde(default)]
+    #[ts(optional)]
+    pub learn: Option<Vec<LearnInput>>,
+}
+
+/// "Remember always" for one preview row: the rule that gives `category_id` to its merchant.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LearnInput {
+    #[ts(type = "number")]
+    pub index: u32,
+    pub category_id: Id,
+}
+
+/// A rule learned from an import row: the one created, or the active rule that already sets a
+/// category for that merchant (nothing is created then).
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ImportLearnedRule {
+    #[ts(type = "number")]
+    pub index: u32,
+    pub rule_id: Id,
+    pub rule_name: String,
+    /// The text the rule looks for in the description.
+    pub text: String,
+    /// The category the rule sets.
+    pub category_id: Option<Id>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -466,6 +507,13 @@ pub struct ImportResult {
     pub change_set_id: Option<Id>,
     /// Backup feito antes de uma importação grande.
     pub backup_id: Option<Id>,
+    /// Rules created from `learn` (in the import's change set).
+    #[serde(default)]
+    pub rules_created: Vec<ImportLearnedRule>,
+    /// `learn` entries left out because an active rule already sets a category for that
+    /// merchant (the existing rule).
+    #[serde(default)]
+    pub rule_conflicts: Vec<ImportLearnedRule>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

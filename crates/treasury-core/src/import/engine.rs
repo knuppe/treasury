@@ -1130,6 +1130,7 @@ fn build_rows(
             orig_amount: r.orig.as_ref().map(|o| o.0),
             orig_currency: r.orig.as_ref().map(|o| o.1.clone()),
             planned_id: None,
+            merchant_key: crate::rules::merchant_key(&r.description),
         })
         .collect();
     resolve_plastics(
@@ -1651,6 +1652,9 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
     let exists_member =
         |id: &str| ensure_exists(conn, "member", id, transactions::util::member_ref).is_ok();
 
+    let (learn_plans, rule_conflicts) =
+        plan_learning(conn, &preview, args, &skip, include_possible, &overrides)?;
+
     let mut to_insert = Vec::new();
     let mut duplicates = 0u32;
     let mut errors = Vec::new();
@@ -1703,6 +1707,27 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         t.category_id = o
             .and_then(|o| o.category_id.clone())
             .or_else(|| r.suggested_category_id.clone().filter(|c| exists_cat(c)));
+        // "Remember always": the row itself, and the rows the new rule matches that the person
+        // did not touch, take the learned category.
+        if t.category_id.is_none() && matches!(kind, TxnKind::Income | TxnKind::Expense) {
+            let subject = crate::rules::Subject {
+                description: &r.description,
+                payee: r.payee.as_deref(),
+                notes: p.notes.as_deref(),
+                amount,
+                account_id: &preview.account_id,
+                kind,
+            };
+            t.category_id = learn_plans
+                .iter()
+                .find(|l| l.index == r.index)
+                .or_else(|| {
+                    o.is_none()
+                        .then(|| learn_plans.iter().find(|l| l.compiled.matches(&subject)))
+                        .flatten()
+                })
+                .map(|l| l.category_id.clone());
+        }
         // Fatura e aporte não usam categoria; transferência (PIX que paga algo) usa.
         if matches!(kind, TxnKind::CardPayment | TxnKind::Investment)
             && o.and_then(|o| o.category_id.as_ref()).is_none()
@@ -1873,6 +1898,17 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
             ],
         )?;
         crate::rules::record_hits(tx, &hits)?;
+        let mut created = Vec::with_capacity(learn_plans.len());
+        for l in &learn_plans {
+            let rule_id = crate::rules::create(tx, &l.input)?;
+            created.push(super::ImportLearnedRule {
+                index: l.index,
+                rule_id,
+                rule_name: l.input.name.trim().to_string(),
+                text: l.text.clone(),
+                category_id: Some(l.category_id.clone()),
+            });
+        }
         let paid = crate::debt::link_category_payments(tx, &ids)?;
         // Transferências entre contas marcadas como "sempre ligar": já entram ligadas.
         let linked = crate::transactions::transfers::auto_link(
@@ -1880,7 +1916,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
             &ids,
             crate::time::today_local(),
         )?;
-        Ok((inserted, paid, linked, settled))
+        Ok((inserted, paid, linked, settled, created))
     });
     // A conta escolhida para o OFX fica lembrada também quando a importação vira proposta
     // da IA (a aprovação é genérica e não passa por aqui).
@@ -1892,7 +1928,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         .get_mut::<ImportScratch>(SCRATCH_KEY)
         .previews
         .retain(|p| p.token != args.token);
-    let (inserted, installments_paid, transfers_linked, planned_settled) = rec.value;
+    let (inserted, installments_paid, transfers_linked, planned_settled, rules_created) = rec.value;
     Ok(ImportResult {
         batch_id,
         inserted,
@@ -1902,7 +1938,108 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         skipped: total_rows as u32 - inserted,
         change_set_id: rec.change_set_id,
         backup_id,
+        rules_created,
+        rule_conflicts,
     })
+}
+
+/// A rule to create from a `learn` entry of `import.commit`.
+struct LearnPlan {
+    index: u32,
+    category_id: Id,
+    text: String,
+    input: crate::rules::RuleInput,
+    compiled: crate::rules::CompiledRule,
+}
+
+/// Turns the `learn` entries into rules (built by `rules::suggest_for` from the row, as
+/// "create rule from transaction" does). Rows that are not written, kinds that take no
+/// category, and merchants that an active rule (or an earlier entry) already covers are left
+/// out; the active rules that already cover one come back as conflicts.
+fn plan_learning(
+    conn: &Connection,
+    preview: &StoredPreview,
+    args: &ImportCommitArgs,
+    skip: &HashSet<u32>,
+    include_possible: bool,
+    overrides: &HashMap<u32, &super::RowOverride>,
+) -> Result<(Vec<LearnPlan>, Vec<super::ImportLearnedRule>)> {
+    let mut plans: Vec<LearnPlan> = vec![];
+    let mut conflicts = vec![];
+    let entries = args.learn.as_deref().unwrap_or_default();
+    if entries.is_empty() {
+        return Ok((plans, conflicts));
+    }
+    let active = RuleSet::load_active(conn)?;
+    for l in entries {
+        let Some(p) = preview.rows.get(l.index as usize) else {
+            return Err(Error::invalid(t_args(
+                "nucleo-importacao-erro-linha-previa",
+                &crate::i18n::args(&[("linha", l.index.into())]),
+            )));
+        };
+        ensure_exists(
+            conn,
+            "category",
+            &l.category_id,
+            crate::categories::category_ref,
+        )?;
+        let r = &p.row;
+        let insertable = r.status == RowStatus::New
+            || (r.status == RowStatus::PossibleDuplicate && include_possible);
+        let kind = overrides.get(&r.index).and_then(|o| o.kind).or(r.kind);
+        let Some(kind) = kind.filter(|k| matches!(k, TxnKind::Income | TxnKind::Expense)) else {
+            continue;
+        };
+        if !insertable || skip.contains(&r.index) {
+            continue;
+        }
+        let subject = crate::rules::Subject {
+            description: &r.description,
+            payee: r.payee.as_deref(),
+            notes: p.notes.as_deref(),
+            amount: r.amount.unwrap_or(0),
+            account_id: &preview.account_id,
+            kind,
+        };
+        if plans.iter().any(|x| x.compiled.matches(&subject)) {
+            continue;
+        }
+        if let Some(rule) = active.category_rule(&subject) {
+            conflicts.push(super::ImportLearnedRule {
+                index: l.index,
+                rule_id: rule.id.clone(),
+                rule_name: rule.name.clone(),
+                text: rule_text(&crate::rules::get(conn, &rule.id)?.conditions),
+                category_id: rule.actions.category_id.clone(),
+            });
+            continue;
+        }
+        let Ok(input) =
+            crate::rules::suggest_for(conn, &r.description, kind, Some(&l.category_id), None)
+        else {
+            continue;
+        };
+        let compiled = crate::rules::CompiledRule::compile("learn", &input.name, 100, &input)?;
+        plans.push(LearnPlan {
+            index: l.index,
+            category_id: l.category_id.clone(),
+            text: rule_text(&input.conditions),
+            input,
+            compiled,
+        });
+    }
+    Ok((plans, conflicts))
+}
+
+/// The text of the first "description contains" condition of a rule (empty if none).
+fn rule_text(conditions: &[crate::rules::RuleCondition]) -> String {
+    conditions
+        .iter()
+        .find(|c| c.field == crate::rules::RuleField::Description)
+        .and_then(|c| c.value.as_str())
+        .unwrap_or_default()
+        .to_string()
 }
 
 /// Lembra em que conta o OFX foi gravado (`accounts::remember_ofx`), para a próxima

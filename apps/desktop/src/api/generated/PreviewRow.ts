@@ -38,4 +38,10 @@ orig_amount: number | null, orig_currency: string | null,
 /**
  * Lançamento previsto (recorrência, conta a pagar) que esta linha efetiva ao importar.
  */
-planned_id: string | null, };
+planned_id: string | null, 
+/**
+ * The merchant of the row: the significant run of the description joined with a space
+ * (`rules::merchant_key`; `null` when the description has no words). Rows with the same
+ * key are the same merchant: the interface groups them by it.
+ */
+merchant_key: string | null, };

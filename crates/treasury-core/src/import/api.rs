@@ -63,7 +63,12 @@ fn with_ofx_account(ctx: &Ctx<'_>, mut args: Value) -> Result<Value> {
 
 /// Grava uma prévia (lançamentos lidos de uma página ou de um arquivo) com o relatório do
 /// que ficou de fora; para a IA, vira uma proposta só.
-fn commit_preview(ctx: &mut Ctx<'_>, prev: super::ImportPreview, include: bool) -> Result<Value> {
+fn commit_preview(
+    ctx: &mut Ctx<'_>,
+    prev: super::ImportPreview,
+    include: bool,
+    learn: Option<Vec<super::LearnInput>>,
+) -> Result<Value> {
     let skipped: Vec<Value> = prev
         .rows
         .iter()
@@ -107,6 +112,7 @@ fn commit_preview(ctx: &mut Ctx<'_>, prev: super::ImportPreview, include: bool) 
             skip_indexes: None,
             include_possible_duplicates: Some(include),
             overrides: None,
+            learn,
         },
     )?;
     Ok(serde_json::json!({ "status": "applied", "result": res, "report": report }))
@@ -156,7 +162,7 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             let a: super::RowsImportArgs = parse_args(args)?;
             let include = a.include_possible_duplicates.unwrap_or(false);
             let prev = super::preview_rows(ctx, &a)?;
-            commit_preview(ctx, prev, include)
+            commit_preview(ctx, prev, include, a.learn)
         }
         // Extrato em arquivo (OFX ou CSV) lido e gravado numa chamada (agentes e MCP).
         "file" => {
@@ -177,7 +183,7 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
                     "report": {"counts": prev.counts, "warnings": prev.warnings},
                 }));
             }
-            commit_preview(ctx, prev, include)
+            commit_preview(ctx, prev, include, None)
         }
         "list_batches" => to_value(super::list_batches(
             ctx.conn(),

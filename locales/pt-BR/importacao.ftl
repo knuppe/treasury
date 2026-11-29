@@ -236,6 +236,24 @@ importacao-importar-linha = Importar linha { $n }
 importacao-descricao-linha = Descrição da linha { $n }
 importacao-categoria-linha = Categoria da linha { $n }
 importacao-sugestao-regra = sugestão de regra
+importacao-aprendido-faixa = Categorias aplicadas a linhas parecidas
+importacao-aprendido-aplicado = { $n ->
+        [one] Aplicado a mais { $n } linha de “{ $trecho }”
+       *[other] Aplicado a mais { $n } linhas de “{ $trecho }”
+    }
+importacao-aprendido-so-esta = Categoria escolhida para “{ $trecho }”
+importacao-aprendido-desfazer = Desfazer
+importacao-aprendido-desfazer-de = Desfazer as linhas de “{ $trecho }”
+importacao-aprendido-lembrar = Lembrar sempre
+importacao-resultado-regra-item = “{ $trecho }” → { $categoria }
+importacao-resultado-regras = { $n ->
+        [one] Regra criada: { $lista }.
+       *[other] { $n } regras criadas: { $lista }.
+    }
+importacao-resultado-regras-existentes = { $n ->
+        [one] Já havia uma regra para { $lista }; nenhuma nova foi criada.
+       *[other] Já havia regras para { $lista }; nenhuma nova foi criada.
+    }
 importacao-importar-n =
     { $n ->
         [one] Importar { $n } lançamento

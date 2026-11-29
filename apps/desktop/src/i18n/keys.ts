@@ -8950,6 +8950,12 @@ export interface Messages {
   'importacao-amostra': never;
   'importacao-analisar-ia': never;
   'importacao-anexar-agente': never;
+  'importacao-aprendido-aplicado': { n: string | number; trecho: string | number };
+  'importacao-aprendido-desfazer': never;
+  'importacao-aprendido-desfazer-de': { trecho: string | number };
+  'importacao-aprendido-faixa': never;
+  'importacao-aprendido-lembrar': never;
+  'importacao-aprendido-so-esta': { trecho: string | number };
   'importacao-arquivo-banco': never;
   'importacao-arquivo-banco-dica': never;
   'importacao-arquivos-descricao': never;
@@ -9147,6 +9153,9 @@ export interface Messages {
   };
   'importacao-resultado-parcelas': { n: string | number };
   'importacao-resultado-previstos': { n: string | number };
+  'importacao-resultado-regra-item': { categoria: string | number; trecho: string | number };
+  'importacao-resultado-regras': { lista: string | number; n: string | number };
+  'importacao-resultado-regras-existentes': { lista: string | number; n: string | number };
   'importacao-resultado-transferencias': { n: string | number };
   'importacao-revisar-compra': never;
   'importacao-sep-barra': never;
@@ -11388,6 +11397,7 @@ export interface Messages {
   'mcp-valida-faixa': { campo: string | number; max: string | number; min: string | number };
   'mcp-valida-freq': never;
   'mcp-valida-holerite': never;
+  'mcp-valida-indice-linha': { campo: string | number };
   'mcp-valida-informe': { campo: string | number };
   'mcp-valida-informe-um': { a: string | number; b: string | number };
   'mcp-valida-lancamentos-1-500': never;
@@ -27845,6 +27855,12 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-amostra',
   'importacao-analisar-ia',
   'importacao-anexar-agente',
+  'importacao-aprendido-aplicado',
+  'importacao-aprendido-desfazer',
+  'importacao-aprendido-desfazer-de',
+  'importacao-aprendido-faixa',
+  'importacao-aprendido-lembrar',
+  'importacao-aprendido-so-esta',
   'importacao-arquivo-banco',
   'importacao-arquivo-banco-dica',
   'importacao-arquivos-descricao',
@@ -28038,6 +28054,9 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-resultado',
   'importacao-resultado-parcelas',
   'importacao-resultado-previstos',
+  'importacao-resultado-regra-item',
+  'importacao-resultado-regras',
+  'importacao-resultado-regras-existentes',
   'importacao-resultado-transferencias',
   'importacao-revisar-compra',
   'importacao-sep-barra',
@@ -29768,6 +29787,7 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-valida-faixa',
   'mcp-valida-freq',
   'mcp-valida-holerite',
+  'mcp-valida-indice-linha',
   'mcp-valida-informe',
   'mcp-valida-informe-um',
   'mcp-valida-lancamentos-1-500',

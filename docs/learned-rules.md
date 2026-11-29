@@ -36,6 +36,34 @@ The app does not record "corrections": it looks at the result. Three transaction
 merchant with the same category count as three corrections, whether they came from a manual edit,
 the agent or a reviewed import.
 
+## Fix once, apply always in the import preview
+
+Each preview row carries `merchant_key`: the significant run of its description joined with a
+space (`rules::merchant_key`, the same text the learned rules group by). The interface groups
+rows by it; it never recomputes it.
+
+- **Similar rows.** When the person picks a category on a row, the other rows of the same
+  `merchant_key` and direction (income or expense) that still have no category (no rule, no pick
+  of their own) take the same one. A strip above the table says "Applied to 4 more rows of
+  'padaria' · Undo"; Undo takes the category off those rows again. A later pick for the same
+  merchant replaces the earlier one on the rows it had filled.
+- **Remember always.** The strip has a "Always remember" box, checked when the merchant has two
+  or more rows in the preview. Checked, the commit sends a `learn` entry (`{index,
+  category_id}`, one per merchant, from a row being written).
+- **On commit** (`import.commit`, `plan_learning` in `import/engine.rs`), each entry becomes the
+  rule `rules::suggest_for` builds from that row (the same as "create rule from transaction":
+  the shortest text that does not match transactions of another category), created **in the
+  import's change set**: undoing the import removes the rule too. The row itself and the rows of
+  the file the new rule matches that the person did not touch take the category.
+- **No second rule.** If an active rule already sets a category for that row, nothing is created
+  and the rule comes back in `rule_conflicts`. Rows that are not written (skipped, duplicates)
+  and kinds without a category (bill payments, transfers, contributions) learn nothing.
+- **Summary.** The import notice lists the rules created ("Rule created: 'padaria' → Food ›
+  Bakery") and the ones that already existed.
+- **MCP.** `import_transactions` takes the same `learn` (index = position in `rows`); the rule
+  goes in the import's proposal and the result lists `rules_created` and `rule_conflicts`.
+  `import_statement_file` does not: the agent does not see the file's rows by position.
+
 ## Annual expenses in the balance forecast
 
 With only what is registered (forecast transactions, recurrences, card statements,

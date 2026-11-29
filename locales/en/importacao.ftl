@@ -239,6 +239,24 @@ importacao-importar-linha = Import row { $n }
 importacao-descricao-linha = Description for row { $n }
 importacao-categoria-linha = Category for row { $n }
 importacao-sugestao-regra = rule suggestion
+importacao-aprendido-faixa = Categories applied to similar rows
+importacao-aprendido-aplicado = { $n ->
+        [one] Applied to { $n } more row of “{ $trecho }”
+       *[other] Applied to { $n } more rows of “{ $trecho }”
+    }
+importacao-aprendido-so-esta = Category chosen for “{ $trecho }”
+importacao-aprendido-desfazer = Undo
+importacao-aprendido-desfazer-de = Undo the rows of “{ $trecho }”
+importacao-aprendido-lembrar = Always remember
+importacao-resultado-regra-item = “{ $trecho }” → { $categoria }
+importacao-resultado-regras = { $n ->
+        [one] Rule created: { $lista }.
+       *[other] { $n } rules created: { $lista }.
+    }
+importacao-resultado-regras-existentes = { $n ->
+        [one] A rule already existed for { $lista }; no new one was created.
+       *[other] Rules already existed for { $lista }; no new ones were created.
+    }
 importacao-importar-n = { $n ->
         [one] Import { $n } transaction
        *[other] Import { $n } transactions
