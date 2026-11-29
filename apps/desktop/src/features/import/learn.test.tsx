@@ -160,4 +160,57 @@ describe('learning categories in the import preview', () => {
     expect(within(dialog).queryByRole('button', { name: /sugestão pelo histórico/ })).toBeNull();
     expect(within(table).queryByText(/sugestão pelo histórico/)).toBeNull();
   });
+
+  it('at the Basic level: plain wording, and no extra column or filter', async () => {
+    const seedHistory = async () => {
+      const accounts = (await mockCall('accounts.list', {})) as AccountView[];
+      const account = accounts.find((a) => a.kind === 'checking')!;
+      const cats = (await mockCall('categories.list', {})) as Category[];
+      const padaria = cats.find((c) => c.path === 'Alimentação › Padaria')!.id;
+      for (const description of ['EMPORIO LUZ AZUL 77', 'EMPORIO LUZ AZUL 78'])
+        await mockCall('transactions.create', {
+          account_id: account.id,
+          date: todayIso(),
+          amount: -1_000,
+          description,
+          category_id: padaria,
+        });
+      // Settings › Profile: the Basic level, the way a person picks it.
+      const user = userEvent.setup();
+      window.location.hash = '#/ajustes?secao=perfil';
+      const levels = await screen.findByRole('radiogroup', { name: 'Nível de experiência' });
+      await user.click(within(levels).getByRole('radio', { name: /Básico/ }));
+      await waitFor(() =>
+        expect(
+          within(screen.getByRole('radiogroup', { name: 'Nível de experiência' }))
+            .getByRole('radio', { name: /Básico/ })
+            .getAttribute('aria-checked'),
+        ).toBe('true'),
+      );
+      window.location.hash = '#/lancamentos';
+      await screen.findByRole('grid', { name: 'Lançamentos' });
+    };
+    const { user, dialog, table } = await openPreview(seedHistory);
+    // The history mark in everyday words.
+    expect(within(table).getAllByText('como das outras vezes')).toHaveLength(3);
+    expect(within(table).queryByText('pelo histórico')).toBeNull();
+    // The same columns and the same status chips as before.
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent?.trim())
+        .filter(Boolean),
+    ).toEqual(['Importar', 'Situação', 'Data', 'Descrição', 'Categoria', 'Valor']);
+    expect(
+      within(within(dialog).getByRole('group', { name: 'Filtrar linhas da prévia' }))
+        .getAllByRole('button')
+        .map((b) => b.textContent?.replace(/\s*\d+$/, '').trim()),
+    ).toEqual(['Todas', 'Nova']);
+    // The "apply to similar" strip shows up as well.
+    await pickPadaria(user, table);
+    const strip = await within(dialog).findByRole('list', {
+      name: 'Categorias aplicadas a linhas parecidas',
+    });
+    expect(within(strip).getByRole('checkbox', { name: 'Lembrar sempre' })).toBeTruthy();
+  });
 });
