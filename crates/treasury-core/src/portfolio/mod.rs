@@ -417,6 +417,27 @@ pub struct AssetBrief {
     pub class: AssetClass,
     pub class_label: String,
     pub currency: String,
+    /// Stablecoins only: the currency the coin is pegged to (`USD`, `EUR`, `BRL`…). The class
+    /// stays crypto; the exposure is to this currency ([`CurrencyExposure`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub stable_peg: Option<String>,
+}
+
+/// Share of the portfolio exposed to one currency: the asset's own currency, except that a
+/// stablecoin counts in the currency it is pegged to and the other crypto assets, which follow
+/// no currency, form a line of their own.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct CurrencyExposure {
+    /// `null`: crypto assets that are not stablecoins.
+    pub currency: Option<String>,
+    #[ts(type = "number")]
+    pub market_value_base: i64,
+    pub weight: f64,
+    /// The part of the value that is in stablecoins pegged to this currency.
+    #[ts(type = "number")]
+    pub stablecoins_base: i64,
 }
 
 /// Posição num ativo (numa conta ou somada entre contas). Valores `*_base` na moeda base da
@@ -577,6 +598,9 @@ pub struct PortfolioSummary {
     pub xirr: Option<f64>,
     pub xirr_real: Option<f64>,
     pub by_class: Vec<ClassSummary>,
+    /// Exposure by currency, largest first (stablecoins in their peg currency).
+    #[serde(default)]
+    pub by_currency: Vec<CurrencyExposure>,
     pub positions: Vec<PositionView>,
     /// Ativos sem cotação, avaliados pelo custo (a previdência fica de fora: ver
     /// `balance_due`).

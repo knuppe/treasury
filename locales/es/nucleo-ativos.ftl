@@ -182,6 +182,7 @@ nucleo-ativos-consulta-cvm-sem-registro = El registro de fondos de la CVM aún n
 
 nucleo-ativos-brapi-sem-token = brapi.dev sin token: registra uno en Ajustes › Fuentes de datos.
 nucleo-ativos-erro-cripto-sem-cambio = sin tipo de cambio del dólar a { $moeda }: la cotización de cripto viene en dólares (ejecuta la recolección de índices o informa el tipo de cambio)
+nucleo-ativos-erro-cripto-cotacao-antiga = DefiLlama devolvió un precio de más de un día: la cotización del día queda para la próxima recolección
 nucleo-ativos-erro-fonte-sem-chave = falta la clave de la fuente: regístrala en Ajustes › Fuentes de datos
 nucleo-ativos-erro-moeda-fonte = la moneda de la fuente ({ $moeda_fonte }) es distinta de la del activo ({ $moeda_ativo })
 nucleo-ativos-motivo-desdobramento-coleta = Desdoblamiento informado por la descarga de cotizaciones: { $ativo }

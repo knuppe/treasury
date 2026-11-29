@@ -64,7 +64,7 @@ Judicial recovery (bankruptcy protection), fraud or restatement, relevant litiga
 | Class, benchmark, inception, manager and net assets of B3 funds and ETFs; fees and redemption terms | CVM: fund and class registry (`registro_fundo_classe.zip`) and information statement (`extrato_fi.csv`), technical setting `score.fund_registry`; ETF CNPJ by name (Yahoo) |
 | Composition of Brazilian equity ETFs | B3: the day's theoretical portfolio of the indices (IBOV, IBXX, IBXL, SMLL, IDIV), setting `score.index_portfolios` |
 | Ibovespa and S&P 500 (benchmark of equity funds and ETF tracking) | Yahoo (`^BVSP`, `^GSPC`), series `ibov` and `sp500` (unofficial source) |
-| Market cap, ranking, FDV, supply, volume, all-time high, development and categories of crypto assets | CoinGecko (public API, ~10 requests/min), issuer `coingecko:<id>` in `fundamental` |
+| Market cap, ranking, FDV, supply, volume, all-time high, development and categories of crypto assets | CoinGecko (keyless public API, about 5 requests/min; or the person's own free Demo key, 100 requests/min, see [data-sources.md](data-sources.md)), issuer `coingecko:<id>` in `fundamental` |
 | Network TVL, stablecoins (backing, peg), market cap and daily prices in dollars | DefiLlama (public API) |
 | Dividends (DY, Bazin) | The asset's calendar (Yahoo, Fundamentus) checked against B3 (API of listed companies and funds, `research_dividend`); with a material divergence, or without a calendar, B3 (official) |
 | Cross-check | Fundamentus (local cache; never a primary source), compared in its own convention (EBIT margin, net margin, EV/EBITDA, P/B and earnings yield are redone from Treasury's data with Fundamentus's formulas, [indicators.md](indicators.md)); dividends with B3, no effect on confidence |

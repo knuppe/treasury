@@ -57,6 +57,13 @@ insights-previdencia-sem-cota =
     }
 insights-previdencia-acao = Open the plan in Assets, check the items and send the agent the missing payment (or the screenshot showing that part).
 
+## Stablecoin off its peg
+
+insights-paridade-titulo-abaixo = { $ativo } is { $desvio } below its peg
+insights-paridade-titulo-acima = { $ativo } is { $desvio } above its peg
+insights-paridade-corpo = A stablecoin should be worth 1 { $moeda }. On { $data }, { $ativo } was worth { $preco } { $moeda }, a deviation larger than the { $limite } limit used in the score. Small, short deviations are common; one that grows or lasts for days calls for a look at the backing.
+insights-paridade-acao = Open the asset to see the parity history and the backing in the score.
+
 ## Unusual spending
 
 insights-acima-titulo = { $categoria } above normal in { $mes }

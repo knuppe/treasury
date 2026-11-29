@@ -521,6 +521,277 @@ fn sync_collects_coingecko_and_defillama_and_backs_off() {
     assert_eq!(cg_after, 1, "{calls:?}");
 }
 
+/// With the person's Demo key, every CoinGecko request carries it in the header and nowhere
+/// else; the other sources never see it. Only the interface may store or remove the key.
+#[test]
+fn the_coingecko_key_goes_in_the_header_of_coingecko_requests_only() {
+    use crate::research::sync::{SyncArgs, SyncSource, run_with};
+    use crate::score::funds::tests::Fixtures;
+    let e = env();
+    let today = crate::time::today_local();
+    create(
+        &e.api,
+        json!({"ticker": "BTC", "name": "Bitcoin", "class": "crypto", "market": "CRYPTO"}),
+    );
+    let key = "CG-chave-inventada-de-teste";
+    assert_eq!(
+        e.api.call("market.data_sources", json!({})).unwrap()["coingecko_key_set"],
+        false
+    );
+    e.api
+        .call("market.set_coingecko_key", json!({"key": key}))
+        .unwrap();
+    assert_eq!(
+        e.api.call("market.data_sources", json!({})).unwrap()["coingecko_key_set"],
+        true
+    );
+    assert!(crate::export::is_secret_setting(coingecko::KEY_SETTING));
+    let f = Fixtures::new(vec![(
+        coingecko::coin_url("bitcoin"),
+        coingecko::tests::COIN.as_bytes().to_vec(),
+    )]);
+    let args = SyncArgs {
+        force: None,
+        sources: Some(vec![SyncSource::Crypto]),
+    };
+    run_with(&e.api, &args, &f, today).unwrap();
+    let keyed = f.keyed.lock().unwrap().clone();
+    assert!(!keyed.is_empty());
+    for (url, header) in &keyed {
+        assert!(url.contains("api.coingecko.com"), "{url}");
+        assert_eq!(header, &format!("{}={key}", coingecko::KEY_HEADER));
+    }
+    let calls = f.calls.lock().unwrap().clone();
+    assert!(calls.iter().any(|u| u.contains("llama.fi")));
+    assert!(calls.iter().all(|u| !u.contains(key)), "{calls:?}");
+    // A bad value is refused; an empty one removes the key.
+    assert!(
+        e.api
+            .call("market.set_coingecko_key", json!({"key": "curta"}))
+            .is_err()
+    );
+    e.api
+        .call("market.set_coingecko_key", json!({"key": ""}))
+        .unwrap();
+    let f = Fixtures::new(vec![]);
+    let forced = SyncArgs {
+        force: Some(true),
+        sources: Some(vec![SyncSource::Crypto]),
+    };
+    run_with(&e.api, &forced, &f, today).unwrap();
+    assert!(f.keyed.lock().unwrap().is_empty());
+}
+
+/// A stablecoin in the portfolio: the position says which currency it follows, the summary
+/// counts it in that currency and, away from its peg, the family gets a warning.
+#[test]
+fn a_held_stablecoin_counts_in_its_peg_currency_and_warns_off_the_peg() {
+    let e = env();
+    let today = crate::time::today_local();
+    let call = |c: &str, a: Value| e.api.call(c, a).unwrap();
+    let acc = call(
+        "accounts.create",
+        json!({"name": "Corretora", "kind": "brokerage"}),
+    )["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let coin = |ticker: &str, name: &str| {
+        create(
+            &e.api,
+            json!({"ticker": ticker, "name": name, "class": "crypto", "market": "CRYPTO", "currency": "BRL"}),
+        )
+    };
+    let (usdt, btc, brz) = (
+        coin("USDT", "Tether"),
+        coin("BTC", "Bitcoin"),
+        coin("BRZ", "Brazilian Digital Token"),
+    );
+    // Dollar at 5: USDT is worth 0.991 dollar (0.9% below the peg, from the score's daily
+    // dollar prices); BRZ, quoted in its own peg currency, 1.002 (inside the 0.5% limit).
+    let usd = fact(keys::PRICE_DAILY, today, 0.991, "USD", "defillama", "teste").unwrap();
+    seed(&e.api, &usdt, "tether", &[usd], &[(today, 4.955)]);
+    seed(&e.api, &btc, "bitcoin", &[], &[(today, 300_000.0)]);
+    seed(&e.api, &brz, "brz", &[], &[(today, 1.002)]);
+    let bought = fmt_date(today - chrono::Duration::days(30));
+    for (asset, qty, price) in [
+        (&usdt, "1000", "5"),
+        (&btc, "0.01", "250000"),
+        (&brz, "500", "1"),
+    ] {
+        call(
+            "portfolio.create_trade",
+            json!({"asset_id": asset, "account_id": acc, "date": bought, "side": "buy",
+                   "quantity": qty, "price": price}),
+        );
+    }
+    let s = call("portfolio.summary", json!({}));
+    let peg = |id: &str| {
+        s["positions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["asset"]["id"] == *id)
+            .unwrap()["asset"]["stable_peg"]
+            .clone()
+    };
+    assert_eq!(peg(&usdt), "USD");
+    assert_eq!(peg(&brz), "BRL");
+    assert!(peg(&btc).is_null());
+    // The dollar line is the stablecoin; bitcoin follows no currency; the real line is BRZ.
+    let lines: Vec<(Value, i64, i64)> = s["by_currency"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            (
+                c["currency"].clone(),
+                c["market_value_base"].as_i64().unwrap(),
+                c["stablecoins_base"].as_i64().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        lines,
+        vec![
+            (json!("USD"), 495_500, 495_500),
+            (Value::Null, 300_000, 0),
+            (json!("BRL"), 50_100, 50_100),
+        ]
+    );
+    let total: f64 = s["by_currency"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["weight"].as_f64().unwrap())
+        .sum();
+    assert!((total - 1.0).abs() < 1e-9);
+    // The concentration report carries the peg with the asset.
+    let conc = call("portfolio.concentration", json!({}));
+    assert!(conc.to_string().contains(r#""stable_peg":"USD""#));
+
+    let depeg = |api: &Api| -> Vec<crate::insights::Insight> {
+        api.with_session(|s, _| crate::insights::compute(s.db.conn(), today))
+            .unwrap()
+            .items
+            .into_iter()
+            .filter(|i| i.kind == crate::insights::InsightKind::StablecoinDepeg)
+            .collect()
+    };
+    let got = depeg(&e.api);
+    assert_eq!(got.len(), 1, "{got:?}");
+    let w = &got[0];
+    assert_eq!(w.tone, crate::insights::InsightTone::Warning);
+    assert_eq!(w.title, "USDT está 0,90% abaixo da paridade");
+    assert!(w.body.contains("0,9910 USD"), "{}", w.body);
+    assert!(w.body.contains("0,5%"), "{}", w.body);
+    assert_eq!(w.screen.as_deref(), Some(format!("ativo/{usdt}").as_str()));
+    assert_eq!(w.data["source"], "defillama");
+    // It reaches the "to resolve" list with the way to the asset.
+    let attention = e
+        .api
+        .with_session(|s, _| crate::attention::list(s.db.conn(), today))
+        .unwrap();
+    let item = attention
+        .items
+        .iter()
+        .find(|i| i.kind == "stablecoin_depeg")
+        .expect("depeg in the attention list");
+    assert_eq!(
+        item.route.as_deref(),
+        Some(format!("/ativo/{usdt}").as_str())
+    );
+    // A reading too old says nothing about now.
+    let old = fact(
+        keys::PRICE_DAILY,
+        today - chrono::Duration::days(PARITY_MAX_AGE_DAYS + 1),
+        0.95,
+        "USD",
+        "defillama",
+        "teste",
+    )
+    .unwrap();
+    e.api
+        .with_session(|s, _| {
+            let c = s.db.conn();
+            c.execute(
+                "DELETE FROM fundamental WHERE issuer_id = ?1",
+                [issuer("tether")],
+            )?;
+            store::upsert_facts(c, &issuer("tether"), &[old], "2026-10-16T00:00:00Z")?;
+            Ok(())
+        })
+        .unwrap();
+    assert!(depeg(&e.api).is_empty());
+    // Back to the fresh reading, then sold: nothing held, no warning.
+    let usd = fact(keys::PRICE_DAILY, today, 1.012, "USD", "defillama", "teste").unwrap();
+    seed(&e.api, &usdt, "tether", &[usd], &[]);
+    let got = depeg(&e.api);
+    assert_eq!(got[0].title, "USDT está 1,20% acima da paridade");
+    call(
+        "portfolio.create_trade",
+        json!({"asset_id": usdt, "account_id": acc, "date": fmt_date(today), "side": "sell",
+               "quantity": "1000", "price": "5"}),
+    );
+    assert!(depeg(&e.api).is_empty());
+}
+
+#[test]
+fn pegs_from_the_list_the_symbol_and_the_category() {
+    let asset = |ticker: &str| Asset {
+        id: "a".into(),
+        ticker: Some(ticker.into()),
+        name: "Moeda".into(),
+        official_name: None,
+        account_id: None,
+        class: crate::assets::AssetClass::Crypto,
+        class_label: String::new(),
+        market: None,
+        currency: "USD".into(),
+        country: None,
+        isin: None,
+        cnpj: None,
+        treasury_code: None,
+        sector: None,
+        segment: None,
+        price_provider: None,
+        provider_symbol: None,
+        archived: false,
+        notes: None,
+        fixed_income: None,
+        exchange: None,
+        quote_symbol: None,
+        crypto_kind: None,
+    };
+    let mut reg = CryptoRegistry::default();
+    // Known symbols, without any collected data.
+    assert_eq!(stable_peg(&asset("USDC"), &reg).as_deref(), Some("USD"));
+    assert_eq!(stable_peg(&asset("EURC-USD"), &reg).as_deref(), Some("EUR"));
+    assert_eq!(stable_peg(&asset("BRZ"), &reg).as_deref(), Some("BRL"));
+    assert_eq!(stable_peg(&asset("BTC"), &reg), None);
+    // The DefiLlama list answers first: the real, a variable peg and a new coin.
+    let stable = |id: &str, symbol: &str, peg: &str| defillama::Stable {
+        gecko_id: id.into(),
+        symbol: symbol.into(),
+        peg_type: peg.into(),
+        ..Default::default()
+    };
+    for s in [
+        stable("moeda-nova", "NOVA", "peggedGBP"),
+        stable("brz", "BRZ", "peggedREAL"),
+        stable("variavel", "VARI", "peggedVAR"),
+    ] {
+        reg.stables.insert(s.gecko_id.clone(), s);
+    }
+    assert_eq!(stable_peg(&asset("NOVA"), &reg).as_deref(), Some("GBP"));
+    assert_eq!(stable_peg(&asset("BRZ"), &reg).as_deref(), Some("BRL"));
+    assert_eq!(stable_peg(&asset("VARI"), &reg), None);
+    // Another class never is a stablecoin, whatever the ticker.
+    let mut stock = asset("USDT");
+    stock.class = crate::assets::AssetClass::StockUs;
+    assert_eq!(stable_peg(&stock, &reg), None);
+}
+
 #[test]
 fn coingecko_data_older_than_a_day_is_stale() {
     let now = chrono::DateTime::parse_from_rfc3339("2026-11-18T12:00:00Z")

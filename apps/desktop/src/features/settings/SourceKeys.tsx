@@ -2,10 +2,17 @@
  * Chaves das fontes de cotação que a própria pessoa cadastra (docs/data-sources.md): Tiingo
  * (Estados Unidos, gratuita) e EODHD (bolsas do mundo todo). A chave é de quem usa, fica cifrada
  * no cofre e nunca volta para a tela; os dados são de uso pessoal e não saem do cofre.
+ *
+ * CoinGecko's free Demo key is optional too: the crypto score works without it, only slower.
  */
 import { useState } from 'react';
 
-import { useDataSources, useSetEodhdToken, useSetTiingoToken } from '@/api/hooks/dataSources';
+import {
+  useDataSources,
+  useSetCoingeckoKey,
+  useSetEodhdToken,
+  useSetTiingoToken,
+} from '@/api/hooks/dataSources';
 import { Button, Field, InstrumentCard, KeyValue, PasswordInput, toast } from '@/design/components';
 import { InlineError } from '@/features/transactions/ui/controls';
 import { t } from '@/i18n';
@@ -25,7 +32,7 @@ function KeyCard({
 }: {
   index: string;
   title: string;
-  text: 'ajustes-tiingo-texto' | 'ajustes-eodhd-texto';
+  text: 'ajustes-tiingo-texto' | 'ajustes-eodhd-texto' | 'ajustes-coingecko-texto';
   site: string;
   href: string;
   isSet: boolean;
@@ -123,6 +130,7 @@ export function SourceKeyCards() {
   const { data } = useDataSources();
   const tiingo = useSetTiingoToken();
   const eodhd = useSetEodhdToken();
+  const coingecko = useSetCoingeckoKey();
   return (
     <>
       <KeyCard
@@ -142,6 +150,15 @@ export function SourceKeyCards() {
         href="https://eodhd.com/cp/dashboard"
         isSet={Boolean(data?.eodhd_token_set)}
         setter={eodhd}
+      />
+      <KeyCard
+        index="12.13d"
+        title={t('ajustes-coingecko-titulo')}
+        text="ajustes-coingecko-texto"
+        site="CoinGecko"
+        href="https://www.coingecko.com/en/developers/dashboard"
+        isSet={Boolean(data?.coingecko_key_set)}
+        setter={coingecko}
       />
     </>
   );

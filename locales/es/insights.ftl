@@ -58,6 +58,13 @@ insights-previdencia-sem-cota =
     }
 insights-previdencia-acao = Abre el plan en Activos, revisa los pendientes y envía al agente el pago que faltó (o la captura que muestra ese tramo).
 
+## Stablecoin fuera de la paridad
+
+insights-paridade-titulo-abaixo = { $ativo } está { $desvio } por debajo de la paridad
+insights-paridade-titulo-acima = { $ativo } está { $desvio } por encima de la paridad
+insights-paridade-corpo = Una stablecoin debería valer 1 { $moeda }. El { $data }, { $ativo } valía { $preco } { $moeda }, un desvío mayor que el límite de { $limite } usado en el score. Los desvíos pequeños y cortos son comunes; uno que crece o dura días pide atención al respaldo.
+insights-paridade-acao = Abre el activo para ver el historial de paridad y el respaldo en el score.
+
 ## Gasto fuera de lo normal
 
 insights-acima-titulo = { $categoria } por encima de lo normal en { $mes }

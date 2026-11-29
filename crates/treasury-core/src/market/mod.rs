@@ -46,7 +46,8 @@ pub struct PriceOn {
     pub source: String,
     /// Cotação de outro dia (a mais recente antes da data pedida).
     pub stale: bool,
-    /// Cotação intradiária (Yahoo, ~15 min de atraso) usada no lugar do fechamento de hoje.
+    /// Cotação intradiária (Yahoo, ~15 min de atraso; cripto pela DefiLlama, sem atraso) usada
+    /// no lugar do fechamento de hoje.
     pub intraday: Option<intraday::IntradayMark>,
 }
 

@@ -976,7 +976,11 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             under 30 days: `xirr` is null, use `period_return` = total result / cost), \
             `period+annualized` (under a year: lead with `period_return`, `xirr` is annualized \
             over `holding_days`) or `annualized`; `holding_days` counts from the last reopening. \
-            `by_class[].xirr` averages only positions with an annualized rate.",
+            `by_class[].xirr` averages only positions with an annualized rate. `by_currency` \
+            is the exposure by currency: each asset in its own currency, a stablecoin in the \
+            currency it is pegged to (`positions[].asset.stable_peg`, with the stablecoin part \
+            in `stablecoins_base`) and the other crypto assets in the line with `currency` \
+            null.",
         command: "portfolio.summary",
         list_key: None,
         schema: schema::<PortfolioInput>,
@@ -2434,8 +2438,9 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             inflation over 12 months (the weight of each IPCA group in spending, with each IBGE \
             group's change, against the IPCA), fees and interest paid over 12 months, checking \
             account in the red in the last 90 days, last month's category well above (or below) \
-            the 6-month median, small purchases that add up to a lot and spending above income in \
-            the last 3 months. Each item has a title, the numbers, what to do and the screen. Use \
+            the 6-month median, small purchases that add up to a lot, spending above income in \
+            the last 3 months and a held stablecoin trading away from its peg (kind \
+            `stablecoin_depeg`). Each item has a title, the numbers, what to do and the screen. Use \
             it to answer \"how am I doing?\" and before recommending cuts; the numbers are \
             measured, not estimated by a model.",
         command: "reports.insights",

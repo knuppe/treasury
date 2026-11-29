@@ -42,6 +42,13 @@ export const useSetEodhdToken = () =>
     sensitive: true,
   });
 
+/** Optional free CoinGecko Demo key (faster crypto score collection); empty removes it. */
+export const useSetCoingeckoKey = () =>
+  useCoreMutation<{ key: string }, null>('market.set_coingecko_key', {
+    affects: ['market'],
+    sensitive: true,
+  });
+
 /** Lê o plano e o consumo da brapi.dev com o token (rede). */
 export const useBrapiTest = () =>
   useCoreMutation<Record<string, never>, BrapiUsageView>('market.brapi_test', {

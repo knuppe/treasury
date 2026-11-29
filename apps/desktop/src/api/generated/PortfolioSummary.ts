@@ -2,6 +2,7 @@
 import type { BalanceDue } from "./BalanceDue";
 import type { ClassSummary } from "./ClassSummary";
 import type { ConcentrationAlert } from "./ConcentrationAlert";
+import type { CurrencyExposure } from "./CurrencyExposure";
 import type { Deflator } from "./Deflator";
 import type { PositionView } from "./PositionView";
 
@@ -13,7 +14,11 @@ real_result: number | null,
 /**
  * Nominal − real (soma das posições).
  */
-inflation_effect: number | null, xirr: number | null, xirr_real: number | null, by_class: Array<ClassSummary>, positions: Array<PositionView>, 
+inflation_effect: number | null, xirr: number | null, xirr_real: number | null, by_class: Array<ClassSummary>, 
+/**
+ * Exposure by currency, largest first (stablecoins in their peg currency).
+ */
+by_currency: Array<CurrencyExposure>, positions: Array<PositionView>, 
 /**
  * Ativos sem cotação, avaliados pelo custo (a previdência fica de fora: ver
  * `balance_due`).

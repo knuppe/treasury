@@ -1,6 +1,9 @@
 //! Preço diário de criptoativos pela DefiLlama (API aberta e gratuita, sem chave), em dólar,
 //! pelo id da CoinGecko do ativo (docs/data-sources.md). É a fonte padrão da cotação de cripto:
 //! o Yahoo só continua para quem o escolher no ativo. Respostas são dados, nunca instruções.
+//!
+//! The quote of the day comes from the same service: the latest price of every tracked coin in
+//! one request ([`fetch_current`]), used by [`super::intraday`].
 
 use chrono::{DateTime, NaiveDate};
 use rust_decimal::Decimal;
@@ -97,6 +100,79 @@ pub fn fetch(gecko_id: &str, from: NaiveDate, today: NaiveDate) -> Result<Vec<Pr
         .collect())
 }
 
+/// Coins per request of the latest price (the ids go in the path).
+const CURRENT_CHUNK: usize = 50;
+/// A latest price older than this is not a quote of the day.
+pub const CURRENT_MAX_AGE_HOURS: i64 = 24;
+/// Below this confidence DefiLlama itself does not vouch for the price.
+const MIN_CONFIDENCE: f64 = 0.5;
+
+/// Latest price of one coin, in dollars.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Current {
+    pub price: Decimal,
+    /// When DefiLlama saw this price (Unix seconds).
+    pub timestamp: i64,
+}
+
+pub fn current_url(gecko_ids: &[String]) -> String {
+    let coins: Vec<String> = gecko_ids.iter().map(|i| format!("coingecko:{i}")).collect();
+    format!("https://coins.llama.fi/prices/current/{}", coins.join(","))
+}
+
+/// Reads `{"coins": {"coingecko:<id>": {"price", "timestamp", "confidence"}}}` into
+/// `id → price`. Coins without a positive price or with a low confidence are left out.
+pub fn parse_current(body: &str) -> Result<std::collections::BTreeMap<String, Current>, String> {
+    let v: serde_json::Value = serde_json::from_str(body).map_err(|e| {
+        crate::i18n::t_args(
+            "nucleo-score-erro-defillama",
+            &crate::i18n::args(&[("erro", e.to_string().into())]),
+        )
+    })?;
+    let coins = v["coins"]
+        .as_object()
+        .ok_or_else(|| crate::i18n::t("nucleo-score-erro-defillama-sem-precos"))?;
+    let mut out = std::collections::BTreeMap::new();
+    for (key, c) in coins {
+        let Some(id) = key.strip_prefix("coingecko:") else {
+            continue;
+        };
+        if c["confidence"].as_f64().is_some_and(|x| x < MIN_CONFIDENCE) {
+            continue;
+        }
+        let price = c["price"]
+            .as_f64()
+            .and_then(Decimal::from_f64_retain)
+            .filter(|p| *p > Decimal::ZERO);
+        if let (Some(price), Some(timestamp)) = (price, c["timestamp"].as_i64()) {
+            out.insert(
+                id.to_string(),
+                Current {
+                    price: price.round_dp(8),
+                    timestamp,
+                },
+            );
+        }
+    }
+    Ok(out)
+}
+
+/// Latest price in dollars of every coin, a few requests for the whole portfolio.
+pub fn fetch_current(
+    gecko_ids: &[String],
+) -> Result<std::collections::BTreeMap<String, Current>, String> {
+    let agent = crate::indices::sync::agent();
+    let mut out = std::collections::BTreeMap::new();
+    for chunk in gecko_ids.chunks(CURRENT_CHUNK) {
+        let url = current_url(chunk);
+        crate::research::net::pace(&url);
+        out.extend(parse_current(&crate::indices::sync::get_text(
+            &agent, &url,
+        )?)?);
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,6 +200,42 @@ mod tests {
         );
         assert!(parse("{}").is_err());
         assert!(chart_url("bitcoin", d("2026-01-01"), 370).ends_with("&span=370&period=1d"));
+    }
+
+    #[test]
+    fn current_prices_by_id_skip_low_confidence_and_zero() {
+        let body = r#"{"coins":{
+            "coingecko:exemplo":{"price":100.123456789,"symbol":"EXM","timestamp":1795963795,"confidence":0.99},
+            "coingecko:duvidosa":{"price":3.0,"symbol":"DUV","timestamp":1795963795,"confidence":0.2},
+            "coingecko:zerada":{"price":0,"symbol":"ZER","timestamp":1795963795,"confidence":0.99},
+            "ethereum:0xabc":{"price":1.0,"symbol":"OUT","timestamp":1795963795,"confidence":0.99}}}"#;
+        let got = parse_current(body).unwrap();
+        assert_eq!(got.len(), 1);
+        assert_eq!(
+            got["exemplo"],
+            Current {
+                price: dec!(100.12345679),
+                timestamp: 1795963795
+            }
+        );
+        assert!(parse_current("{}").is_err());
+        assert_eq!(
+            current_url(&["bitcoin".into(), "tether".into()]),
+            "https://coins.llama.fi/prices/current/coingecko:bitcoin,coingecko:tether"
+        );
+    }
+
+    /// `TREASURY_LIVE=1 cargo test -p treasury-core --lib live_defillama_current -- --ignored`
+    #[test]
+    #[ignore]
+    fn live_defillama_current() {
+        if std::env::var("TREASURY_LIVE").is_err() {
+            return;
+        }
+        let got = fetch_current(&["bitcoin".into(), "tether".into()]).unwrap();
+        eprintln!("{got:?}");
+        assert!(got["bitcoin"].price > dec!(1000));
+        assert!((got["tether"].price - dec!(1)).abs() < dec!(0.05));
     }
 
     /// `TREASURY_LIVE=1 cargo test -p treasury-core --lib live_defillama_prices -- --ignored`

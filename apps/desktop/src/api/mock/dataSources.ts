@@ -23,12 +23,14 @@ export function brapiMockSources(): {
   brapi: BrapiUsageView | null;
   tiingo_token_set: boolean;
   eodhd_token_set: boolean;
+  coingecko_key_set: boolean;
 } {
   return {
     brapi_token_set: Boolean(brapiToken),
     brapi: brapiToken ? brapiView() : null,
     tiingo_token_set: Boolean(sourceKeys.tiingo),
     eodhd_token_set: Boolean(sourceKeys.eodhd),
+    coingecko_key_set: Boolean(sourceKeys.coingecko),
   };
 }
 
@@ -149,10 +151,14 @@ function report(): DataSyncReport {
   };
 }
 
-/** Chaves da Tiingo e da EODHD (só se existem; o valor nunca volta). */
-const sourceKeys: { tiingo: string | null; eodhd: string | null } = { tiingo: null, eodhd: null };
+/** Chaves da Tiingo, da EODHD e da CoinGecko (só se existem; o valor nunca volta). */
+const sourceKeys: { tiingo: string | null; eodhd: string | null; coingecko: string | null } = {
+  tiingo: null,
+  eodhd: null,
+  coingecko: null,
+};
 
-function setSourceKey(source: 'tiingo' | 'eodhd', args: Record<string, unknown>) {
+function setSourceKey(source: 'tiingo' | 'eodhd' | 'coingecko', args: Record<string, unknown>) {
   ready();
   const k = str(args, 'key').trim();
   if (!k) sourceKeys[source] = null;
@@ -171,6 +177,7 @@ registerMockHandlers({
       brapi: brapiToken ? brapiView() : null,
       tiingo_token_set: Boolean(sourceKeys.tiingo),
       eodhd_token_set: Boolean(sourceKeys.eodhd),
+      coingecko_key_set: Boolean(sourceKeys.coingecko),
       last_sync_at: lastSync,
     };
   },
@@ -198,6 +205,7 @@ registerMockHandlers({
   },
   'market.set_tiingo_token': (args) => setSourceKey('tiingo', args),
   'market.set_eodhd_token': (args) => setSourceKey('eodhd', args),
+  'market.set_coingecko_key': (args) => setSourceKey('coingecko', args),
   'market.set_brapi_token': (args) => {
     ready();
     const k = str(args, 'key').trim();

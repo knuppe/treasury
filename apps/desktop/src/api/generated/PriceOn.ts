@@ -14,6 +14,7 @@ close: string, date: string, source: string,
  */
 stale: boolean, 
 /**
- * Cotação intradiária (Yahoo, ~15 min de atraso) usada no lugar do fechamento de hoje.
+ * Cotação intradiária (Yahoo, ~15 min de atraso; cripto pela DefiLlama, sem atraso) usada
+ * no lugar do fechamento de hoje.
  */
 intraday: IntradayMark | null, };

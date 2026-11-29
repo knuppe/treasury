@@ -514,6 +514,14 @@ export const portfolioSummary: Shape = {
       xirr: 'number|null',
     },
   },
+  by_currency: {
+    $array: {
+      currency: 'string|null',
+      market_value_base: 'number',
+      weight: 'number',
+      stablecoins_base: 'number',
+    },
+  },
   positions: { $array: 'object' },
   missing_prices: strings,
   balance_due: { $array: { asset_id: 'string', name: 'string', as_of: 'string|null' } },

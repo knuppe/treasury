@@ -144,8 +144,10 @@ the zip again and check the numbers in docs/life-expectancy-validation.md.
 
 ## CoinGecko (crypto asset data)
 
-- **Use:** lookup through the public API without a key (market cap, supply, volume, categories and
-  development data of the registered crypto assets), at a pace of 6.5 s between requests.
+- **Use:** lookup through the public API (market cap, supply, volume, categories and development
+  data of the registered crypto assets). Without a key, at the pace the keyless API documents
+  (about 5 requests per minute: 13 s between requests). The person may add their own free Demo
+  key, sent in the `x-cg-demo-api-key` header; Treasury does not distribute a key.
 - **Attribution:** the public API asks for attribution with a link where the data appears
   (https://brand.coingecko.com/resources/attribution-guide). The app shows "Crypto asset data
   provided by CoinGecko" with the link in Settings › About and support, cites CoinGecko as the
@@ -196,5 +198,7 @@ sources and attributions, always in English:
 - **With the person's own key, personal use, no redistribution:** Tiingo (free plan "Internal Use
   Only") and EODHD (non-professional user: store and analyze for private use). Treasury does not
   distribute a key or data from these sources.
-- **DefiLlama:** open and free API; daily quotes of crypto assets and score data.
+- **DefiLlama:** open and free API (the official public hosts), for personal, non-commercial use
+  without republishing the data; daily quotes and the quote of the day of crypto assets and score
+  data.
 - The text of each source is in `locales/*/nucleo-fontes.ftl` (`nucleo-fontes-<id>-termos`).

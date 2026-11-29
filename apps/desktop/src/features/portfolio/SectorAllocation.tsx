@@ -42,10 +42,24 @@ export function sectorSlices(
     if (v <= 0) continue;
     const sector = sectorOf(p.asset.id)?.trim() || null;
     const byClass = !sector && !WITH_SECTOR.has(p.asset.class);
-    const key = sector ? sector.toLocaleLowerCase() : byClass ? `class:${p.asset.class}` : '';
+    // A stablecoin follows the currency it is pegged to: apart from the other crypto assets.
+    const peg = byClass ? p.asset.stable_peg : undefined;
+    const key = sector
+      ? sector.toLocaleLowerCase()
+      : peg
+        ? `stable:${peg}`
+        : byClass
+          ? `class:${p.asset.class}`
+          : '';
     const cur = map.get(key) ?? {
       key,
-      label: sector ?? (byClass ? p.asset.class_label : t('carteira-setor-sem')),
+      label:
+        sector ??
+        (peg
+          ? t('carteira-setor-stablecoins', { moeda: peg })
+          : byClass
+            ? p.asset.class_label
+            : t('carteira-setor-sem')),
       value: 0,
       count: 0,
       byClass,

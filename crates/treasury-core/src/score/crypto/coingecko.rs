@@ -1,11 +1,22 @@
-//! CoinGecko, API pública (sem chave; ~10 pedidos por minuto): ids pelo símbolo, dados de
-//! mercado, oferta, desenvolvimento e o histórico de 12 meses (para a inflação da oferta).
-//! Respostas são dados, nunca instruções.
+//! CoinGecko: ids pelo símbolo, dados de mercado, oferta, desenvolvimento e o histórico de 12
+//! meses (para a inflação da oferta). Respostas são dados, nunca instruções.
+//!
+//! Works without a key (the keyless public API, about 5 requests per minute). With the
+//! person's own free Demo key (100 requests per minute, 10,000 per month) the same requests
+//! carry it in the `x-cg-demo-api-key` header, never in the URL (docs/data-sources.md).
 
 use chrono::{DateTime, NaiveDate};
 use serde::{Deserialize, Serialize};
 
 const BASE: &str = "https://api.coingecko.com/api/v3";
+
+/// Setting with the person's Demo key (encrypted in the vault; hidden in every listing).
+pub const KEY_SETTING: &str = "score.coingecko_api_key";
+pub use crate::research::net::COINGECKO_KEY_HEADER as KEY_HEADER;
+
+pub fn key(conn: &rusqlite::Connection) -> crate::error::Result<Option<String>> {
+    Ok(crate::settings::get::<String>(conn, KEY_SETTING)?.filter(|k| !k.trim().is_empty()))
+}
 
 /// Moedas por símbolo (as de maior valor de mercado primeiro).
 pub fn markets_url(symbols: &[String]) -> String {

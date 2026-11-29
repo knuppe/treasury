@@ -175,6 +175,7 @@ export function IntradayChart({ asset, height = 220 }: { asset: Asset; height?: 
                 state={data?.session_now ?? quote.market_state}
                 quotedAt={quote.market_time}
                 timezone={tz}
+                source={quote.source}
               />
             </>
           ) : (

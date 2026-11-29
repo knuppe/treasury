@@ -872,6 +872,11 @@ carteira-setor-completar =
         [one] Fill in the sector of { $n } asset in Asset health
        *[other] Fill in the sector of { $n } assets in Asset health
     }
+carteira-setor-stablecoins = Stablecoins ({ $moeda })
+carteira-moeda-titulo = By currency
+carteira-moeda-cripto = Crypto, no reference currency
+carteira-moeda-stablecoins = { $valor } in stablecoins
+carteira-moeda-rodape = Each asset counts in the currency it is quoted in. A stablecoin counts in the currency it is pegged to, and the other crypto assets stay apart, because they follow no currency.
 
 ## Vendas (resultado nominal e real)
 

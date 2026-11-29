@@ -87,6 +87,25 @@ Exchange rates: currencies with a PTAX rate (AUD, CAD, CHF, DKK, EUR, GBP, JPY, 
 
 The full universe (all listed stocks and FIIs) is downloaded and calculated locally once a day, so rankings and the screener work offline.
 
+## Stablecoins and the allocation by currency
+
+A stablecoin stays in the crypto class (targets, class limits and tax follow the class), but what
+it exposes the family to is the currency it is pegged to.
+
+- **Peg**: `AssetBrief.stable_peg` (`USD`, `EUR`, `BRL`…) on every position, concentration item
+  and report that carries the asset. It comes from the DefiLlama stablecoin list the score
+  collects (`score::crypto::stable_peg`); before the first collection, from the methodology's
+  list of symbols. A coin with a variable peg has none.
+- **By currency** (`PortfolioSummary.by_currency`, card "By currency" in Portfolio › Allocation):
+  each asset counts in the currency it is quoted in, a stablecoin in its peg currency (with the
+  stablecoin part of the line shown), and the other crypto assets in a line without a currency.
+- **By sector**: stablecoins form their own line per peg currency, apart from the other crypto.
+- **Off the peg**: a held stablecoin trading more than 0.5% away from its peg becomes an
+  attention insight ([insights.md](insights.md)).
+- **Result split**: for a stablecoin quoted in its peg currency, the result bridge of the asset
+  already separates the price effect (the deviation from parity) from the exchange-rate effect.
+  A stablecoin quoted in the family's currency has only the combined result.
+
 ## Portfolio risk
 
 Portfolio › Risk (`portfolio.risk`). Basis: the monthly return of each asset held today (TWR by Modified Dietz, with income, in reais) over the last 12 to 60 complete months. The portfolio and the classes are the average weighted by today's weights ("today's portfolio in the past"); in a month when an asset did not yet exist, its weight goes to the others. Alongside, the portfolio's actual history (with the purchases and sales of each period).

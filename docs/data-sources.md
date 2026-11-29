@@ -138,7 +138,7 @@ All public, free and keyless. Each series stores in `index_series.source` the pr
 | US stocks, ETFs, REITs | **Tiingo**, with the person's own free key (`market/tiingo.rs`) | EODHD (with key), Yahoo Finance (unofficial), manual quote |
 | Stocks and ETFs from other exchanges | **EODHD**, with the person's own key (`market/eodhd.rs`; `TICKER.BOLSA`, e.g., `VOD.LSE`) | Yahoo Finance (unofficial; ticker + exchange suffix, e.g., `VOD.L`, `7203.T`), manual quote |
 | Fundamentals of US companies | **SEC EDGAR**, XBRL API `companyfacts` (free, requires an identified User-Agent) | |
-| Crypto | **DefiLlama** (open API, no key): daily close in dollars by the asset's CoinGecko id, converted to the asset's currency at the day's exchange rate (`market/defillama.rs`) | Yahoo (`BTC-USD`), only if the person chooses it on the asset or if the asset has no known id; manual quote |
+| Crypto | **DefiLlama** (open API, no key): daily close and quote of the day in dollars by the asset's CoinGecko id, converted to the asset's currency at the day's exchange rate (`market/defillama.rs`) | Yahoo (`BTC-USD`), only if the person chooses it on the asset or if the asset has no known id; manual quote |
 | Exchange rate of other currencies | BCB PTAX (quoted currencies, to reais) | reference rates from the ECB, Bank of Canada and Bank of England, depending on the reference country (see above) |
 
 ### Sources with the person's own key (Tiingo and EODHD)
@@ -151,6 +151,24 @@ Quote services with a documented API offer personal-use plans and forbid redistr
 - **EODHD**: `eodhd.com/api/{eod,div,splits}/<TICKER.BOLSA>` (three requests per security per collection). The API only accepts the key in the URL (`api_token`): the URL never goes to a log, report or error message. London, Johannesburg and Tel Aviv quote in a subunit (pence, cents, agorot) and are converted. The terms allow a non-professional user to store and analyze the data for private use. The free plan is for testing only.
 - **Status**: Tiingo and EODHD were written from the documentation, with tests on sample responses. **Neither has been checked with a real key yet**; the EODHD exchange codes come from the documentation and from what is known about the service.
 - When the key is removed, the data already downloaded stays in the vault. The terms of both ask for the data to be deleted when the account ends: that is still up to the person.
+
+### CoinGecko with the person's own Demo key (optional)
+
+The crypto score's market data comes from CoinGecko (`score/crypto/coingecko.rs`). The collection
+works without a key, at the pace the keyless public API documents (about 5 requests per minute, so
+13 s between requests); with many coins it just takes longer.
+
+- **The key**: the person creates a free Demo key on CoinGecko and pastes it in Settings › Data
+  sources (`market.set_coingecko_key`, only from the interface; setting `score.coingecko_api_key`,
+  encrypted in the vault and hidden in every listing and export). `market.data_sources` only says
+  whether there is one (`coingecko_key_set`).
+- **How it is sent**: in the `x-cg-demo-api-key` header of the requests to `api.coingecko.com`,
+  never in the URL and never to another host. With the key the pace is 0.7 s between requests
+  (the Demo plan allows 100 per minute).
+- **Volume**: unchanged. Each coin is read once a day (two requests), far below the plan's 10,000
+  requests per month.
+- **Crypto quotes do not depend on it**: the daily close and the quote of the day come from
+  DefiLlama.
 
 ### Splits and bonus shares reported by Yahoo
 
@@ -170,10 +188,11 @@ The asset statement (`portfolio.statement`, tool `get_asset_statement`) flags wi
 | Ticker search | `query2.finance.yahoo.com/v1/finance/search?q=…&quotesCount=12&newsCount=0` | autocomplete for asset registration, trade and watchlist |
 
 - **Delay**: Yahoo quotes arrive ~15 min late (crypto, nearly real time). The interface shows the "~15 min delay" badge with the time of the last trade and the session status.
+- **Crypto quoted by DefiLlama**: the quote of the day comes from DefiLlama too, not from Yahoo, so it works with Yahoo turned off. One request (`coins.llama.fi/prices/current/coingecko:<id>,…`) brings the latest dollar price of every tracked coin; it is converted to the asset's currency at the last known exchange rate and stored with the source `defillama`, the time DefiLlama reports for the price, no delay and no session (crypto trades around the clock). The previous close is the last daily close before the quote's day (UTC). Each collection adds one point to the day's chart, so the chart fills while the app is open. A price older than a day or with a confidence below 0.5 is refused. Crypto set to Yahoo on the asset, or without a known id, keeps the Yahoo quote; turning DefiLlama off sends the rest back to Yahoo.
 - **No key and no cookie**: the `v7/finance/quote` endpoint now requires a *crumb*; the quote summary comes from the chart's `meta`, which does not require one.
 - **When it collects**: app routine every 5 min, only with the vault open, only for assets with trades or on the watchlist and only with the exchange session open (exchange catalog, in the exchange's time zone, with daylight saving time) or closed for less than 20 min. Errors back off 5 → 10 → 20 → 40 → 60 min, per symbol and overall (network down). The asset page requests a collection on opening if the quote is more than 5 min old (also outside the session).
 - **Where it lives**: `market_quote` (last quote per asset) and `intraday_price` (5-minute points), technical tables outside the change history; points older than 7 days are deleted. The daily closes (`price`) remain the source of the history.
-- **In the portfolio**: today's valuation uses the intraday quote when it is newer than the last close (marked with the source `yahoo_intraday`, the time and, with the session open, as estimated). Past dates use only the closes.
+- **In the portfolio**: today's valuation uses the intraday quote when it is newer than the last close (marked with the source `yahoo_intraday`, or `defillama` for crypto, the time and, with the session open, as estimated). Past dates use only the closes.
 - **Subunits**: LSE quotes in pence (`GBp`), JSE in cents (`ZAc`) and Tel Aviv in agorot (`ILA`); Treasury converts to GBP, ZAR and ILS (also in daily closes and dividends).
 - **Search**: combines the registered assets, the asset analysis universe (`research_security`) and Yahoo (network outside the database lock, 10-min cache per text, 300 ms wait while typing). Fractional B3 codes (`PETR4F`) and the like are left out; the class comes from the exchange (symbol suffix or Yahoo exchange code), the type (`EQUITY`/`ETF`), the analysis universe and the B3 importer's rules (FII, ETF, BDR).
 - **Terms**: Yahoo Finance has no public API; the endpoints are those the site itself uses. Yahoo's terms ([legal.yahoo.com](https://legal.yahoo.com)) do not authorize automated collection, storing the data or commercial use, and the `robots.txt` of `query1`/`query2` blocks everything. The app identifies itself as what it is (`Treasury/versão`, never as a browser), queries little (≤ 1 per asset every 5 min), does not redistribute, and the sources screen tells the person this, who can turn the source off. The adapter is isolated in `market/yahoo.rs`; replacing it with sources using the person's own key is planned.
@@ -306,6 +325,8 @@ Each source has a terms text (`SourceId::terms`, catalog `nucleo-fontes-<id>-ter
 
 - Notices required word for word stay in English in all languages: FRED ("This product uses the FRED® API…"), NY Fed (notice for the reference rates), Bank of England (SONIA) and ONS (Open Government Licence v3.0).
 - The crypto asset score shows the sources with a link next to the data (CoinGecko, Coin Metrics under CC BY-NC 4.0, DefiLlama, mempool.space).
+- **CoinGecko** (API terms of 5 Sept 2025): attribution next to the data, what is stored refreshed within 24 hours (data older than that is marked as old in the score) and no redistribution. The keyless public API is documented for about 5 requests per minute; the free Demo plan gives 100 per minute and 10,000 per month with a key in the `x-cg-demo-api-key` header. The app works without a key and takes the person's own Demo key as an option (below).
+- **DefiLlama** (terms of 24 June 2025): the free hosts the app uses (`coins.llama.fi`, `stablecoins.llama.fi`, `api.llama.fi`) are the official public API; the licence is for personal, non-commercial use, without reselling or republishing the data. Nothing the app downloads leaves the vault.
 - The app introduces itself to every site as `Treasury/<versão> (app local de financas pessoais; +<endereço do projeto>)`, never as a browser.
 - **Google News**: its terms and `robots.txt` do not accept automated access, so the app does not query it. The asset's News tab only brings a link to the ticker search, which opens in the person's browser.
 - **B3**: the site's terms allow exclusively personal use. No B3 data goes in the installer or in any file of the repository, and what each person downloads stays only in their vault.
@@ -346,7 +367,7 @@ Analysis sites that block automated access or whose terms forbid downloading and
 
 ### Considerate use of the services
 
-- **Per-site pace** (`research::net::min_gap`/`pace`): minimum interval between requests to the same host, for the whole process — B3 1.5 s, Fundamentus 1.5 s, brapi.dev 1.2 s, Banco Central (Olinda) 0.5 s, CVM 0.3 s, SEC 0.15 s (published limit: 10/s), CoinGecko 6.5 s.
+- **Per-site pace** (`research::net::min_gap`/`pace`): minimum interval between requests to the same host, for the whole process — B3 1.5 s, Fundamentus 1.5 s, brapi.dev 1.2 s, Banco Central (Olinda) 0.5 s, CVM 0.3 s, SEC 0.15 s (published limit: 10/s), CoinGecko 13 s without a key (about 5 requests per minute) and 0.7 s with the person's Demo key (100 per minute).
 - **429/503**: up to 3 attempts, waiting for the site's `Retry-After` (or 2, 4, 8 s), at most 60 s; then the collection records the error and the source's health (3 days in a row of failure turn the source off with an alert).
 - **Cache**: files with ETag/Last-Modified are not downloaded again; per-security queries stay in `research_fetch_log` with the date, and are only made again after the deadline (brapi.dev 20 h).
 - **COTAHIST**: besides the missing daily sessions, the **monthly** files of the last 13 months (~10 MB each, at most 4 per collection, only once per closed month) form the quote history of the whole universe (1-year volatility, 12-1 momentum and liquidity in the score), kept for 400 days.

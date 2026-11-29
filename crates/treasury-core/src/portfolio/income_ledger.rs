@@ -526,7 +526,7 @@ fn ledger_of(
     out: &mut Vec<LedgerEntry>,
 ) -> Result<Option<NaiveDate>> {
     let timeline = Timeline::of(conn, book)?;
-    let brief = brief_of(&book.asset);
+    let brief = brief_of(conn, &book.asset)?;
     let class = book.asset.class;
     let mut expected: Vec<Expected> = vec![];
     for c in cands {

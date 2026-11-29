@@ -21,4 +21,8 @@ tiingo_token_set: boolean,
 /**
  * Chave da EODHD cadastrada (opcional; o valor nunca sai do núcleo).
  */
-eodhd_token_set: boolean, last_sync_at: string | null, };
+eodhd_token_set: boolean, 
+/**
+ * CoinGecko Demo key stored (optional; the value never leaves the core).
+ */
+coingecko_key_set: boolean, last_sync_at: string | null, };

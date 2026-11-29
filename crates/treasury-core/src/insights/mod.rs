@@ -63,6 +63,9 @@ pub enum InsightKind {
     /// Nenhuma forma de abrir o cofre sem a senha (kit, partes ou chave física), ou o kit
     /// ficou velho com a troca de senha.
     RecoveryKit,
+    /// A stablecoin the family holds trades away from its peg beyond the methodology's
+    /// threshold (docs/asset-score.md).
+    StablecoinDepeg,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
@@ -660,6 +663,91 @@ fn fgts_missing(conn: &Connection, today: NaiveDate) -> Result<Vec<Insight>> {
     Ok(out)
 }
 
+/// Stablecoins in the portfolio trading away from their peg beyond the methodology's threshold
+/// (`depeg_threshold`, 0.5%): one warning per coin, with the price, its date and its source.
+/// It reads what the app already collected (the quotes and the score's DefiLlama data).
+fn stablecoin_depeg(conn: &Connection, today: NaiveDate) -> Result<Vec<Insight>> {
+    use crate::score::crypto;
+    let mut stmt = conn.prepare(
+        "SELECT a.id FROM asset a WHERE a.class = 'crypto'
+           AND EXISTS (SELECT 1 FROM trade t WHERE t.asset_id = a.id) ORDER BY a.ticker, a.id",
+    )?;
+    let ids: Vec<String> = stmt
+        .query_map([], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    if ids.is_empty() {
+        return Ok(vec![]);
+    }
+    let reg = crypto::load(conn)?;
+    let limit = crypto::config().depeg_threshold;
+    let l = i18n::current();
+    let mut out = vec![];
+    for id in ids {
+        let book = crate::portfolio::engine::load_book(conn, &id, None)?;
+        let Some(p) = crypto::parity_now(conn, &book.asset, &reg, today)? else {
+            continue;
+        };
+        if p.deviation.abs() <= limit
+            || crate::portfolio::engine::replay(conn, &book, today)?.quantity() <= Decimal::ZERO
+        {
+            continue;
+        }
+        let name = book
+            .asset
+            .ticker
+            .clone()
+            .unwrap_or_else(|| book.asset.name.clone());
+        let a_args = args(&[
+            ("ativo", name.into()),
+            ("moeda", p.peg.clone().into()),
+            (
+                "desvio",
+                crate::ai::alerts::pct(l, p.deviation.abs(), 2).into(),
+            ),
+            (
+                "preco",
+                crate::ai::alerts::decimal(l, &format!("{:.4}", p.price)).into(),
+            ),
+            ("data", i18n::date(l, p.date).into()),
+            ("limite", crate::ai::alerts::pct(l, limit, 1).into()),
+        ]);
+        out.push(Insight {
+            id: format!("stable-depeg:{id}:{}", fmt_date_key(p.date)),
+            kind: InsightKind::StablecoinDepeg,
+            tone: InsightTone::Warning,
+            title: t_args(
+                if p.deviation < 0.0 {
+                    "insights-paridade-titulo-abaixo"
+                } else {
+                    "insights-paridade-titulo-acima"
+                },
+                &a_args,
+            ),
+            body: t_args("insights-paridade-corpo", &a_args),
+            action: Some(i18n::t("insights-paridade-acao")),
+            screen: Some(format!("ativo/{id}")),
+            amount: None,
+            data: json!({
+                "asset_id": id,
+                "peg": p.peg,
+                "price": p.price,
+                "deviation": p.deviation,
+                "date": crate::time::fmt_date(p.date),
+                "source": p.source,
+                "threshold": limit,
+            }),
+        });
+    }
+    Ok(out)
+}
+
+/// Week of a date (`2026-W47`): the same warning stays dismissed for the week.
+fn fmt_date_key(d: NaiveDate) -> String {
+    use chrono::Datelike;
+    let w = d.iso_week();
+    format!("{}-W{:02}", w.year(), w.week())
+}
+
 /// Planos de previdência com pendências na importação do histórico de pagamentos, ou com
 /// aportes esperando a cota da CVM há mais de 7 dias: um alerta por plano.
 fn pension_payments(conn: &Connection, today: NaiveDate) -> Result<Vec<Insight>> {
@@ -1095,6 +1183,7 @@ pub fn compute(conn: &Connection, today: NaiveDate) -> Result<Insights> {
     items.extend(overdraft(conn, today)?);
     items.extend(fgts_missing(conn, today)?);
     items.extend(pension_payments(conn, today)?);
+    items.extend(stablecoin_depeg(conn, today)?);
     items.extend(spending_above_income(conn, today, &cur)?);
     items.extend(budget_split(conn, today, &cur)?);
     items.extend(category_changes(conn, today, &cur)?);

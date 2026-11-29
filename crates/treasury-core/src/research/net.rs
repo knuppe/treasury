@@ -48,8 +48,9 @@ pub trait Fetcher: Send + Sync {
 pub fn min_gap(url: &str) -> Duration {
     let host = host_of(url);
     let ms = match host.as_str() {
-        h if h.ends_with("coingecko.com") => 6500, // API pública: ~10 pedidos por minuto
-        h if h.ends_with("sec.gov") => 150,        // SEC: até 10 por segundo
+        // Keyless public API: about 5 requests per minute (docs.coingecko.com).
+        h if h.ends_with("coingecko.com") => 13_000,
+        h if h.ends_with("sec.gov") => 150, // SEC: até 10 por segundo
         h if h.ends_with("olinda.bcb.gov.br") => 500,
         h if h.ends_with("api.bcb.gov.br") => 300,
         h if h.ends_with("b3.com.br") || h.ends_with("bmfbovespa.com.br") => 1500,
@@ -75,14 +76,31 @@ pub fn host_of(url: &str) -> String {
         .to_ascii_lowercase()
 }
 
+/// Header that carries the person's own CoinGecko Demo key.
+pub const COINGECKO_KEY_HEADER: &str = "x-cg-demo-api-key";
+
+/// Minimum gap for a request that carries the person's own key, when the service documents a
+/// faster pace for it. CoinGecko's Demo plan allows 100 requests per minute.
+pub fn keyed_gap(url: &str, headers: &[(&str, &str)]) -> Option<Duration> {
+    (host_of(url).ends_with("coingecko.com")
+        && headers
+            .iter()
+            .any(|(k, _)| k.eq_ignore_ascii_case(COINGECKO_KEY_HEADER)))
+    .then(|| Duration::from_millis(700))
+}
+
 /// Espera o intervalo mínimo desde o último pedido a este site (vale para o processo todo).
 pub fn pace(url: &str) {
+    pace_gap(url, min_gap(url));
+}
+
+/// [`pace`] with the gap given by the caller (a request with the person's key).
+pub fn pace_gap(url: &str, gap: Duration) {
     use std::collections::HashMap;
     use std::sync::{Mutex, OnceLock};
     use std::time::Instant;
     static LAST: OnceLock<Mutex<HashMap<String, Instant>>> = OnceLock::new();
     let host = host_of(url);
-    let gap = min_gap(url);
     let wait = {
         let mut m = LAST
             .get_or_init(Default::default)
@@ -265,10 +283,11 @@ impl Fetcher for HttpFetcher {
         } else {
             user_agent
         };
+        let gap = keyed_gap(url, headers).unwrap_or_else(|| min_gap(url));
         let mut attempt = 0;
         let mut resp = loop {
             attempt += 1;
-            pace(url);
+            pace_gap(url, gap);
             let mut req = self
                 .agent
                 .get(url)
@@ -382,9 +401,17 @@ mod pace_tests {
             host_of("https://data.sec.gov:443/api/x?y=1"),
             "data.sec.gov"
         );
+        // Keyless: about 5 requests per minute; with the person's Demo key, 100 per minute.
+        let cg = "https://api.coingecko.com/api/v3/coins";
+        assert_eq!(min_gap(cg), Duration::from_millis(13_000));
         assert_eq!(
-            min_gap("https://api.coingecko.com/api/v3/coins"),
-            Duration::from_millis(6500)
+            keyed_gap(cg, &[(COINGECKO_KEY_HEADER, "CG-chave-de-teste")]),
+            Some(Duration::from_millis(700))
+        );
+        assert_eq!(keyed_gap(cg, &[("Authorization", "x")]), None);
+        assert_eq!(
+            keyed_gap("https://brapi.dev/api", &[(COINGECKO_KEY_HEADER, "x")]),
+            None
         );
         assert_eq!(
             min_gap("https://sistemaswebb3-listados.b3.com.br/listedCompaniesProxy/x"),

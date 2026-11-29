@@ -790,6 +790,7 @@ export const DataSourcesShape = shape<DataSources>('DataSources', {
   brapi: 'object|null',
   tiingo_token_set: 'boolean',
   eodhd_token_set: 'boolean',
+  coingecko_key_set: 'boolean',
   last_sync_at: 'string|null',
 });
 

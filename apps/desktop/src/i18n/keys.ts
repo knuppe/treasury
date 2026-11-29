@@ -1248,6 +1248,8 @@ export interface Messages {
   'ajustes-chave-fonte-trocar': never;
   'ajustes-cofre': never;
   'ajustes-cofres-texto': never;
+  'ajustes-coingecko-texto': { link: string | number };
+  'ajustes-coingecko-titulo': never;
   'ajustes-comando': { secao: string | number };
   'ajustes-contas-paradas-col-envelhece': never;
   'ajustes-contas-paradas-col-incompleto': never;
@@ -4276,6 +4278,10 @@ export interface Messages {
   'carteira-meta-valor': { valor: string | number };
   'carteira-metodo': never;
   'carteira-metodo-xirr': never;
+  'carteira-moeda-cripto': never;
+  'carteira-moeda-rodape': never;
+  'carteira-moeda-stablecoins': { valor: string | number };
+  'carteira-moeda-titulo': never;
   'carteira-n-ativos': { n: string | number };
   'carteira-n-meses': { n: string | number };
   'carteira-n-operacoes': { n: string | number };
@@ -4768,6 +4774,7 @@ export interface Messages {
   'carteira-setor-completar': { n: string | number };
   'carteira-setor-rodape': never;
   'carteira-setor-sem': never;
+  'carteira-setor-stablecoins': { moeda: string | number };
   'carteira-setor-titulo': never;
   'carteira-setor-vazio': never;
   'carteira-sobre-custo': { pct: string | number };
@@ -9978,6 +9985,16 @@ export interface Messages {
   'insights-kit-titulo': never;
   'insights-kit-velho-corpo': never;
   'insights-kit-velho-titulo': never;
+  'insights-paridade-acao': never;
+  'insights-paridade-corpo': {
+    ativo: string | number;
+    data: string | number;
+    limite: string | number;
+    moeda: string | number;
+    preco: string | number;
+  };
+  'insights-paridade-titulo-abaixo': { ativo: string | number; desvio: string | number };
+  'insights-paridade-titulo-acima': { ativo: string | number; desvio: string | number };
   'insights-pequenas-acao': never;
   'insights-pequenas-corpo': { limite: string | number; lista: string | number };
   'insights-pequenas-item': { categoria: string | number; valor: string | number };
@@ -11872,6 +11889,7 @@ export interface Messages {
   'mercado-fiis-por-segmento': never;
   'mercado-filtrar-bolsas': never;
   'mercado-filtrar-placeholder': never;
+  'mercado-fonte-defillama': never;
   'mercado-fonte-yahoo': { min: string | number };
   'mercado-fuso': never;
   'mercado-hora-local': { hora: string | number };
@@ -12373,6 +12391,7 @@ export interface Messages {
   'nucleo-ativos-erro-codigo-ons': { codigo: string | number };
   'nucleo-ativos-erro-codigo-sidra': { codigo: string | number };
   'nucleo-ativos-erro-conta-custodia': { conta: string | number };
+  'nucleo-ativos-erro-cripto-cotacao-antiga': never;
   'nucleo-ativos-erro-cripto-sem-cambio': { moeda: string | number };
   'nucleo-ativos-erro-custodia-cartao': never;
   'nucleo-ativos-erro-cvm-fundo-ausente': { fundo: string | number };
@@ -20969,6 +20988,8 @@ export const KEYS: readonly MessageKey[] = [
   'ajustes-chave-fonte-trocar',
   'ajustes-cofre',
   'ajustes-cofres-texto',
+  'ajustes-coingecko-texto',
+  'ajustes-coingecko-titulo',
   'ajustes-comando',
   'ajustes-contas-paradas-col-envelhece',
   'ajustes-contas-paradas-col-incompleto',
@@ -23767,6 +23788,10 @@ export const KEYS: readonly MessageKey[] = [
   'carteira-meta-valor',
   'carteira-metodo',
   'carteira-metodo-xirr',
+  'carteira-moeda-cripto',
+  'carteira-moeda-rodape',
+  'carteira-moeda-stablecoins',
+  'carteira-moeda-titulo',
   'carteira-n-ativos',
   'carteira-n-meses',
   'carteira-n-operacoes',
@@ -24247,6 +24272,7 @@ export const KEYS: readonly MessageKey[] = [
   'carteira-setor-completar',
   'carteira-setor-rodape',
   'carteira-setor-sem',
+  'carteira-setor-stablecoins',
   'carteira-setor-titulo',
   'carteira-setor-vazio',
   'carteira-sobre-custo',
@@ -29225,6 +29251,10 @@ export const KEYS: readonly MessageKey[] = [
   'insights-kit-titulo',
   'insights-kit-velho-corpo',
   'insights-kit-velho-titulo',
+  'insights-paridade-acao',
+  'insights-paridade-corpo',
+  'insights-paridade-titulo-abaixo',
+  'insights-paridade-titulo-acima',
   'insights-pequenas-acao',
   'insights-pequenas-corpo',
   'insights-pequenas-item',
@@ -30662,6 +30692,7 @@ export const KEYS: readonly MessageKey[] = [
   'mercado-fiis-por-segmento',
   'mercado-filtrar-bolsas',
   'mercado-filtrar-placeholder',
+  'mercado-fonte-defillama',
   'mercado-fonte-yahoo',
   'mercado-fuso',
   'mercado-hora-local',
@@ -31149,6 +31180,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-ativos-erro-codigo-ons',
   'nucleo-ativos-erro-codigo-sidra',
   'nucleo-ativos-erro-conta-custodia',
+  'nucleo-ativos-erro-cripto-cotacao-antiga',
   'nucleo-ativos-erro-cripto-sem-cambio',
   'nucleo-ativos-erro-custodia-cartao',
   'nucleo-ativos-erro-cvm-fundo-ausente',

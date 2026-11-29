@@ -44,8 +44,10 @@ function quoteOf(a: Asset, now = Date.now()): MarketQuote | null {
   const change = (rand() - 0.45) * 0.04;
   const price = prev * (1 + change);
   const ex = exchangeOf(a);
+  // Crypto without a chosen source: the quote of the day comes from DefiLlama, as in the core.
+  const llama = a.class === 'crypto' && a.price_provider !== 'yahoo';
   const state = a.class === 'crypto' ? 'open' : ex ? sessionAt(ex, new Date(now)) : 'closed';
-  const at = new Date(now - DELAY * 60_000);
+  const at = new Date(now - (llama ? 1 : DELAY) * 60_000);
   const decimals = a.currency === 'JPY' || a.currency === 'KRW' ? 0 : 2;
   return {
     asset_id: a.id,
@@ -54,16 +56,16 @@ function quoteOf(a: Asset, now = Date.now()): MarketQuote | null {
     previous_close: dec(prev),
     change: dec(Number((price - prev).toFixed(decimals))),
     change_pct: Number(change.toFixed(6)),
-    day_high: dec(Number((Math.max(price, prev) * 1.004).toFixed(decimals))),
-    day_low: dec(Number((Math.min(price, prev) * 0.996).toFixed(decimals))),
+    day_high: llama ? null : dec(Number((Math.max(price, prev) * 1.004).toFixed(decimals))),
+    day_low: llama ? null : dec(Number((Math.min(price, prev) * 0.996).toFixed(decimals))),
     volume: null,
     currency: a.currency,
     market_time: at.toISOString().replace(/\.\d+Z$/, 'Z'),
     market_date: at.toISOString().slice(0, 10),
     market_state: state,
-    timezone: ex?.timezone ?? null,
+    timezone: llama ? 'UTC' : (ex?.timezone ?? null),
     delay_minutes: a.class === 'crypto' ? 0 : DELAY,
-    source: 'yahoo_intraday',
+    source: llama ? 'defillama' : 'yahoo_intraday',
     fetched_at: new Date(fetchedAt.get(a.id) ?? now).toISOString(),
   };
 }

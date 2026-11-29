@@ -239,9 +239,16 @@ pub(crate) fn run(r: &mut Runner<'_>, today: NaiveDate) -> Result<()> {
     // Depois de uma falha da CoinGecko (fora do ar, limite de pedidos, rede bloqueada), os
     // outros pedidos a ela ficam para a próxima coleta.
     let mut cg_up = p.cg;
+    // The person's Demo key, when there is one, goes in a header of every CoinGecko request.
+    let cg_key = r.with(|c| coingecko::key(c))?;
+    let cg_headers: Vec<(&str, &str)> = cg_key
+        .as_deref()
+        .map(|k| (coingecko::KEY_HEADER, k))
+        .into_iter()
+        .collect();
     if cg_up && !missing.is_empty() {
         let url = coingecko::markets_url(&missing);
-        let st = r.step(
+        let st = r.step_with(
             Req {
                 source: SyncSource::Crypto,
                 label: crate::i18n::t("nucleo-score-cripto-passo-ids"),
@@ -249,6 +256,7 @@ pub(crate) fn run(r: &mut Runner<'_>, today: NaiveDate) -> Result<()> {
                 ua: "",
                 remember: false,
             },
+            &cg_headers,
             coingecko::parse_markets,
             |c, ids, _| apply_markets(c, ids),
         )?;
@@ -266,7 +274,7 @@ pub(crate) fn run(r: &mut Runner<'_>, today: NaiveDate) -> Result<()> {
             && (force || older_than(meta.and_then(|m| m.coingecko_at.as_deref()), REFRESH_HOURS))
         {
             let url = coingecko::coin_url(id);
-            let st = r.step(
+            let st = r.step_with(
                 Req {
                     source: SyncSource::Crypto,
                     label: format!("CoinGecko: {id}"),
@@ -274,6 +282,7 @@ pub(crate) fn run(r: &mut Runner<'_>, today: NaiveDate) -> Result<()> {
                     ua: "",
                     remember: false,
                 },
+                &cg_headers,
                 coingecko::parse_coin,
                 |c, coin, now| apply_coin(c, coin, now, today),
             )?;
@@ -281,7 +290,7 @@ pub(crate) fn run(r: &mut Runner<'_>, today: NaiveDate) -> Result<()> {
             if st == SyncStatus::Updated {
                 let url = coingecko::chart_url(id);
                 let id2 = id.clone();
-                r.step(
+                r.step_with(
                     Req {
                         source: SyncSource::Crypto,
                         label: crate::i18n::t_args(
@@ -292,6 +301,7 @@ pub(crate) fn run(r: &mut Runner<'_>, today: NaiveDate) -> Result<()> {
                         ua: "",
                         remember: false,
                     },
+                    &cg_headers,
                     coingecko::parse_supply_growth,
                     |c, g, now| match g.and_then(|(d, v)| {
                         fact(

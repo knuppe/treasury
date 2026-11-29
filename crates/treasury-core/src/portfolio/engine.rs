@@ -993,15 +993,16 @@ fn income_base(conn: &Connection, book: &Book, until: NaiveDate) -> Result<Decim
     Ok(s)
 }
 
-pub(crate) fn brief_of(a: &Asset) -> AssetBrief {
-    AssetBrief {
+pub(crate) fn brief_of(conn: &Connection, a: &Asset) -> Result<AssetBrief> {
+    Ok(AssetBrief {
         id: a.id.clone(),
         ticker: a.ticker.clone(),
         name: a.name.clone(),
         class: a.class,
         class_label: a.class_label.clone(),
         currency: a.currency.clone(),
-    }
+        stable_peg: crate::score::crypto::stable_peg_of(conn, a)?,
+    })
 }
 
 /// Posição completa de um livro na data.
@@ -1115,7 +1116,7 @@ pub fn position_view(
         (irr, irr_real)
     };
     let pv = PositionView {
-        asset: brief_of(&book.asset),
+        asset: brief_of(conn, &book.asset)?,
         account_id,
         quantity: st.native.qty.normalize().to_string(),
         avg_price: st
@@ -1288,7 +1289,7 @@ pub fn summary(conn: &Connection, args: &PortfolioArgs) -> Result<PortfolioSumma
             None => {
                 let asset = crate::assets::get(conn, &asset_id)?;
                 let mut p = PositionView {
-                    asset: brief_of(&asset),
+                    asset: brief_of(conn, &asset)?,
                     account_id: by_acc.then(|| acc.clone()),
                     quantity: "0".into(),
                     avg_price: None,
@@ -1405,6 +1406,7 @@ pub fn summary(conn: &Connection, args: &PortfolioArgs) -> Result<PortfolioSumma
             }
         })
         .collect();
+    let by_currency = currency_exposure(&positions, mv);
     let mut out = PortfolioSummary {
         as_of: fmt_date(at),
         base_currency: crate::household::base_currency(conn)?,
@@ -1420,6 +1422,7 @@ pub fn summary(conn: &Connection, args: &PortfolioArgs) -> Result<PortfolioSumma
         xirr: irr,
         xirr_real: irr_real,
         by_class,
+        by_currency,
         positions,
         missing_prices: missing,
         balance_due,
@@ -1428,6 +1431,44 @@ pub fn summary(conn: &Connection, args: &PortfolioArgs) -> Result<PortfolioSumma
     };
     out.concentration_alerts = super::concentration::alerts(conn, &out)?;
     Ok(out)
+}
+
+/// Exposure by currency of the open positions, largest first: each asset in its own currency,
+/// a stablecoin in the currency it is pegged to, and the other crypto assets (which follow no
+/// currency) in a line without one.
+pub(crate) fn currency_exposure(positions: &[PositionView], total: i64) -> Vec<CurrencyExposure> {
+    let mut by: BTreeMap<Option<String>, (i64, i64)> = BTreeMap::new();
+    for p in positions {
+        if p.quantity == "0" && p.market_value_base.unwrap_or(0) == 0 {
+            continue;
+        }
+        let v = p.market_value_base.unwrap_or(p.cost_base);
+        let key = match (&p.asset.stable_peg, p.asset.class) {
+            (Some(peg), _) => Some(peg.clone()),
+            (None, AssetClass::Crypto) => None,
+            (None, _) => Some(p.asset.currency.clone()),
+        };
+        let e = by.entry(key).or_default();
+        e.0 += v;
+        if p.asset.stable_peg.is_some() {
+            e.1 += v;
+        }
+    }
+    let mut out: Vec<CurrencyExposure> = by
+        .into_iter()
+        .map(|(currency, (v, stable))| CurrencyExposure {
+            currency,
+            market_value_base: v,
+            weight: if total > 0 {
+                v as f64 / total as f64
+            } else {
+                0.0
+            },
+            stablecoins_base: stable,
+        })
+        .collect();
+    out.sort_by_key(|c| std::cmp::Reverse(c.market_value_base));
+    out
 }
 
 /// Rentabilidade mensal (Modified Dietz) e acumulada, com CDI e inflação no período.
@@ -2009,7 +2050,7 @@ pub fn rebalance(conn: &Connection, args: &RebalanceArgs) -> Result<Rebalance> {
                 };
                 let brief = match pos {
                     Some(p) => Ok(p.asset.clone()),
-                    None => crate::assets::get(conn, id).map(|a| brief_of(&a)),
+                    None => crate::assets::get(conn, id).and_then(|a| brief_of(conn, &a)),
                 };
                 brief.map(|asset| RebalanceAssetLine {
                     asset,
@@ -2138,7 +2179,7 @@ pub fn dividend_calendar(
             _ => Decimal::ONE,
         };
         out.push(DividendCalendarItem {
-            asset: brief_of(&book.asset),
+            asset: brief_of(conn, &book.asset)?,
             kind,
             ex_date: ex,
             pay_date: pay,

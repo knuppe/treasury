@@ -141,6 +141,21 @@ export function portfolioSummary(asOf: string): PortfolioSummary {
       out_of_band: Math.abs(c.weight - c.target) > 0.05,
       xirr: null,
     })),
+    // The mock ledger has stocks, funds and fixed income in reais, and US stocks in dollars.
+    by_currency: [
+      {
+        currency: BASE,
+        market_value_base: Math.round(market * 0.88),
+        weight: 0.88,
+        stablecoins_base: 0,
+      },
+      {
+        currency: 'USD',
+        market_value_base: Math.round(market * 0.12),
+        weight: 0.12,
+        stablecoins_base: 0,
+      },
+    ],
     positions: [],
     missing_prices: [],
     balance_due: [],

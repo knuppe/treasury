@@ -377,6 +377,18 @@ impl Runner<'_> {
         parse: impl FnOnce(&[u8]) -> std::result::Result<T, String>,
         apply: impl FnOnce(&Connection, T, &str) -> Result<u64>,
     ) -> Result<SyncStatus> {
+        self.step_with(req, &[], parse, apply)
+    }
+
+    /// [`Self::step`] with extra request headers (the person's key for an API that takes one
+    /// in a header). A request with headers is never conditional.
+    pub(crate) fn step_with<T>(
+        &mut self,
+        req: Req<'_>,
+        headers: &[(&str, &str)],
+        parse: impl FnOnce(&[u8]) -> std::result::Result<T, String>,
+        apply: impl FnOnce(&Connection, T, &str) -> Result<u64>,
+    ) -> Result<SyncStatus> {
         let Req {
             source,
             label,
@@ -407,7 +419,12 @@ impl Runner<'_> {
             rows: 0,
             error: None,
         };
-        match self.fetcher.get(url, cond, ua) {
+        let fetched = if headers.is_empty() {
+            self.fetcher.get(url, cond, ua)
+        } else {
+            self.fetcher.get_with(url, headers, ua)
+        };
+        match fetched {
             Err(e) => item.error = Some(e),
             Ok(Fetched::NotModified) => item.status = SyncStatus::Unchanged,
             Ok(Fetched::NotFound) => item.status = SyncStatus::NotFound,

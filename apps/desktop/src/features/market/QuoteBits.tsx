@@ -1,6 +1,9 @@
 /**
  * Peças da cotação intradiária (Yahoo, ~15 min de atraso): o selo de atraso com a situação
  * do pregão e a variação do dia. Preços e variações somem no modo privacidade.
+ *
+ * Crypto quoted by DefiLlama has no session and no exchange delay: the badge says "now" and the
+ * tooltip names that source.
  */
 import type { MarketQuote } from '@/api/generated/MarketQuote';
 import type { SessionState } from '@/api/generated/SessionState';
@@ -27,6 +30,7 @@ export function DelayBadge({
   state,
   quotedAt,
   timezone,
+  source,
   compact = false,
   className,
 }: {
@@ -34,9 +38,12 @@ export function DelayBadge({
   state?: SessionState | null;
   quotedAt?: string | null;
   timezone?: string | null;
+  /** Source id of the quote (`yahoo_intraday`, `defillama`). */
+  source?: string | null;
   compact?: boolean;
   className?: string;
 }) {
+  const llama = source === 'defillama';
   const at = quotedAt ? new Date(quotedAt) : null;
   const text =
     delayMinutes > 0
@@ -53,7 +60,7 @@ export function DelayBadge({
           {state ? <span className={STATE_TONE[state]}>{SESSION_LABEL[state]}</span> : null}
           {at ? (
             <span className="text-dim">
-              {timezone
+              {timezone && !llama
                 ? t('mercado-ultimo-negocio-bolsa', {
                     quando: formatDateTime(at),
                     hora: localTime(timezone, at),
@@ -61,7 +68,11 @@ export function DelayBadge({
                 : t('mercado-ultimo-negocio', { quando: formatDateTime(at) })}
             </span>
           ) : null}
-          <span className="text-dim">{t('mercado-fonte-yahoo', { min: delayMinutes || 0 })}</span>
+          <span className="text-dim">
+            {llama
+              ? t('mercado-fonte-defillama')
+              : t('mercado-fonte-yahoo', { min: delayMinutes || 0 })}
+          </span>
         </div>
       }
     >
@@ -123,6 +134,7 @@ export function QuoteChange({
         state={quote.market_state}
         quotedAt={quote.market_time}
         timezone={quote.timezone}
+        source={quote.source}
       />
     </span>
   );

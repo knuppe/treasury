@@ -51,6 +51,7 @@ import type { PriceOn } from '../generated/PriceOn';
 import type { Rebalance } from '../generated/Rebalance';
 import type { ReturnRisk } from '../generated/ReturnRisk';
 import type { CostMethod } from '../generated/CostMethod';
+import type { CurrencyExposure } from '../generated/CurrencyExposure';
 import type { CostMethodState } from '../generated/CostMethodState';
 import type { SaleRow } from '../generated/SaleRow';
 import type { SalesGroup } from '../generated/SalesGroup';
@@ -1298,7 +1299,34 @@ function deflate(flows: Flow[], to: string, deflator: string): Flow[] | null {
   return out;
 }
 
+/** Well-known stablecoins and the currency each is pegged to (mirror of the core's list). */
+const STABLE_PEGS: Record<string, string> = {
+  USDT: 'USD',
+  USDC: 'USD',
+  DAI: 'USD',
+  USDS: 'USD',
+  USDE: 'USD',
+  FDUSD: 'USD',
+  PYUSD: 'USD',
+  TUSD: 'USD',
+  USDP: 'USD',
+  GUSD: 'USD',
+  FRAX: 'USD',
+  RLUSD: 'USD',
+  USD1: 'USD',
+  BRZ: 'BRL',
+  BRLA: 'BRL',
+  EURC: 'EUR',
+};
+
+/** Mirror of `score::crypto::stable_peg` (by symbol; the mock has no collected lists). */
+export function stablePeg(a: Pick<Asset, 'class' | 'ticker'>): string | undefined {
+  if (a.class !== 'crypto' || !a.ticker) return undefined;
+  return STABLE_PEGS[a.ticker.trim().toUpperCase().split(/[-/]/)[0] ?? ''];
+}
+
 function brief(a: Asset): AssetBrief {
+  const peg = stablePeg(a);
   return {
     id: a.id,
     ticker: a.ticker,
@@ -1306,7 +1334,30 @@ function brief(a: Asset): AssetBrief {
     class: a.class,
     class_label: a.class_label,
     currency: a.currency,
+    ...(peg ? { stable_peg: peg } : {}),
   };
+}
+
+/** Mirror of `portfolio::engine::currency_exposure`. */
+function currencyExposure(positions: PositionView[], total: number): CurrencyExposure[] {
+  const by = new Map<string, [number, number]>();
+  for (const p of positions) {
+    if (p.quantity === '0' && (p.market_value_base ?? 0) === 0) continue;
+    const v = p.market_value_base ?? p.cost_base;
+    const key = p.asset.stable_peg ?? (p.asset.class === 'crypto' ? '' : p.asset.currency);
+    const e = by.get(key) ?? [0, 0];
+    e[0] += v;
+    if (p.asset.stable_peg) e[1] += v;
+    by.set(key, e);
+  }
+  return [...by.entries()]
+    .map(([k, [v, stable]]) => ({
+      currency: k || null,
+      market_value_base: v,
+      weight: total > 0 ? v / total : 0,
+      stablecoins_base: stable,
+    }))
+    .sort((a, b) => b.market_value_base - a.market_value_base);
 }
 
 function positionView(
@@ -1671,6 +1722,7 @@ function summary(args: SummaryArgs): PortfolioSummary {
     xirr: irr,
     xirr_real: irrReal,
     by_class: byClass,
+    by_currency: currencyExposure(positions, mv),
     positions,
     missing_prices: missing,
     balance_due: balanceDue,

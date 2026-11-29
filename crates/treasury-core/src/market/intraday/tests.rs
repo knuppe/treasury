@@ -254,15 +254,15 @@ fn apply_stores_quote_points_and_prunes() {
         &[
             (
                 petr.clone(),
-                Ok(fake(
+                Ok(Quoted::Yahoo(Box::new(fake(
                     "PETR4.SA",
                     dec!(51),
                     now,
                     "America/Sao_Paulo",
                     YahooMarketState::Regular,
-                )),
+                )))),
             ),
-            (vod.clone(), Ok(wrong)),
+            (vod.clone(), Ok(Quoted::Yahoo(Box::new(wrong)))),
         ],
         now,
     )
@@ -355,6 +355,7 @@ fn portfolio_uses_intraday_quote_only_for_today() {
     let task = QuoteTask {
         asset: crate::assets::get(c, "petr").unwrap(),
         symbol: "PETR4.SA".into(),
+        source: QuoteSource::Yahoo,
         exchange: exchange::get(c, "B3").unwrap(),
         range: "1d",
     };
@@ -368,7 +369,12 @@ fn portfolio_uses_intraday_quote_only_for_today() {
     // Forces the session date to be today in the app's local time zone.
     data.quote.timezone = Some("UTC".into());
     data.quote.market_time = today.and_hms_opt(12, 0, 0).unwrap().and_utc().timestamp();
-    apply(c, &[(task.clone(), Ok(data.clone()))], now).unwrap();
+    apply(
+        c,
+        &[(task.clone(), Ok(Quoted::Yahoo(Box::new(data.clone()))))],
+        now,
+    )
+    .unwrap();
 
     let book = crate::portfolio::engine::load_book(c, "petr", None).unwrap();
     let st = crate::portfolio::engine::replay(c, &book, today).unwrap();
@@ -396,10 +402,179 @@ fn portfolio_uses_intraday_quote_only_for_today() {
         .and_utc()
         .timestamp();
     old.quote.state = YahooMarketState::Closed;
-    apply(c, &[(task, Ok(old))], now).unwrap();
+    apply(c, &[(task, Ok(Quoted::Yahoo(Box::new(old))))], now).unwrap();
     let v = crate::portfolio::engine::value_state(c, &book, &st, today).unwrap();
     assert_eq!(v.value, Some(dec!(5000)));
     assert_eq!(v.price.unwrap().source, "yahoo");
+}
+
+/// Crypto quoted by DefiLlama: the quote of the day comes from DefiLlama even with Yahoo off,
+/// in dollars turned into the asset's currency, with no session and no delay. The person's
+/// choice of Yahoo on the asset and the DefiLlama switch are respected.
+#[test]
+fn crypto_gets_the_quote_of_the_day_from_defillama() {
+    use crate::sources::{SourceId, set_enabled};
+    let (_d, mut db) = db();
+    record(db.conn_mut(), &Author::system("t"), "seed", |tx| {
+        for (id, t, cur, provider) in [
+            ("btc", "BTC", "BRL", None),
+            ("eth", "ETH", "USD", None),
+            ("sol", "SOL", "USD", Some("yahoo")),
+            // No known id: stays with the previous source.
+            ("zzz", "ZZZ9", "USD", None),
+        ] {
+            tx.execute(
+                "INSERT INTO asset (id, ticker, name, class, market, currency, price_provider, created_at, updated_at)
+                 VALUES (?1, ?2, ?2, 'crypto', 'CRYPTO', ?3, ?4, 'x', 'x')",
+                params![id, t, cur, provider],
+            )?;
+            tx.execute(
+                "INSERT INTO watchlist_item (id, asset_id, created_at, updated_at) VALUES (?1, ?1, 'x', 'x')",
+                [id],
+            )?;
+        }
+        tx.execute(
+            "INSERT INTO fx_rate (id, base, quote, date, rate, source, fetched_at, created_at, updated_at)
+             VALUES ('fx', 'USD', 'BRL', '2026-10-16', '5.5', 'bcb_ptax_venda', 'x', 'x', 'x')",
+            [],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    let c = db.conn();
+    crate::market::upsert_prices(
+        c,
+        "btc",
+        &[crate::market::PriceRow {
+            date: crate::time::parse_date("2026-10-17").unwrap(),
+            open: None,
+            high: None,
+            low: None,
+            close: dec!(300000),
+            adj_close: None,
+            volume: None,
+        }],
+        "defillama",
+    )
+    .unwrap();
+    // Saturday: no exchange is open, crypto is.
+    let now = utc("2026-10-18T15:07:30Z");
+    let source = |c: &rusqlite::Connection| -> Vec<(String, QuoteSource, String)> {
+        let mut v: Vec<_> = plan(c, now, None)
+            .unwrap()
+            .into_iter()
+            .map(|t| (t.asset.id.clone(), t.source, t.symbol))
+            .collect();
+        v.sort_by(|a, b| a.0.cmp(&b.0));
+        v
+    };
+    assert_eq!(
+        source(c),
+        vec![
+            ("btc".into(), QuoteSource::Defillama, "bitcoin".into()),
+            ("eth".into(), QuoteSource::Defillama, "ethereum".into()),
+            ("sol".into(), QuoteSource::Yahoo, "SOL-USD".into()),
+            ("zzz".into(), QuoteSource::Yahoo, "ZZZ9-USD".into()),
+        ]
+    );
+    // Yahoo off: the DefiLlama ones stay.
+    set_enabled(c, SourceId::Yahoo, false).unwrap();
+    let ids: Vec<String> = source(c).into_iter().map(|t| t.0).collect();
+    assert_eq!(ids, vec!["btc", "eth"]);
+    // DefiLlama off: nothing left with Yahoo off too; with Yahoo on, all go to Yahoo.
+    set_enabled(c, SourceId::Defillama, false).unwrap();
+    assert!(source(c).is_empty());
+    set_enabled(c, SourceId::Yahoo, true).unwrap();
+    assert!(source(c).iter().all(|t| t.1 == QuoteSource::Yahoo));
+    assert_eq!(source(c).len(), 4);
+    set_enabled(c, SourceId::Defillama, true).unwrap();
+
+    let tasks = plan(c, now, None).unwrap();
+    let task = |id: &str| tasks.iter().find(|t| t.asset.id == id).unwrap().clone();
+    let at = now.timestamp() - 90;
+    let cur = |price| {
+        Ok(Quoted::Defillama(defillama::Current {
+            price,
+            timestamp: at,
+        }))
+    };
+    let stale = Ok(Quoted::Defillama(defillama::Current {
+        price: dec!(1),
+        timestamp: now.timestamp() - 2 * 86_400,
+    }));
+    let rep = apply(
+        c,
+        &[
+            (task("btc"), cur(dec!(60000))),
+            (task("eth"), cur(dec!(2500.5))),
+            (task("sol"), stale),
+        ],
+        now,
+    )
+    .unwrap();
+    assert_eq!(rep.refreshed, vec!["btc", "eth"]);
+    assert_eq!(rep.errors.len(), 1, "{:?}", rep.errors);
+    let q = quote(c, "btc").unwrap().unwrap();
+    // 60,000 dollars at the last known rate (5.5), against the previous day's close.
+    assert_eq!(q.price, "330000");
+    assert_eq!(q.currency, "BRL");
+    assert_eq!(q.previous_close.as_deref(), Some("300000"));
+    assert_eq!(q.change_pct, Some(0.1));
+    assert_eq!(q.source, "defillama");
+    assert_eq!(q.symbol, "bitcoin");
+    assert_eq!(q.delay_minutes, 0);
+    assert_eq!(q.market_state, SessionState::Open);
+    assert_eq!(q.market_date, "2026-10-18");
+    assert_eq!(q.market_time, "2026-10-18T15:06:00Z");
+    let q = quote(c, "eth").unwrap().unwrap();
+    assert_eq!((q.price.as_str(), q.previous_close), ("2500.5", None));
+    // One point per collection, on the 5-minute grid.
+    let s = series(c, "btc", "1d", now).unwrap();
+    assert_eq!(s.points.len(), 1);
+    assert_eq!(s.points[0].ts, utc("2026-10-18T15:05:00Z").timestamp());
+    assert_eq!((s.exchange, s.session_now), (None, None));
+    assert_eq!(s.timezone.as_deref(), Some("UTC"));
+    // Collected a moment ago: the routine waits; the screen's refresh too, for a minute.
+    assert!(
+        plan(c, now + chrono::Duration::minutes(2), None)
+            .unwrap()
+            .iter()
+            .all(|t| t.asset.id != "btc")
+    );
+    assert!(
+        plan(c, now + chrono::Duration::minutes(6), None)
+            .unwrap()
+            .iter()
+            .any(|t| t.asset.id == "btc")
+    );
+    assert!(
+        plan(
+            c,
+            now + chrono::Duration::seconds(30),
+            Some(&["btc".to_string()])
+        )
+        .unwrap()
+        .is_empty()
+    );
+    // No exchange rate for the asset's currency: the error says so and nothing is stored.
+    c.execute("DELETE FROM fx_rate", []).unwrap();
+    let rep = apply(c, &[(task("btc"), cur(dec!(61000)))], now).unwrap();
+    assert!(rep.refreshed.is_empty());
+    assert!(rep.errors[0].error.contains("câmbio"), "{:?}", rep.errors);
+    assert_eq!(quote(c, "btc").unwrap().unwrap().price, "330000");
+    // One answer serves every coin; a coin missing from it is an error of that coin only.
+    let answer = Ok([(
+        "bitcoin".to_string(),
+        defillama::Current {
+            price: dec!(1),
+            timestamp: at,
+        },
+    )]
+    .into_iter()
+    .collect());
+    assert!(llama_quote(Some(&answer), "bitcoin").is_ok());
+    assert!(llama_quote(Some(&answer), "ethereum").is_err());
+    assert!(llama_quote(Some(&Err("rede".into())), "bitcoin").is_err());
 }
 
 #[test]

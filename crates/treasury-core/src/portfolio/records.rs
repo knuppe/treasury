@@ -86,14 +86,7 @@ pub(crate) fn fmt_qty(q: Decimal) -> String {
 
 fn brief(conn: &Connection, asset_id: &str) -> Result<AssetBrief> {
     let a = crate::assets::get(conn, asset_id)?;
-    Ok(AssetBrief {
-        id: a.id,
-        ticker: a.ticker,
-        name: a.name,
-        class: a.class,
-        class_label: a.class_label,
-        currency: a.currency,
-    })
+    super::engine::brief_of(conn, &a)
 }
 
 pub fn asset_brief(conn: &Connection, asset_id: &str) -> Result<AssetBrief> {

@@ -181,6 +181,7 @@ nucleo-ativos-consulta-cvm-sem-registro = The CVM fund registry has not been dow
 
 nucleo-ativos-brapi-sem-token = brapi.dev has no token: add one in Settings › Data sources.
 nucleo-ativos-erro-cripto-sem-cambio = no US dollar exchange rate for { $moeda }: crypto quotes come in dollars (run the index sync or enter the rate)
+nucleo-ativos-erro-cripto-cotacao-antiga = DefiLlama returned a price more than a day old: the quote of the day waits for the next collection
 nucleo-ativos-erro-fonte-sem-chave = the source's key is missing: add it in Settings › Data sources
 nucleo-ativos-erro-moeda-fonte = the source's currency ({ $moeda_fonte }) differs from the asset's ({ $moeda_ativo })
 nucleo-ativos-motivo-desdobramento-coleta = Split reported by the price download: { $ativo }

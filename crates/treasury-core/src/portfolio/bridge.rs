@@ -307,7 +307,7 @@ pub fn bridge(conn: &Connection, args: &PerformanceArgs) -> Result<PerformanceBr
         flows.push((from, acc.start));
         flows.extend(acc.flows.iter().copied());
         assets.push(BridgeAsset {
-            asset: brief_of(&b.asset),
+            asset: brief_of(conn, &b.asset)?,
             lines: l,
         });
     }

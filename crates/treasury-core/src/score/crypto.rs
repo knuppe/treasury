@@ -215,6 +215,121 @@ pub fn is_stablecoin(reg: &CryptoRegistry, id: Option<&str>, symbol: Option<&str
     }) || symbol.is_some_and(|s| config().stablecoins.iter().any(|x| x == s))
 }
 
+/// Currency code of a DefiLlama peg (`USD`, `EUR`, `REAL`…); `None` for a variable peg or
+/// anything that is not a currency code.
+fn peg_code(peg: &str) -> Option<String> {
+    match peg {
+        "REAL" => Some("BRL".into()),
+        "VAR" => None,
+        c if c.len() == 3 && c.chars().all(|x| x.is_ascii_uppercase()) => Some(c.into()),
+        _ => None,
+    }
+}
+
+/// Peg of the well-known stablecoins that are not pegged to the dollar, for when the
+/// DefiLlama list was not collected yet.
+fn peg_by_symbol(symbol: &str) -> &'static str {
+    match symbol {
+        "BRZ" | "BRLA" => "BRL",
+        "EURC" => "EUR",
+        _ => "USD",
+    }
+}
+
+/// Currency a stablecoin is pegged to (`USD`, `EUR`, `BRL`…); `None` when the asset is not a
+/// stablecoin (or its peg is not a single currency). The DefiLlama list answers first; the
+/// methodology's symbols and the CoinGecko category are the fallback.
+pub fn stable_peg(a: &Asset, reg: &CryptoRegistry) -> Option<String> {
+    if a.class != crate::assets::AssetClass::Crypto {
+        return None;
+    }
+    let id = reg.ids.get(&a.id).cloned().or_else(|| local_id(a, reg));
+    if let Some(s) = id.as_deref().and_then(|i| reg.stables.get(i)) {
+        return peg_code(&s.peg_currency());
+    }
+    let symbol = symbol_of(a);
+    is_stablecoin(reg, id.as_deref(), symbol.as_deref())
+        .then(|| peg_by_symbol(symbol.as_deref().unwrap_or_default()).to_string())
+}
+
+/// [`stable_peg`] reading the registry from the vault (only for crypto assets).
+pub fn stable_peg_of(conn: &Connection, a: &Asset) -> Result<Option<String>> {
+    if a.class != crate::assets::AssetClass::Crypto {
+        return Ok(None);
+    }
+    Ok(stable_peg(a, &load(conn)?))
+}
+
+/// A parity reading older than this says nothing about now.
+pub const PARITY_MAX_AGE_DAYS: i64 = 3;
+
+/// Where a stablecoin trades against its peg, from data the app already has.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Parity {
+    /// Peg currency (`USD`, `EUR`, `BRL`…).
+    pub peg: String,
+    /// Price of one coin in the peg currency.
+    pub price: f64,
+    /// `price − 1`: negative below the peg.
+    pub deviation: f64,
+    pub date: NaiveDate,
+    /// Source id of the price (`defillama`, `yahoo`, `manual`…).
+    pub source: String,
+}
+
+/// Latest price of a stablecoin against its peg, no older than [`PARITY_MAX_AGE_DAYS`]: the
+/// app's own quote when the asset is quoted in the peg currency; for a dollar peg quoted in
+/// another currency, the daily dollar price DefiLlama gives the score (or the price in its
+/// stablecoin list). `None` for an asset that is not a stablecoin or without a recent price.
+pub fn parity_now(
+    conn: &Connection,
+    a: &Asset,
+    reg: &CryptoRegistry,
+    today: NaiveDate,
+) -> Result<Option<Parity>> {
+    let Some(peg) = stable_peg(a, reg) else {
+        return Ok(None);
+    };
+    let fresh = |d: NaiveDate| (today - d).num_days() <= PARITY_MAX_AGE_DAYS;
+    let reading = |price: f64, date: NaiveDate, source: String| Parity {
+        peg: peg.clone(),
+        price,
+        deviation: price - 1.0,
+        date,
+        source,
+    };
+    if a.currency == peg {
+        if let Some((close, p)) = crate::market::price_on(conn, &a.id, today)?
+            && let Ok(date) = crate::time::parse_date(&p.date)
+            && fresh(date)
+        {
+            return Ok(Some(reading(to_f64(close), date, p.source)));
+        }
+        return Ok(None);
+    }
+    if peg != "USD" {
+        return Ok(None);
+    }
+    let Some(id) = reg.ids.get(&a.id).cloned().or_else(|| local_id(a, reg)) else {
+        return Ok(None);
+    };
+    let facts = store::load_facts(conn, &issuer(&id))?;
+    if let Some(f) = latest(&facts, keys::PRICE_DAILY).filter(|f| fresh(f.end)) {
+        return Ok(Some(reading(to_f64(f.value), f.end, f.source.clone())));
+    }
+    let listed = reg.lists_at.as_deref().and_then(|at| {
+        at.get(..10)
+            .and_then(|d| crate::time::parse_date(d).ok())
+            .filter(|d| fresh(*d))
+    });
+    Ok(
+        match (listed, reg.stables.get(&id).and_then(|s| s.price_usd)) {
+            (Some(date), Some(price)) => Some(reading(price, date, "defillama".into())),
+            _ => None,
+        },
+    )
+}
+
 fn dec(x: f64) -> Option<Decimal> {
     Decimal::from_f64(x).map(|d| d.round_dp(12).normalize())
 }

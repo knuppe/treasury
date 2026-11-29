@@ -3,6 +3,11 @@
 //! (`intraday_price`, apagados depois de [`KEEP_DAYS`]). As duas tabelas são técnicas: ficam
 //! fora do histórico de alterações e dos dados do usuário.
 //!
+//! Crypto whose quote source is DefiLlama gets the quote of the day from DefiLlama too: the
+//! latest price of every tracked coin in one request, in dollars, converted to the asset's
+//! currency like the daily close. It trades around the clock (no session, no delay); each
+//! collection adds one point to the day's chart.
+//!
 //! A rotina do app ([`refresh_if_due`]) roda a cada [`POLL_MINUTES`] minutos, só com o cofre
 //! aberto, só para ativos com operações ou na watchlist, e só enquanto o pregão da bolsa do
 //! ativo está aberto (catálogo `exchange`, no fuso da bolsa) ou fechou há pouco. Erros
@@ -11,7 +16,7 @@
 //! Os fechamentos diários continuam sendo a fonte do histórico; a carteira só usa a cotação
 //! intradiária para "hoje" ([`super::price_on`]), marcada como atrasada e com o horário.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -22,6 +27,7 @@ use rust_decimal::prelude::ToPrimitive;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::defillama;
 use super::exchange::{self, Exchange, SessionState};
 use super::sync::{Provider, default_source};
 use super::yahoo::{self, YahooIntraday, YahooMarketState};
@@ -234,25 +240,41 @@ pub fn series(
 
 // ── Coleta ───────────────────────────────────────────────────────
 
+/// Where the quote of the day of a task comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum QuoteSource {
+    Yahoo,
+    /// Crypto: the latest price in dollars by the asset's CoinGecko id.
+    Defillama,
+}
+
 #[derive(Debug, Clone)]
 pub struct QuoteTask {
     pub asset: Asset,
+    /// Yahoo symbol or, for DefiLlama, the CoinGecko id.
     pub symbol: String,
+    pub source: QuoteSource,
     pub exchange: Option<Exchange>,
     /// "1d" se já há pontos recentes; "5d" para preencher o gráfico de 5 dias.
     pub range: &'static str,
 }
 
+/// What a collection brought for one task.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Quoted {
+    Yahoo(Box<YahooIntraday>),
+    Defillama(defillama::Current),
+}
+
 /// Ativos acompanhados (com operações ou na watchlist) com cotação do Yahoo cuja bolsa está
-/// em pregão. `only` limita a alguns ativos e ignora o horário (atualização pedida na tela).
+/// em pregão, e os criptoativos cuja cotação vem da DefiLlama (o tempo todo). `only` limita a
+/// alguns ativos e ignora o horário (atualização pedida na tela).
 pub fn plan(
     conn: &Connection,
     now: DateTime<Utc>,
     only: Option<&[String]>,
 ) -> Result<Vec<QuoteTask>> {
-    if !crate::sources::enabled(conn, crate::sources::SourceId::Yahoo) {
-        return Ok(vec![]);
-    }
+    let yahoo_on = crate::sources::enabled(conn, crate::sources::SourceId::Yahoo);
     let ids: Vec<String> = match only {
         Some(ids) => ids.to_vec(),
         None => super::sync::tracked_assets(conn)?,
@@ -260,8 +282,14 @@ pub fn plan(
     let mut out = vec![];
     for id in ids {
         let asset = crate::assets::get(conn, &id)?;
-        let Some((Provider::Yahoo, symbol)) = default_source(&asset) else {
-            continue;
+        // Crypto follows the daily close: DefiLlama unless the person chose another source on
+        // the asset, turned DefiLlama off or the coin has no known id.
+        let (source, symbol) = match super::sync::crypto_source(conn, &asset)? {
+            Some((_, gecko_id)) => (QuoteSource::Defillama, gecko_id),
+            None => match default_source(&asset) {
+                Some((Provider::Yahoo, symbol)) if yahoo_on => (QuoteSource::Yahoo, symbol),
+                _ => continue,
+            },
         };
         let ex = exchange_of(conn, &asset)?;
         let last_fetch: Option<String> = conn
@@ -299,6 +327,7 @@ pub fn plan(
         out.push(QuoteTask {
             asset,
             symbol,
+            source,
             exchange: ex,
             range: if recent { "1d" } else { "5d" },
         });
@@ -306,11 +335,45 @@ pub fn plan(
     Ok(out)
 }
 
-pub fn fetch(tasks: &[QuoteTask]) -> Vec<(QuoteTask, std::result::Result<YahooIntraday, String>)> {
+pub type FetchedQuote = (QuoteTask, std::result::Result<Quoted, String>);
+
+/// Yahoo answers one symbol per request; DefiLlama, every coin in one.
+pub fn fetch(tasks: &[QuoteTask]) -> Vec<FetchedQuote> {
+    let mut ids: Vec<String> = tasks
+        .iter()
+        .filter(|t| t.source == QuoteSource::Defillama)
+        .map(|t| t.symbol.clone())
+        .collect();
+    ids.sort();
+    ids.dedup();
+    let llama = (!ids.is_empty()).then(|| defillama::fetch_current(&ids));
     tasks
         .iter()
-        .map(|t| (t.clone(), yahoo::fetch_intraday(&t.symbol, "5m", t.range)))
+        .map(|t| {
+            let res = match t.source {
+                QuoteSource::Yahoo => yahoo::fetch_intraday(&t.symbol, "5m", t.range)
+                    .map(|d| Quoted::Yahoo(Box::new(d))),
+                QuoteSource::Defillama => llama_quote(llama.as_ref(), &t.symbol),
+            };
+            (t.clone(), res)
+        })
         .collect()
+}
+
+/// The coin's price in the DefiLlama answer (or why there is none).
+fn llama_quote(
+    answer: Option<&std::result::Result<BTreeMap<String, defillama::Current>, String>>,
+    gecko_id: &str,
+) -> std::result::Result<Quoted, String> {
+    match answer {
+        Some(Ok(prices)) => prices
+            .get(gecko_id)
+            .cloned()
+            .map(Quoted::Defillama)
+            .ok_or_else(|| crate::i18n::t("nucleo-score-erro-defillama-sem-precos")),
+        Some(Err(e)) => Err(e.clone()),
+        None => Err(crate::i18n::t("nucleo-score-erro-defillama-sem-precos")),
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, TS)]
@@ -342,9 +405,79 @@ fn state_of(y: YahooMarketState, ex: Option<&Exchange>, now: DateTime<Utc>) -> S
     }
 }
 
+/// Stores a DefiLlama quote of the day: dollars become the asset's currency at the latest
+/// exchange rate, the previous close is the last daily close before the quote's day (UTC, like
+/// the daily bars) and the price becomes one more point of the day's chart.
+fn apply_llama(
+    conn: &Connection,
+    t: &QuoteTask,
+    cur: &defillama::Current,
+    now: DateTime<Utc>,
+    fetched_at: &str,
+) -> Result<std::result::Result<(), String>> {
+    let at = DateTime::from_timestamp(cur.timestamp, 0).unwrap_or(now);
+    if now - at > chrono::Duration::hours(defillama::CURRENT_MAX_AGE_HOURS) {
+        return Ok(Err(crate::i18n::t(
+            "nucleo-ativos-erro-cripto-cotacao-antiga",
+        )));
+    }
+    let day = at.date_naive();
+    let price = if t.asset.currency == "USD" {
+        cur.price
+    } else {
+        match crate::fx::rate(conn, "USD", &t.asset.currency, &day.to_string())? {
+            Some((rate, ..)) => (cur.price * rate).round_dp(8),
+            None => {
+                return Ok(Err(crate::i18n::t_args(
+                    "nucleo-ativos-erro-cripto-sem-cambio",
+                    &crate::i18n::args(&[("moeda", t.asset.currency.clone().into())]),
+                )));
+            }
+        }
+    };
+    let previous: Option<String> = conn
+        .query_row(
+            "SELECT close FROM price WHERE asset_id = ?1 AND date < ?2 ORDER BY date DESC LIMIT 1",
+            params![t.asset.id, day.to_string()],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let price = price.normalize().to_string();
+    conn.execute(
+        "INSERT INTO market_quote (asset_id, symbol, price, previous_close, day_high, day_low, volume, currency,
+                                   market_time, market_date, market_state, timezone, delay_minutes, source, fetched_at)
+         VALUES (?1, ?2, ?3, ?4, NULL, NULL, NULL, ?5, ?6, ?7, 'open', 'UTC', 0, 'defillama', ?8)
+         ON CONFLICT (asset_id) DO UPDATE SET symbol = excluded.symbol, price = excluded.price,
+             previous_close = excluded.previous_close, day_high = excluded.day_high, day_low = excluded.day_low,
+             volume = excluded.volume, currency = excluded.currency, market_time = excluded.market_time,
+             market_date = excluded.market_date, market_state = excluded.market_state, timezone = excluded.timezone,
+             delay_minutes = excluded.delay_minutes, source = excluded.source, fetched_at = excluded.fetched_at",
+        params![
+            t.asset.id,
+            t.symbol,
+            price,
+            previous,
+            t.asset.currency,
+            at.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+            day.to_string(),
+            fetched_at
+        ],
+    )?;
+    conn.execute(
+        "INSERT INTO intraday_price (asset_id, ts, price, volume) VALUES (?1, ?2, ?3, NULL)
+         ON CONFLICT (asset_id, ts) DO UPDATE SET price = excluded.price",
+        params![
+            t.asset.id,
+            cur.timestamp - cur.timestamp.rem_euclid(300),
+            price
+        ],
+    )?;
+    Ok(Ok(()))
+}
+
 pub fn apply(
     conn: &Connection,
-    fetched: &[(QuoteTask, std::result::Result<YahooIntraday, String>)],
+    fetched: &[FetchedQuote],
     now: DateTime<Utc>,
 ) -> Result<QuoteRefreshReport> {
     let mut rep = QuoteRefreshReport::default();
@@ -357,7 +490,14 @@ pub fn apply(
             error: e,
         };
         let data = match res {
-            Ok(d) => d,
+            Ok(Quoted::Yahoo(d)) => d,
+            Ok(Quoted::Defillama(cur)) => {
+                match apply_llama(conn, t, cur, now, &fetched_at)? {
+                    Ok(()) => rep.refreshed.push(t.asset.id.clone()),
+                    Err(e) => rep.errors.push(err(e)),
+                }
+                continue;
+            }
             Err(e) => {
                 rep.errors.push(err(e.clone()));
                 continue;

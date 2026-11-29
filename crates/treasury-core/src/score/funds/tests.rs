@@ -464,6 +464,8 @@ pub(crate) struct Fixtures {
     pub files: std::collections::HashMap<String, Vec<u8>>,
     pub errors: std::collections::HashMap<String, String>,
     pub calls: std::sync::Mutex<Vec<String>>,
+    /// Requests that carried extra headers: `(url, "name=value")`.
+    pub keyed: std::sync::Mutex<Vec<(String, String)>>,
 }
 
 impl Fixtures {
@@ -472,6 +474,7 @@ impl Fixtures {
             files: files.into_iter().collect(),
             errors: Default::default(),
             calls: Default::default(),
+            keyed: Default::default(),
         }
     }
 }
@@ -494,6 +497,20 @@ impl crate::research::net::Fetcher for Fixtures {
             },
             None => crate::research::net::Fetched::NotFound,
         })
+    }
+    fn get_with(
+        &self,
+        url: &str,
+        headers: &[(&str, &str)],
+        ua: &str,
+    ) -> crate::research::net::FetchResult {
+        for (k, v) in headers {
+            self.keyed
+                .lock()
+                .unwrap()
+                .push((url.to_string(), format!("{k}={v}")));
+        }
+        self.get(url, None, ua)
     }
     fn post(&self, url: &str, body: &str, ua: &str) -> crate::research::net::FetchResult {
         self.calls.lock().unwrap().push(format!("POST {body}"));

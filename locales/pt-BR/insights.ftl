@@ -57,6 +57,13 @@ insights-previdencia-sem-cota =
     }
 insights-previdencia-acao = Abra o plano em Ativos, confira as pendências e mande ao agente o pagamento que faltou (ou o print que mostra esse trecho).
 
+## Stablecoin fora da paridade
+
+insights-paridade-titulo-abaixo = { $ativo } está { $desvio } abaixo da paridade
+insights-paridade-titulo-acima = { $ativo } está { $desvio } acima da paridade
+insights-paridade-corpo = Uma stablecoin deveria valer 1 { $moeda }. Em { $data }, { $ativo } valia { $preco } { $moeda }, um desvio maior que o limite de { $limite } usado no score. Desvios pequenos e curtos são comuns; um desvio que cresce ou dura dias pede atenção ao lastro.
+insights-paridade-acao = Abra o ativo para ver o histórico de paridade e o lastro no score.
+
 ## Gasto fora do normal
 
 insights-acima-titulo = { $categoria } acima do normal em { $mes }

@@ -884,6 +884,11 @@ carteira-setor-completar =
         [one] Completar el sector de { $n } activo en Salud de los activos
        *[other] Completar el sector de { $n } activos en Salud de los activos
     }
+carteira-setor-stablecoins = Stablecoins ({ $moeda })
+carteira-moeda-titulo = Por moneda
+carteira-moeda-cripto = Cripto, sin moneda de referencia
+carteira-moeda-stablecoins = { $valor } en stablecoins
+carteira-moeda-rodape = Cada activo cuenta en la moneda en que cotiza. Una stablecoin cuenta en la moneda a la que está vinculada, y las demás criptomonedas quedan aparte, porque no siguen ninguna moneda.
 
 ## Vendas (resultado nominal e real)
 

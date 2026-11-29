@@ -34,6 +34,7 @@ import { FormError } from '@/vault/FormError';
 
 import { AllocationDonut, DeviationChart } from './charts/AllocationCharts';
 import { DecimalInput } from './components/DecimalInput';
+import { CurrencyAllocation } from './CurrencyAllocation';
 import { ObjectiveAllocation } from './ObjectiveAllocation';
 import { SectorAllocation } from './SectorAllocation';
 import { Pct } from './components/Pct';
@@ -456,7 +457,10 @@ export function AllocationPanel() {
         <AllocationDonut index="01" byClass={s.by_class} total={s.market_value} />
         <DeviationChart index="02" byClass={s.by_class} />
       </div>
-      <SectorAllocation index="03" summary={s} />
+      <div className="grid gap-5 @min-[1040px]:grid-cols-2">
+        <SectorAllocation index="03" summary={s} />
+        <CurrencyAllocation index="03b" summary={s} />
+      </div>
       <ObjectiveAllocation index="04" />
       <div className="grid gap-5 @min-[1040px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <TargetsEditor summary={s} />

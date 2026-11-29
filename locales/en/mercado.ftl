@@ -27,6 +27,7 @@ mercado-intradiaria = Intraday quote
 mercado-ultimo-negocio = Last trade: { $quando }
 mercado-ultimo-negocio-bolsa = Last trade: { $quando } ({ $hora } at the exchange)
 mercado-fonte-yahoo = Yahoo Finance, no key, about { $min } min delayed. History uses daily closes.
+mercado-fonte-defillama = DefiLlama, no key. Crypto trades around the clock: there is no session or exchange delay, and the time is that of the price the source reported. History uses daily closes.
 mercado-cotacao-com = Quote with { $atraso }
 mercado-cotacao-com-estado = Quote with { $atraso }, { $estado }
 

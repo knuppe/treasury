@@ -53,6 +53,8 @@ pub struct DataSources {
     pub tiingo_token_set: bool,
     /// Chave da EODHD cadastrada (opcional; o valor nunca sai do núcleo).
     pub eodhd_token_set: bool,
+    /// CoinGecko Demo key stored (optional; the value never leaves the core).
+    pub coingecko_key_set: bool,
     pub last_sync_at: Option<String>,
 }
 
@@ -166,6 +168,7 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
                 },
                 tiingo_token_set: super::tiingo::token(ctx.conn())?.is_some(),
                 eodhd_token_set: super::eodhd::token(ctx.conn())?.is_some(),
+                coingecko_key_set: crate::score::crypto::coingecko::key(ctx.conn())?.is_some(),
                 last_sync_at: crate::settings::get(
                     ctx.conn(),
                     crate::indices::sync::LAST_SYNC_SETTING,
@@ -174,6 +177,9 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
         }
         "set_tiingo_token" => set_source_key(ctx, args, super::tiingo::TOKEN_SETTING),
         "set_eodhd_token" => set_source_key(ctx, args, super::eodhd::TOKEN_SETTING),
+        "set_coingecko_key" => {
+            set_source_key(ctx, args, crate::score::crypto::coingecko::KEY_SETTING)
+        }
         "set_fred_key" => {
             if *ctx.actor != crate::api::Actor::User {
                 return Err(Error::Forbidden(crate::i18n::t(

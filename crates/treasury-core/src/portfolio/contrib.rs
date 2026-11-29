@@ -140,7 +140,7 @@ pub fn contributions(conn: &Connection, args: &ContributionArgs) -> Result<Contr
             continue;
         }
         denom += v0 + weighted;
-        raw.push((brief_of(&b.asset), v1 - v0 - flows + income, income));
+        raw.push((brief_of(conn, &b.asset)?, v1 - v0 - flows + income, income));
     }
     let points = |r: Decimal| -> Option<f64> {
         (denom > Decimal::ZERO)

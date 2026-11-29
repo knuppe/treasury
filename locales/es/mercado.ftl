@@ -27,6 +27,7 @@ mercado-intradiaria = Cotización intradía
 mercado-ultimo-negocio = Último negocio: { $quando }
 mercado-ultimo-negocio-bolsa = Último negocio: { $quando } ({ $hora } en la bolsa)
 mercado-fonte-yahoo = Yahoo Finance, sin clave, con unos { $min } min de retraso. El historial usa los cierres diarios.
+mercado-fonte-defillama = DefiLlama, sin clave. Las criptomonedas se negocian todo el tiempo: no hay sesión ni retraso de bolsa, y la hora es la del precio que informó la fuente. El historial usa los cierres diarios.
 mercado-cotacao-com = Cotización con { $atraso }
 mercado-cotacao-com-estado = Cotización con { $atraso }, { $estado }
 

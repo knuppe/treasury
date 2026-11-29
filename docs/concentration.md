@@ -20,6 +20,8 @@ tag of the positions table and in the limits dialog.
   emergency fund is usually in a single security, and that is not the risk the alert is meant to
   show. A custom limit on the asset always applies.
 - The weight is today's weight, at market price, in the base currency.
+- Stablecoins stay in the crypto class for the class limit; each asset in the report carries
+  `stable_peg`, the currency a stablecoin follows ([investments.md](investments.md)).
 
 ## Labels
 
