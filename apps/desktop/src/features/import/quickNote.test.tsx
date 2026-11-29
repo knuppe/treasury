@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { AccountView } from '@/api/generated/AccountView';
 import type { AppSettings } from '@/api/generated/AppSettings';
 import type { TxnPage } from '@/api/generated/TxnPage';
-import { mockCall } from '@/api/mock';
+import { MOCK_PASSWORD, mockCall } from '@/api/mock';
 import { mockInboxAdd } from '@/api/mock/import';
 import { todayIso } from '@/lib/format';
 import { renderApp } from '@/test/renderApp';
@@ -94,6 +94,68 @@ describe('quick note in the inbox', () => {
     const { dialog } = await openNote(user, false);
     expect(await within(dialog).findByRole('button', { name: 'Lançar tudo' })).toBeTruthy();
     expect(within(dialog).getByText(/O Treasury não entendeu estas linhas/)).toBeTruthy();
+  });
+});
+
+describe('notes taken with the vault locked', () => {
+  it('wait for the unlock and come into the inbox as a quick note to confirm', async () => {
+    const user = userEvent.setup();
+    const { queryClient } = renderApp('locked', {}, '#/lancamentos?aba=caixa');
+    // The quick window, with the vault locked.
+    await mockCall('quick.note', {
+      amount: 1_250,
+      description: 'Padoca Zirconita',
+      date: todayIso(),
+    });
+    await mockCall('quick.note', {
+      amount: 300,
+      description: 'Chiclete Zoroastro',
+      date: todayIso(),
+    });
+    await user.type(
+      await screen.findByLabelText('Senha mestra', {}, { timeout: 15_000 }),
+      MOCK_PASSWORD,
+    );
+    await user.click(screen.getByRole('button', { name: 'Desbloquear' }));
+    // History at confirmation time: the account and the category come from here.
+    const [checking] = (await mockCall('accounts.list', {})) as AccountView[];
+    await mockCall('transactions.create', {
+      account_id: checking!.id,
+      date: '2026-01-10',
+      amount: -1_100,
+      description: 'Padoca Zirconita',
+    });
+    await act(async () => {
+      await queryClient.invalidateQueries();
+    });
+    const list = await screen.findByRole(
+      'list',
+      { name: 'Arquivos na caixa de entrada' },
+      { timeout: 15_000 },
+    );
+    const row = (await within(list).findByText('Anotado com o cofre bloqueado')).closest('li')!;
+    expect(within(row).getByText(/Anotação rápida \(2 lançamentos\)/)).toBeTruthy();
+    // Nothing is recorded before the confirmation.
+    expect(await count('Padoca Zirconita')).toBe(1);
+    expect(await count('Chiclete Zoroastro')).toBe(0);
+    expect(await mockCall('quick.waiting', {})).toEqual({ waiting: 0 });
+
+    await user.click(
+      within(row).getByRole('button', { name: 'Conferir e lançar Anotado com o cofre bloqueado' }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Anotação Anotado com o cofre bloqueado',
+    });
+    const drafts = await within(dialog).findByRole('list', { name: 'Lançamentos da anotação' });
+    expect(within(drafts).getAllByRole('listitem')).toHaveLength(2);
+    await user.click(within(dialog).getByRole('button', { name: 'Lançar Padoca Zirconita' }));
+    await waitFor(() => expect(within(drafts).getByText('lançado')).toBeTruthy());
+    expect(await count('Padoca Zirconita')).toBe(2);
+    const page = (await mockCall('transactions.query', { text: 'Padoca Zirconita' })) as TxnPage;
+    expect(page.items.filter((t) => t.date === todayIso())[0]).toMatchObject({
+      amount: -1_250,
+      account_id: checking!.id,
+    });
   });
 });
 

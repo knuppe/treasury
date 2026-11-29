@@ -657,3 +657,12 @@ lancamentos-rapido-salvo = Transaction noted: { $descricao }, { $valor }
 lancamentos-rapido-erro-valor = Type the amount of the expense.
 lancamentos-rapido-erro-descricao = Write what the expense was for.
 lancamentos-rapido-erro-conta = Create an account in Treasury first.
+lancamentos-rapido-bloqueado-aviso = The vault is locked. The note is kept on this computer and waits for you to unlock the vault and confirm it.
+lancamentos-rapido-bloqueado-dica = Enter keeps the note · Esc closes
+lancamentos-rapido-bloqueado-salvo = Noted: { $descricao }, { $valor }. It waits for you to unlock the vault.
+lancamentos-rapido-bloqueado-esperando = { $n ->
+    [one] 1 note waiting to be confirmed
+   *[other] { $n } notes waiting to be confirmed
+}
+lancamentos-rapido-bloqueado-desbloquear = Unlock
+lancamentos-rapido-bloqueado-voltar = Back to the note

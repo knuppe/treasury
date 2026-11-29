@@ -51,6 +51,17 @@ export function requireUnlocked(): void {
   if (!mockIsUnlocked()) mockFail('vault_locked', 'O cofre está bloqueado.');
 }
 
+/** The active vault of the mock (`null`: no vault yet), for the notes taken while locked. */
+let activeVaultProbe: () => { id: string; path: string } | null = () => null;
+
+export function setActiveVaultProbe(probe: () => { id: string; path: string } | null): void {
+  activeVaultProbe = probe;
+}
+
+export function mockActiveVault(): { id: string; path: string } | null {
+  return activeVaultProbe();
+}
+
 /** Campos do estado do cofre que outros mocks controlam (PIN, keychain, chaves físicas). */
 let statusPatch: () => Record<string, unknown> = () => ({});
 

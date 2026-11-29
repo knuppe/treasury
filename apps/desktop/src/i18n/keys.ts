@@ -10988,6 +10988,12 @@ export interface Messages {
   'lancamentos-quita-fatura': { data: string | number };
   'lancamentos-rapido-abrindo': never;
   'lancamentos-rapido-abrir-app': never;
+  'lancamentos-rapido-bloqueado-aviso': never;
+  'lancamentos-rapido-bloqueado-desbloquear': never;
+  'lancamentos-rapido-bloqueado-dica': never;
+  'lancamentos-rapido-bloqueado-esperando': { n: string | number };
+  'lancamentos-rapido-bloqueado-salvo': { descricao: string | number; valor: string | number };
+  'lancamentos-rapido-bloqueado-voltar': never;
   'lancamentos-rapido-categoria': never;
   'lancamentos-rapido-conta': never;
   'lancamentos-rapido-descricao': never;
@@ -12783,6 +12789,12 @@ export interface Messages {
   'nucleo-base-motivo-criacao': never;
   'nucleo-base-notificacoes-so-interface': never;
   'nucleo-base-proposta-criada': never;
+  'nucleo-caixa-bloqueado-arquivo': never;
+  'nucleo-caixa-bloqueado-erro-cheia': { maximo: string | number };
+  'nucleo-caixa-bloqueado-erro-descricao': never;
+  'nucleo-caixa-bloqueado-erro-descricao-longa': { maximo: string | number };
+  'nucleo-caixa-bloqueado-erro-valor': never;
+  'nucleo-caixa-bloqueado-erro-valor-alto': never;
   'nucleo-caixa-desconhecido': never;
   'nucleo-caixa-erro-caminho': { caixa: string | number; caminho: string | number };
   'nucleo-caixa-erro-caminho-arquivo': { caminho: string | number; erro: string | number };
@@ -30409,6 +30421,12 @@ export const KEYS: readonly MessageKey[] = [
   'lancamentos-quita-fatura',
   'lancamentos-rapido-abrindo',
   'lancamentos-rapido-abrir-app',
+  'lancamentos-rapido-bloqueado-aviso',
+  'lancamentos-rapido-bloqueado-desbloquear',
+  'lancamentos-rapido-bloqueado-dica',
+  'lancamentos-rapido-bloqueado-esperando',
+  'lancamentos-rapido-bloqueado-salvo',
+  'lancamentos-rapido-bloqueado-voltar',
   'lancamentos-rapido-categoria',
   'lancamentos-rapido-conta',
   'lancamentos-rapido-descricao',
@@ -31788,6 +31806,12 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-base-motivo-criacao',
   'nucleo-base-notificacoes-so-interface',
   'nucleo-base-proposta-criada',
+  'nucleo-caixa-bloqueado-arquivo',
+  'nucleo-caixa-bloqueado-erro-cheia',
+  'nucleo-caixa-bloqueado-erro-descricao',
+  'nucleo-caixa-bloqueado-erro-descricao-longa',
+  'nucleo-caixa-bloqueado-erro-valor',
+  'nucleo-caixa-bloqueado-erro-valor-alto',
   'nucleo-caixa-desconhecido',
   'nucleo-caixa-erro-caminho',
   'nucleo-caixa-erro-caminho-arquivo',

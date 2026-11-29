@@ -13,6 +13,7 @@ import { MOCK_DB_PATH, MOCK_PASSWORD, MOCK_RECOVERY_CODE } from './mockFixtures'
 import {
   extraMockHandler,
   runMockResetters,
+  setActiveVaultProbe,
   setMockCreatedCountry,
   setMockHomeCountry,
   setUnlockedProbe,
@@ -20,6 +21,7 @@ import {
 } from './mockRegistry';
 import type { VaultStatus } from './vault';
 import { COUNTRIES } from './mock/countryList';
+import { forgetLockedNotes } from './mock/lockedNotes';
 
 export { MOCK_DB_PATH, MOCK_PASSWORD, MOCK_RECOVERY_CODE };
 
@@ -109,6 +111,10 @@ if (!isTest && import.meta.env.VITE_TREASURY_MOCK_SEED === 'damaged') state.dama
 let log: string[] = [];
 
 setUnlockedProbe(() => state.unlocked);
+setActiveVaultProbe(() => {
+  const v = activeEntry();
+  return state.vault ? { id: v.id, path: v.path } : null;
+});
 // Mocks dos módulos de domínio (src/api/mock/*.ts) se registram ao serem carregados.
 import.meta.glob('./mock/*.ts', { eager: true });
 
@@ -371,9 +377,10 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
   'vaults.remove': (args) => {
     if (args.id === state.activeId)
       fail('invalid', 'Este é o cofre em uso: troque de cofre antes de tirá-lo da lista.');
-    const before = state.vaults.length;
+    const gone = state.vaults.find((v) => v.id === args.id);
+    if (!gone) fail('not_found', 'Cofre não encontrado.');
     state.vaults = state.vaults.filter((v) => v.id !== args.id);
-    if (state.vaults.length === before) fail('not_found', 'Cofre não encontrado.');
+    forgetLockedNotes(gone.id, gone.path);
     return vaultList();
   },
   'vaults.copy': (args) => {

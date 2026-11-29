@@ -49,6 +49,8 @@ fn quiet(cmd: &str) -> bool {
     matches!(
         cmd,
         "ai.chat_poll"
+            // Writes only the box outside the vault; the Inbox item announces itself later.
+            | "quick.note"
             | "ai.jobs.list"
             | "ai.routines.status"
             | "ai.detect_clis"

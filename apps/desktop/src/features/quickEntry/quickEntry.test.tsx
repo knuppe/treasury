@@ -1,5 +1,6 @@
 /**
- * Quick window (docs/quick-entry.md): `/rapido` unlocks the vault when it is locked, completes
+ * Quick window (docs/quick-entry.md): `/rapido` takes a note with the vault locked (kept
+ * outside the vault until it is unlocked and confirmed in the Inbox) or unlocks it, completes
  * category and account from the description, saves a normal manual transaction with Enter,
  * offers to undo it, keeps the auto-lock, and reaches only the core commands the app shell
  * lets the quick window call (`src-tauri/quick-commands.json`).
@@ -16,7 +17,7 @@ import { todayIso } from '@/lib/format';
 import { renderApp } from '@/test/renderApp';
 
 import { STATUS_POLL_MS } from './QuickEntry';
-import { closeQuickWindow } from './quickWindow';
+import { closeQuickWindow, showMainWindow } from './quickWindow';
 
 import allowed from '../../../src-tauri/quick-commands.json';
 
@@ -26,6 +27,13 @@ vi.mock('./quickWindow', () => ({
 }));
 
 const QUICK = '#/rapido';
+
+/** Locked, the window opens on the note: "Desbloquear" brings the unlock form. */
+async function unlockFromQuick(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole('button', { name: 'Desbloquear' }, { timeout: 15_000 }));
+  await user.type(await screen.findByLabelText('Senha mestra'), MOCK_PASSWORD);
+  await user.click(screen.getByRole('button', { name: 'Desbloquear' }));
+}
 
 async function seed() {
   const wallet = (await mockCall('accounts.create', {
@@ -54,14 +62,10 @@ describe('quick window', () => {
     vi.useRealTimers();
   });
 
-  it('unlocks the vault first and then notes an expense with Enter', async () => {
+  it('unlocks from the locked note and then notes an expense with Enter', async () => {
     const user = userEvent.setup();
     const { queryClient } = renderApp('locked', {}, QUICK);
-    await user.type(
-      await screen.findByLabelText('Senha mestra', {}, { timeout: 15_000 }),
-      MOCK_PASSWORD,
-    );
-    await user.click(screen.getByRole('button', { name: 'Desbloquear' }));
+    await unlockFromQuick(user);
     const amount = await screen.findByLabelText('Valor', {}, { timeout: 15_000 });
     const { wallet, category } = await seed();
     await act(async () => {
@@ -127,11 +131,7 @@ describe('quick window', () => {
   it('calls only the core commands the shell allows for the quick window', async () => {
     const user = userEvent.setup();
     const { queryClient } = renderApp('locked', {}, QUICK);
-    await user.type(
-      await screen.findByLabelText('Senha mestra', {}, { timeout: 15_000 }),
-      MOCK_PASSWORD,
-    );
-    await user.click(screen.getByRole('button', { name: 'Desbloquear' }));
+    await unlockFromQuick(user);
     const amount = await screen.findByLabelText('Valor', {}, { timeout: 15_000 });
     const start = mockCallLog().length;
     await seed();
@@ -162,10 +162,85 @@ describe('quick window', () => {
     // Idle: the window goes away; locking is the core's and the main window's job.
     expect(closeQuickWindow).toHaveBeenCalled();
     expect(mockCallLog()).not.toContain('vault.lock');
-    // The core locks on schedule (main window closed): the next status read shows the unlock.
+    // The core locks on schedule (main window closed): the next status read shows the locked
+    // note, without the allowance.
     await mockCall('vault.lock', {});
     await act(() => vi.advanceTimersByTimeAsync(STATUS_POLL_MS));
+    expect(await screen.findByText(/O cofre está bloqueado/)).toBeTruthy();
+    expect(screen.queryByText(/Pode gastar hoje/)).toBeNull();
+  });
+});
+
+describe('quick window with the vault locked', () => {
+  it('keeps the note outside the vault and asks for nothing of it', async () => {
+    const user = userEvent.setup();
+    renderApp('locked', {}, QUICK);
+    expect(
+      await screen.findByText(
+        'O cofre está bloqueado. A anotação fica guardada neste computador e espera você desbloquear o cofre para conferir.',
+        {},
+        { timeout: 15_000 },
+      ),
+    ).toBeTruthy();
+    // Amount and description only: no account, no category, no password, no allowance.
+    expect(screen.queryByLabelText('Senha mestra')).toBeNull();
+    expect(screen.queryByText('Conta')).toBeNull();
+    expect(screen.queryByText('Categoria')).toBeNull();
+    expect(screen.queryByText(/Pode gastar hoje/)).toBeNull();
+    const start = mockCallLog().length;
+
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+    expect(await screen.findByText('Digite o valor do gasto.')).toBeTruthy();
+    await user.type(screen.getByLabelText('Valor'), '12,50');
+    await user.type(screen.getByRole('textbox', { name: 'Descrição' }), 'Padoca Zirconita{Enter}');
+    expect(
+      await screen.findByText(
+        'Anotado: Padoca Zirconita, R$ 12,50. Fica esperando você desbloquear o cofre.',
+      ),
+    ).toBeTruthy();
+    expect(await screen.findByText('1 anotação esperando para conferir')).toBeTruthy();
+    await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>('Valor').value).toBe(''));
+    await user.type(screen.getByLabelText('Valor'), '4');
+    await user.type(screen.getByRole('textbox', { name: 'Descrição' }), 'Bala Quimera{Enter}');
+    expect(await screen.findByText('2 anotações esperando para conferir')).toBeTruthy();
+
+    // Only the write-only note and the count: nothing else, and all of it allowed here.
+    const used = new Set(mockCallLog().slice(start));
+    const writeOnly = ['quick.note', 'quick.waiting', 'vault.status', 'vault.touch'];
+    expect([...used].filter((cmd) => !writeOnly.includes(cmd))).toEqual([]);
+    expect([...used].filter((cmd) => !allowed.includes(cmd))).toEqual([]);
+    expect(used.has('transactions.create')).toBe(false);
+    // Nothing was recorded: the notes wait for the unlock.
+    expect(await mockCall('quick.waiting', {})).toEqual({ waiting: 2 });
+  });
+
+  it('the core rule refuses what the form cannot send', async () => {
+    renderApp('locked', {}, QUICK);
+    await screen.findByText(/O cofre está bloqueado/, {}, { timeout: 15_000 });
+    await expect(mockCall('quick.note', { amount: 0, description: 'x' })).rejects.toMatchObject({
+      code: 'invalid',
+    });
+    await expect(
+      mockCall('quick.note', { amount: 100, description: 'x'.repeat(141) }),
+    ).rejects.toMatchObject({ code: 'invalid' });
+    for (let i = 0; i < 100; i++)
+      await mockCall('quick.note', { amount: 100 + i, description: 'Bala Quimera' });
+    await expect(
+      mockCall('quick.note', { amount: 100, description: 'Bala Quimera' }),
+    ).rejects.toMatchObject({ code: 'invalid' });
+  });
+
+  it('offers to unlock or open Treasury for the suggestions', async () => {
+    const user = userEvent.setup();
+    renderApp('locked', {}, QUICK);
+    await user.click(
+      await screen.findByRole('button', { name: 'Desbloquear' }, { timeout: 15_000 }),
+    );
     expect(await screen.findByLabelText('Senha mestra')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Voltar para a anotação' }));
+    expect(await screen.findByText(/O cofre está bloqueado/)).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Abrir o Treasury' }));
+    expect(showMainWindow).toHaveBeenCalled();
   });
 });
 

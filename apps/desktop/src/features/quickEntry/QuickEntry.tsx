@@ -2,8 +2,12 @@
  * Quick window (route `/rapido`, docs/quick-entry.md): note an expense from the menu bar, the
  * tray or `treasury --quick`. Amount and description; the description completes category and
  * account from the family's history (`transactions.suggest`), and Enter saves a normal manual
- * transaction (undoable). With the vault locked the same window unlocks it first. The same at
- * every level, with plain wording where a label has a technical variant.
+ * transaction (undoable). With the vault locked the window takes a note anyway: amount and
+ * description only, kept by the core in a local box outside the vault and waiting in the Inbox
+ * to be confirmed once the vault is unlocked (`quick.note`); unlocking stays one click away for
+ * the suggestions. The same at every level, with plain wording where a label has a technical
+ * variant (the locked note cannot know the profile, which is in the vault: its texts are
+ * written plainly for everyone).
  *
  * Locking stays with the core (it counts inactivity by itself, so the vault locks on schedule
  * with the main window closed) and with the main window. Here, inactivity only closes the
@@ -14,14 +18,25 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import type { TxnSuggestion } from '@/api/generated/TxnSuggestion';
+import type { VaultStatus } from '@/api/generated/VaultStatus';
 import { useAccounts } from '@/api/hooks/accounts';
+import { useLockedNotesWaiting, useNoteLocked } from '@/api/hooks/lockedNotes';
 import { useDailyAllowance } from '@/api/hooks/planning';
 import { useCreateTxn } from '@/api/hooks/transactions';
 import { useUndoToast } from '@/api/hooks/undoToast';
 import { clearSensitiveCache, useVaultStatus, vaultKeys } from '@/api/vaultQueries';
 import { AutoLock } from '@/app/AutoLock';
 import { PlainTextScope } from '@/app/PlainText';
-import { Button, Field, Icon, MoneyInput, PRIVACY_MASK, Select } from '@/design/components';
+import {
+  Button,
+  Field,
+  Icon,
+  Input,
+  MoneyInput,
+  PRIVACY_MASK,
+  Select,
+  toast,
+} from '@/design/components';
 import { DescriptionInput } from '@/features/transactions/ui/DescriptionInput';
 import { InlineError } from '@/features/transactions/ui/controls';
 import { t } from '@/i18n';
@@ -69,8 +84,7 @@ export default function QuickEntry() {
         </Button>
       </div>
     );
-  else if (status.state === 'locked')
-    body = <CompactUnlock status={status} onMore={() => void showMainWindow()} />;
+  else if (status.state === 'locked') body = <LockedNote status={status} />;
   else
     body = (
       <PlainTextScope>
@@ -87,6 +101,116 @@ export default function QuickEntry() {
       </header>
       {body}
     </div>
+  );
+}
+
+/** The note kept outside the vault while it is locked; "Desbloquear" shows the unlock form. */
+function LockedNote({ status }: { status: VaultStatus }) {
+  const [unlocking, setUnlocking] = useState(false);
+  if (unlocking)
+    return (
+      <div className="flex flex-col gap-3">
+        <CompactUnlock status={status} onMore={() => void showMainWindow()} />
+        <Button variant="ghost" size="sm" onClick={() => setUnlocking(false)}>
+          {t('lancamentos-rapido-bloqueado-voltar')}
+        </Button>
+      </div>
+    );
+  return <LockedForm onUnlock={() => setUnlocking(true)} />;
+}
+
+const MAX_DESCRIPTION = 140;
+
+function LockedForm({ onUnlock }: { onUnlock: () => void }) {
+  const note = useNoteLocked();
+  const { data: waiting } = useLockedNotesWaiting();
+  const amountRef = useRef<HTMLInputElement>(null);
+  const [amount, setAmount] = useState<number | null>(null);
+  const [description, setDescription] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (note.isPending) return;
+    if (!amount || amount <= 0) return setError(t('lancamentos-rapido-erro-valor'));
+    const text = description.trim();
+    if (!text) return setError(t('lancamentos-rapido-erro-descricao'));
+    setError(null);
+    note.mutate(
+      { amount, description: text, date: todayIso() },
+      {
+        onSuccess: () => {
+          toast({
+            tone: 'success',
+            title: t('lancamentos-rapido-bloqueado-salvo', {
+              descricao: text,
+              valor: formatMoney(amount),
+            }),
+          });
+          setAmount(null);
+          setDescription('');
+          amountRef.current?.focus();
+        },
+      },
+    );
+  };
+
+  const n = waiting?.waiting ?? 0;
+  return (
+    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
+      <p className="flex gap-2 text-[12.5px] text-dim">
+        <Icon name="lock" size={14} className="mt-0.5 shrink-0" />
+        <span>{t('lancamentos-rapido-bloqueado-aviso')}</span>
+      </p>
+      <Field label={t('lancamentos-rapido-valor')}>
+        <MoneyInput
+          ref={amountRef}
+          autoFocus
+          value={amount}
+          onValueChange={(v) => {
+            setAmount(v);
+            setError(null);
+          }}
+        />
+      </Field>
+      <Field label={t('lancamentos-rapido-descricao')}>
+        <Input
+          value={description}
+          maxLength={MAX_DESCRIPTION}
+          placeholder={t('lancamentos-rapido-descricao-dica')}
+          autoComplete="off"
+          onChange={(e) => {
+            setDescription(e.target.value);
+            setError(null);
+          }}
+        />
+      </Field>
+      <InlineError error={error ? { message: error } : note.error} />
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[12px] text-dim">{t('lancamentos-rapido-bloqueado-dica')}</span>
+        <Button
+          type="submit"
+          variant="primary"
+          loading={note.isPending}
+          icon={<Icon name="check" size={14} />}
+        >
+          {t('lancamentos-rapido-salvar')}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+        <span className="text-[12px] text-dim">
+          {n > 0 ? t('lancamentos-rapido-bloqueado-esperando', { n }) : null}
+        </span>
+        <div className="flex gap-2">
+          <Button type="button" variant="ghost" size="sm" onClick={() => void showMainWindow()}>
+            {t('lancamentos-rapido-abrir-app')}
+          </Button>
+          <Button type="button" variant="secondary" size="sm" onClick={onUnlock}>
+            {t('lancamentos-rapido-bloqueado-desbloquear')}
+          </Button>
+        </div>
+      </div>
+    </form>
   );
 }
 

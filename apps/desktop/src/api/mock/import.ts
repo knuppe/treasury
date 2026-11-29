@@ -41,7 +41,8 @@ import {
 } from './ledger/domain';
 import { invalid, notFound, str, text } from './ledger/errors';
 import { rememberOfx } from './ledger/ofxMatch';
-import { sniffNote } from './ledger/quickNote';
+import { parseNote, sniffNote } from './ledger/quickNote';
+import { takeLockedNotes } from './lockedNotes';
 import {
   author,
   find,
@@ -1685,6 +1686,29 @@ export function mockInboxAdd(filename: string, content: string): InboxItem | nul
   return view;
 }
 
+/**
+ * The notes taken with the vault locked (`mock/lockedNotes.ts`) become one quick note item, as
+ * the core's `inbox::scan_all` does on every Inbox read; two batches with the same lines are
+ * both kept.
+ */
+function absorbLockedNotes(): void {
+  const text = takeLockedNotes();
+  if (!text) return;
+  const n = parseNote(text, mockToday()).lines.length;
+  inbox.unshift({
+    id: `inbox-${inbox.length + 1}`,
+    filename: 'Anotado com o cofre bloqueado',
+    size: text.length,
+    sha256: `sha-${inbox.length + 1}`,
+    detected_kind: 'quick_note',
+    label: n === 1 ? 'Anotação rápida (1 lançamento)' : `Anotação rápida (${n} lançamentos)`,
+    status: 'pending',
+    note: 'cada linha vira um lançamento para conferir; a conta e a categoria vêm do que você já lançou',
+    created_at: new Date().toISOString(),
+    content_base64: btoa(unescape(encodeURIComponent(text))),
+  });
+}
+
 function inboxView(i: InboxItem & { content_base64: string }): InboxItem {
   const { content_base64: _c, ...view } = i;
   return view;
@@ -1692,16 +1716,22 @@ function inboxView(i: InboxItem & { content_base64: string }): InboxItem {
 
 registerMockHandlers(
   guarded({
-    'import.inbox_list': (a) =>
-      inbox
+    'import.inbox_list': (a) => {
+      absorbLockedNotes();
+      return inbox
         .filter((i) => a.include_done === true || ['pending', 'unrecognized'].includes(i.status))
-        .map(inboxView),
-    'import.inbox_scan': () => ({
-      folder: '~/Treasury/Inbox',
-      added: [],
-      duplicates: 0,
-      too_large: [],
-    }),
+        .map(inboxView);
+    },
+    'import.inbox_scan': () => {
+      const before = inbox.length;
+      absorbLockedNotes();
+      return {
+        folder: '~/Treasury/Inbox',
+        added: inbox.slice(0, inbox.length - before).map(inboxView),
+        duplicates: 0,
+        too_large: [],
+      };
+    },
     'import.inbox_file': (a) => {
       const i = inbox.find((x) => x.id === str(a, 'id'));
       if (!i) notFound(`arquivo ${str(a, 'id')} da caixa de entrada`);

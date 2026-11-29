@@ -656,3 +656,12 @@ lancamentos-rapido-salvo = Movimiento anotado: { $descricao }, { $valor }
 lancamentos-rapido-erro-valor = Escribe el monto del gasto.
 lancamentos-rapido-erro-descricao = Escribe en qué fue el gasto.
 lancamentos-rapido-erro-conta = Primero crea una cuenta en Treasury.
+lancamentos-rapido-bloqueado-aviso = La bóveda está bloqueada. La nota se guarda en esta computadora y espera a que desbloquees la bóveda para confirmarla.
+lancamentos-rapido-bloqueado-dica = Enter guarda la nota · Esc cierra
+lancamentos-rapido-bloqueado-salvo = Anotado: { $descricao }, { $valor }. Espera a que desbloquees la bóveda.
+lancamentos-rapido-bloqueado-esperando = { $n ->
+    [one] 1 nota esperando confirmación
+   *[other] { $n } notas esperando confirmación
+}
+lancamentos-rapido-bloqueado-desbloquear = Desbloquear
+lancamentos-rapido-bloqueado-voltar = Volver a la nota

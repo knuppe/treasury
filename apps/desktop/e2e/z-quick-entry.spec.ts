@@ -14,7 +14,7 @@ async function core<T>(request: APIRequestContext, cmd: string, args: unknown): 
 
 /**
  * Quick window on the real core (docs/quick-entry.md): with the vault locked, `/rapido` unlocks
- * it, completes the account and category from the history and saves with Enter a normal
+ * it on request, completes the account and category from the history and saves with Enter a normal
  * manual transaction that the history can undo.
  */
 test('quick window: unlock, complete from history and save with Enter', async ({
@@ -35,6 +35,8 @@ test('quick window: unlock, complete from history and save with Enter', async ({
   await core(request, 'vault.lock', null);
 
   await page.goto('/#/rapido');
+  // Locked, the window opens on the note kept outside the vault; "Desbloquear" brings the form.
+  await page.getByRole('button', { name: 'Desbloquear' }).click();
   await page.getByLabel('Senha mestra').fill(PASSWORD);
   await page.getByRole('button', { name: 'Desbloquear' }).click();
   await page.getByLabel('Valor').fill('12,34');

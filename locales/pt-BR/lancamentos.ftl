@@ -651,3 +651,12 @@ lancamentos-rapido-salvo = Lançamento anotado: { $descricao }, { $valor }
 lancamentos-rapido-erro-valor = Digite o valor do gasto.
 lancamentos-rapido-erro-descricao = Escreva com o que foi o gasto.
 lancamentos-rapido-erro-conta = Crie uma conta no Treasury primeiro.
+lancamentos-rapido-bloqueado-aviso = O cofre está bloqueado. A anotação fica guardada neste computador e espera você desbloquear o cofre para conferir.
+lancamentos-rapido-bloqueado-dica = Enter guarda a anotação · Esc fecha
+lancamentos-rapido-bloqueado-salvo = Anotado: { $descricao }, { $valor }. Fica esperando você desbloquear o cofre.
+lancamentos-rapido-bloqueado-esperando = { $n ->
+    [one] 1 anotação esperando para conferir
+   *[other] { $n } anotações esperando para conferir
+}
+lancamentos-rapido-bloqueado-desbloquear = Desbloquear
+lancamentos-rapido-bloqueado-voltar = Voltar para a anotação
