@@ -621,3 +621,400 @@ fn batch_delete_and_class_checks() {
     );
     let _ = AssetClass::Crypto;
 }
+
+// ---------------------------------------------------------------------------
+// Scenarios of the independent review
+
+fn sell(db: &mut Db, asset: &str, account: &str, date: &str, qty: &str, price: &str) {
+    trade(db, asset, account, date, TradeSide::Sell, qty, price).unwrap();
+}
+
+/// A sale and a transfer inside the Brazil pool on the same day: the transfer must not inflate
+/// the pool between its legs. 2 BTC at R$ 100,000 each; 1 sold at R$ 150,000 and 1 moved to
+/// the own wallet on the same day: the gain is R$ 50,000 and the BTC that moved keeps its
+/// R$ 100,000.
+#[test]
+fn a_transfer_inside_the_pool_on_the_day_of_a_sale_leaves_the_average_alone() {
+    let (_d, mut db) = db();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    buy(&mut db, &btc, "xp", "2026-01-05", "2", "100000");
+    sell(&mut db, &btc, "xp", "2026-03-10", "1", "150000");
+    write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "xp", "wallet", "1", None))
+    })
+    .unwrap();
+    let c = tax::month(db.conn(), None, "2026-03")
+        .unwrap()
+        .crypto
+        .unwrap();
+    assert_eq!((c.sales, c.gain, c.loss), (15_000_000, 5_000_000, 0));
+    // What moved is sold later at its cost: no gain.
+    sell(&mut db, &btc, "wallet", "2026-04-10", "1", "100000");
+    let c = tax::month(db.conn(), None, "2026-04")
+        .unwrap()
+        .crypto
+        .unwrap();
+    assert_eq!((c.gain, c.loss), (0, 0));
+}
+
+/// A transfer between the pools moves the quantity at the origin pool's average cost, and the
+/// other pool receives exactly that cost: none is created or lost. Brazil holds 1 BTC bought
+/// at R$ 100,000 at the exchange and 1 bought at R$ 300,000 in the own wallet (average
+/// R$ 200,000); the one at the exchange goes abroad.
+#[test]
+fn a_transfer_between_pools_carries_the_pool_average() {
+    let (_d, mut db) = db();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    buy(&mut db, &btc, "xp", "2026-01-05", "1", "100000");
+    buy(&mut db, &btc, "wallet", "2026-01-06", "1", "300000");
+    write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "xp", "fora", "1", None))
+    })
+    .unwrap();
+    // Bens e Direitos on 31/12: R$ 200,000 in the wallet and R$ 200,000 abroad.
+    let y = tax::year(db.conn(), None, 2026).unwrap();
+    let mut items: Vec<(String, String, i64)> = y
+        .holdings
+        .iter()
+        .map(|h| {
+            (
+                h.account_id.clone().unwrap_or_default(),
+                h.quantity.clone(),
+                h.cost,
+            )
+        })
+        .collect();
+    items.sort();
+    assert_eq!(
+        items,
+        vec![
+            ("fora".to_string(), "1".to_string(), 20_000_000),
+            ("wallet".to_string(), "1".to_string(), 20_000_000),
+        ]
+    );
+    // Sold abroad the next year for R$ 250,000: R$ 50,000 of gain, not R$ 150,000.
+    sell(&mut db, &btc, "fora", "2027-02-10", "1", "250000");
+    let y = tax::year(db.conn(), None, 2027).unwrap();
+    assert_eq!(y.foreign.realized, 5_000_000);
+    // What stayed in Brazil is sold for R$ 250,000: the same R$ 50,000.
+    sell(&mut db, &btc, "wallet", "2027-03-10", "1", "250000");
+    let c = tax::month(db.conn(), None, "2027-03")
+        .unwrap()
+        .crypto
+        .unwrap();
+    assert_eq!(c.gain, 5_000_000);
+}
+
+/// The other direction: the pool abroad (two institutions, average R$ 200,000) sends 1 BTC to
+/// the exchange in Brazil, which receives it at that average.
+#[test]
+fn a_transfer_into_brazil_enters_at_the_average_abroad() {
+    let (_d, mut db) = db();
+    tax::set_crypto_custody(db.conn(), "wallet", Some(CryptoPlace::Abroad)).unwrap();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    buy(&mut db, &btc, "fora", "2026-01-05", "1", "100000");
+    buy(&mut db, &btc, "wallet", "2026-01-06", "1", "300000");
+    write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "fora", "xp", "1", None))
+    })
+    .unwrap();
+    sell(&mut db, &btc, "xp", "2026-04-10", "1", "250000");
+    let c = tax::month(db.conn(), None, "2026-04")
+        .unwrap()
+        .crypto
+        .unwrap();
+    assert_eq!((c.sales_brazil, c.gain), (25_000_000, 5_000_000));
+    // Abroad stays 1 BTC at R$ 200,000.
+    let y = tax::year(db.conn(), None, 2026).unwrap();
+    assert_eq!(
+        y.holdings
+            .iter()
+            .map(|h| (h.account_id.clone().unwrap_or_default(), h.cost))
+            .collect::<Vec<_>>(),
+        vec![("wallet".to_string(), 20_000_000)]
+    );
+}
+
+/// Editing a purchase keeps its place in the day: bought and sent to the wallet on the same
+/// day, then the purchase price is corrected. The family still holds 1 BTC, not 2.
+#[test]
+fn an_edited_purchase_stays_before_the_transfer_of_the_same_day() {
+    let (_d, mut db) = db();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    let bought = trade(
+        &mut db,
+        &btc,
+        "xp",
+        "2026-03-10",
+        TradeSide::Buy,
+        "1",
+        "100000",
+    )
+    .unwrap();
+    write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "xp", "wallet", "1", None))
+    })
+    .unwrap();
+    let patch: TradePatch =
+        serde_json::from_value(serde_json::json!({"id": bought, "price": "110000"})).unwrap();
+    write(&mut db, |tx| records::update_trade(tx, &patch)).unwrap();
+    assert_eq!(
+        held(&db, &btc, &["xp", "wallet"], "2026-12-31"),
+        (dec!(1), dec!(110000), dec!(0))
+    );
+    assert_eq!(held(&db, &btc, &["xp"], "2026-12-31").0, dec!(0));
+
+    // The same with a swap that feeds a transfer: re-recording the swap keeps it first.
+    let eth = crypto(&mut db, "ETH", "BRL");
+    buy(&mut db, &eth, "xp", "2026-01-05", "10", "10000");
+    let sol = crypto(&mut db, "SOL", "BRL");
+    let first = write(&mut db, |tx| {
+        crypto_ops::swap(tx, &swap_input(&eth, "1", &sol, "50", Some(1_000_000)))
+    })
+    .unwrap();
+    write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&sol, "xp", "wallet", "50", None))
+    })
+    .unwrap();
+    let mut again = swap_input(&eth, "1", &sol, "50", Some(1_200_000));
+    again.replace_id = Some(first);
+    write(&mut db, |tx| crypto_ops::swap(tx, &again)).unwrap();
+    assert_eq!(
+        held(&db, &sol, &["xp", "wallet"], "2026-12-31"),
+        (dec!(50), dec!(12000), dec!(0))
+    );
+}
+
+/// A transfer larger than the position (its purchase was deleted) warns like an uncovered
+/// sale and brings nothing in: no quantity out of nothing. Leaving the Brazil pool, the month
+/// is flagged incomplete with a note.
+#[test]
+fn a_transfer_larger_than_the_position_warns_and_moves_only_what_left() {
+    let (_d, mut db) = db();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    let first = trade(
+        &mut db,
+        &btc,
+        "xp",
+        "2026-01-05",
+        TradeSide::Buy,
+        "0.4",
+        "100000",
+    )
+    .unwrap();
+    buy(&mut db, &btc, "xp", "2026-01-06", "0.6", "100000");
+    let out = write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "xp", "fora", "1", None))
+    })
+    .unwrap();
+    write(&mut db, |tx| records::delete_trade(tx, &first)).unwrap();
+
+    let book = engine::load_book(db.conn(), &btc, None).unwrap();
+    let st = engine::replay(db.conn(), &book, parse_date("2026-12-31").unwrap()).unwrap();
+    // Only the 0.6 the position had moved, with its R$ 60,000.
+    assert_eq!(
+        (st.quantity(), st.cost_base().round_dp(2)),
+        (dec!(0.6), dec!(60000))
+    );
+    assert_eq!(st.uncovered, vec![(out, dec!(0.4))]);
+    assert_eq!(st.warnings.len(), 1);
+
+    let m = tax::month(db.conn(), None, "2026-03").unwrap();
+    assert!(m.incomplete && m.crypto.is_none());
+    assert_eq!(m.notes.len(), 1);
+    // Abroad arrived 0.6 BTC at R$ 60,000.
+    let y = tax::year(db.conn(), None, 2026).unwrap();
+    assert_eq!(
+        y.holdings
+            .iter()
+            .map(|h| (h.quantity.clone(), h.cost))
+            .collect::<Vec<_>>(),
+        vec![("0.6".to_string(), 6_000_000)]
+    );
+}
+
+/// A transfer between two accounts of the family is not a flow: the daily return of the day
+/// is the price change, not diluted by the cost that changed accounts; in the book of one
+/// account alone the position arrives at the market value of the day. A received quantity is
+/// return, not a contribution.
+#[test]
+fn transfers_and_received_quantities_do_not_distort_the_returns() {
+    let (_d, mut db) = db();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    buy(&mut db, &btc, "xp", "2026-03-02", "1", "480000");
+    price(&db, &btc, "2026-03-02", dec!(480000));
+    price(&db, &btc, "2026-03-09", dec!(500000));
+    price(&db, &btc, "2026-03-10", dec!(510000));
+    write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "xp", "wallet", "1", None))
+    })
+    .unwrap();
+    let args = |method: &str| -> PerformanceArgs {
+        serde_json::from_value(serde_json::json!({
+            "from_month": "2026-03", "to_month": "2026-03", "deflator": "none",
+            "method": method,
+        }))
+        .unwrap()
+    };
+    let daily = engine::performance(db.conn(), &args("daily")).unwrap();
+    let r = daily.monthly[0].unwrap();
+    assert!((r - 0.0625).abs() < 1e-9, "{r}");
+    assert_eq!(daily.net_contributions, vec![48_000_000]);
+
+    // A staking yield worth R$ 5,000 the same day: income in the bridge, and neither a
+    // contribution nor a withdrawal.
+    write(&mut db, |tx| {
+        crypto_ops::reward(
+            tx,
+            &reward_input(&btc, "wallet", TradeKind::Staking, "0.01", Some(500_000)),
+        )
+    })
+    .unwrap();
+    let monthly = engine::performance(db.conn(), &args("monthly")).unwrap();
+    assert_eq!(monthly.net_contributions, vec![48_000_000]);
+    let b = bridge::bridge(db.conn(), &args("monthly")).unwrap();
+    assert_eq!(
+        (b.lines.contributions, b.lines.withdrawals, b.lines.income),
+        (48_000_000, 0, 500_000)
+    );
+    // 1.01 BTC at R$ 510,000 on the last day with a quote.
+    assert_eq!(b.lines.end_value, 51_510_000);
+    assert_eq!(b.lines.delta, 51_510_000 - 48_000_000);
+}
+
+/// In the book of one account alone, a transfer leg is a flow at the market value of the day
+/// (the XIRR of that account), whatever cost it carries; with both legs in the book it is no
+/// flow at all.
+#[test]
+fn a_transfer_leg_alone_in_a_book_flows_at_market_value() {
+    let (_d, mut db) = db();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    buy(&mut db, &btc, "xp", "2026-03-02", "1", "480000");
+    price(&db, &btc, "2026-03-10", dec!(510000));
+    write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "xp", "wallet", "1", None))
+    })
+    .unwrap();
+    let on = parse_date("2026-12-31").unwrap();
+    let flows_of = |accounts: Option<&[String]>| -> Vec<f64> {
+        let book = engine::load_book(db.conn(), &btc, accounts).unwrap();
+        engine::position_view(db.conn(), &book, on, crate::indices::Deflator::None, None)
+            .unwrap()
+            .1
+            .iter()
+            .filter(|f| f.date == parse_date("2026-03-10").unwrap())
+            .map(|f| f.amount)
+            .collect()
+    };
+    // The wallet alone: the BTC arrived worth R$ 510,000; the exchange alone: it left worth
+    // the same; the family: nothing moved.
+    assert_eq!(flows_of(Some(&["wallet".to_string()])), vec![-510000.0]);
+    assert_eq!(flows_of(Some(&["xp".to_string()])), vec![510000.0]);
+    assert!(flows_of(None).is_empty());
+}
+
+/// The default value of a swap or of a received quantity does not come from an old quote: a
+/// close more than a few days before the operation asks for the value.
+#[test]
+fn a_stale_quote_is_not_the_default_value() {
+    let (_d, mut db) = db();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    let eth = crypto(&mut db, "ETH", "BRL");
+    buy(&mut db, &btc, "xp", "2026-01-05", "1", "300000");
+    price(&db, &btc, "2026-01-05", dec!(300000));
+    // The operations are on 2026-03-10: the quote is two months old.
+    let err = write(&mut db, |tx| {
+        crypto_ops::swap(tx, &swap_input(&btc, "0.1", &eth, "2", None))
+    })
+    .unwrap_err();
+    assert!(err.to_string().contains("2026-01-05"), "{err}");
+    assert!(
+        write(&mut db, |tx| {
+            crypto_ops::reward(
+                tx,
+                &reward_input(&btc, "xp", TradeKind::Staking, "0.01", None),
+            )
+        })
+        .is_err()
+    );
+    // With the value given it goes through.
+    write(&mut db, |tx| {
+        crypto_ops::swap(tx, &swap_input(&btc, "0.1", &eth, "2", Some(4_000_000)))
+    })
+    .unwrap();
+    // A close of two days before still stands in.
+    price(&db, &btc, "2026-03-08", dec!(400000));
+    write(&mut db, |tx| {
+        crypto_ops::reward(
+            tx,
+            &reward_input(&btc, "xp", TradeKind::Staking, "0.01", None),
+        )
+    })
+    .unwrap();
+    assert_eq!(
+        held(&db, &btc, &["xp"], "2026-12-31").0,
+        dec!(1) - dec!(0.1) + dec!(0.01)
+    );
+}
+
+/// A crypto sale with no exchange rate to reais on its date is not silently left out of the
+/// R$ 35,000 total: the month is flagged incomplete with a note.
+#[test]
+fn a_crypto_sale_without_an_exchange_rate_flags_the_month() {
+    let (_d, mut db) = db();
+    let eth = crypto(&mut db, "ETH", "USD");
+    // Before the first exchange rate in the vault (2026-01-02).
+    db.conn()
+        .execute_batch(
+            "INSERT INTO trade (id, asset_id, account_id, date, side, quantity, price, currency, created_at, updated_at)
+             SELECT 'b1', id, 'fora', '2025-11-03', 'buy', '2', '3000', 'USD', 'x1', 'x1' FROM asset WHERE ticker = 'ETH';
+             INSERT INTO trade (id, asset_id, account_id, date, side, quantity, price, currency, created_at, updated_at)
+             SELECT 's1', id, 'fora', '2025-12-10', 'sell', '1', '3500', 'USD', 'x2', 'x2' FROM asset WHERE ticker = 'ETH';",
+        )
+        .unwrap();
+    let _ = eth;
+    let m = tax::month(db.conn(), None, "2025-12").unwrap();
+    assert!(m.incomplete);
+    assert_eq!(m.notes.len(), 1);
+    assert_eq!(m.crypto.unwrap().sales, 0);
+}
+
+/// With the accounts of one member only, the other leg of a transfer is not in the book: the
+/// exit leaves at the pool's average and the entry comes in at the cost recorded on the leg.
+#[test]
+fn a_transfer_to_another_member_uses_the_cost_on_the_leg() {
+    let (_d, mut db) = db();
+    db.conn()
+        .execute_batch(
+            "INSERT INTO member (id, name, created_at, updated_at) VALUES ('m2', 'Bia', 'x', 'x');
+             INSERT INTO account_member (account_id, member_id)
+             SELECT 'xp', id FROM member WHERE id <> 'm2' LIMIT 1;
+             INSERT INTO account_member (account_id, member_id) VALUES ('wallet', 'm2');",
+        )
+        .unwrap();
+    let m1: String = db
+        .conn()
+        .query_row("SELECT id FROM member WHERE id <> 'm2'", [], |r| r.get(0))
+        .unwrap();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    buy(&mut db, &btc, "xp", "2026-01-05", "2", "100000");
+    write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "xp", "wallet", "1", None))
+    })
+    .unwrap();
+    sell(&mut db, &btc, "wallet", "2026-04-10", "1", "150000");
+    sell(&mut db, &btc, "xp", "2026-05-10", "1", "150000");
+    let gain = |member: Option<&str>, month: &str| {
+        tax::month(db.conn(), member, month)
+            .unwrap()
+            .crypto
+            .map(|c| c.gain)
+    };
+    assert_eq!(gain(Some("m2"), "2026-04"), Some(5_000_000));
+    assert_eq!(gain(Some(&m1), "2026-05"), Some(5_000_000));
+    assert_eq!(gain(Some(&m1), "2026-04"), None);
+    assert_eq!(
+        (gain(None, "2026-04"), gain(None, "2026-05")),
+        (Some(5_000_000), Some(5_000_000))
+    );
+}

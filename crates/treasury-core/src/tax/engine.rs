@@ -5,7 +5,7 @@
 
 #![allow(clippy::type_complexity)]
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use chrono::{Datelike, NaiveDate};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -379,110 +379,258 @@ struct CryptoAgg {
     gain: Decimal,
     loss: Decimal,
     oversold: Vec<(String, NaiveDate, Decimal)>,
+    /// The month has a crypto sale (a month with only a note has no crypto card).
+    sold: bool,
+    /// Transfers out of a pool larger than what it held: (asset, date, quantity beyond it).
+    oversent: Vec<(String, NaiveDate, Decimal)>,
+    /// Sales with no exchange rate to reais on their date, left out of the total: (asset, date).
+    no_rate: Vec<(String, NaiveDate)>,
 }
 
-/// Vendas de criptoativos por mês: o total (Brasil e exterior, que decide a isenção) e o
-/// ganho ou a perda de cada venda em conta em reais, pelo custo médio em reais.
-fn crypto_by_month(
+/// One of the two pools the tax keeps for a crypto asset: what is held in Brazil (Brazilian
+/// institutions and own wallets together) and what is held at institutions abroad, each at its
+/// own average cost in reais.
+#[derive(Debug, Clone, Copy, Default)]
+struct CryptoPool {
+    qty: Decimal,
+    cost: Decimal,
+}
+
+impl CryptoPool {
+    fn add(&mut self, qty: Decimal, cost: Decimal) {
+        self.qty += qty;
+        self.cost += cost;
+    }
+
+    /// Takes `qty` out at the average cost, at most what the pool holds: (quantity, cost).
+    fn take(&mut self, qty: Decimal) -> (Decimal, Decimal) {
+        let out = qty.min(self.qty);
+        if out <= Decimal::ZERO {
+            return (Decimal::ZERO, Decimal::ZERO);
+        }
+        let cost = self.cost * out / self.qty;
+        self.qty -= out;
+        self.cost = if self.qty.is_zero() {
+            Decimal::ZERO
+        } else {
+            self.cost - cost
+        };
+        (out, cost)
+    }
+}
+
+const BRAZIL: usize = 0;
+const ABROAD: usize = 1;
+
+/// The pools and the quantity of each account at the end of a date.
+#[derive(Debug, Clone, Default)]
+struct CryptoSnapshot {
+    pools: [CryptoPool; 2],
+    by_account: BTreeMap<String, Decimal>,
+}
+
+#[derive(Debug, Default)]
+struct CryptoReplay {
+    /// Realized result of the sales at institutions abroad, by year (reais).
+    abroad_realized: BTreeMap<i32, Decimal>,
+    /// The state at the end of each date asked, in the order asked.
+    snapshots: Vec<CryptoSnapshot>,
+}
+
+/// The tax replay of one crypto asset, the single source of its cost for the tax: the monthly
+/// gain in Brazil, the yearly result abroad and the cost of the Bens e Direitos items all come
+/// from here.
+///
+/// Within a day, what enters (purchases, the buy leg of a swap, received quantities) comes
+/// before what leaves (sales and transfers), in the order recorded. A sale takes the average
+/// cost of its pool. A transfer is never a sale and is handled as one movement, at the place
+/// of its exit leg: between two accounts of the same pool only the network fee leaves the
+/// quantity and the cost stays whole; between the pools, the quantity leaves at the origin
+/// pool's average cost of that moment and enters the other pool with exactly that cost, so no
+/// cost is created or lost. The cost recorded on a transfer leg is used only when the other
+/// leg is not in the book (the accounts of one member, with the other side elsewhere).
+///
+/// `months` receives the sales of the asset; `at` (ascending) asks for the state on dates.
+fn crypto_replay(
     conn: &Connection,
-    accounts: Option<&[String]>,
-) -> Result<BTreeMap<String, CryptoAgg>> {
-    let brl = brl_accounts(conn)?;
-    let mut stmt = conn.prepare(
-        "SELECT DISTINCT a.id FROM asset a WHERE a.class = 'crypto'
-           AND EXISTS (SELECT 1 FROM trade t WHERE t.asset_id = a.id)",
-    )?;
-    let ids: Vec<String> = stmt
-        .query_map([], |r| r.get(0))?
-        .collect::<rusqlite::Result<_>>()?;
-    let mut out: BTreeMap<String, CryptoAgg> = BTreeMap::new();
-    for id in ids {
-        let book = load_book(conn, &id, accounts)?;
-        let cur = book.asset.currency.clone();
-        let mut trades = book.trades.clone();
-        // No mesmo dia, compras antes das vendas (the sort is stable, so the legs of a
-        // transfer keep the order they were recorded in among the rows of their side).
-        trades.sort_by_key(|t| (t.date, t.side == TradeSide::Sell));
-        let (mut qty, mut cost) = (Decimal::ZERO, Decimal::ZERO);
-        for t in &trades {
-            let fx = if cur == "BRL" {
-                Decimal::ONE
-            } else if let Some(f) = t.fx {
-                f
-            } else {
-                crate::fx::rate(conn, &cur, "BRL", &fmt_date(t.date))?
-                    .map(|(r, ..)| r)
-                    .unwrap_or(Decimal::ZERO)
-            };
-            let in_brazil = brl.contains(&t.account_id);
-            if t.kind == crate::portfolio::TradeKind::Transfer {
-                // A transfer between accounts is never a sale. Between two accounts of the
-                // Brazil pool the cost stays whole and only the quantity moves (what arrives
-                // may be less than what left: the network fee); leaving the pool, the quantity
-                // goes out at the average cost with no gain; entering it, the quantity comes
-                // in at the cost recorded on the leg (the cost it left the other account with).
-                let pair_in_brazil = t.link_id.as_ref().is_some_and(|l| {
-                    book.trades.iter().any(|o| {
-                        o.id != t.id && o.link_id.as_ref() == Some(l) && brl.contains(&o.account_id)
-                    })
-                });
-                if in_brazil && pair_in_brazil {
-                    match t.side {
-                        TradeSide::Sell => qty -= t.qty,
-                        TradeSide::Buy => qty += t.qty,
-                    }
-                } else if in_brazil {
-                    match t.side {
-                        TradeSide::Sell => {
-                            let out = t.qty.min(qty);
-                            if out > Decimal::ZERO {
-                                cost -= cost * out / qty;
-                                qty -= out;
-                            }
+    book: &Book,
+    brl: &[String],
+    months: &mut BTreeMap<String, CryptoAgg>,
+    at: &[NaiveDate],
+) -> Result<CryptoReplay> {
+    use crate::portfolio::TradeKind;
+    let cur = book.asset.currency.clone();
+    let label = book.asset.ticker.clone().unwrap_or(book.asset.name.clone());
+    let pool_of = |account: &str| {
+        if brl.iter().any(|a| a == account) {
+            BRAZIL
+        } else {
+            ABROAD
+        }
+    };
+    // The two legs of each transfer that is whole in the book: exit row → entry row.
+    let mut entry_of: HashMap<&str, &crate::portfolio::engine::TradeRow> = HashMap::new();
+    let mut paired: HashSet<&str> = HashSet::new();
+    for t in &book.trades {
+        if t.kind != TradeKind::Transfer || t.side != TradeSide::Sell {
+            continue;
+        }
+        let Some(link) = t.link_id.as_deref() else {
+            continue;
+        };
+        if let Some(entry) = book.trades.iter().find(|o| {
+            o.kind == TradeKind::Transfer
+                && o.side == TradeSide::Buy
+                && o.link_id.as_deref() == Some(link)
+        }) {
+            entry_of.insert(t.id.as_str(), entry);
+            paired.insert(entry.id.as_str());
+        }
+    }
+    // What enters before what leaves, each in the order recorded (the sort is stable).
+    let mut rows: Vec<&crate::portfolio::engine::TradeRow> = book
+        .trades
+        .iter()
+        .filter(|t| !paired.contains(t.id.as_str()))
+        .collect();
+    rows.sort_by_key(|t| (t.date, t.side == TradeSide::Sell));
+
+    let mut out = CryptoReplay::default();
+    let mut st = CryptoSnapshot::default();
+    let mut next = 0;
+    for t in rows {
+        while next < at.len() && t.date > at[next] {
+            out.snapshots.push(st.clone());
+            next += 1;
+        }
+        let rate = if cur == "BRL" {
+            Some(Decimal::ONE)
+        } else if let Some(f) = t.fx {
+            Some(f)
+        } else {
+            crate::fx::rate(conn, &cur, "BRL", &fmt_date(t.date))?.map(|(r, ..)| r)
+        };
+        let fx = rate.unwrap_or(Decimal::ZERO);
+        let pool = pool_of(&t.account_id);
+        let month = crate::time::month_of(t.date);
+        // Quantity of the row's account, never below zero.
+        let leave_account = |st: &mut CryptoSnapshot, account: &str, qty: Decimal| {
+            let e = st.by_account.entry(account.to_string()).or_default();
+            let out = qty.min(*e);
+            *e -= out;
+            out
+        };
+        match (t.kind == TradeKind::Transfer, t.side) {
+            (true, TradeSide::Sell) => match entry_of.get(t.id.as_str()) {
+                Some(entry) => {
+                    let to = pool_of(&entry.account_id);
+                    let left = leave_account(&mut st, &t.account_id, t.qty);
+                    *st.by_account.entry(entry.account_id.clone()).or_default() +=
+                        entry.qty * left / t.qty;
+                    if to == pool {
+                        // Inside the pool: only the network fee leaves the quantity.
+                        let fee = (t.qty - entry.qty)
+                            .max(Decimal::ZERO)
+                            .min(st.pools[pool].qty);
+                        st.pools[pool].qty -= fee;
+                        if st.pools[pool].qty.is_zero() {
+                            st.pools[pool].cost = Decimal::ZERO;
                         }
-                        TradeSide::Buy => {
-                            qty += t.qty;
-                            cost += (t.qty * t.price + t.costs) * fx;
-                        }
-                    }
-                }
-                continue;
-            }
-            match t.side {
-                TradeSide::Buy if in_brazil => {
-                    qty += t.qty;
-                    cost += (t.qty * t.price + t.costs) * fx;
-                }
-                TradeSide::Buy => {}
-                TradeSide::Sell => {
-                    let gross = t.qty * t.price * fx;
-                    let agg = out.entry(crate::time::month_of(t.date)).or_default();
-                    agg.sales += gross;
-                    if !in_brazil {
-                        continue;
-                    }
-                    agg.sales_brazil += gross;
-                    if t.qty > qty {
-                        let label = book.asset.ticker.clone().unwrap_or(book.asset.name.clone());
-                        agg.oversold.push((label, t.date, t.qty - qty));
-                    }
-                    let sold = t.qty.min(qty);
-                    let avg = if qty.is_zero() {
-                        Decimal::ZERO
                     } else {
-                        cost / qty
-                    };
-                    let result = gross - t.costs * fx - avg * sold;
+                        let (moved, cost) = st.pools[pool].take(t.qty);
+                        if moved < t.qty {
+                            months.entry(month).or_default().oversent.push((
+                                label.clone(),
+                                t.date,
+                                t.qty - moved,
+                            ));
+                        }
+                        st.pools[to].add(entry.qty * moved / t.qty, cost);
+                    }
+                }
+                None => {
+                    // The other side is not in the book: it leaves at the pool's average.
+                    leave_account(&mut st, &t.account_id, t.qty);
+                    let (moved, _) = st.pools[pool].take(t.qty);
+                    if moved < t.qty {
+                        months.entry(month).or_default().oversent.push((
+                            label.clone(),
+                            t.date,
+                            t.qty - moved,
+                        ));
+                    }
+                }
+            },
+            // An entry leg alone in the book comes in at the cost recorded on it; a purchase,
+            // the buy leg of a swap and a received quantity, at what they cost.
+            (_, TradeSide::Buy) => {
+                *st.by_account.entry(t.account_id.clone()).or_default() += t.qty;
+                st.pools[pool].add(t.qty, (t.qty * t.price + t.costs) * fx);
+            }
+            (false, TradeSide::Sell) => {
+                leave_account(&mut st, &t.account_id, t.qty);
+                let agg = months.entry(month).or_default();
+                agg.sold = true;
+                if rate.is_none() {
+                    agg.no_rate.push((label.clone(), t.date));
+                }
+                let gross = t.qty * t.price * fx;
+                agg.sales += gross;
+                let held = st.pools[pool].qty;
+                if pool == BRAZIL {
+                    agg.sales_brazil += gross;
+                    if t.qty > held {
+                        agg.oversold.push((label.clone(), t.date, t.qty - held));
+                    }
+                    let (_, cost) = st.pools[pool].take(t.qty);
+                    let result = gross - t.costs * fx - cost;
                     if result >= Decimal::ZERO {
                         agg.gain += result;
                     } else {
                         agg.loss -= result;
                     }
-                    cost -= avg * sold;
-                    qty -= sold;
+                } else {
+                    // Abroad the result goes to the yearly summary; a sale beyond the position
+                    // realizes only the part the pool held, like in the portfolio.
+                    let (sold, cost) = st.pools[pool].take(t.qty);
+                    if sold > Decimal::ZERO {
+                        *out.abroad_realized.entry(t.date.year()).or_default() +=
+                            sold * t.price * fx - t.costs * fx - cost;
+                    }
                 }
             }
         }
+    }
+    while next < at.len() {
+        out.snapshots.push(st.clone());
+        next += 1;
+    }
+    Ok(out)
+}
+
+/// The crypto assets with trades.
+fn crypto_assets(conn: &Connection) -> Result<Vec<String>> {
+    let mut stmt = conn.prepare(
+        "SELECT DISTINCT a.id FROM asset a WHERE a.class = 'crypto'
+           AND EXISTS (SELECT 1 FROM trade t WHERE t.asset_id = a.id)",
+    )?;
+    let ids = stmt
+        .query_map([], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(ids)
+}
+
+/// Vendas de criptoativos por mês: o total (Brasil e exterior, que decide a isenção) e o
+/// ganho ou a perda de cada venda no Brasil, pelo custo médio em reais ([`crypto_replay`]).
+fn crypto_by_month(
+    conn: &Connection,
+    accounts: Option<&[String]>,
+) -> Result<BTreeMap<String, CryptoAgg>> {
+    let brl = brl_accounts(conn)?;
+    let mut out: BTreeMap<String, CryptoAgg> = BTreeMap::new();
+    for id in crypto_assets(conn)? {
+        let book = load_book(conn, &id, accounts)?;
+        crypto_replay(conn, &book, &brl, &mut out, &[])?;
     }
     Ok(out)
 }
@@ -683,7 +831,7 @@ pub fn compute_months(
             (_, _, true, _) => MonthStatus::NoTax,
             _ => MonthStatus::NoActivity,
         };
-        let crypto_month = match crypto.get(&month) {
+        let crypto_month = match crypto.get(&month).filter(|c| c.sold) {
             None => None,
             Some(c) => {
                 let exempt = cents(c.sales) <= r.crypto_exemption_limit;
@@ -738,21 +886,54 @@ pub fn compute_months(
         if a.irrf_estimated {
             notes.push(t("nucleo-impostos-ir-nota-irrf-estimado"));
         }
-        let crypto_oversold = crypto
-            .get(&month)
-            .map(|c| c.oversold.as_slice())
-            .unwrap_or(&[]);
-        let incomplete = !a.oversold.is_empty() || !crypto_oversold.is_empty();
+        let crypto_notes = crypto.get(&month);
+        let crypto_oversold = crypto_notes.map(|c| c.oversold.as_slice()).unwrap_or(&[]);
+        let crypto_oversent = crypto_notes.map(|c| c.oversent.as_slice()).unwrap_or(&[]);
+        let crypto_no_rate = crypto_notes.map(|c| c.no_rate.as_slice()).unwrap_or(&[]);
+        let incomplete = !a.oversold.is_empty()
+            || !crypto_oversold.is_empty()
+            || !crypto_oversent.is_empty()
+            || !crypto_no_rate.is_empty();
+        let larger = |key: &str, asset: &str, day: NaiveDate, extra: Decimal| {
+            t_args(
+                key,
+                &args(&[
+                    ("ativo", asset.to_string().into()),
+                    (
+                        "data",
+                        crate::i18n::date(crate::i18n::current(), day).into(),
+                    ),
+                    ("quantidade", extra.normalize().to_string().into()),
+                ]),
+            )
+        };
         for (asset, day, extra) in a.oversold.iter().chain(crypto_oversold) {
-            notes.push(t_args(
+            notes.push(larger(
                 "nucleo-impostos-ir-nota-venda-maior",
+                asset,
+                *day,
+                *extra,
+            ));
+        }
+        // A transfer out of a pool that did not hold the quantity: the purchases are missing.
+        for (asset, day, extra) in crypto_oversent {
+            notes.push(larger(
+                "nucleo-impostos-ir-nota-transferencia-maior",
+                asset,
+                *day,
+                *extra,
+            ));
+        }
+        // A crypto sale with no exchange rate to reais: its value is not in the month's total.
+        for (asset, day) in crypto_no_rate {
+            notes.push(t_args(
+                "nucleo-impostos-ir-nota-cripto-sem-cambio",
                 &args(&[
                     ("ativo", asset.clone().into()),
                     (
                         "data",
                         crate::i18n::date(crate::i18n::current(), *day).into(),
                     ),
-                    ("quantidade", extra.normalize().to_string().into()),
                 ]),
             ));
         }
@@ -1020,6 +1201,16 @@ fn crypto_holdings(
         .filter(|c| traded.contains(&c.account_id))
         .filter(|c| accounts.is_none_or(|m| m.contains(&c.account_id)))
         .collect();
+    // One replay of the asset for the tax: the two pools and the quantity of each account at
+    // the two dates.
+    let brl: Vec<String> = custody
+        .iter()
+        .filter(|c| !c.abroad)
+        .map(|c| c.account_id.clone())
+        .collect();
+    let book = load_book(conn, &a.id, accounts)?;
+    let replay = crypto_replay(conn, &book, &brl, &mut BTreeMap::new(), &[prev, end])?;
+    let (sp, st) = (&replay.snapshots[0], &replay.snapshots[1]);
     let mut out = vec![];
     for abroad in [false, true] {
         let pool: Vec<&CryptoCustody> = held
@@ -1030,32 +1221,36 @@ fn crypto_holdings(
         if pool.is_empty() {
             continue;
         }
-        let ids: Vec<String> = pool.iter().map(|c| c.account_id.clone()).collect();
-        let book = load_book(conn, &a.id, Some(&ids))?;
-        let st = crate::portfolio::engine::replay(conn, &book, end)?;
-        let sp = crate::portfolio::engine::replay(conn, &book, prev)?;
-        // The quantity each account holds, on its own book.
-        let mut parts = vec![];
-        for c in &pool {
-            let own = load_book(conn, &a.id, Some(std::slice::from_ref(&c.account_id)))?;
-            let q_end = crate::portfolio::engine::replay(conn, &own, end)?.quantity();
-            let q_prev = crate::portfolio::engine::replay(conn, &own, prev)?.quantity();
-            parts.push((*c, q_end.max(Decimal::ZERO), q_prev.max(Decimal::ZERO)));
-        }
+        let side = if abroad { ABROAD } else { BRAZIL };
+        let (st, sp) = (st.pools[side], sp.pools[side]);
+        let qty_of = |s: &CryptoSnapshot, c: &CryptoCustody| {
+            s.by_account
+                .get(&c.account_id)
+                .copied()
+                .unwrap_or_default()
+                .max(Decimal::ZERO)
+        };
+        let parts: Vec<(&CryptoCustody, Decimal, Decimal)> = pool
+            .iter()
+            .map(|c| {
+                (
+                    *c,
+                    qty_of(&replay.snapshots[1], c),
+                    qty_of(&replay.snapshots[0], c),
+                )
+            })
+            .collect();
         let sum_end: Decimal = parts.iter().map(|p| p.1).sum();
         let sum_prev: Decimal = parts.iter().map(|p| p.2).sum();
         // A sale recorded in an account other than the one of the purchase leaves the accounts'
         // own quantities above the pool's: each one takes its share of what the pool holds.
-        let share = |q: Decimal, sum: Decimal, st: &crate::portfolio::engine::State| {
+        let share = |q: Decimal, sum: Decimal, st: &CryptoPool| {
             if sum.is_zero() || q.is_zero() {
                 (Decimal::ZERO, 0)
-            } else if sum == st.quantity() {
-                (q, cents(st.cost_base() * q / sum))
+            } else if sum == st.qty {
+                (q, cents(st.cost * q / sum))
             } else {
-                (
-                    (st.quantity() * q / sum).round_dp(10),
-                    cents(st.cost_base() * q / sum),
-                )
+                ((st.qty * q / sum).round_dp(10), cents(st.cost * q / sum))
             }
         };
         for (c, q_end, q_prev) in parts {
@@ -1202,26 +1397,25 @@ fn foreign_realized_in(conn: &Connection, accounts: Option<&[String]>, year: i32
     let end = NaiveDate::from_ymd_opt(year, 12, 31).expect("data");
     let prev = NaiveDate::from_ymd_opt(year - 1, 12, 31).expect("data");
     let brl = brl_accounts(conn)?;
-    let abroad: Vec<String> = {
-        let mut stmt = conn.prepare("SELECT id FROM account")?;
-        let all: Vec<String> = stmt
-            .query_map([], |r| r.get(0))?
-            .collect::<rusqlite::Result<_>>()?;
-        all.into_iter()
-            .filter(|a| !brl.contains(a) && accounts.is_none_or(|m| m.contains(a)))
-            .collect()
-    };
     let mut total = 0;
     for id in traded_assets(conn)? {
         let book = load_book(conn, &id, accounts)?;
         if !is_foreign_investment(&book.asset) {
             continue;
         }
-        let book = if book.asset.class == AssetClass::Crypto {
-            load_book(conn, &id, Some(&abroad))?
-        } else {
-            book
-        };
+        if book.asset.class == AssetClass::Crypto {
+            // Crypto abroad: the pool of the institutions abroad of the tax replay, so what
+            // came from Brazil enters at the cost it left the Brazil pool with.
+            let replay = crypto_replay(conn, &book, &brl, &mut BTreeMap::new(), &[])?;
+            total += cents(
+                replay
+                    .abroad_realized
+                    .get(&year)
+                    .copied()
+                    .unwrap_or_default(),
+            );
+            continue;
+        }
         let st = crate::portfolio::engine::replay(conn, &book, end)?;
         let sp = crate::portfolio::engine::replay(conn, &book, prev)?;
         total += cents(st.realized_base() - sp.realized_base());

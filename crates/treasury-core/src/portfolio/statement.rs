@@ -307,7 +307,11 @@ pub fn statement(conn: &Connection, args: &StatementArgs) -> Result<Vec<Statemen
                 // statement repeats that warning on the line and keeps the recorded quantity.
                 if tr.side == TradeSide::Sell && tr.qty > -applied {
                     l.warning = Some(t_args(
-                        "nucleo-carteira-aviso-venda-maior",
+                        if tr.kind == TradeKind::Transfer {
+                            "nucleo-carteira-aviso-transferencia-maior"
+                        } else {
+                            "nucleo-carteira-aviso-venda-maior"
+                        },
                         &i18n::args(&[("data", fmt_date(tr.date).into())]),
                     ));
                     l.recorded_quantity = Some((-tr.qty).normalize().to_string());

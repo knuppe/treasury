@@ -12717,6 +12717,7 @@ export interface Messages {
     moeda: string | number;
   };
   'nucleo-carteira-aviso-sem-cotacao': never;
+  'nucleo-carteira-aviso-transferencia-maior': { data: string | number };
   'nucleo-carteira-aviso-venda-maior': { data: string | number };
   'nucleo-carteira-bem': { id: string | number };
   'nucleo-carteira-bem-avaliacao': { id: string | number };
@@ -12871,6 +12872,11 @@ export interface Messages {
   'nucleo-carteira-erro-transferencia-mesma-conta': never;
   'nucleo-carteira-erro-transferencia-recebida': never;
   'nucleo-carteira-erro-troca-mesmo-ativo': never;
+  'nucleo-carteira-erro-valor-cotacao-antiga': {
+    ativo: string | number;
+    cotacao: string | number;
+    data: string | number;
+  };
   'nucleo-carteira-erro-valor-mercado': { ativo: string | number; data: string | number };
   'nucleo-carteira-erro-valor-positivo': never;
   'nucleo-carteira-erro-venda-maior': { posicao: string | number; quantidade: string | number };
@@ -14642,8 +14648,14 @@ export interface Messages {
   'nucleo-impostos-ir-motivo-custodia-cripto': never;
   'nucleo-impostos-ir-motivo-darf': { codigo: string | number; mes: string | number };
   'nucleo-impostos-ir-motivo-pagamento': { mes: string | number };
+  'nucleo-impostos-ir-nota-cripto-sem-cambio': { ativo: string | number; data: string | number };
   'nucleo-impostos-ir-nota-irrf-estimado': never;
   'nucleo-impostos-ir-nota-isencao': { valor: string | number };
+  'nucleo-impostos-ir-nota-transferencia-maior': {
+    ativo: string | number;
+    data: string | number;
+    quantidade: string | number;
+  };
   'nucleo-impostos-ir-nota-venda-maior': {
     ativo: string | number;
     data: string | number;
@@ -31595,6 +31607,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-carteira-aviso-cotacao-parada',
   'nucleo-carteira-aviso-sem-cambio',
   'nucleo-carteira-aviso-sem-cotacao',
+  'nucleo-carteira-aviso-transferencia-maior',
   'nucleo-carteira-aviso-venda-maior',
   'nucleo-carteira-bem',
   'nucleo-carteira-bem-avaliacao',
@@ -31725,6 +31738,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-carteira-erro-transferencia-mesma-conta',
   'nucleo-carteira-erro-transferencia-recebida',
   'nucleo-carteira-erro-troca-mesmo-ativo',
+  'nucleo-carteira-erro-valor-cotacao-antiga',
   'nucleo-carteira-erro-valor-mercado',
   'nucleo-carteira-erro-valor-positivo',
   'nucleo-carteira-erro-venda-maior',
@@ -33320,8 +33334,10 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-impostos-ir-motivo-custodia-cripto',
   'nucleo-impostos-ir-motivo-darf',
   'nucleo-impostos-ir-motivo-pagamento',
+  'nucleo-impostos-ir-nota-cripto-sem-cambio',
   'nucleo-impostos-ir-nota-irrf-estimado',
   'nucleo-impostos-ir-nota-isencao',
+  'nucleo-impostos-ir-nota-transferencia-maior',
   'nucleo-impostos-ir-nota-venda-maior',
   'nucleo-impostos-motivo-grupo',
   'nucleo-impostos-motivo-informe-alterado',

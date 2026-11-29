@@ -4,7 +4,7 @@
 
 #![allow(clippy::type_complexity)] // linhas lidas como tuplas do SQLite
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use chrono::{Datelike, NaiveDate};
 use rusqlite::{Connection, OptionalExtension, params};
@@ -70,6 +70,9 @@ pub(crate) struct IncomeRow {
     /// IR retido na fonte (unidade maior).
     pub(crate) tax: Decimal,
     pub(crate) fx: Option<Decimal>,
+    /// The income that pairs with a quantity received in crypto (staking, airdrop, mining): it
+    /// was paid in the asset itself, so no money left the investment.
+    pub(crate) reward: bool,
 }
 
 /// Tudo o que se sabe de um ativo (numa conta ou em todas).
@@ -93,6 +96,19 @@ pub(crate) struct Inherited {
     /// Fluxos do ativo de origem: entram no XIRR deste ativo, mas não no agregado da
     /// carteira (lá já são contados no ativo de origem).
     pub(crate) flows: Vec<Flow>,
+}
+
+/// What the exit leg of a transfer took out of the position, kept until its entry leg.
+struct Carried {
+    /// Cost that left, in the asset's currency and in the base currency.
+    cost: Decimal,
+    cost_base: Decimal,
+    /// Base cost and quantity of the position before the exit.
+    cost_before: Decimal,
+    qty_before: Decimal,
+    /// Share of the leg's quantity the position actually had (1 unless the leg is larger than
+    /// the position).
+    share: Decimal,
 }
 
 #[derive(Debug, Clone)]
@@ -243,9 +259,9 @@ fn load_incomes(
     accounts: Option<&[String]>,
 ) -> Result<Vec<IncomeRow>> {
     let mut stmt = conn.prepare(
-        "SELECT account_id, pay_date, net, currency, fx_rate, tax_withheld FROM income_event WHERE asset_id = ?1 AND status = 'received' ORDER BY pay_date",
+        "SELECT account_id, pay_date, net, currency, fx_rate, tax_withheld, source FROM income_event WHERE asset_id = ?1 AND status = 'received' ORDER BY pay_date",
     )?;
-    type Row = (String, String, i64, String, Option<String>, i64);
+    type Row = (String, String, i64, String, Option<String>, i64, String);
     let rows: Vec<Row> = stmt
         .query_map([asset_id], |r| {
             Ok((
@@ -255,11 +271,12 @@ fn load_incomes(
                 r.get(3)?,
                 r.get(4)?,
                 r.get(5)?,
+                r.get(6)?,
             ))
         })?
         .collect::<rusqlite::Result<_>>()?;
     let mut out = vec![];
-    for (acc, d, net, cur, fx, tax) in rows {
+    for (acc, d, net, cur, fx, tax, source) in rows {
         if accounts.is_some_and(|a| !a.contains(&acc)) {
             continue;
         }
@@ -268,6 +285,7 @@ fn load_incomes(
             net: from_minor(net, &cur),
             tax: from_minor(tax, &cur),
             fx: parse_opt(fx, "nucleo-carteira-campo-cambio")?,
+            reward: source == super::crypto_ops::REWARD_SOURCE,
         });
     }
     Ok(out)
@@ -466,9 +484,8 @@ pub(crate) fn replay_observed(
     };
     let curve = is_curve(&book.asset);
     let ccy = book.asset.currency.clone();
-    // Cost that left with the exit leg of a transfer, waiting for its entry leg (native, base),
-    // with the base cost and the quantity from before the exit.
-    let mut carried: HashMap<String, (Decimal, Decimal, Decimal, Decimal)> = HashMap::new();
+    // What left with the exit leg of a transfer, waiting for its entry leg.
+    let mut carried: HashMap<String, Carried> = HashMap::new();
     let (mut ti, mut ai) = (0, 0);
     // Posições herdadas entram no início do dia da mudança.
     let mut inh = book.inherited.iter().filter(|i| i.date <= until).peekable();
@@ -560,10 +577,20 @@ pub(crate) fn replay_observed(
             match t.side {
                 TradeSide::Sell => {
                     let qty = t.qty.min(st.native.qty);
-                    let mut waits = false;
+                    if qty < t.qty {
+                        // More than the position holds: the purchases are missing from the
+                        // book. Only what the position had leaves (and arrives on the other
+                        // side), and the leg asks for an explanation like an uncovered sale.
+                        st.warnings.push(t_args(
+                            "nucleo-carteira-aviso-transferencia-maior",
+                            &i18n::args(&[("data", fmt_date(t.date).into())]),
+                        ));
+                        st.uncovered.push((t.id.clone(), t.qty - qty));
+                    }
+                    let (mut out, mut out_base) = (Decimal::ZERO, Decimal::ZERO);
                     if qty > Decimal::ZERO {
                         let share = qty / st.native.qty;
-                        let (out, out_base) = (st.native.cost * share, st.base.cost * share);
+                        (out, out_base) = (st.native.cost * share, st.base.cost * share);
                         st.native.qty -= qty;
                         st.native.cost -= out;
                         st.base.qty -= qty;
@@ -572,15 +599,25 @@ pub(crate) fn replay_observed(
                             st.native.cost = Decimal::ZERO;
                             st.base.cost = Decimal::ZERO;
                         }
-                        if let Some(link) = &t.link_id {
-                            waits = book.trades[ti..].iter().any(|o| {
-                                o.date <= until
-                                    && o.kind == TradeKind::Transfer
-                                    && o.side == TradeSide::Buy
-                                    && o.link_id.as_ref() == Some(link)
-                            });
-                            carried.insert(link.clone(), (out, out_base, before, qty_before));
-                        }
+                    }
+                    let mut waits = false;
+                    if let Some(link) = &t.link_id {
+                        waits = book.trades[ti..].iter().any(|o| {
+                            o.date <= until
+                                && o.kind == TradeKind::Transfer
+                                && o.side == TradeSide::Buy
+                                && o.link_id.as_ref() == Some(link)
+                        });
+                        carried.insert(
+                            link.clone(),
+                            Carried {
+                                cost: out,
+                                cost_base: out_base,
+                                cost_before: before,
+                                qty_before,
+                                share: qty / t.qty,
+                            },
+                        );
                     }
                     if !waits {
                         obs(&Step {
@@ -593,16 +630,23 @@ pub(crate) fn replay_observed(
                 TradeSide::Buy => {
                     let recorded = t.qty * t.price + t.costs;
                     let pair = t.link_id.as_ref().and_then(|l| carried.remove(l));
-                    let (cost, cost_base) = pair
-                        .map(|p| (p.0, p.1))
-                        .unwrap_or((recorded, recorded * fx));
-                    st.native.qty += t.qty;
+                    // With the exit leg in the book, what enters is what actually left: the
+                    // same share of the quantity, with the cost that went out.
+                    let (qty, cost, cost_base) = match &pair {
+                        Some(p) => (t.qty * p.share, p.cost, p.cost_base),
+                        None => (t.qty, recorded, recorded * fx),
+                    };
+                    if qty.is_zero() {
+                        continue;
+                    }
+                    st.native.qty += qty;
                     st.native.cost += cost;
-                    st.base.qty += t.qty;
+                    st.base.qty += qty;
                     st.base.cost += cost_base;
                     // Seen from before the exit leg when it is in the book.
-                    let (from_cost, from_qty) =
-                        pair.map(|p| (p.2, p.3)).unwrap_or((before, qty_before));
+                    let (from_cost, from_qty) = pair
+                        .map(|p| (p.cost_before, p.qty_before))
+                        .unwrap_or((before, qty_before));
                     obs(&Step {
                         qty_before: from_qty,
                         qty_after: st.native.qty,
@@ -922,23 +966,87 @@ pub fn value_state(conn: &Connection, book: &Book, st: &State, at: NaiveDate) ->
     })
 }
 
+/// The transfers with both legs in the book (by `link_id`): the position moved between two
+/// accounts the book covers, so no money entered or left it.
+pub(crate) fn internal_transfers(book: &Book) -> HashSet<&str> {
+    let mut sides: HashMap<&str, (bool, bool)> = HashMap::new();
+    for t in &book.trades {
+        if t.kind != TradeKind::Transfer {
+            continue;
+        }
+        if let Some(link) = t.link_id.as_deref() {
+            let e = sides.entry(link).or_default();
+            match t.side {
+                TradeSide::Sell => e.0 = true,
+                TradeSide::Buy => e.1 = true,
+            }
+        }
+    }
+    sides
+        .into_iter()
+        .filter(|(_, (out, into))| *out && *into)
+        .map(|(link, _)| link)
+        .collect()
+}
+
+/// The money a trade row moves into the book (a purchase, with its costs) or out of it (a sale,
+/// net of costs), in the base currency; the side says the direction. `None` when the row moves
+/// no money: a leg of a transfer between two accounts of the book (`internal`, from
+/// [`internal_transfers`]). A transfer leg alone in the book (the book of one of the accounts)
+/// is worth the market value of the day, not the cost it carries: for that account the
+/// position arrived or left at what it was worth. Without a quote, the cost recorded on the
+/// leg stands in.
+pub(crate) fn trade_flow(
+    conn: &Connection,
+    book: &Book,
+    internal: &HashSet<&str>,
+    t: &TradeRow,
+) -> Option<Decimal> {
+    let day_fx = || {
+        fx_to_base(conn, &book.asset.currency, t.date)
+            .ok()
+            .flatten()
+            .map(|(r, _)| r)
+    };
+    if t.kind == TradeKind::Transfer {
+        if t.link_id
+            .as_deref()
+            .is_some_and(|link| internal.contains(link))
+        {
+            return None;
+        }
+        let quote = crate::market::close_on(conn, &book.asset.id, t.date)
+            .ok()
+            .flatten()
+            .map(|(price, _)| price);
+        if let (Some(price), Some(fx)) = (quote, day_fx()) {
+            return Some(t.qty * price * fx);
+        }
+    }
+    let fx = t.fx.or_else(day_fx).unwrap_or(Decimal::ZERO);
+    let gross = t.qty * t.price;
+    Some(
+        match t.side {
+            TradeSide::Buy => gross + t.costs,
+            TradeSide::Sell => gross - t.costs,
+        } * fx,
+    )
+}
+
 /// Fluxos do investidor na moeda base para o XIRR (aportes negativos, resgates e proventos
 /// positivos).
 fn flows_base(conn: &Connection, book: &Book, until: NaiveDate) -> Result<Vec<Flow>> {
     let ccy = &book.asset.currency;
     let mut out = vec![];
+    let internal = internal_transfers(book);
     for t in book.trades.iter().filter(|t| t.date <= until) {
-        let fx = match t.fx {
-            Some(f) => f,
-            None => fx_to_base(conn, ccy, t.date)?
-                .map(|(r, _)| r)
-                .unwrap_or(Decimal::ZERO),
+        let Some(value) = trade_flow(conn, book, &internal, t) else {
+            continue;
         };
-        let gross = t.qty * t.price;
         let amt = match t.side {
-            TradeSide::Buy => -(gross + t.costs),
-            TradeSide::Sell => gross - t.costs,
-        } * fx;
+            TradeSide::Buy => -value,
+            TradeSide::Sell => value,
+        };
         out.push(Flow {
             date: t.date,
             amount: amt.to_f64().unwrap_or(0.0),
@@ -1621,28 +1729,29 @@ pub fn performance(conn: &Connection, args: &PerformanceArgs) -> Result<Performa
         let mut flows = Decimal::ZERO;
         let mut weighted = Decimal::ZERO;
         let mut income = Decimal::ZERO;
+        // Money the family put in, net of what it took out: a quantity received in crypto
+        // (staking, airdrop, mining) is return, not a contribution.
+        let mut contributed = Decimal::ZERO;
         for b in &books {
+            let internal = internal_transfers(b);
             for t in b
                 .trades
                 .iter()
                 .filter(|t| t.date >= first_day && t.date <= end)
             {
-                let fx =
-                    t.fx.or_else(|| {
-                        fx_to_base(conn, &b.asset.currency, t.date)
-                            .ok()
-                            .flatten()
-                            .map(|(r, _)| r)
-                    })
-                    .unwrap_or(Decimal::ZERO);
-                let gross = t.qty * t.price;
+                let Some(value) = trade_flow(conn, b, &internal, t) else {
+                    continue;
+                };
                 let f = match t.side {
-                    TradeSide::Buy => gross + t.costs,
-                    TradeSide::Sell => -(gross - t.costs),
-                } * fx;
+                    TradeSide::Buy => value,
+                    TradeSide::Sell => -value,
+                };
                 let w = Decimal::from((end - t.date).num_days() + 1) / Decimal::from(dim);
                 flows += f;
                 weighted += f * w;
+                if !t.kind.is_reward() {
+                    contributed += f;
+                }
             }
             for i in b
                 .incomes
@@ -1660,7 +1769,7 @@ pub fn performance(conn: &Connection, args: &PerformanceArgs) -> Result<Performa
                 income += i.net * fx;
             }
         }
-        contrib_total += flows;
+        contrib_total += contributed;
         let r = if daily {
             let mut acc_m = 1.0f64;
             let mut any = false;
@@ -1773,11 +1882,16 @@ fn day_flows(conn: &Connection, books: &[Book], d: NaiveDate) -> (Decimal, Decim
             })
             .unwrap_or(Decimal::ZERO)
         };
+        let internal = internal_transfers(b);
         for t in b.trades.iter().filter(|t| t.date == d) {
-            let gross = t.qty * t.price;
+            // A transfer between two accounts of the book is not a flow: counting its legs
+            // would add the same amount to both sides and dilute the day's return.
+            let Some(value) = trade_flow(conn, b, &internal, t) else {
+                continue;
+            };
             match t.side {
-                TradeSide::Buy => inflow += (gross + t.costs) * fx_of(t.fx),
-                TradeSide::Sell => outflow += (gross - t.costs) * fx_of(t.fx),
+                TradeSide::Buy => inflow += value,
+                TradeSide::Sell => outflow += value,
             }
         }
         for i in b.incomes.iter().filter(|i| i.pay_date == d) {

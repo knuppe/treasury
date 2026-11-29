@@ -4295,9 +4295,10 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             account: it writes the sale of the crypto given and the purchase of the one received \
             at the same market value, with no cash. In Brazil the sale leg is a disposal for the \
             income tax (it counts in the month's R$ 35,000 total). Quantities as decimal strings; \
-            `value` in cents of the base currency, or leave it out to use the app's quote. \
-            Sensitive write: the user approves one by one. Only record swaps the user said they \
-            made.",
+            `value` in cents of the base currency, or leave it out to use the app's quote \
+            (refused when the latest quote is more than 3 days older than the date: give the \
+            value then). Sensitive write: the user approves one by one. Only record swaps the \
+            user said they made.",
         command: "portfolio.swap",
         list_key: None,
         schema: schema::<RecordCryptoSwapInput>,
@@ -4324,8 +4325,9 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         description: "Proposes recording a crypto quantity received without a purchase (staking \
             or earn yield, airdrop, mining, another reward): it enters at the market value of the \
             day, which becomes its cost, with an income of the same value and no cash. `value` in \
-            cents of the base currency, or leave it out to use the app's quote. Sensitive write: \
-            the user approves one by one.",
+            cents of the base currency, or leave it out to use the app's quote (refused when \
+            the latest quote is more than 3 days older than the date: give the value then). \
+            Sensitive write: the user approves one by one.",
         command: "portfolio.reward",
         list_key: None,
         schema: schema::<RecordCryptoRewardInput>,

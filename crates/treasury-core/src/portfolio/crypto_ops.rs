@@ -29,6 +29,10 @@ use crate::time::{fmt_date, parse_record_date};
 /// `income_event.source` of the income that pairs with a received quantity.
 pub const REWARD_SOURCE: &str = "reward";
 
+/// Oldest quote, in days before the operation, the default value of a swap or of a received
+/// quantity may come from. Past it the value has to be given: the operation is taxed by it.
+pub const MAX_QUOTE_AGE_DAYS: i64 = 3;
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct CryptoSwapInput {
@@ -203,6 +207,9 @@ fn value_or_quote(
         }
         return Ok(from_minor(v, &base));
     }
+    let day = parse_record_date(date)?;
+    // The quote found is older than the limit: (asset, date of the quote).
+    let mut stale: Option<(String, String)> = None;
     for (asset, qty) in candidates {
         let v = market_value(
             conn,
@@ -212,9 +219,30 @@ fn value_or_quote(
                 date: date.to_string(),
             },
         )?;
-        if let Some(v) = v.value.filter(|v| *v > 0) {
-            return Ok(from_minor(v, &base));
+        let Some(value) = v.value.filter(|v| *v > 0) else {
+            continue;
+        };
+        // A taxable value must not come from an old price: the latest close stands in for a
+        // day or two without a collection, not for weeks.
+        let quoted = v
+            .price_date
+            .as_deref()
+            .and_then(|d| crate::time::parse_date(d).ok());
+        if quoted.is_some_and(|q| (day - q).num_days() > MAX_QUOTE_AGE_DAYS) {
+            stale.get_or_insert((label(asset), v.price_date.unwrap_or_default()));
+            continue;
         }
+        return Ok(from_minor(value, &base));
+    }
+    if let Some((asset, quoted)) = stale {
+        return Err(Error::invalid(t_args(
+            "nucleo-carteira-erro-valor-cotacao-antiga",
+            &i18n::args(&[
+                ("ativo", asset.into()),
+                ("cotacao", quoted.into()),
+                ("data", date.to_string().into()),
+            ]),
+        )));
     }
     Err(Error::invalid(t_args(
         "nucleo-carteira-erro-valor-mercado",
@@ -230,6 +258,18 @@ fn value_or_quote(
             ("data", date.to_string().into()),
         ]),
     )))
+}
+
+/// Editing: deletes the operation being replaced and returns where its rows sat in their day,
+/// so the rows recorded in its place keep the order the replay reads them in (a purchase, a
+/// swap or a transfer of the same day must not change places because one of them was edited).
+fn replace(tx: &Transaction<'_>, old: Option<&str>) -> Result<Vec<(TradeSide, records::Place)>> {
+    let Some(old) = old else {
+        return Ok(vec![]);
+    };
+    let places = records::places_of_operation(tx, old)?;
+    records::delete_trade(tx, old)?;
+    Ok(places)
 }
 
 fn mark(tx: &Transaction<'_>, id: &str, kind: TradeKind, link: &str) -> Result<()> {
@@ -288,9 +328,7 @@ pub fn swap(tx: &Transaction<'_>, s: &CryptoSwapInput) -> Result<Id> {
         return Err(Error::invalid(t("nucleo-carteira-erro-troca-mesmo-ativo")));
     }
     let (q_from, q_to) = (positive(&s.from_quantity)?, positive(&s.to_quantity)?);
-    if let Some(old) = &s.replace_id {
-        records::delete_trade(tx, old)?;
-    }
+    let places = replace(tx, s.replace_id.as_deref())?;
     let value = value_or_quote(tx, s.value, &s.date, &[(&from, q_from), (&to, q_to)])?;
     let (fx_from, fx_to) = (fx_on(tx, &from, date)?, fx_on(tx, &to, date)?);
     let fees = s.fees.unwrap_or(0);
@@ -326,6 +364,8 @@ pub fn swap(tx: &Transaction<'_>, s: &CryptoSwapInput) -> Result<Id> {
     let link = crate::ids::new_id();
     mark(tx, &sell, TradeKind::Swap, &link)?;
     mark(tx, &buy, TradeKind::Swap, &link)?;
+    records::keep_place_of_side(tx, &sell, TradeSide::Sell, &places)?;
+    records::keep_place_of_side(tx, &buy, TradeSide::Buy, &places)?;
     Ok(sell)
 }
 
@@ -349,9 +389,7 @@ pub fn transfer(tx: &Transaction<'_>, s: &CryptoTransferInput) -> Result<Id> {
             "nucleo-carteira-erro-transferencia-recebida",
         )));
     }
-    if let Some(old) = &s.replace_id {
-        records::delete_trade(tx, old)?;
-    }
+    let places = replace(tx, s.replace_id.as_deref())?;
     // The cost that goes along: the origin account's average cost on the date. The replay
     // recomputes it whenever it sees both legs; the prices recorded here serve the books that
     // see only one of them, and keep the two legs at the same value as flows.
@@ -407,6 +445,8 @@ pub fn transfer(tx: &Transaction<'_>, s: &CryptoTransferInput) -> Result<Id> {
         &s.notes,
     )?;
     mark(tx, &into, TradeKind::Transfer, &link)?;
+    records::keep_place_of_side(tx, &out, TradeSide::Sell, &places)?;
+    records::keep_place_of_side(tx, &into, TradeSide::Buy, &places)?;
     Ok(out)
 }
 
@@ -420,9 +460,7 @@ pub fn reward(tx: &Transaction<'_>, s: &CryptoRewardInput) -> Result<Id> {
     let asset = crypto(tx, &s.asset_id)?;
     crate::accounts::currency_and_kind(tx, &s.account_id)?;
     let qty = positive(&s.quantity)?;
-    if let Some(old) = &s.replace_id {
-        records::delete_trade(tx, old)?;
-    }
+    let places = replace(tx, s.replace_id.as_deref())?;
     let value = value_or_quote(tx, s.value, &s.date, &[(&asset, qty)])?;
     let fx = fx_on(tx, &asset, date)?;
     let native = value / fx;
@@ -465,5 +503,6 @@ pub fn reward(tx: &Transaction<'_>, s: &CryptoRewardInput) -> Result<Id> {
         crate::ids::new_id()
     };
     mark(tx, &id, s.kind, &link)?;
+    records::keep_place_of_side(tx, &id, TradeSide::Buy, &places)?;
     Ok(id)
 }

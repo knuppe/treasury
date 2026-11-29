@@ -19,6 +19,8 @@ nucleo-impostos-ir-categoria-day-trade = Day trade
 nucleo-impostos-ir-nota-isencao = Stock sales in the month of { $valor } (up to R$ 20,000): exempt gain; a loss can still be offset.
 nucleo-impostos-ir-nota-irrf-estimado = Estimated IRRF (0.005% of sales; 1% of the day-trade gain): check your brokerage notes.
 nucleo-impostos-ir-nota-venda-maior = Sale of { $ativo } on { $data } is larger than the recorded position ({ $quantidade } more): the amount sold counts in the month's total, but the result of that part stays out of the calculation until the purchase is recorded.
+nucleo-impostos-ir-nota-transferencia-maior = Transfer of { $ativo } on { $data } is larger than the recorded position ({ $quantidade } more): only what the position held changed place, with its cost. Record the missing purchase.
+nucleo-impostos-ir-nota-cripto-sem-cambio = Sale of { $ativo } on { $data } has no exchange rate to the real on that day: the amount sold is out of the month's total. Enter the exchange rate on the trade.
 nucleo-impostos-ir-aviso = A helper calculation made with your data; check it in the Receita Federal (Brazilian tax authority) program. This is not tax advice.
 nucleo-impostos-ir-erro-ano = invalid year
 

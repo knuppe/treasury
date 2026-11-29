@@ -450,16 +450,100 @@ pub fn update_trade(tx: &Transaction<'_>, p: &TradePatch) -> Result<()> {
         [&p.id],
         |r| r.get(0),
     )?;
-    // Regrava a operação (e o lançamento de caixa ligado) com os novos valores.
+    // Regrava a operação (e o lançamento de caixa ligado) com os novos valores. The row keeps
+    // its place among the trades of its day (the replay orders them by `created_at`, then by
+    // row): an edited purchase must not move after the sale or the transfer it feeds.
+    let place = place_of(tx, &p.id)?;
     delete_trade(tx, &p.id)?;
     let new_id = create_trade(tx, &input)?;
     tx.execute(
         "UPDATE trade SET id = ?1, import_id = ?3, external_id = ?4 WHERE id = ?2",
         params![p.id, new_id, cur.import_id, external_id],
     )?;
+    if let Some(place) = place {
+        keep_place(tx, &p.id, &place)?;
+    }
     if let Some(on) = p.adjustment {
         set_adjustment(tx, &p.id, on)?;
     }
+    Ok(())
+}
+
+/// Where a trade row sits among the rows of its day: the replay reads them by date, then
+/// `created_at`, then row id.
+#[derive(Debug, Clone)]
+pub(crate) struct Place {
+    created_at: String,
+    rowid: i64,
+}
+
+pub(crate) fn place_of(conn: &Connection, id: &str) -> Result<Option<Place>> {
+    Ok(conn
+        .query_row(
+            "SELECT created_at, rowid FROM trade WHERE id = ?1",
+            [id],
+            |r| {
+                Ok(Place {
+                    created_at: r.get(0)?,
+                    rowid: r.get(1)?,
+                })
+            },
+        )
+        .optional()?)
+}
+
+/// The places of every row of the operation the trade belongs to (the trade alone, or the legs
+/// tied by its `link_id`), by side: taken before the operation is deleted to be recorded again.
+pub(crate) fn places_of_operation(conn: &Connection, id: &str) -> Result<Vec<(TradeSide, Place)>> {
+    let mut stmt = conn.prepare(
+        "SELECT side, created_at, rowid FROM trade
+          WHERE id = ?1
+             OR (link_id IS NOT NULL AND link_id = (SELECT link_id FROM trade WHERE id = ?1))
+          ORDER BY rowid",
+    )?;
+    let rows = stmt
+        .query_map([id], |r| {
+            Ok((
+                if r.get::<_, String>(0)? == "sell" {
+                    TradeSide::Sell
+                } else {
+                    TradeSide::Buy
+                },
+                Place {
+                    created_at: r.get(1)?,
+                    rowid: r.get(2)?,
+                },
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
+/// Puts the new row of `side` where the old row of that side was, when there was one.
+pub(crate) fn keep_place_of_side(
+    tx: &Transaction<'_>,
+    id: &str,
+    side: TradeSide,
+    places: &[(TradeSide, Place)],
+) -> Result<()> {
+    match places.iter().find(|(s, _)| *s == side) {
+        Some((_, place)) => keep_place(tx, id, place),
+        None => Ok(()),
+    }
+}
+
+/// Puts a re-recorded trade back where the row it replaces was (the old row is already
+/// deleted). The row id is restored only while no other row took it.
+pub(crate) fn keep_place(tx: &Transaction<'_>, id: &str, place: &Place) -> Result<()> {
+    tx.execute(
+        "UPDATE trade SET created_at = ?2 WHERE id = ?1",
+        params![id, place.created_at],
+    )?;
+    tx.execute(
+        "UPDATE trade SET rowid = ?2 WHERE id = ?1
+           AND NOT EXISTS (SELECT 1 FROM trade o WHERE o.rowid = ?2 AND o.id <> ?1)",
+        params![id, place.rowid],
+    )?;
     Ok(())
 }
 

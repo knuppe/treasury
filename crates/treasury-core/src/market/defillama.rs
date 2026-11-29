@@ -33,7 +33,12 @@ pub fn bars(points: &[(i64, f64)]) -> Vec<PriceRow> {
         let Some(at) = DateTime::from_timestamp(*ts, 0) else {
             continue;
         };
-        let Some(close) = Decimal::from_f64_retain(*px).filter(|p| *p > Decimal::ZERO) else {
+        // Rounded first, so a dust price under the eight places kept is refused, not stored as
+        // zero.
+        let Some(close) = Decimal::from_f64_retain(*px)
+            .map(|p| p.round_dp(8))
+            .filter(|p| *p > Decimal::ZERO)
+        else {
             continue;
         };
         let day = at.date_naive();
@@ -42,7 +47,7 @@ pub fn bars(points: &[(i64, f64)]) -> Vec<PriceRow> {
         } else {
             day
         };
-        by.insert(date, close.round_dp(8));
+        by.insert(date, close);
     }
     by.into_iter()
         .map(|(date, close)| PriceRow {
@@ -140,18 +145,15 @@ pub fn parse_current(body: &str) -> Result<std::collections::BTreeMap<String, Cu
         if c["confidence"].as_f64().is_some_and(|x| x < MIN_CONFIDENCE) {
             continue;
         }
+        // Rounded first: a dust price under the eight places kept would be stored as zero and
+        // value the whole position at nothing.
         let price = c["price"]
             .as_f64()
             .and_then(Decimal::from_f64_retain)
+            .map(|p| p.round_dp(8))
             .filter(|p| *p > Decimal::ZERO);
         if let (Some(price), Some(timestamp)) = (price, c["timestamp"].as_i64()) {
-            out.insert(
-                id.to_string(),
-                Current {
-                    price: price.round_dp(8),
-                    timestamp,
-                },
-            );
+            out.insert(id.to_string(), Current { price, timestamp });
         }
     }
     Ok(out)
@@ -236,6 +238,17 @@ mod tests {
         eprintln!("{got:?}");
         assert!(got["bitcoin"].price > dec!(1000));
         assert!((got["tether"].price - dec!(1)).abs() < dec!(0.05));
+    }
+
+    /// A dust price rounds to zero at the eight places kept: it is refused, not stored as zero.
+    #[test]
+    fn a_dust_price_is_refused() {
+        let body = r#"{"coins":{"coingecko:poeira":{"price":0.000000001,"symbol":"PO","timestamp":1795014000,"confidence":0.99},
+            "coingecko:exemplo":{"price":0.00000002,"symbol":"EXM","timestamp":1795014000,"confidence":0.99}}}"#;
+        let got = parse_current(body).unwrap();
+        assert_eq!(got.keys().collect::<Vec<_>>(), vec!["exemplo"]);
+        assert_eq!(got["exemplo"].price, dec!(0.00000002));
+        assert!(bars(&[(1795014000, 0.000000001)]).is_empty());
     }
 
     /// `TREASURY_LIVE=1 cargo test -p treasury-core --lib live_defillama_prices -- --ignored`

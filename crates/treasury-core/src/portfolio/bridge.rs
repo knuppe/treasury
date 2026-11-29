@@ -30,10 +30,11 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::engine::{
-    Book, brief_of, fund_quota_on, fx_to_base, performance_books, replay, value_state,
+    Book, brief_of, fund_quota_on, fx_to_base, internal_transfers, performance_books, replay,
+    value_state,
 };
 use super::records::to_minor;
-use super::{AssetBrief, CorporateActionKind, PerformanceArgs, TradeSide};
+use super::{AssetBrief, CorporateActionKind, PerformanceArgs, TradeKind, TradeSide};
 use crate::error::{Error, Result};
 use crate::i18n::t;
 use crate::indices::{self, Deflator};
@@ -196,7 +197,18 @@ fn book_bridge(
         }
     }
     let inside = |d: NaiveDate| d > start && d <= end;
+    let internal = internal_transfers(b);
     for tr in b.trades.iter().filter(|t| inside(t.date)) {
+        // A transfer between two accounts of the book moves no money: its legs are neither a
+        // contribution nor a withdrawal, and the cost they carry is not a price.
+        if tr.kind == TradeKind::Transfer
+            && tr
+                .link_id
+                .as_deref()
+                .is_some_and(|link| internal.contains(link))
+        {
+            continue;
+        }
         let fx = fx_on(tr.fx, tr.date, estimated)?;
         let gross = tr.qty * tr.price;
         let taxes = tr.costs - tr.fees;
@@ -206,9 +218,13 @@ fn book_bridge(
             TradeSide::Buy => {
                 a.buy_gross += gross * fx;
                 a.gain_local -= gross;
-                let amount = (gross + tr.costs) * fx;
-                a.contributions += amount;
-                a.flows.push((tr.date, amount));
+                // A quantity received in crypto entered at its market value without money
+                // from the family: its income line tells it, not the contributions.
+                if !tr.kind.is_reward() {
+                    let amount = (gross + tr.costs) * fx;
+                    a.contributions += amount;
+                    a.flows.push((tr.date, amount));
+                }
             }
             TradeSide::Sell => {
                 a.sell_gross += gross * fx;
@@ -223,6 +239,10 @@ fn book_bridge(
         let fx = fx_on(i.fx, i.pay_date, estimated)?;
         a.income += (i.net + i.tax) * fx;
         a.taxes += i.tax * fx;
+        // Paid in the asset itself (a quantity received in crypto): nothing was withdrawn.
+        if i.reward {
+            continue;
+        }
         a.withdrawals += i.net * fx;
         a.flows.push((i.pay_date, -(i.net * fx)));
     }

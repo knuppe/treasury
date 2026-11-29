@@ -30,7 +30,12 @@ kept in dollars, which is why it is only a default.
 ## Monthly capital gain
 
 - The gain of each sale in the Brazil pool (institutions in Brazil and own wallets together),
-  against the pool's average cost in reais.
+  against the pool's average cost in reais. The crypto held at institutions abroad is a second
+  pool with its own average cost, for the yearly summary of investments abroad.
+- Within a day, what enters (purchases, the crypto received in a swap, received quantities)
+  comes before what leaves (sales and transfers), each in the order recorded.
+- A sale with no exchange rate to the real on its date is left out of the month's total and
+  the month is flagged incomplete, with a note that names the sale.
 - Exempt when the total sold in crypto in the month, in Brazil and abroad, of every type, is up
   to R$ 35,000. Above it, 15% to 22.5% by band on the month's gains, DARF 4600, due on the last
   business day of the following month.
@@ -68,7 +73,8 @@ as a disposal of the crypto given, at the market value in reais on the day.
 
 - Writes a sale of the crypto given and a purchase of the one received, both at the same value.
 - The value is the one typed or, left blank, the app's quote of the crypto given (or of the one
-  received) at the day's exchange rate. With no quote, the value is required.
+  received) at the day's exchange rate. With no quote, or when the latest quote is more than 3
+  days older than the operation, the value is required: the sale is taxed by it.
 - The sale counts in the month's R$ 35,000 total and in the gain, like any sale.
 
 ### Transfer between accounts
@@ -79,9 +85,20 @@ The position leaves one account and enters another (exchange to wallet, exchange
   ledger, not in the month's tax and not in the bought and sold totals.
 - The quantity that arrives may be smaller than what left (the network fee taken from the
   crypto). The cost stays whole.
-- In the tax pool: between two accounts of the Brazil pool only the quantity moves; leaving the
-  pool for an institution abroad, the quantity goes out at the average cost with no gain;
-  entering it, the quantity comes in at the cost it left with.
+- In the tax, a transfer is one movement. Between two accounts of the same pool only the
+  network fee leaves the quantity and the cost stays whole. Between the pools (Brazil and
+  abroad, in either direction) the quantity leaves at the origin pool's average cost of that
+  moment and the other pool receives exactly that cost, with no gain: no cost is created or
+  lost, and the Bens e Direitos items still add up. The cost written on the rows of the
+  transfer (the origin account's average on the day it was recorded) is used only when the
+  other side is not in view: the tax of one member whose accounts hold only one of the legs,
+  and the position of one account alone.
+- For the returns a transfer between two accounts in view is not a flow. Seen from one account
+  alone, the position arrives or leaves at the market value of the day.
+- A transfer larger than the position on its date (the purchase was deleted or is missing)
+  moves only what the position held: nothing arrives out of nothing. The portfolio warns and
+  lists the row with the sales without a recorded purchase, and the month is flagged incomplete
+  when the quantity was leaving a tax pool.
 
 ### Received quantity
 
@@ -89,7 +106,9 @@ Staking or "earn" yield, airdrop, mining or another reward.
 
 - The quantity enters at the market value of the day, which becomes its cost, paired with an
   income of the same value. For the returns the two cancel as flows: the quantity is return,
-  not a contribution.
+  not a contribution, and it stays out of the contributions and withdrawals of the result
+  bridge (the income line carries it).
+- Left blank, the value is the app's quote, under the same 3-day limit as the swap.
 - In an account abroad, the value is income of a financial investment abroad and adds to the
   income of the yearly summary (15%).
 - In an account in Brazil or an own wallet, the Q&A does not cover the case. The value is
@@ -99,7 +118,9 @@ Staking or "earn" yield, airdrop, mining or another reward.
 
 A row of an operation is not edited alone: the trade list opens the operation, and saving
 records it again in place of the old one. Deleting one row deletes the whole operation (the
-other leg, or the income of a received quantity).
+other leg, or the income of a received quantity). A row recorded again (an edited purchase or
+sale, or an edited operation) keeps its place among the rows of its day, so a purchase stays
+before the transfer or the sale it feeds.
 
 ## DeCripto
 
@@ -250,10 +271,13 @@ Those operations are typed by the person into e-CAC.
 ## In the code
 
 - `tax/engine.rs`: `crypto_custody`, `set_crypto_custody` (settings `tax.crypto_custody`, and
-  the older boolean `tax.crypto_abroad_accounts`, still read), `crypto_by_month`,
-  `crypto_holdings`, `is_stablecoin_for_tax`, `crypto_kind_of`.
+  the older boolean `tax.crypto_abroad_accounts`, still read), `crypto_replay` (the one
+  replay of an asset for the tax, with the two pools: `crypto_by_month`, `crypto_holdings` and
+  the crypto part of `foreign_realized_in` come from it), `is_stablecoin_for_tax`,
+  `crypto_kind_of`.
 - `portfolio/crypto_ops.rs`: `swap`, `transfer`, `reward`, `market_value`; the transfer legs in
-  `portfolio/engine.rs` (`replay_observed`); the cascade on delete in `portfolio/records.rs`.
+  `portfolio/engine.rs` (`replay_observed`, and `trade_flow` for the returns); the cascade on
+  delete and the place of a re-recorded row in `portfolio/records.rs`.
 - Commands: `tax.crypto_custody`, `tax.set_crypto_custody`, `portfolio.swap`,
   `portfolio.transfer`, `portfolio.reward`, `portfolio.crypto_value`.
 - MCP: `get_crypto_custody`, `list_trades` (with `kind`, `link_id`, `counterpart`), and the
