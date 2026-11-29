@@ -8955,6 +8955,8 @@ export interface Messages {
   'importacao-amostra': never;
   'importacao-analisar-ia': never;
   'importacao-anexar-agente': never;
+  'importacao-anotado-e-o-mesmo': never;
+  'importacao-anotado-nao-e-o-mesmo': never;
   'importacao-aprendido-aplicado': { n: string | number; trecho: string | number };
   'importacao-aprendido-desfazer': never;
   'importacao-aprendido-desfazer-de': { trecho: string | number };
@@ -8970,6 +8972,7 @@ export interface Messages {
   'importacao-botao-topo': never;
   'importacao-botao-topo-dica': never;
   'importacao-cartao': never;
+  'importacao-categoria-anotada': never;
   'importacao-categoria-linha': { n: string | number };
   'importacao-col-acoes': never;
   'importacao-col-arquivo': never;
@@ -9165,12 +9168,16 @@ export interface Messages {
     inseridos: string | number;
     pulados: string | number;
   };
+  'importacao-resultado-anotados': { n: string | number };
   'importacao-resultado-parcelas': { n: string | number };
   'importacao-resultado-previstos': { n: string | number };
   'importacao-resultado-regra-item': { categoria: string | number; trecho: string | number };
   'importacao-resultado-regras': { lista: string | number; n: string | number };
   'importacao-resultado-regras-existentes': { lista: string | number; n: string | number };
   'importacao-resultado-transferencias': { n: string | number };
+  'importacao-resumo-anotadas': { n: string | number };
+  'importacao-resumo-duplicadas': { n: string | number };
+  'importacao-resumo-novas': { n: string | number };
   'importacao-revisar-compra': never;
   'importacao-sep-barra': never;
   'importacao-sep-ponto-virgula': never;
@@ -27888,6 +27895,8 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-amostra',
   'importacao-analisar-ia',
   'importacao-anexar-agente',
+  'importacao-anotado-e-o-mesmo',
+  'importacao-anotado-nao-e-o-mesmo',
   'importacao-aprendido-aplicado',
   'importacao-aprendido-desfazer',
   'importacao-aprendido-desfazer-de',
@@ -27903,6 +27912,7 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-botao-topo',
   'importacao-botao-topo-dica',
   'importacao-cartao',
+  'importacao-categoria-anotada',
   'importacao-categoria-linha',
   'importacao-col-acoes',
   'importacao-col-arquivo',
@@ -28094,12 +28104,16 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-ref-gravada-descricao',
   'importacao-registrar-agente',
   'importacao-resultado',
+  'importacao-resultado-anotados',
   'importacao-resultado-parcelas',
   'importacao-resultado-previstos',
   'importacao-resultado-regra-item',
   'importacao-resultado-regras',
   'importacao-resultado-regras-existentes',
   'importacao-resultado-transferencias',
+  'importacao-resumo-anotadas',
+  'importacao-resumo-duplicadas',
+  'importacao-resumo-novas',
   'importacao-revisar-compra',
   'importacao-sep-barra',
   'importacao-sep-ponto-virgula',

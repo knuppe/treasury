@@ -426,7 +426,14 @@ export function ImportWizard({
 
   const willImport = (r: PreviewRow) =>
     !skip.has(r.index) &&
-    (r.status === 'new' || (r.status === 'possible_duplicate' && includePossible));
+    (r.status === 'new' ||
+      r.status === 'already_noted' ||
+      (r.status === 'possible_duplicate' && includePossible));
+  /** The bank row will be the transaction the person noted by hand (nothing new written). */
+  const adopts = (r: PreviewRow) => {
+    const same = overrides.get(r.index)?.same_as_noted;
+    return r.status === 'already_noted' ? same !== false : r.manual_possible && same === true;
+  };
   const importCount = preview ? preview.rows.filter(willImport).length : 0;
 
   const doCommit = () =>
@@ -473,6 +480,9 @@ export function ImportWizard({
             : '',
           res.planned_settled > 0
             ? t('importacao-resultado-previstos', { n: res.planned_settled })
+            : '',
+          res.manual_matched > 0
+            ? t('importacao-resultado-anotados', { n: res.manual_matched })
             : '',
           res.rules_created.length > 0
             ? t('importacao-resultado-regras', {
@@ -1055,32 +1065,55 @@ export function ImportWizard({
             role="group"
             aria-label={t('importacao-filtrar-linhas')}
           >
-            {(['all', 'new', 'possible_duplicate', 'duplicate', 'error', 'ignored'] as const).map(
-              (s) => {
-                const n = s === 'all' ? preview.rows.length : preview.counts[s];
-                if (s !== 'all' && n === 0) return null;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    aria-pressed={statusFilter === s}
-                    onClick={() => setStatusFilter(s)}
-                    className={cx(
-                      'label-caps inline-flex h-7 items-center gap-1.5 rounded-control border px-2',
-                      statusFilter === s
-                        ? 'border-accent bg-accent-soft text-accent'
-                        : s === 'all'
-                          ? 'border-line'
-                          : STATUS_TONE[s],
-                    )}
-                  >
-                    {s === 'all' ? t('importacao-todas') : ROW_STATUS[s]}{' '}
-                    <span className="num">{n}</span>
-                  </button>
-                );
-              },
-            )}
+            {(
+              [
+                'all',
+                'new',
+                'already_noted',
+                'possible_duplicate',
+                'duplicate',
+                'error',
+                'ignored',
+              ] as const
+            ).map((s) => {
+              const n = s === 'all' ? preview.rows.length : preview.counts[s];
+              if (s !== 'all' && n === 0) return null;
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={statusFilter === s}
+                  onClick={() => setStatusFilter(s)}
+                  className={cx(
+                    'label-caps inline-flex h-7 items-center gap-1.5 rounded-control border px-2',
+                    statusFilter === s
+                      ? 'border-accent bg-accent-soft text-accent'
+                      : s === 'all'
+                        ? 'border-line'
+                        : STATUS_TONE[s],
+                  )}
+                >
+                  {s === 'all' ? t('importacao-todas') : ROW_STATUS[s]}{' '}
+                  <span className="num">{n}</span>
+                </button>
+              );
+            })}
           </div>
+          {preview.counts.already_noted > 0 ? (
+            <p className="text-[12.5px] text-dim">
+              {[
+                t('importacao-resumo-novas', { n: preview.counts.new }),
+                t('importacao-resumo-anotadas', { n: preview.counts.already_noted }),
+                preview.counts.duplicate + preview.counts.possible_duplicate > 0
+                  ? t('importacao-resumo-duplicadas', {
+                      n: preview.counts.duplicate + preview.counts.possible_duplicate,
+                    })
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          ) : null}
           {preview.card_pdf ? (
             <KeyValue
               items={[
@@ -1232,7 +1265,10 @@ export function ImportWizard({
               </thead>
               <tbody>
                 {previewTable.sortRows(visibleRows).map((r) => {
-                  const importable = r.status === 'new' || r.status === 'possible_duplicate';
+                  const importable =
+                    r.status === 'new' ||
+                    r.status === 'possible_duplicate' ||
+                    r.status === 'already_noted';
                   const o = overrides.get(r.index);
                   const kind =
                     r.kind === 'income' || (r.kind === 'transfer' && (r.amount ?? 0) > 0)
@@ -1280,6 +1316,26 @@ export function ImportWizard({
                                     {r.error ?? r.note}
                                   </span>
                                 ) : null}
+                                {r.manual_id && willImport(r) ? (
+                                  <Checkbox
+                                    className="mt-0.5 text-[11px]"
+                                    label={
+                                      r.manual_possible
+                                        ? t('importacao-anotado-e-o-mesmo')
+                                        : t('importacao-anotado-nao-e-o-mesmo')
+                                    }
+                                    checked={r.manual_possible ? adopts(r) : !adopts(r)}
+                                    onChange={(on) =>
+                                      setOverride(r.index, {
+                                        same_as_noted: r.manual_possible
+                                          ? on || undefined
+                                          : on
+                                            ? false
+                                            : undefined,
+                                      })
+                                    }
+                                  />
+                                ) : null}
                               </td>
                             );
                           case 'date':
@@ -1324,7 +1380,11 @@ export function ImportWizard({
                           case 'category':
                             return (
                               <td key="category" className="border-b border-line/60 px-2 py-1">
-                                {importable && r.kind !== 'card_payment' ? (
+                                {adopts(r) && willImport(r) ? (
+                                  <span className="text-dim">
+                                    {t('importacao-categoria-anotada')}
+                                  </span>
+                                ) : importable && r.kind !== 'card_payment' ? (
                                   <CategoryPicker
                                     compact
                                     kind={kind}

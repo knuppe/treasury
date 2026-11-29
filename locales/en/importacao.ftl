@@ -248,6 +248,31 @@ importacao-aprendido-so-esta = Category chosen for “{ $trecho }”
 importacao-aprendido-desfazer = Undo
 importacao-aprendido-desfazer-de = Undo the rows of “{ $trecho }”
 importacao-aprendido-lembrar = Always remember
+importacao-anotado-nao-e-o-mesmo = Not the same
+    .simples = Not this one
+importacao-anotado-e-o-mesmo = It is the same
+    .simples = It is this one
+importacao-categoria-anotada = as you noted it
+importacao-resultado-anotados = { $n ->
+        [one] 1 was already noted and became the statement's transaction.
+       *[other] { $n } were already noted and became the statement's transactions.
+    }
+    .simples = { $n ->
+        [one] You had already noted 1: it was not doubled.
+       *[other] You had already noted { $n }: they were not doubled.
+    }
+importacao-resumo-novas = { $n ->
+        [one] 1 new
+       *[other] { $n } new
+    }
+importacao-resumo-anotadas = { $n ->
+        [one] 1 already noted
+       *[other] { $n } already noted
+    }
+importacao-resumo-duplicadas = { $n ->
+        [one] 1 duplicate
+       *[other] { $n } duplicates
+    }
 importacao-col-membro = Member
 importacao-membro-linha = Member of row { $n }
 importacao-membro-auto = Automatic ({ $nome })

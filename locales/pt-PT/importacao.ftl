@@ -193,6 +193,31 @@ importacao-aprendido-so-esta = Categoria escolhida para “{ $trecho }”
 importacao-aprendido-desfazer = Anular
 importacao-aprendido-desfazer-de = Anular as linhas de “{ $trecho }”
 importacao-aprendido-lembrar = Lembrar sempre
+importacao-anotado-nao-e-o-mesmo = Não é o mesmo
+    .simples = Não é esse
+importacao-anotado-e-o-mesmo = É o mesmo
+    .simples = É esse
+importacao-categoria-anotada = como o anotou
+importacao-resultado-anotados = { $n ->
+        [one] 1 já estava anotado e passou a ser o movimento do extrato.
+       *[other] { $n } já estavam anotados e passaram a ser os movimentos do extrato.
+    }
+    .simples = { $n ->
+        [one] Já tinha anotado 1: não ficou repetido.
+       *[other] Já tinha anotado { $n }: não ficaram repetidos.
+    }
+importacao-resumo-novas = { $n ->
+        [one] 1 nova
+       *[other] { $n } novas
+    }
+importacao-resumo-anotadas = { $n ->
+        [one] 1 já anotada
+       *[other] { $n } já anotadas
+    }
+importacao-resumo-duplicadas = { $n ->
+        [one] 1 duplicada
+       *[other] { $n } duplicadas
+    }
 importacao-col-membro = Membro
 importacao-membro-linha = Membro da linha { $n }
 importacao-membro-auto = Automático ({ $nome })

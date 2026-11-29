@@ -37,6 +37,7 @@ import {
   insertTxn,
   isTransferLike,
   replaceTags,
+  statementFor,
 } from './ledger/domain';
 import { invalid, notFound, str, text } from './ledger/errors';
 import { rememberOfx } from './ledger/ofxMatch';
@@ -856,6 +857,45 @@ function suggestFromHistory(list: Pending[]) {
   }
 }
 
+/** Mirror of `adopt_manual` (import/engine.rs): the noted transaction takes the bank's data. */
+function adoptManual(
+  id: string,
+  r: PreviewRow,
+  accountId: string,
+  batch: string,
+  suggested: string | null,
+): boolean {
+  const cur = find('txn', id);
+  if (!cur || cur.import_id || cur.external_id || cur.status === 'planned') return false;
+  if (cur.account_id !== accountId) return false;
+  const split = rows('txn_split').some((s) => s.txn_id === id);
+  const amount = split ? cur.amount : r.amount!;
+  const fp = fingerprint(r.date!, amount, r.description);
+  const notes = [
+    cur.notes,
+    fold(r.description) !== fold(cur.description) ? `Descrição no extrato: ${r.description}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  patch('txn', id, {
+    date: r.date!,
+    amount,
+    import_id: batch,
+    external_id: r.external_id ?? adoptedExternalId(accountId, fp),
+    fingerprint: fp,
+    notes: notes || null,
+    category_id:
+      cur.category_id ??
+      (suggested && (cur.kind === 'income' || cur.kind === 'expense') ? suggested : null),
+    statement_id:
+      r.date !== cur.date && cur.kind !== 'card_payment'
+        ? statementFor(accountId, r.date!)
+        : cur.statement_id,
+    updated_at: new Date().toISOString(),
+  });
+  return true;
+}
+
 /** Mirror of `adopted_external_id` (import/engine.rs). */
 export const adoptedExternalId = (accountId: string, fp: string) => `noted:${accountId}:${fp}`;
 
@@ -898,18 +938,18 @@ function markManual(accountId: string, list: PreviewRow[]) {
     const c = found[0];
     if (!c) continue;
     taken.add(c.id);
-    const what = `“${c.description}” de ${brDate(c.date).slice(0, 5)}`;
+    const what = `“${c.description}” de ${brDate(c.date)}`;
     let note: string;
     if (c.amount === amount) {
       r.status = 'already_noted';
       r.manual_id = c.id;
-      note = `é o “${c.description}” que você anotou em ${brDate(c.date).slice(0, 5)}`;
+      note = `é o “${c.description}” que você anotou em ${brDate(c.date)}`;
     } else if (splits.has(c.id)) {
-      note = `parece o ${what} (${formatMoney(c.amount, currency)}), mas ele está dividido e o valor é outro: entra como novo`;
+      note = `parece o ${what} (${formatMoney(Math.abs(c.amount), currency)}), mas ele está dividido e o valor é outro: entra como novo`;
     } else {
       r.manual_id = c.id;
       r.manual_possible = true;
-      note = `pode ser o ${what} (${formatMoney(c.amount, currency)})`;
+      note = `pode ser o ${what} (${formatMoney(Math.abs(c.amount), currency)})`;
     }
     r.note = r.note ? `${r.note} · ${note}` : note;
   }
@@ -1148,15 +1188,24 @@ function commit(args: Record<string, unknown>): ImportResult {
   );
   let duplicates = 0;
   const errors: ImportRowError[] = [];
-  const toInsert: { p: Pending; o?: RowOverride }[] = [];
+  const toInsert: { p: Pending; o?: RowOverride; adopt: string | null }[] = [];
   for (const p of stored.rows) {
     const r = p.row;
     if (r.status === 'duplicate' || (r.status === 'possible_duplicate' && !includePossible))
       duplicates++;
     if (r.status === 'error') errors.push({ index: r.index, line: r.line, message: r.error ?? '' });
-    const insertable = r.status === 'new' || (r.status === 'possible_duplicate' && includePossible);
+    const insertable =
+      r.status === 'new' ||
+      r.status === 'already_noted' ||
+      (r.status === 'possible_duplicate' && includePossible);
     if (!insertable || skip.has(r.index) || !r.date || r.amount == null || !r.kind) continue;
-    toInsert.push({ p, o: overrides.get(r.index) });
+    const o = overrides.get(r.index);
+    // Mirror of the adoption decision in `commit` (import/engine.rs).
+    const adopt =
+      r.status === 'already_noted'
+        ? o?.same_as_noted !== false
+        : r.status === 'new' && r.manual_possible && o?.same_as_noted === true;
+    toInsert.push({ p, o, adopt: adopt ? r.manual_id : null });
   }
   const rec = write(
     `Importação de ${stored.filename}`,
@@ -1182,7 +1231,8 @@ function commit(args: Record<string, unknown>): ImportResult {
       let late = 0;
       const seenExt = new Set<string>();
       const hits = new Map<string, number>();
-      for (const { p, o } of toInsert) {
+      let adopted = 0;
+      for (const { p, o, adopt } of toInsert) {
         const r = p.row;
         if (r.external_id) {
           const taken = rows('txn').some(
@@ -1215,6 +1265,10 @@ function commit(args: Record<string, unknown>): ImportResult {
             learnPlans.find((l) => l.index === r.index) ??
             (o ? undefined : learnPlans.find((l) => l.compiled.matches(subject)));
           if (plan) category = plan.category_id;
+        }
+        if (adopt && adoptManual(adopt, r, stored.account_id, batch, category)) {
+          adopted++;
+          continue;
         }
         // The person's answer (a member or the family, `null`) wins; else a rule's member.
         const familyChosen = o?.member_id === null;
@@ -1289,7 +1343,7 @@ function commit(args: Record<string, unknown>): ImportResult {
           category_id: l.category_id,
         };
       });
-      return { batch, inserted, paid: linkCategoryPayments(ids), settled, created };
+      return { batch, inserted, paid: linkCategoryPayments(ids), settled, created, adopted };
     },
     author('import', stored.filename),
   );
@@ -1302,7 +1356,7 @@ function commit(args: Record<string, unknown>): ImportResult {
     installments_paid: rec.value.paid,
     transfers_linked: 0,
     planned_settled: rec.value.settled,
-    manual_matched: 0,
+    manual_matched: rec.value.adopted,
     skipped: stored.rows.length - rec.value.inserted,
     change_set_id: rec.changeSetId,
     backup_id: toInsert.length > 200 ? newId() : null,

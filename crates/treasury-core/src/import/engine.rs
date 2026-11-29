@@ -1119,7 +1119,7 @@ fn mark_manual(
         let what = args(&[
             ("descricao", c.description.clone().into()),
             ("data", transactions::util::date_text(&c.date).into()),
-            ("valor", money_text(c.amount, currency).into()),
+            ("valor", money_text(c.amount.abs(), currency).into()),
         ]);
         let note = if c.amount == amount {
             r.status = RowStatus::AlreadyNoted;
