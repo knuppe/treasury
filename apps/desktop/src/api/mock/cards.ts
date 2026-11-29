@@ -275,12 +275,38 @@ registerMockHandlers(
       const s = statement(str(args, 'statement_id'));
       const view = statementView(s);
       const reason = `Pagamento da fatura ${view.account_name} com vencimento em ${brDate(view.due_date)}`;
+      const outside = args.outside === true;
       const ids = write(reason, () => {
         const card = requireCard(s.account_id);
+        const explicit = cleanOpt(args.from_account_id);
+        if (outside && explicit) invalid('pagamento por fora do Treasury não leva conta pagadora');
+        const amountOf = () =>
+          typeof args.amount === 'number'
+            ? args.amount > 0
+              ? args.amount
+              : invalid('o valor do pagamento deve ser positivo')
+            : view.remaining > 0
+              ? view.remaining
+              : invalid('esta fatura não tem valor a pagar');
+        if (outside) {
+          // Mirror of `pay_from_outside`: only the card side, as a statement import writes it.
+          const date = cleanOpt(args.date) ?? view.due_date;
+          parseYmd(date);
+          const { y, m } = parseMonth(view.reference_month);
+          const leg = insertTxn({
+            account_id: s.account_id,
+            date,
+            amount: amountOf(),
+            currency: view.currency,
+            kind: 'card_payment',
+            status: date > today() ? 'planned' : 'cleared',
+            description: `Pagamento da fatura ${view.account_name} (${String(m).padStart(2, '0')}/${y})`,
+            statement_id: s.id,
+          });
+          return { transferId: null, fromId: null, toId: leg.id };
+        }
         const from =
-          cleanOpt(args.from_account_id) ??
-          card.payment_account_id ??
-          invalid('informe a conta que paga a fatura');
+          explicit ?? card.payment_account_id ?? invalid('informe a conta que paga a fatura');
         const payer = currencyAndKind(from);
         if (payer.kind === 'credit_card')
           invalid('a fatura deve ser paga a partir de uma conta que não seja cartão');
@@ -289,14 +315,7 @@ registerMockHandlers(
             `a conta pagadora está em ${payer.currency} e o cartão em ${view.currency}; use uma conta na moeda do cartão`,
           );
         }
-        const amount =
-          typeof args.amount === 'number'
-            ? args.amount > 0
-              ? args.amount
-              : invalid('o valor do pagamento deve ser positivo')
-            : view.remaining > 0
-              ? view.remaining
-              : invalid('esta fatura não tem valor a pagar');
+        const amount = amountOf();
         const date = cleanOpt(args.date) ?? view.due_date;
         parseYmd(date);
         const { y, m } = parseMonth(view.reference_month);
@@ -315,7 +334,11 @@ registerMockHandlers(
       }).value;
       return {
         statement: statementView(statement(s.id)),
-        transfer: { transfer_id: ids.transferId, from: txnView(ids.fromId), to: txnView(ids.toId) },
+        transfer:
+          ids.transferId && ids.fromId
+            ? { transfer_id: ids.transferId, from: txnView(ids.fromId), to: txnView(ids.toId) }
+            : null,
+        payment: txnView(ids.toId),
       };
     },
     'cards.set_informed_total': (args) => {

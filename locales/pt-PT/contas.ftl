@@ -199,3 +199,8 @@ contas-encerrar-previstos = { $n ->
        *[other] { $n } movimentos previstos serão eliminados.
     }
 contas-encerrar-cartoes = Cartões pagos por esta conta: { $nomes }. Altere a conta que paga o extrato nos dados do cartão.
+
+contas-pagar-fora = Paguei por uma conta que não está no Treasury
+    .simples = Paguei por outro banco, fora da aplicação
+contas-pagar-fora-dica = Só o pagamento entra no cartão; nenhuma conta da aplicação é debitada.
+contas-pagamento-por-fora = Pagamento registado no { $cartao }, por uma conta fora do Treasury

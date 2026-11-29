@@ -82,6 +82,7 @@ nucleo-contas-historico-parcelamento-apagado = Plan de cuotas eliminado: { $desc
 # Descripción del pago de tarjeta (se guarda en el movimiento); $mes como 10/2026.
 nucleo-contas-fatura-descricao-pagamento = Pago de la tarjeta { $cartao } ({ $mes })
 nucleo-contas-fatura-erro-pagadora = indica la cuenta que paga la tarjeta
+nucleo-contas-fatura-erro-fora-com-conta = un pago desde fuera de Treasury no lleva cuenta pagadora
 nucleo-contas-fatura-erro-moeda = la cuenta pagadora está en { $moeda_conta } y la tarjeta en { $moeda_cartao }; usa una cuenta en la moneda de la tarjeta
 nucleo-contas-fatura-erro-valor-positivo = el importe del pago debe ser positivo
 nucleo-contas-fatura-erro-nada-a-pagar = este resumen no tiene nada por pagar

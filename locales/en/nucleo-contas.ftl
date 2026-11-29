@@ -81,6 +81,7 @@ nucleo-contas-historico-parcelamento-apagado = Installment plan deleted: { $desc
 # Description of the bill payment (saved on the transaction); $mes as 10/2026.
 nucleo-contas-fatura-descricao-pagamento = { $cartao } bill payment ({ $mes })
 nucleo-contas-fatura-erro-pagadora = enter the account that pays the bill
+nucleo-contas-fatura-erro-fora-com-conta = a payment from outside Treasury takes no paying account
 nucleo-contas-fatura-erro-moeda = the paying account is in { $moeda_conta } and the card in { $moeda_cartao }; use an account in the card's currency
 nucleo-contas-fatura-erro-valor-positivo = the payment amount must be positive
 nucleo-contas-fatura-erro-nada-a-pagar = this bill has nothing to pay

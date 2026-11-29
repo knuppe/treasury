@@ -343,6 +343,33 @@ program in each country.
 - Card insurance and benefits (VIP lounge, travel insurance): at most a free note.
 - Automatic debit of the card statement and payment boleto.
 
+## Paying a statement from an account outside Treasury
+
+Some families keep only the credit card in the app: the bill is paid from a bank account they
+do not track. `cards.pay_statement` takes `outside: true` (with no `from_account_id`) for that
+case and records only the card side: one positive `card_payment` leg on the card, without
+category, on the statement, in one change set with undo. It is the same shape the statement
+import writes for a "payment received" line, so the statement's `paid`, its status (paid or
+partial), the available limit and the forecast read it the same way.
+
+- `from_account_id` is optional. Without `outside`, the rule is unchanged: the account given,
+  else the card's payment account, else the error "enter the account that pays the bill".
+  `outside` together with an account is an invalid argument.
+- Only this command writes a one-leg card payment by hand; a card payment typed as a transaction
+  still needs both legs.
+- The result keeps `transfer` (now `null` for an outside payment) and adds `payment`, the card
+  leg.
+- The pay dialog has "I paid from an account that is not in Treasury". When the vault has no
+  account other than cards, it is on by default, the account field is hidden and the option is
+  the first field (at every level, Basic included). The card's automatic payment account is not
+  touched.
+- No MCP tool pays statements today, so there is nothing to change there.
+- Checked in a card-only vault (`demo/tests_invariants.rs`): the money invariants hold, the
+  payment is neither income nor expense, the liabilities equal what is left on the card, the paid
+  statement leaves the due reminders and "To solve", and undo brings it back. Overdue statements
+  that were never paid do not show in "To solve" or the reminders even before payment; that is
+  existing behaviour, not changed here.
+
 ## Implementation: additional and virtual cards (V155)
 
 - **V155** creates `card_plastic` and `txn.card_plastic_id`. The last digits the card already had

@@ -323,3 +323,173 @@ fn money_invariants_hold_in_other_countries_and_currencies() {
         crate::i18n::set_current(crate::i18n::Locale::PtBr);
     }
 }
+
+/// A family whose only account in the app is a credit card: statements paid from an account that
+/// is not in Treasury (`cards.pay_statement` with `outside`). The invariants hold, the paid
+/// statement leaves the due list, the limit comes back and nothing is counted twice.
+#[test]
+fn money_invariants_hold_in_a_card_only_vault() {
+    use crate::time::fmt_date;
+    let dir = tempfile::tempdir().unwrap();
+    let api = Api::new(TreasuryPaths::with_root(dir.path().join(".t")).unwrap()).unwrap();
+    call(
+        &api,
+        "vault.create",
+        json!({"password": "senha-mestra-forte", "household_name": "Só cartão", "members": ["Rita"]}),
+    );
+    let card = call(
+        &api,
+        "accounts.create",
+        json!({"name": "Cartão Exemplo", "kind": "credit_card",
+               "card": {"credit_limit": 500_000, "closing_day": 3, "due_day": 10}}),
+    );
+    let card_id = card["id"].as_str().unwrap().to_string();
+    let today = today_local();
+    let day = |offset: i64| fmt_date(today + chrono::Duration::days(offset));
+    // Purchases over the last three months (invented merchants).
+    for (offset, amount, description) in [
+        (-80, -12_000, "MERCEARIA AURORA"),
+        (-50, -8_500, "FARMACIA NUVEM"),
+        (-20, -20_000, "POSTO ESTRELA"),
+        (-5, -4_500, "PADARIA SOL"),
+    ] {
+        call(
+            &api,
+            "transactions.create",
+            json!({"account_id": card_id, "date": day(offset), "amount": amount,
+                   "description": description}),
+        );
+    }
+    let statements = call(
+        &api,
+        "cards.list_statements",
+        json!({"account_id": card_id}),
+    );
+    let due: Vec<Value> = statements
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|s| {
+            int(&s["total"], "total") > 0 && s["due_date"].as_str().unwrap() <= day(0).as_str()
+        })
+        .cloned()
+        .collect();
+    assert!(!due.is_empty(), "{statements}");
+    let available = |api: &Api| {
+        int(
+            &call(api, "accounts.get", json!({"id": card_id}))["available_credit"],
+            "available_credit",
+        )
+    };
+    let before = available(&api);
+    let rows_before = row_counts(&api);
+
+    // Without an account and without `outside`: the error stays as it was.
+    assert!(
+        api.call("cards.pay_statement", json!({"statement_id": due[0]["id"]}))
+            .is_err()
+    );
+    // `outside` with an account is not accepted either.
+    assert!(
+        api.call(
+            "cards.pay_statement",
+            json!({"statement_id": due[0]["id"], "outside": true, "from_account_id": card_id}),
+        )
+        .is_err()
+    );
+    assert_eq!(
+        row_counts(&api),
+        rows_before,
+        "refused payments write nothing"
+    );
+
+    // The oldest statement paid in full, from outside, on its due date.
+    let paid = call(
+        &api,
+        "cards.pay_statement",
+        json!({"statement_id": due[0]["id"], "outside": true}),
+    );
+    assert_eq!(paid["statement"]["status"], "paid", "{paid}");
+    assert!(paid["transfer"].is_null());
+    assert_eq!(paid["payment"]["kind"], "card_payment");
+    assert_eq!(paid["payment"]["account_id"], card_id.as_str());
+    assert_eq!(
+        int(&paid["payment"]["amount"], "amount"),
+        int(&due[0]["total"], "total")
+    );
+    assert_eq!(paid["payment"]["category_id"], Value::Null);
+    let total_paid = int(&due[0]["total"], "total");
+    assert_eq!(available(&api), before + total_paid, "the limit comes back");
+
+    // The later one, partly.
+    let partial = due.get(1).map(|st| {
+        call(
+            &api,
+            "cards.pay_statement",
+            json!({"statement_id": st["id"], "outside": true, "amount": 1_000, "date": day(0)}),
+        )
+    });
+    if let Some(p) = &partial {
+        assert_eq!(p["statement"]["status"], "partial", "{p}");
+    }
+
+    // The payment is not income nor expense: the month flows do not change.
+    check("card_only", "BR", &api);
+    let nw = call(&api, "reports.net_worth", json!({}));
+    let card_balance = int(
+        &call(&api, "accounts.get", json!({"id": card_id}))["balance"],
+        "balance",
+    );
+    assert_eq!(
+        int(&nw["liabilities"], "liabilities"),
+        -card_balance,
+        "{nw}"
+    );
+    let spent: i64 = [12_000, 8_500, 20_000, 4_500].iter().sum();
+    let paid_out = total_paid + partial.as_ref().map_or(0, |_| 1_000);
+    assert_eq!(-card_balance, spent - paid_out, "card balance");
+    call(&api, "forecast.daily_allowance", json!({}));
+
+    // The next statement is in the due reminders until it is paid from outside; then it leaves
+    // them and "To solve".
+    let upcoming = call(&api, "reports.upcoming", json!({}));
+    let next = upcoming
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|u| u["kind"] == "card_due")
+        .unwrap_or_else(|| panic!("no card due: {upcoming}"))["ref_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let paid_next = call(
+        &api,
+        "cards.pay_statement",
+        json!({"statement_id": next, "outside": true, "date": day(0)}),
+    );
+    assert_eq!(paid_next["statement"]["status"], "paid", "{paid_next}");
+    let upcoming = call(&api, "reports.upcoming", json!({}));
+    assert!(
+        !upcoming.to_string().contains(&next),
+        "paid statement still due: {upcoming}"
+    );
+    let att = call(&api, "attention.list", json!({}));
+    for st in [due[0]["id"].as_str().unwrap(), next.as_str()] {
+        assert!(
+            !att.to_string().contains(st),
+            "paid statement in To solve: {att}"
+        );
+    }
+    check("card_only", "BR", &api);
+    let id = due[0]["id"].as_str().unwrap();
+
+    // Undo takes the payments back (newest first), and the statements are due again.
+    let payments = 2 + partial.iter().count();
+    let last = call(&api, "changes.list", json!({"limit": payments}));
+    for cs in last.as_array().unwrap() {
+        call(&api, "changes.undo", json!({"id": cs["id"]}));
+    }
+    assert_eq!(available(&api), before);
+    let back = call(&api, "cards.get_statement", json!({"id": id}));
+    assert_ne!(back["statement"]["status"], "paid", "{back}");
+}

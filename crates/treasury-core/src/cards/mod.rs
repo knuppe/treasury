@@ -164,7 +164,16 @@ pub struct StatementDetail {
 #[ts(export)]
 pub struct PayStatementArgs {
     pub statement_id: Id,
-    pub from_account_id: Id,
+    /// The account that pays; empty = the card's payment account.
+    #[serde(default)]
+    #[ts(optional)]
+    pub from_account_id: Option<Id>,
+    /// Paid from an account that is not in Treasury: only the card side is recorded (one
+    /// `card_payment` leg on the card, as a statement import writes it). Not with
+    /// `from_account_id`.
+    #[serde(default)]
+    #[ts(optional)]
+    pub outside: Option<bool>,
     /// Padrão: o restante da fatura.
     #[ts(optional, type = "number")]
     pub amount: Option<i64>,
@@ -222,7 +231,19 @@ pub struct MonthAmount {
 #[ts(export)]
 pub struct PayStatementResult {
     pub statement: StatementView,
-    pub transfer: crate::transactions::TransferResult,
+    /// Both legs, when an account in Treasury paid; `null` for a payment from outside.
+    pub transfer: Option<crate::transactions::TransferResult>,
+    /// The card-side leg (`card_payment`), in every case.
+    pub payment: crate::transactions::TxnView,
+}
+
+/// What `pay_statement` wrote: the two legs of a transfer, or only the card leg (`outside`).
+#[derive(Debug, Clone)]
+pub struct PaidStatement {
+    pub transfer_id: Option<Id>,
+    pub from_id: Option<Id>,
+    /// The card-side `card_payment` leg.
+    pub to_id: Id,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, TS)]
@@ -564,10 +585,19 @@ pub fn pay_statement(
     tx: &Transaction<'_>,
     args: &PayStatementArgs,
     today: NaiveDate,
-) -> Result<crate::transactions::TransferIds> {
+) -> Result<PaidStatement> {
     let st = statement_view(tx, &args.statement_id, today)?;
     let card = require_card(tx, &st.account_id)?;
-    let from = match clean_opt(Some(args.from_account_id.clone())) {
+    let explicit = clean_opt(args.from_account_id.clone());
+    if args.outside.unwrap_or(false) {
+        if explicit.is_some() {
+            return Err(Error::invalid(i18n::t(
+                "nucleo-contas-fatura-erro-fora-com-conta",
+            )));
+        }
+        return pay_from_outside(tx, &st, args, today);
+    }
+    let from = match explicit {
         Some(f) => f,
         None => card
             .payment_account_id
@@ -589,6 +619,36 @@ pub fn pay_statement(
             ]),
         )));
     }
+    let (amount, date, d) = payment_amount_and_date(&st, args)?;
+    let input = TransferInput {
+        from_account_id: from,
+        to_account_id: st.account_id.clone(),
+        date,
+        amount,
+        to_amount: None,
+        // Descrição no idioma da instalação (fica gravada no lançamento).
+        description: Some(payment_description(&st)?),
+        kind: Some(TxnKind::CardPayment),
+        status: Some(if d > today {
+            TxnStatus::Planned
+        } else {
+            TxnStatus::Cleared
+        }),
+        member_id: None,
+    };
+    let ids = crate::transactions::create_transfer_with(tx, &input, Some(st.id.clone()), today)?;
+    Ok(PaidStatement {
+        transfer_id: Some(ids.transfer_id),
+        from_id: Some(ids.from_id),
+        to_id: ids.to_id,
+    })
+}
+
+/// The amount (default: what is left) and the date (default: the due date) of a payment.
+fn payment_amount_and_date(
+    st: &StatementView,
+    args: &PayStatementArgs,
+) -> Result<(i64, String, NaiveDate)> {
     let amount = match args.amount {
         Some(a) if a > 0 => a,
         Some(_) => {
@@ -605,30 +665,52 @@ pub fn pay_statement(
     };
     let date = args.date.clone().unwrap_or_else(|| st.due_date.clone());
     let d = parse_date(&date)?;
+    Ok((amount, date, d))
+}
+
+/// Description of the payment, in the installation's language (it stays on the transaction).
+fn payment_description(st: &StatementView) -> Result<String> {
     let (y, m) = parse_month(&st.reference_month)?;
-    let input = TransferInput {
-        from_account_id: from,
-        to_account_id: st.account_id.clone(),
-        date,
+    Ok(t_args(
+        "nucleo-contas-fatura-descricao-pagamento",
+        &i18n::args(&[
+            ("cartao", st.account_name.clone().into()),
+            ("mes", format!("{m:02}/{y}").into()),
+        ]),
+    ))
+}
+
+/// Paid from an account that is not in Treasury: only the card side, a positive one-leg
+/// `card_payment` on the statement, without category, the same shape the statement import
+/// writes for a "payment received" line. This command is the only manual way to create it: a
+/// card payment typed by hand still needs both legs.
+fn pay_from_outside(
+    tx: &Transaction<'_>,
+    st: &StatementView,
+    args: &PayStatementArgs,
+    today: NaiveDate,
+) -> Result<PaidStatement> {
+    let (amount, date, d) = payment_amount_and_date(st, args)?;
+    let mut t = NewTxn::new(
+        &st.account_id,
+        &date,
         amount,
-        to_amount: None,
-        // Descrição no idioma da instalação (fica gravada no lançamento).
-        description: Some(t_args(
-            "nucleo-contas-fatura-descricao-pagamento",
-            &i18n::args(&[
-                ("cartao", st.account_name.clone().into()),
-                ("mes", format!("{m:02}/{y}").into()),
-            ]),
-        )),
-        kind: Some(TxnKind::CardPayment),
-        status: Some(if d > today {
-            TxnStatus::Planned
-        } else {
-            TxnStatus::Cleared
-        }),
-        member_id: None,
+        &st.currency,
+        TxnKind::CardPayment,
+        &payment_description(st)?,
+    );
+    t.statement_id = Some(st.id.clone());
+    t.status = if d > today {
+        TxnStatus::Planned
+    } else {
+        TxnStatus::Cleared
     };
-    crate::transactions::create_transfer_with(tx, &input, Some(st.id.clone()), today)
+    let to_id = crate::transactions::insert(tx, &t)?;
+    Ok(PaidStatement {
+        transfer_id: None,
+        from_id: None,
+        to_id,
+    })
 }
 
 /// Grava o que a fatura impressa mostra: o vencimento (as datas passam a ser `import`, se

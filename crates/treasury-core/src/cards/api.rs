@@ -81,13 +81,19 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             let ids = ctx
                 .write(&reason, |tx| super::pay_statement(tx, &a, today))?
                 .value;
+            let payment = crate::transactions::get(ctx.conn(), &ids.to_id)?;
+            let transfer = match (ids.transfer_id, ids.from_id) {
+                (Some(transfer_id), Some(from_id)) => Some(TransferResult {
+                    transfer_id,
+                    from: crate::transactions::get(ctx.conn(), &from_id)?,
+                    to: payment.clone(),
+                }),
+                _ => None,
+            };
             to_value(PayStatementResult {
                 statement: super::statement_view(ctx.conn(), &a.statement_id, today)?,
-                transfer: TransferResult {
-                    transfer_id: ids.transfer_id,
-                    from: crate::transactions::get(ctx.conn(), &ids.from_id)?,
-                    to: crate::transactions::get(ctx.conn(), &ids.to_id)?,
-                },
+                transfer,
+                payment,
             })
         }
         "set_informed_total" => {

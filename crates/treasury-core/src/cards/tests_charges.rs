@@ -7,7 +7,8 @@ use crate::transactions::{TxnPatch, TxnStatus};
 fn pay(fx: &mut Fx, bank: &str, statement: &str, amount: i64, date: &str) {
     let args = PayStatementArgs {
         statement_id: statement.into(),
-        from_account_id: bank.into(),
+        from_account_id: Some(bank.into()),
+        outside: None,
         amount: Some(amount),
         date: Some(date.into()),
     };

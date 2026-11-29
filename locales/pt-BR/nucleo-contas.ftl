@@ -86,6 +86,7 @@ nucleo-contas-historico-parcelamento-apagado = Parcelamento apagado: { $descrica
 # Descrição do pagamento de fatura (fica gravada no lançamento); $mes no formato 10/2026.
 nucleo-contas-fatura-descricao-pagamento = Pagamento da fatura { $cartao } ({ $mes })
 nucleo-contas-fatura-erro-pagadora = informe a conta que paga a fatura
+nucleo-contas-fatura-erro-fora-com-conta = pagamento por fora do Treasury não leva conta pagadora
 nucleo-contas-fatura-erro-moeda = a conta pagadora está em { $moeda_conta } e o cartão em { $moeda_cartao }; use uma conta na moeda do cartão
 nucleo-contas-fatura-erro-valor-positivo = o valor do pagamento deve ser positivo
 nucleo-contas-fatura-erro-nada-a-pagar = esta fatura não tem valor a pagar

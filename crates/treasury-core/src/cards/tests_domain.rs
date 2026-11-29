@@ -50,7 +50,8 @@ fn statement_total_status_and_payments() {
     let pay = |fx: &mut Fx, amount: Option<i64>, date: &str, today: &str| {
         let args = PayStatementArgs {
             statement_id: st.id.clone(),
-            from_account_id: bank.clone(),
+            from_account_id: Some(bank.clone()),
+            outside: None,
             amount,
             date: Some(date.into()),
         };
@@ -61,7 +62,7 @@ fn statement_total_status_and_payments() {
     assert_eq!(to.kind, TxnKind::CardPayment);
     assert_eq!(to.statement_id.as_deref(), Some(st.id.as_str()));
     assert_eq!(to.amount, 3000);
-    let from = crate::transactions::get(fx.conn(), &t.from_id).unwrap();
+    let from = crate::transactions::get(fx.conn(), t.from_id.as_deref().unwrap()).unwrap();
     assert_eq!((from.amount, from.statement_id), (-3000, None));
     let v = statement_view(fx.conn(), &st.id, d("2026-10-05")).unwrap();
     assert_eq!((v.total, v.paid, v.remaining), (8000, 3000, 5000));
@@ -102,7 +103,8 @@ fn statement_total_status_and_payments() {
         .unwrap();
     let args = PayStatementArgs {
         statement_id: nov.id.clone(),
-        from_account_id: bank.clone(),
+        from_account_id: Some(bank.clone()),
+        outside: None,
         amount: None,
         date: None,
     };
@@ -122,7 +124,8 @@ fn statement_total_status_and_payments() {
     let usd = fx.account("EUA", crate::accounts::AccountKind::Foreign, "USD", 0);
     let args = PayStatementArgs {
         statement_id: nov.id.clone(),
-        from_account_id: usd,
+        from_account_id: Some(usd),
+        outside: None,
         amount: Some(100),
         date: None,
     };

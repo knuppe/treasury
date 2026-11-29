@@ -446,7 +446,8 @@ export const StatementDetailShape = shape<StatementDetail>('StatementDetail', {
 
 export const PayStatementResultShape = shape<PayStatementResult>('PayStatementResult', {
   statement: StatementViewShape,
-  transfer: TransferResultShape,
+  transfer: 'any',
+  payment: TxnViewShape,
 });
 
 export const InstallmentPlanShape = shape<InstallmentPlan>('InstallmentPlan', {

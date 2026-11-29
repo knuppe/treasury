@@ -190,12 +190,14 @@ describe('learning categories in the import preview', () => {
         { timeout: 15_000 },
       );
       await user.click(within(levels).getByRole('radio', { name: /Básico/ }));
-      await waitFor(() =>
-        expect(
-          within(screen.getByRole('radiogroup', { name: 'Nível de experiência' }))
-            .getByRole('radio', { name: /Básico/ })
-            .getAttribute('aria-checked'),
-        ).toBe('true'),
+      await waitFor(
+        () =>
+          expect(
+            within(screen.getByRole('radiogroup', { name: 'Nível de experiência' }))
+              .getByRole('radio', { name: /Básico/ })
+              .getAttribute('aria-checked'),
+          ).toBe('true'),
+        { timeout: 15_000 },
       );
       window.location.hash = '#/lancamentos';
       await screen.findByRole('grid', { name: 'Lançamentos' }, { timeout: 15_000 });

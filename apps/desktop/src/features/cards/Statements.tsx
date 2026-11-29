@@ -48,6 +48,7 @@ import {
   InlineError,
   QueryState,
   SectionTitle,
+  Switch,
 } from '@/features/transactions/ui/controls';
 import { STATEMENT_STATUS } from '@/features/transactions/ui/labels';
 import { slot, withSlots } from '@/features/transactions/ui/slots';
@@ -74,7 +75,11 @@ export function StatementStatusBadge({ status }: { status: StatementView['status
   );
 }
 
-/** Pagar fatura: transferência da conta pagadora para o cartão, ligada à fatura. */
+/**
+ * Pagar fatura: transferência da conta pagadora para o cartão, ligada à fatura. Paid from an
+ * account that is not in Treasury, only the card side is recorded (`outside`); with no other
+ * account in the vault that is the default and the account field steps aside.
+ */
 export function PayStatementDialog({
   open,
   onOpenChange,
@@ -92,6 +97,17 @@ export function PayStatementDialog({
     (a) => a.kind !== 'credit_card' && a.currency === statement.currency,
   );
   const [from, setFrom] = useState(card.card?.payment_account_id ?? payers[0]?.id ?? '');
+  // Until the person chooses, the default follows the accounts (they may still be loading).
+  const [outsideChoice, setOutside] = useState<boolean | null>(null);
+  const outside = outsideChoice ?? payers.length === 0;
+  const outsideSwitch = (
+    <Switch
+      checked={outside}
+      onChange={setOutside}
+      label={t('contas-pagar-fora')}
+      description={t('contas-pagar-fora-dica')}
+    />
+  );
   const [amount, setAmount] = useState<number | null>(
     statement.remaining > 0 ? statement.remaining : null,
   );
@@ -114,12 +130,12 @@ export function PayStatementDialog({
           <Button
             variant="primary"
             loading={pay.isPending}
-            disabled={!from || !amount || !date}
+            disabled={(!outside && !from) || !amount || !date}
             onClick={() =>
               pay.mutate(
                 {
                   statement_id: statement.id,
-                  from_account_id: from,
+                  ...(outside ? { outside: true } : { from_account_id: from }),
                   amount: amount ?? undefined,
                   date: date ?? undefined,
                 },
@@ -128,7 +144,9 @@ export function PayStatementDialog({
                     toast({
                       tone: 'success',
                       title: t('contas-pagamento-lancado'),
-                      description: `${res.transfer.from.account_name} → ${res.transfer.to.account_name}`,
+                      description: res.transfer
+                        ? `${res.transfer.from.account_name} → ${res.transfer.to.account_name}`
+                        : t('contas-pagamento-por-fora', { cartao: res.payment.account_name }),
                     });
                     onOpenChange(false);
                   },
@@ -159,14 +177,18 @@ export function PayStatementDialog({
           { label: t('contas-vencimento'), value: formatDate(statement.due_date) },
         ]}
       />
-      <Field label={t('contas-pagar-com')}>
-        <Select
-          value={from || undefined}
-          onValueChange={setFrom}
-          options={payers.map((a) => ({ value: a.id, label: a.name }))}
-          placeholder={t('contas-escolha-conta')}
-        />
-      </Field>
+      {payers.length === 0 ? outsideSwitch : null}
+      {outside ? null : (
+        <Field label={t('contas-pagar-com')}>
+          <Select
+            value={from || undefined}
+            onValueChange={setFrom}
+            options={payers.map((a) => ({ value: a.id, label: a.name }))}
+            placeholder={t('contas-escolha-conta')}
+          />
+        </Field>
+      )}
+      {payers.length > 0 ? outsideSwitch : null}
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('contas-valor')}>
           <MoneyInput currency={statement.currency} value={amount} onValueChange={setAmount} />

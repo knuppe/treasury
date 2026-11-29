@@ -6083,11 +6083,14 @@ export interface Messages {
   'contas-observacao-opcional': never;
   'contas-pagamento': never;
   'contas-pagamento-lancado': never;
+  'contas-pagamento-por-fora': { cartao: string | number };
   'contas-pagar': never;
   'contas-pagar-com': never;
   'contas-pagar-fatura': never;
   'contas-pagar-fatura-de': { mes: string | number };
   'contas-pagar-fatura-descricao': never;
+  'contas-pagar-fora': never;
+  'contas-pagar-fora-dica': never;
   'contas-pago': never;
   'contas-parcelamentos': never;
   'contas-parcelas-pagas': { pagas: string | number; total: string | number };
@@ -12687,6 +12690,7 @@ export interface Messages {
   'nucleo-contas-fatura-erro-datas': never;
   'nucleo-contas-fatura-erro-destino': never;
   'nucleo-contas-fatura-erro-fechamento': never;
+  'nucleo-contas-fatura-erro-fora-com-conta': never;
   'nucleo-contas-fatura-erro-moeda': {
     moeda_cartao: string | number;
     moeda_conta: string | number;
@@ -25096,11 +25100,14 @@ export const KEYS: readonly MessageKey[] = [
   'contas-observacao-opcional',
   'contas-pagamento',
   'contas-pagamento-lancado',
+  'contas-pagamento-por-fora',
   'contas-pagar',
   'contas-pagar-com',
   'contas-pagar-fatura',
   'contas-pagar-fatura-de',
   'contas-pagar-fatura-descricao',
+  'contas-pagar-fora',
+  'contas-pagar-fora-dica',
   'contas-pago',
   'contas-parcelamentos',
   'contas-parcelas-pagas',
@@ -30976,6 +30983,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-contas-fatura-erro-datas',
   'nucleo-contas-fatura-erro-destino',
   'nucleo-contas-fatura-erro-fechamento',
+  'nucleo-contas-fatura-erro-fora-com-conta',
   'nucleo-contas-fatura-erro-moeda',
   'nucleo-contas-fatura-erro-nada-a-pagar',
   'nucleo-contas-fatura-erro-outro-cartao',
