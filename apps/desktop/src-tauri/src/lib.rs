@@ -9,10 +9,12 @@ mod external;
 mod fido2;
 mod inbox;
 mod integrity;
+mod login_item;
 mod notify;
 mod ocr;
 mod os_guard;
 mod qr;
+mod quick;
 mod sefaz;
 mod session_watch;
 mod translate;
@@ -121,10 +123,19 @@ fn relabel_menu(app: &tauri::AppHandle) {
 #[tauri::command]
 async fn api_call(
     app: tauri::AppHandle,
+    webview: tauri::Webview,
     state: tauri::State<'_, AppState>,
     cmd: String,
     args: Option<Value>,
 ) -> Result<Value, ApiError> {
+    // The quick window (docs/quick-entry.md) reaches only what noting an expense needs.
+    if webview.label() == quick::LABEL && !quick::allows(&cmd) {
+        return Err(ApiError {
+            code: "forbidden".into(),
+            message: format!("{cmd}: not available in the quick window"),
+            details: None,
+        });
+    }
     // O desbloqueio pelo Keychain só passa pela confirmação do sistema (Touch ID).
     if cmd == "vault.unlock_keychain" {
         return Err(ApiError {
@@ -134,6 +145,8 @@ async fn api_call(
         });
     }
     let relabel = cmd == "system.set_locale";
+    let vault_cmd = cmd.starts_with("vault.");
+    let shell_cmd = cmd == "system.set_shell_settings";
     let api = state.api.clone();
     let out = tauri::async_runtime::spawn_blocking(move || {
         api.call(&cmd, args.unwrap_or(Value::Null))
@@ -150,8 +163,22 @@ async fn api_call(
     if relabel && out.is_ok() {
         relabel_menu(&app);
     }
-    #[cfg(not(target_os = "macos"))]
-    let _ = (relabel, app);
+    if relabel && out.is_ok() {
+        quick::relabel_tray(&app);
+    }
+    // Unlocked or locked: the menu bar item shows the allowance or hides it right away.
+    if vault_cmd && out.is_ok() {
+        quick::refresh_tray(&app);
+    }
+    // Open at login: the system entry follows the saved setting (docs/quick-entry.md).
+    if shell_cmd && let Ok(saved) = &out {
+        let on = saved["open_at_login"].as_bool().unwrap_or(false);
+        login_item::apply(on).map_err(|message| ApiError {
+            code: "io".into(),
+            message,
+            details: None,
+        })?;
+    }
     out
 }
 
@@ -174,17 +201,26 @@ pub fn run() {
         }
     };
 
+    let quick_start = quick::wants_quick(&std::env::args().collect::<Vec<_>>());
     let app = tauri::Builder::default()
-        // Uma segunda execução só traz a janela existente para a frente.
-        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.unminimize();
-                let _ = w.show();
-                let _ = w.set_focus();
+        // Uma segunda execução só traz a janela existente para a frente; `treasury --quick`
+        // abre a janela rápida (docs/quick-entry.md).
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            if quick::wants_quick(&argv) {
+                quick::open(app);
+            } else {
+                quick::show_main(app);
             }
         }))
         .plugin(tauri_plugin_dialog::init())
         .setup(move |app| {
+            // The main window starts hidden (tauri.conf.json); `--quick` keeps it so and opens
+            // only the quick window.
+            if quick_start {
+                quick::open(app.handle());
+            } else {
+                quick::show_main(app.handle());
+            }
             let api: SharedApi = match Api::new(paths.clone()) {
                 // `into_shared` registra a Api para os jobs do agente (threads próprias).
                 Ok(a) => a.into_shared(),
@@ -232,6 +268,10 @@ pub fn run() {
                     }
                 });
             }
+            // Open at login: the system entry points at this copy of the app.
+            login_item::reconcile(&api.paths().config_path);
+            // Menu bar (macOS) and tray (Windows) icon: note an expense, today's allowance.
+            quick::setup_tray(app.handle());
             // Restos do navegador assistido (removido, ver docs/decisions.md): arquivos
             // baixados pelas abas e ainda não importados ficavam em `run/downloads`.
             let _ = std::fs::remove_dir_all(api.paths().run_dir.join("downloads"));
@@ -256,6 +296,7 @@ pub fn run() {
                     match rx.recv().await {
                         Ok(e) => {
                             let _ = events_handle.emit("data://changed", &e);
+                            quick::refresh_tray(&events_handle);
                         }
                         Err(RecvError::Lagged(_)) => continue,
                         Err(RecvError::Closed) => break,
@@ -315,6 +356,8 @@ pub fn run() {
                         Ok(Err(e)) => tracing::warn!("coleta de índices: {e}"),
                         _ => {}
                     }
+                    // Menu bar item: locked by the routine, a new day, a change elsewhere.
+                    quick::refresh_tray(&handle);
                     // Servidor MCP HTTP conforme os ajustes (liga, desliga, troca de porta).
                     reconcile_mcp_http(&handle).await;
                     // Cotações intradiárias (~15 min de atraso): a cada 5 min, só com o cofre
@@ -376,6 +419,7 @@ pub fn run() {
             });
             Ok(())
         })
+        .on_window_event(quick::on_window_event)
         .manage(downloads::DownloadsWatch::default())
         .manage(updater::UpdateState::default())
         .invoke_handler(tauri::generate_handler![
@@ -404,7 +448,8 @@ pub fn run() {
             updater::update_check,
             updater::update_install,
             translate::translation_status,
-            translate::translate_text
+            translate::translate_text,
+            quick::show_main_window
         ])
         .build(tauri::generate_context!())
         .unwrap_or_else(|e| {
@@ -413,6 +458,15 @@ pub fn run() {
         });
 
     app.run(|handle, event| {
+        // macOS: a click on the Dock icon brings back the main window hidden by "keep running".
+        #[cfg(target_os = "macos")]
+        if let RunEvent::Reopen {
+            has_visible_windows: false,
+            ..
+        } = event
+        {
+            quick::show_main(handle);
+        }
         if let RunEvent::Exit = event
             && let Some(state) = handle.try_state::<AppState>()
         {

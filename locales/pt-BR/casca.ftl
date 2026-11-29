@@ -332,3 +332,12 @@ casca-phosphor-processando = Processando
 casca-phosphor-tarefas = { $n } tarefas
 casca-phosphor-falha = Falha
 casca-phosphor-agente = > agente conectado... analisando dados
+
+## Ícone na barra de menus (macOS) e na bandeja (Windows), docs/quick-entry.md
+
+casca-bandeja-anotar = Anotar gasto
+casca-bandeja-pode-gastar = Pode gastar hoje: { $valor }
+casca-bandeja-sem-receita = Pode gastar hoje: sem receita no mês
+casca-bandeja-desbloquear = Desbloquear para ver
+casca-bandeja-abrir = Abrir o Treasury
+casca-bandeja-sair = Sair do Treasury

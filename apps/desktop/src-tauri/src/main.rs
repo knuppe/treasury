@@ -13,7 +13,7 @@ fn main() {
         Some("--version") | Some("-V") => println!("treasury {}", env!("CARGO_PKG_VERSION")),
         Some("--help") | Some("-h") => {
             println!(
-                "treasury {}\n\nUso:\n  treasury          abre o app\n  treasury mcp      servidor MCP via stdio (somente leitura)",
+                "treasury {}\n\nUso:\n  treasury          abre o app\n  treasury --quick  abre a janela de anotar gasto\n  treasury mcp      servidor MCP via stdio (somente leitura)",
                 env!("CARGO_PKG_VERSION")
             )
         }

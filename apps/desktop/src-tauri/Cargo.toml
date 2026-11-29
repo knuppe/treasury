@@ -48,6 +48,13 @@ blake2 = "0.11"
 # Runtime simulado do Tauri: confere a ACL (só a webview `main` chama comandos).
 tauri = { version = "2", features = ["test"] }
 
+# `tray-icon`: the menu bar icon on macOS and the tray icon on Windows (docs/quick-entry.md:
+# "Anotar gasto", today's allowance, "Abrir o Treasury"). Only on those two systems, so Linux
+# does not build libappindicator: there the quick window opens with `treasury --quick`, bound
+# to a system shortcut.
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6.2"
 objc2 = "0.6.5"

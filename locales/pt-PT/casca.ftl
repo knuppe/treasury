@@ -124,3 +124,12 @@ casca-atualizacao-minisign-invalida = A assinatura minisign da versão nova não
 casca-atualizacao-versao-assinada = A versão nova foi anunciada como { $anunciada }, mas o pacote foi assinado para { $assinada }; não foi aceite.
 casca-atualizacao-instalar-manual = A instalação automática não terminou ({ $motivo }). O pacote, com as assinaturas verificadas, ficou em { $caminho }: instale-o pelo instalador de pacotes do sistema.
 casca-assinatura-alterada = A assinatura deste Treasury não confere: a aplicação em Aplicações pode ter sido trocada ou modificada depois de instalada. Não escreva a palavra-passe mestra nela. Instale o Treasury de novo a partir do ficheiro original e abra-o outra vez.
+
+## Ícone na barra de menus (macOS) e na área de notificação (Windows), docs/quick-entry.md
+
+casca-bandeja-anotar = Registar despesa
+casca-bandeja-pode-gastar = Pode gastar hoje: { $valor }
+casca-bandeja-sem-receita = Pode gastar hoje: sem receitas este mês
+casca-bandeja-desbloquear = Desbloquear para ver
+casca-bandeja-abrir = Abrir o Treasury
+casca-bandeja-sair = Sair do Treasury

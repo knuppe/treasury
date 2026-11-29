@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quick-window",
+  "description": "Janela rápida de anotar gasto (docs/quick-entry.md): só a webview `quick`, só o necessário. Dentro de `api_call`, a casca ainda limita os comandos do núcleo à lista de quick-commands.json.",
+  "webviews": ["quick"],
+  "local": true,
+  "permissions": [
+    "allow-api-call",
+    "allow-biometric-status",
+    "allow-unlock-biometric",
+    "allow-secure-input",
+    "allow-show-main-window",
+    "core:window:allow-close",
+    "core:window:allow-set-content-protected"
+  ]
+}
