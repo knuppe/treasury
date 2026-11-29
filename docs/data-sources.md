@@ -165,8 +165,14 @@ works without a key, at the pace the keyless public API documents (about 5 reque
 - **How it is sent**: in the `x-cg-demo-api-key` header of the requests to `api.coingecko.com`,
   never in the URL and never to another host. With the key the pace is 0.7 s between requests
   (the Demo plan allows 100 per minute).
-- **Volume**: unchanged. Each coin is read once a day (two requests), far below the plan's 10,000
-  requests per month.
+- **Volume**: each coin is read once a day (two requests). Without a key that is only the
+  registered crypto assets. With the key the collection also reads the page of every coin of the
+  market map (about 100 coins, 200 requests a day, some 6,000 a month of the plan's 10,000), so
+  the health on the map stops being partial ([market-explorer.md](design/market-explorer.md),
+  "Crypto on the map").
+- **The market map without a key**: four requests a day to CoinGecko, about a minute at the
+  keyless pace: the list of the 250 largest coins and, once a week, the members of the three
+  excluded categories.
 - **Crypto quotes do not depend on it**: the daily close and the quote of the day come from
   DefiLlama.
 

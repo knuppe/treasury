@@ -215,7 +215,7 @@ A new screen in the sidebar, **Market**, with the tabs below. Rankings and Scree
 1. **Overview**: heat map of sector × (median P/E, P/B, DY, score); how many securities in each sector meet each method today; date of the data and health of the sources. Clicking a sector opens the explorer filtered.
 2. **Methods**: one card per method with the idea in one sentence, how many securities pass today, the recipe and the "See the list" button. A fixed notice line: "List of who meets the criteria, not a recommendation".
 3. **Explorer**: facets on the left, table on the right (chosen columns, one share per company), and per row: score (with band), which methods it passed (badges), buttons **Watch**, **Compare**, **Open**. Multiple selection to compare up to 6.
-4. **Map**: scatter of Health (y) × Attractiveness (x), bubble by market value, color by sector; the "healthy and cheap" quadrant highlighted. Portfolio and watchlist marked.
+4. **Map**: scatter of Health (y) × Attractiveness (x), bubble by market value, color by sector; the "healthy and cheap" quadrant highlighted. Portfolio and watchlist marked. Tabs by class: All (stocks and FIIs), Stocks, FIIs and Crypto (below).
 5. **My screens**: saved screens (today's), with "entered/left since last time".
 
 ### Page of a security outside the portfolio
@@ -281,17 +281,56 @@ Nothing from the portfolio goes to the AI engine when exploring. Groq remains wi
 | **Many illiquid securities** on the B3 | Minimum liquidity on by default |
 | **Privacy** | Exploring is local: no filter, list or watched security leaves the machine (only the usual public downloads) |
 
+### Crypto on the map
+
+The Crypto tab of the map shows the largest coins by market value, with the same two axes and
+another meaning for each, because the stock metrics do not apply ([asset-score.md](../asset-score.md),
+"Crypto: attractiveness"). Its scale is not comparable with the one of stocks, so "All" stays
+stocks and FIIs.
+
+- **Universe**: the 100 largest coins of the CoinGecko list (one request a day), without
+  stablecoins (DefiLlama's list and CoinGecko's category) and without tokenized assets
+  (`methodology/v0.1.0/classes/crypto.json`, `crypto.universe`), plus the family's own coins that
+  are outside it. A stablecoin has a peg, not a price to be attractive.
+- **Health**: the crypto score (network and adoption, tokenomics, liquidity, security,
+  development, risk).
+- **Attractiveness**: price against the coin's own history, price against use and momentum. It
+  is not a fair price: crypto has no cash flow. The reading note of the tab says so.
+- **Partial score**: development, network age and supply inflation come only from each coin's
+  own CoinGecko page (two requests per coin). Without the person's key the collection asks for
+  that page only for the registered assets; in the other coins of the universe more than 30% of
+  the health is imputed, and the bubble is drawn hollow, with the ring in the color of the band
+  the partial score falls in. With the person's free Demo key the collection reads the page of
+  every coin of the universe.
+- **Kind** (the tooltip's "sector"): network, protocol, currency or token, from DefiLlama's
+  lists and the methodology's list of payment coins.
+- **Click**: opens the asset when the coin is one of the family's. A coin that is only in the
+  universe has no page yet.
+- **Sources next to the data**: CoinGecko, DefiLlama, Coin Metrics (CC BY-NC 4.0) and
+  mempool.space, each with its link, as their terms ask.
+- **Storage**: no table of its own. The list and the day's scores live in the setting
+  `score.crypto_universe`; the facts of each coin in `fundamental` under `coingecko:<id>`, like
+  a registered crypto asset. A coin that is only in the universe keeps a week of market
+  snapshots and 400 days of prices; when it leaves the list, its facts go with it.
+- Nothing about the family leaves the computer: the requests ask for public lists and for
+  coins by their public id.
+
 ## In the code
 
 - `crates/treasury-core/src/research/market.rs` (overview, map, Watch), `methods.rs`,
   `tags.rs`, `screen.rs`, `screen_alerts.rs`; migration V143 (`market_score`).
 - MCP: `list_screen_methods`, `run_screen_method`, `explain_screen_match`, `list_asset_tags`,
   `run_screen`, `get_market_overview`.
+- Crypto on the map: `crates/treasury-core/src/score/crypto/universe.rs` (list, batch score,
+  points of the map), `usage.rs` (which fees, revenue and value locked belong to each coin) and
+  `sync.rs` (collection).
 - Interface: `apps/desktop/src/screens/Mercado.tsx` and `apps/desktop/src/features/market/`.
 
 ## Limitations
 
 - No backtest of the methods: no "method return" number appears on the screen.
 - B3 only. The US universe (SEC frames) and the other exchanges are not in the explorer.
+- Crypto is only on the map: no explorer, methods, rankings or alerts for it. Without CoinGecko
+  (turned off, or blocked on the network) there is no list, so the tab stays empty.
 - The score of the whole universe keeps only the day's summary; score history and alerts remain
   only for the portfolio and the watchlist.

@@ -25,7 +25,7 @@ Commands: `score.get`, `score.portfolio`, `score.history`, `score.methodology`, 
 | Fixed income: Tesouro Direto, bank (CDB, LC, LCI, LCA, savings) and private credit (debentures, CRI, CRA) | ✅ see [Fixed income](#fixed-income); structure and rating of private credit have no source |
 | Funds (fixed income, multimarket, equity, pension) | ✅ with the share values, net assets, shareholders and fundraising from the CVM daily report, the fund and class registry and the statement (fees and terms); CDI benchmark (Ibovespa for equity funds); no peers |
 | ETFs | ✅ Brazilian equity ETFs that track B3 indices (inheriting the score of the theoretical portfolio components, concentration); others (foreign, fixed income) with risk in place of composition; fee (TER) and replication have no source |
-| Crypto and stablecoins | ✅ robustness within the class (not comparable with stocks), CoinGecko and DefiLlama; active addresses from Coin Metrics (open API, only the covered networks), Bitcoin's Nakamoto coefficient from mempool.space, network attacks from the DefiLlama list, zero unlocks on proof-of-work coins; concentration in the largest wallets, token unlocks, Nakamoto of the other networks and stablecoin reserves/regulation have no source |
+| Crypto and stablecoins | ✅ robustness within the class (not comparable with stocks), CoinGecko and DefiLlama; active addresses from Coin Metrics (open API, only the covered networks), Bitcoin's Nakamoto coefficient from mempool.space, network attacks from the DefiLlama list, zero unlocks on proof-of-work coins; concentration in the largest wallets, token unlocks, Nakamoto of the other networks and stablecoin reserves/regulation have no source. Attractiveness apart from the score (below) |
 | Commodities | ⏸ no class of their own in the registry (gold ETFs count as ETFs) |
 
 ## Pipeline
@@ -66,6 +66,8 @@ Judicial recovery (bankruptcy protection), fraud or restatement, relevant litiga
 | Ibovespa and S&P 500 (benchmark of equity funds and ETF tracking) | Yahoo (`^BVSP`, `^GSPC`), series `ibov` and `sp500` (unofficial source) |
 | Market cap, ranking, FDV, supply, volume, all-time high, development and categories of crypto assets | CoinGecko (keyless public API, about 5 requests/min; or the person's own free Demo key, 100 requests/min, see [data-sources.md](data-sources.md)), issuer `coingecko:<id>` in `fundamental` |
 | Network TVL, stablecoins (backing, peg), market cap and daily prices in dollars | DefiLlama (public API) |
+| Fees of each network, revenue and value locked of each protocol (crypto, price against use) | DefiLlama (public API: `/overview/fees`, the same with `dataType=dailyRevenue`, `/protocols`) |
+| Active addresses and MVRV of crypto assets | Coin Metrics (open Community API, CC BY-NC 4.0; only the assets it covers) |
 | Dividends (DY, Bazin) | The asset's calendar (Yahoo, Fundamentus) checked against B3 (API of listed companies and funds, `research_dividend`); with a material divergence, or without a calendar, B3 (official) |
 | Cross-check | Fundamentus (local cache; never a primary source), compared in its own convention (EBIT margin, net margin, EV/EBITDA, P/B and earnings yield are redone from Treasury's data with Fundamentus's formulas, [indicators.md](indicators.md)); dividends with B3, no effect on confidence |
 
@@ -91,6 +93,31 @@ Class by the type of security: Tesouro (`treasury_br` or `tesouro_*`) → `fi_so
 | Issuing company's health | Stock score (CVM) |
 | Position and holders | Portfolio trades and account holders |
 | Indicative debenture rates (ANBIMA), collateral, covenants, rating | No open source: the spread uses the contracted rate against the Tesouro curve |
+
+## Crypto: attractiveness
+
+For stocks, the attractiveness (valuation and momentum) is part of the score. For crypto it is
+a sub-score apart: the score measures only robustness, because a coin that lost 90% of its
+price is not more robust for it. Crypto has no cash flow, so this attractiveness is a price
+that is low against the coin's own history and against its use, never a fair price.
+
+- **Price against its history** (weight 50): discount from the all-time high, price ÷ average
+  of the last 200 daily closes, position in the range of the last 12 months.
+- **Price against use** (weight 35), only what applies to the coin:
+  - a smart-contract network: market cap ÷ the fees its users paid in 12 months, and ÷ the
+    value locked in its protocols;
+  - the token of a protocol: market cap ÷ the revenue the protocol kept in 12 months, and ÷
+    the value locked in it (bridges left out);
+  - any coin Coin Metrics publishes it for: MVRV, market cap ÷ realized value;
+  - a payment or store-of-value coin (bitcoin, litecoin, XRP…) gets no fee or value-locked
+    ratio, and a ratio past the end of the scale is left out instead of graded zero.
+- **Momentum** (weight 15): the return from 12 months ago to 1 month ago.
+
+A dimension without any data is left out of the sub-score (about half of the largest coins have
+no use data); nothing is imputed, and nothing of it counts as missing data of the score. The
+weights and scales are in `methodology/v0.1.0/classes/crypto.json`; the choices and their
+reasons, in `methodology/ASSUMPTIONS.md`. The market map uses the two sub-scores as its axes
+([market-explorer.md](design/market-explorer.md), "Crypto on the map").
 
 ## Limitations of 0.1.0
 
