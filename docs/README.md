@@ -98,6 +98,7 @@ A few more rules:
 | [design/loan-cet.md](design/loan-cet.md) | Total effective cost (CET, APR, TAEG) of loans: study and plan |
 | [learned-rules.md](learned-rules.md) | Learned rules and annual expenses in the forecast |
 | [import-matching.md](import-matching.md) | Duplicate detection in the import: bank id, already noted, planned, possible duplicate |
+| [import-trades-csv.md](import-trades-csv.md) | Investment trades from a broker's or an exchange's CSV, with a column mapping |
 | [migration-from-another-app.md](migration-from-another-app.md) | Bringing the history from another app: accounts, categories and transactions from a CSV or spreadsheet |
 | [subscriptions.md](subscriptions.md) | Subscriptions and recurring charges |
 | [quick-entry.md](quick-entry.md) | Noting an expense from the menu bar, the tray or `treasury --quick` |

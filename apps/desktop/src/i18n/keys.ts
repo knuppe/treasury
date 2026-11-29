@@ -9397,6 +9397,72 @@ export interface Messages {
   'importacao-ofx-reconhecida': never;
   'importacao-ofx-reconhecida-trocada': never;
   'importacao-ofx-saldo': never;
+  'importacao-opcsv-acao-compra': never;
+  'importacao-opcsv-acao-recebimento': never;
+  'importacao-opcsv-acao-troca': never;
+  'importacao-opcsv-acao-venda': never;
+  'importacao-opcsv-arquivo': never;
+  'importacao-opcsv-arquivo-dica': never;
+  'importacao-opcsv-ativos-novos': { n: string | number };
+  'importacao-opcsv-ativos-rotulo': never;
+  'importacao-opcsv-cadastra': never;
+  'importacao-opcsv-caixa': never;
+  'importacao-opcsv-caixa-dica': never;
+  'importacao-opcsv-col-ativo': never;
+  'importacao-opcsv-col-cotacao': never;
+  'importacao-opcsv-col-data': never;
+  'importacao-opcsv-col-hora': never;
+  'importacao-opcsv-col-id': never;
+  'importacao-opcsv-col-lado': never;
+  'importacao-opcsv-col-moeda-taxa': never;
+  'importacao-opcsv-col-operacao': never;
+  'importacao-opcsv-col-par': never;
+  'importacao-opcsv-col-preco': never;
+  'importacao-opcsv-col-quantidade': never;
+  'importacao-opcsv-col-situacao': never;
+  'importacao-opcsv-col-taxa': never;
+  'importacao-opcsv-col-tipo': never;
+  'importacao-opcsv-col-total': never;
+  'importacao-opcsv-col-valor': never;
+  'importacao-opcsv-como-operacoes': never;
+  'importacao-opcsv-confianca-alta': { n: string | number };
+  'importacao-opcsv-confianca-baixa': { n: string | number };
+  'importacao-opcsv-confianca-media': { n: string | number };
+  'importacao-opcsv-conta': never;
+  'importacao-opcsv-conta-dica': never;
+  'importacao-opcsv-cripto': never;
+  'importacao-opcsv-cripto-dica': never;
+  'importacao-opcsv-desfeita': never;
+  'importacao-opcsv-etapa-arquivo': never;
+  'importacao-opcsv-etapa-colunas': never;
+  'importacao-opcsv-etapa-previa': never;
+  'importacao-opcsv-etapa-resultado': never;
+  'importacao-opcsv-filtrar': never;
+  'importacao-opcsv-formato-auto': never;
+  'importacao-opcsv-generico': never;
+  'importacao-opcsv-gravadas': { n: string | number };
+  'importacao-opcsv-gravar': never;
+  'importacao-opcsv-gravar-linha': { n: string | number };
+  'importacao-opcsv-gravar-n': { n: string | number };
+  'importacao-opcsv-importar': never;
+  'importacao-opcsv-lembrado': never;
+  'importacao-opcsv-lendo': never;
+  'importacao-opcsv-ler': never;
+  'importacao-opcsv-linha-n': { n: string | number };
+  'importacao-opcsv-linhas': never;
+  'importacao-opcsv-recebe': { ativo: string | number; quantidade: string | number };
+  'importacao-opcsv-resultado': { conta: string | number; n: string | number };
+  'importacao-opcsv-resumo': {
+    fora: string | number;
+    novas: string | number;
+    repetidas: string | number;
+  };
+  'importacao-opcsv-situacao-fora': never;
+  'importacao-opcsv-situacao-nova': never;
+  'importacao-opcsv-situacao-repetida': never;
+  'importacao-opcsv-tabela': never;
+  'importacao-opcsv-titulo': never;
+  'importacao-opcsv-ver-previa': never;
   'importacao-pagamento-banco': never;
   'importacao-pagamento-beneficiario': never;
   'importacao-pagamento-categoria': never;
@@ -9491,6 +9557,7 @@ export interface Messages {
   'importacao-tipo-extratos': never;
   'importacao-tipo-imagens': never;
   'importacao-tipo-notas': never;
+  'importacao-tipo-operacoes': never;
   'importacao-tipo-previdencia': never;
   'importacao-tirar': { nome: string | number };
   'importacao-todas': never;
@@ -14447,6 +14514,33 @@ export interface Messages {
   'nucleo-importacao-nota-possivel-duplicado': never;
   'nucleo-importacao-ofx-erro-sem-bloco': never;
   'nucleo-importacao-ofx-erro-sem-extrato': never;
+  'nucleo-importacao-opcsv-autor': { arquivo: string | number };
+  'nucleo-importacao-opcsv-aviso-repetido': never;
+  'nucleo-importacao-opcsv-aviso-sem-cotacao': { n: string | number };
+  'nucleo-importacao-opcsv-erro-linhas': { maximo: string | number };
+  'nucleo-importacao-opcsv-erro-sem-data': never;
+  'nucleo-importacao-opcsv-erro-sem-preco': never;
+  'nucleo-importacao-opcsv-erro-sem-quantidade': never;
+  'nucleo-importacao-opcsv-erro-vazio': never;
+  'nucleo-importacao-opcsv-historico': { arquivo: string | number };
+  'nucleo-importacao-opcsv-motivo-ativo': never;
+  'nucleo-importacao-opcsv-motivo-ativo-desconhecido': { ativo: string | number };
+  'nucleo-importacao-opcsv-motivo-data': { valor: string | number };
+  'nucleo-importacao-opcsv-motivo-deposito': never;
+  'nucleo-importacao-opcsv-motivo-desmarcada': never;
+  'nucleo-importacao-opcsv-motivo-dinheiro': never;
+  'nucleo-importacao-opcsv-motivo-lado': { valor: string | number };
+  'nucleo-importacao-opcsv-motivo-preco': never;
+  'nucleo-importacao-opcsv-motivo-quantidade': { valor: string | number };
+  'nucleo-importacao-opcsv-motivo-sem-cambio': {
+    data: string | number;
+    de: string | number;
+    para: string | number;
+  };
+  'nucleo-importacao-opcsv-motivo-sem-cotacao': { ativo: string | number; data: string | number };
+  'nucleo-importacao-opcsv-nota': { arquivo: string | number };
+  'nucleo-importacao-opcsv-nota-classe': { ativo: string | number; classe: string | number };
+  'nucleo-importacao-opcsv-nota-taxa-ignorada': { moeda: string | number };
   'nucleo-importacao-pdf-conta-sem-leiaute': never;
   'nucleo-importacao-pdf-erro': { erro: string | number };
   'nucleo-importacao-pdf-pagamentos-fora': { n: string | number };
@@ -14482,6 +14576,7 @@ export interface Messages {
   'nucleo-importacao-tipo-imagem': { formato: string | number };
   'nucleo-importacao-tipo-nota': never;
   'nucleo-importacao-tipo-nota-rapida': { n: string | number };
+  'nucleo-importacao-tipo-operacoes-csv': never;
   'nucleo-importacao-tipo-pdf-senha': never;
   'nucleo-importacao-tipo-previdencia': never;
   'nucleo-importacao-valor-zero': never;
@@ -28873,6 +28968,68 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-ofx-reconhecida',
   'importacao-ofx-reconhecida-trocada',
   'importacao-ofx-saldo',
+  'importacao-opcsv-acao-compra',
+  'importacao-opcsv-acao-recebimento',
+  'importacao-opcsv-acao-troca',
+  'importacao-opcsv-acao-venda',
+  'importacao-opcsv-arquivo',
+  'importacao-opcsv-arquivo-dica',
+  'importacao-opcsv-ativos-novos',
+  'importacao-opcsv-ativos-rotulo',
+  'importacao-opcsv-cadastra',
+  'importacao-opcsv-caixa',
+  'importacao-opcsv-caixa-dica',
+  'importacao-opcsv-col-ativo',
+  'importacao-opcsv-col-cotacao',
+  'importacao-opcsv-col-data',
+  'importacao-opcsv-col-hora',
+  'importacao-opcsv-col-id',
+  'importacao-opcsv-col-lado',
+  'importacao-opcsv-col-moeda-taxa',
+  'importacao-opcsv-col-operacao',
+  'importacao-opcsv-col-par',
+  'importacao-opcsv-col-preco',
+  'importacao-opcsv-col-quantidade',
+  'importacao-opcsv-col-situacao',
+  'importacao-opcsv-col-taxa',
+  'importacao-opcsv-col-tipo',
+  'importacao-opcsv-col-total',
+  'importacao-opcsv-col-valor',
+  'importacao-opcsv-como-operacoes',
+  'importacao-opcsv-confianca-alta',
+  'importacao-opcsv-confianca-baixa',
+  'importacao-opcsv-confianca-media',
+  'importacao-opcsv-conta',
+  'importacao-opcsv-conta-dica',
+  'importacao-opcsv-cripto',
+  'importacao-opcsv-cripto-dica',
+  'importacao-opcsv-desfeita',
+  'importacao-opcsv-etapa-arquivo',
+  'importacao-opcsv-etapa-colunas',
+  'importacao-opcsv-etapa-previa',
+  'importacao-opcsv-etapa-resultado',
+  'importacao-opcsv-filtrar',
+  'importacao-opcsv-formato-auto',
+  'importacao-opcsv-generico',
+  'importacao-opcsv-gravadas',
+  'importacao-opcsv-gravar',
+  'importacao-opcsv-gravar-linha',
+  'importacao-opcsv-gravar-n',
+  'importacao-opcsv-importar',
+  'importacao-opcsv-lembrado',
+  'importacao-opcsv-lendo',
+  'importacao-opcsv-ler',
+  'importacao-opcsv-linha-n',
+  'importacao-opcsv-linhas',
+  'importacao-opcsv-recebe',
+  'importacao-opcsv-resultado',
+  'importacao-opcsv-resumo',
+  'importacao-opcsv-situacao-fora',
+  'importacao-opcsv-situacao-nova',
+  'importacao-opcsv-situacao-repetida',
+  'importacao-opcsv-tabela',
+  'importacao-opcsv-titulo',
+  'importacao-opcsv-ver-previa',
   'importacao-pagamento-banco',
   'importacao-pagamento-beneficiario',
   'importacao-pagamento-categoria',
@@ -28963,6 +29120,7 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-tipo-extratos',
   'importacao-tipo-imagens',
   'importacao-tipo-notas',
+  'importacao-tipo-operacoes',
   'importacao-tipo-previdencia',
   'importacao-tirar',
   'importacao-todas',
@@ -33146,6 +33304,29 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-importacao-nota-possivel-duplicado',
   'nucleo-importacao-ofx-erro-sem-bloco',
   'nucleo-importacao-ofx-erro-sem-extrato',
+  'nucleo-importacao-opcsv-autor',
+  'nucleo-importacao-opcsv-aviso-repetido',
+  'nucleo-importacao-opcsv-aviso-sem-cotacao',
+  'nucleo-importacao-opcsv-erro-linhas',
+  'nucleo-importacao-opcsv-erro-sem-data',
+  'nucleo-importacao-opcsv-erro-sem-preco',
+  'nucleo-importacao-opcsv-erro-sem-quantidade',
+  'nucleo-importacao-opcsv-erro-vazio',
+  'nucleo-importacao-opcsv-historico',
+  'nucleo-importacao-opcsv-motivo-ativo',
+  'nucleo-importacao-opcsv-motivo-ativo-desconhecido',
+  'nucleo-importacao-opcsv-motivo-data',
+  'nucleo-importacao-opcsv-motivo-deposito',
+  'nucleo-importacao-opcsv-motivo-desmarcada',
+  'nucleo-importacao-opcsv-motivo-dinheiro',
+  'nucleo-importacao-opcsv-motivo-lado',
+  'nucleo-importacao-opcsv-motivo-preco',
+  'nucleo-importacao-opcsv-motivo-quantidade',
+  'nucleo-importacao-opcsv-motivo-sem-cambio',
+  'nucleo-importacao-opcsv-motivo-sem-cotacao',
+  'nucleo-importacao-opcsv-nota',
+  'nucleo-importacao-opcsv-nota-classe',
+  'nucleo-importacao-opcsv-nota-taxa-ignorada',
   'nucleo-importacao-pdf-conta-sem-leiaute',
   'nucleo-importacao-pdf-erro',
   'nucleo-importacao-pdf-pagamentos-fora',
@@ -33181,6 +33362,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-importacao-tipo-imagem',
   'nucleo-importacao-tipo-nota',
   'nucleo-importacao-tipo-nota-rapida',
+  'nucleo-importacao-tipo-operacoes-csv',
   'nucleo-importacao-tipo-pdf-senha',
   'nucleo-importacao-tipo-previdencia',
   'nucleo-importacao-valor-zero',

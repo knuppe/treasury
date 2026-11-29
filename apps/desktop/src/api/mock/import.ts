@@ -64,6 +64,7 @@ import {
   suggestFor,
   type CompiledRule,
 } from './rules';
+import { looksLikeTrades } from './tradeCsv';
 
 /** Previsto (fora transferências e parcelas) que um lançamento real efetiva: mesma conta e
  * sentido, valor até 5% diferente (mínimo R$ 1,00) e data até 7 dias; o mais perto em valor e
@@ -1547,6 +1548,15 @@ function analyzeImage(args: Record<string, unknown>) {
   };
 }
 
+/** The whole text of a file, or nothing when it does not decode. */
+function textOf(b64: string): string {
+  try {
+    return decodeText(decodeBase64(b64)).text;
+  } catch {
+    return '';
+  }
+}
+
 function sniff(args: Record<string, unknown>) {
   const filename = typeof args.filename === 'string' ? args.filename : '';
   const lower = filename.toLowerCase();
@@ -1628,6 +1638,9 @@ function sniff(args: Record<string, unknown>) {
     return out('b3_report', 'xlsx', 'Relatório da Área do Investidor B3');
   if (/<OFX>|OFXHEADER/i.test(head) || /\.(ofx|qfx)$/.test(lower))
     return out('statement', 'ofx', 'Extrato OFX');
+  // A CSV of investment trades (a date, an asset or a pair, a quantity and a price or total).
+  if (/\.(csv|tsv)$/.test(lower) && looksLikeTrades(textOf(b64)))
+    return out('trades_csv', 'csv', 'Operações de investimento em CSV');
   if (/\.csv$/.test(lower) && /data|date/i.test(head))
     return out('statement', 'csv', 'Extrato CSV');
   return out(

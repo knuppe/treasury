@@ -44,6 +44,8 @@ pub enum FileKind {
     Image,
     /// Quick note: a `.txt` with one expense per line (`12,50 padaria`), written on the phone.
     QuickNote,
+    /// CSV of investment trades from a broker or an exchange (docs/import-trades-csv.md).
+    TradesCsv,
     Unknown,
 }
 
@@ -330,6 +332,29 @@ pub fn sniff(a: &SniffArgs) -> Result<SniffResult> {
                 "nucleo-importacao-tipo-b3",
                 &args(&[("relatorios", what.join(", ").into())]),
             ),
+            None,
+        ));
+    }
+    // CSV of investment trades: a date, an asset or a pair, a quantity and a price or a
+    // total. Before the statements, whose test is only "a date and a value".
+    if let Ok(d) = super::trade_csv::detect(
+        None,
+        &super::trade_csv::TradeCsvDetectArgs {
+            file: super::trade_csv::TradeCsvFile {
+                filename: a.filename.clone(),
+                content_base64: a.content_base64.clone(),
+            },
+            account_id: None,
+            country: None,
+        },
+    ) && d.looks_like_trades
+        && d.row_count > 0
+    {
+        return Ok(result(
+            a,
+            FileKind::TradesCsv,
+            Some("csv"),
+            tr("nucleo-importacao-tipo-operacoes-csv"),
             None,
         ));
     }

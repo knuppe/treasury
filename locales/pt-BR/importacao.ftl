@@ -16,6 +16,7 @@ importacao-email-link = Configure o e-mail de ingestão
 importacao-tipo-extratos = Extratos e faturas
 importacao-tipo-notas = Notas de corretagem
 importacao-tipo-b3 = Área do Investidor B3
+importacao-tipo-operacoes = Operações de investimento (CSV)
 importacao-tipo-previdencia = Extratos de previdência
 importacao-tipo-imagens = Outras imagens (para o agente de IA)
 importacao-tipo-anotacoes = Anotações rápidas (um gasto por linha)
@@ -40,6 +41,8 @@ importacao-importar-notas = { $n ->
        *[other] Importar { $n } notas
     }
 importacao-importar-b3 = Importar da B3
+importacao-opcsv-importar = Importar operações
+importacao-opcsv-como-operacoes = São operações de investimento
 importacao-importar-agente = Importar com o agente
 importacao-previdencia-dica = Importe na aba Previdência do ativo, em Ativos.
 importacao-anexar-agente = Anexar ao agente
@@ -444,6 +447,81 @@ documento-texto-paginas-corridas = Páginas como texto corrido (a conferência n
 documento-texto-conteudo = Conteúdo do documento
 documento-texto-copiar = Copiar
 documento-texto-copiado = Texto copiado
+
+## Operações de investimento em CSV (docs/import-trades-csv.md)
+
+importacao-opcsv-titulo = Importar operações de um CSV
+importacao-opcsv-etapa-arquivo = Arquivo
+importacao-opcsv-etapa-colunas = Colunas
+importacao-opcsv-etapa-previa = Prévia
+importacao-opcsv-etapa-resultado = Resultado
+importacao-opcsv-conta = Conta da corretora ou exchange
+importacao-opcsv-conta-dica = As operações do arquivo vão para esta conta.
+importacao-opcsv-arquivo = Arquivo CSV
+importacao-opcsv-arquivo-dica = O histórico de operações exportado pela corretora ou exchange, com uma operação por linha.
+importacao-opcsv-generico = O leitor é genérico: reconhece as colunas pelo nome e mostra tudo antes de gravar. Confira a prévia.
+importacao-opcsv-ler = Ler arquivo
+importacao-opcsv-lendo = Lendo o arquivo…
+importacao-opcsv-confianca-alta = { $n } linhas. As colunas foram reconhecidas pelo nome; confira e siga.
+importacao-opcsv-confianca-media = { $n } linhas. As colunas foram reconhecidas, mas parte das linhas não pôde ser lida: confira a data e a quantidade.
+importacao-opcsv-confianca-baixa = { $n } linhas. Não deu para reconhecer todas as colunas: escolha as que faltam.
+importacao-opcsv-lembrado = Colunas da última importação nesta conta. Confira e siga.
+importacao-opcsv-col-data = Data
+importacao-opcsv-col-lado = Compra ou venda
+importacao-opcsv-col-ativo = Ativo
+importacao-opcsv-col-par = Par (ativo e moeda juntos)
+importacao-opcsv-col-quantidade = Quantidade
+importacao-opcsv-col-preco = Preço unitário
+importacao-opcsv-col-total = Valor total
+importacao-opcsv-col-taxa = Taxa
+importacao-opcsv-col-moeda-taxa = Moeda da taxa
+importacao-opcsv-col-cotacao = Moeda do preço
+importacao-opcsv-col-tipo = Tipo da linha (depósito, saque, rendimento)
+importacao-opcsv-col-id = Identificador da operação
+importacao-opcsv-col-hora = Hora
+importacao-opcsv-col-situacao = Situação
+importacao-opcsv-col-operacao = Operação
+importacao-opcsv-col-valor = Valor
+importacao-opcsv-formato-auto = Automático
+importacao-opcsv-cripto = O arquivo é de uma corretora de cripto
+importacao-opcsv-cripto-dica = Um ativo que ainda não está cadastrado entra como criptoativo.
+importacao-opcsv-ver-previa = Ver prévia
+importacao-opcsv-linhas = Linhas
+importacao-opcsv-resumo = { $novas } para gravar, { $repetidas } já registradas, { $fora } de fora
+importacao-opcsv-ativos-rotulo = Ativos novos
+importacao-opcsv-ativos-novos = { $n ->
+    [one] 1 ativo será cadastrado
+   *[other] { $n } ativos serão cadastrados
+}
+importacao-opcsv-situacao-nova = Nova
+importacao-opcsv-situacao-repetida = Já registrada
+importacao-opcsv-situacao-fora = De fora
+importacao-opcsv-acao-compra = Compra
+importacao-opcsv-acao-venda = Venda
+importacao-opcsv-acao-troca = Troca
+importacao-opcsv-acao-recebimento = Recebimento
+importacao-opcsv-recebe = recebe { $quantidade } { $ativo }
+importacao-opcsv-cadastra = cadastra o ativo
+importacao-opcsv-linha-n = linha { $n }
+importacao-opcsv-tabela = Operações do arquivo
+importacao-opcsv-filtrar = Filtrar as linhas
+importacao-opcsv-gravar = Gravar
+importacao-opcsv-gravar-linha = Gravar a linha { $n }
+importacao-opcsv-gravar-n = { $n ->
+    [one] Gravar 1 operação
+   *[other] Gravar { $n } operações
+}
+importacao-opcsv-caixa = Movimentar o caixa da conta
+importacao-opcsv-caixa-dica = Lança a entrada ou a saída de dinheiro de cada compra e venda. Deixe desligado se o extrato da conta é importado à parte.
+importacao-opcsv-resultado = { $n ->
+    [one] 1 operação gravada em { $conta }.
+   *[other] { $n } operações gravadas em { $conta }.
+}
+importacao-opcsv-gravadas = { $n ->
+    [one] 1 operação importada
+   *[other] { $n } operações importadas
+}
+importacao-opcsv-desfeita = Importação desfeita
 
 ## Trazer de outro app (docs/migration-from-another-app.md)
 

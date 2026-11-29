@@ -159,6 +159,7 @@ nucleo-importacao-tipo-pdf-senha = Password-protected PDF (brokerage note or car
 nucleo-importacao-dica-pdf-senha = the brokerage note import asks for the password
 nucleo-importacao-dica-pdf-ilegivel = couldn't read the PDF
 nucleo-importacao-tipo-b3 = B3 Investor Area report ({ $relatorios })
+nucleo-importacao-tipo-operacoes-csv = Investment trades in CSV
 nucleo-importacao-tipo-fatura-ofx = OFX card bill
 nucleo-importacao-tipo-extrato-ofx = OFX statement
 nucleo-importacao-tipo-extrato-csv = CSV statement
@@ -311,6 +312,37 @@ nucleo-importacao-b3-posicao-sem-conta = institution without a chosen account
 nucleo-importacao-b3-posicao-nao-listada = the app has a position that B3 doesn't list at this institution: a sale or transfer is missing
 nucleo-importacao-b3-posicao-indisponivel = { $quantidade } unavailable at the B3 ({ $motivo })
 nucleo-importacao-b3-posicao-vencida = matured on { $data } and is no longer at the B3: record the maturity redemption
+
+## Trades in CSV (a broker or exchange file with a column mapping)
+
+nucleo-importacao-opcsv-historico = Import of trades in CSV: { $arquivo }
+# Who made the change in the history ("Import · Trades in CSV: …").
+nucleo-importacao-opcsv-autor = Trades in CSV: { $arquivo }
+# Note written on each trade and asset created.
+nucleo-importacao-opcsv-nota = Imported from { $arquivo }
+nucleo-importacao-opcsv-erro-vazio = the file has no rows of trades
+nucleo-importacao-opcsv-erro-linhas = the file has more than { $maximo } rows: split it into smaller files
+nucleo-importacao-opcsv-erro-sem-data = choose the date column
+nucleo-importacao-opcsv-erro-sem-quantidade = choose the quantity column
+nucleo-importacao-opcsv-erro-sem-preco = choose the price column or the total column
+nucleo-importacao-opcsv-motivo-data = date not recognized: { $valor }
+nucleo-importacao-opcsv-motivo-quantidade = quantity not recognized: { $valor }
+nucleo-importacao-opcsv-motivo-lado = kind of operation not recognized: { $valor }
+nucleo-importacao-opcsv-motivo-ativo = the row does not say which asset it is
+nucleo-importacao-opcsv-motivo-preco = the row has neither a price nor a total
+nucleo-importacao-opcsv-motivo-dinheiro = cash movement (deposit, withdrawal or fee), not an investment operation
+nucleo-importacao-opcsv-motivo-deposito = deposit or withdrawal of the asset: a transfer between your own accounts is recorded with the transfer operation, on the asset page
+nucleo-importacao-opcsv-motivo-ativo-desconhecido = { $ativo } is not registered: register the asset or mark the file as coming from a crypto exchange
+nucleo-importacao-opcsv-motivo-sem-cambio = no exchange rate from { $de } to { $para } on { $data }
+nucleo-importacao-opcsv-motivo-sem-cotacao = no recent quote of { $ativo } on { $data } to value the operation; after the quotes are collected, import the file again
+nucleo-importacao-opcsv-motivo-desmarcada = row unchecked
+nucleo-importacao-opcsv-nota-taxa-ignorada = fee in { $moeda } not recorded
+nucleo-importacao-opcsv-nota-classe = { $ativo } will be registered as { $classe }: check it
+nucleo-importacao-opcsv-aviso-repetido = This file was already imported into this account.
+nucleo-importacao-opcsv-aviso-sem-cotacao = { $n ->
+    [one] 1 operation was left out for lack of a quote. Its assets are registered; after the quotes are collected, import the file again.
+   *[other] { $n } operations were left out for lack of a quote. Their assets are registered; after the quotes are collected, import the file again.
+}
 
 ## Brokerage notes (SINACOR)
 

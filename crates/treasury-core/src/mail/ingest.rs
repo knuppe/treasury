@@ -202,7 +202,7 @@ pub fn identify(conn: &Connection, piece: &Piece, brazil: bool) -> Identified {
         FileKind::Image => identify_image(piece, &s.label),
         // Cupom (PDF/XML de NFC-e): o caminho de antes, que reconhece a nota e a chave.
         // A quick note only comes through the Inbox folder: by e-mail it is an ordinary piece.
-        FileKind::Unknown | FileKind::Receipt | FileKind::QuickNote => {
+        FileKind::Unknown | FileKind::Receipt | FileKind::QuickNote | FileKind::TradesCsv => {
             identify_unknown(piece, brazil, &s.label)
         }
     };

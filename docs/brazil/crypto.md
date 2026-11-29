@@ -308,6 +308,10 @@ Those operations are typed by the person into e-CAC.
   still not an operation of its own.
 - A fee paid in crypto outside a transfer (a network fee on a purchase, for example) has no
   entry; it is in the quantities.
+- An exchange's history comes in through the generic CSV reader
+  ([import-trades-csv.md](../import-trades-csv.md)): purchases, sales, swaps and received
+  quantities, by a column mapping. There is no layout per exchange, the reader was not tested
+  with real exchange files, and deposits and withdrawals do not become transfers.
 - Lending, liquidity pools and derivatives are not modelled.
 - The country of an institution abroad is not known: Bens e Direitos asks the person to fill it.
 - IOF on stablecoins: no rule in force was confirmed in an official text, so nothing is

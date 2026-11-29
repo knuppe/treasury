@@ -1,8 +1,8 @@
 /**
  * Janela única de importação: o usuário solta ou escolhe arquivos, o núcleo diz o que cada
  * um é (`import.sniff`) e a janela abre o importador certo com o arquivo já carregado
- * (extrato OFX/CSV, notas de corretagem SINACOR, relatórios da Área do Investidor B3, cupom
- * fiscal em PDF ou XML).
+ * (extrato OFX/CSV, notas de corretagem SINACOR, relatórios da Área do Investidor B3, CSV de
+ * operações de uma corretora ou exchange, cupom fiscal em PDF ou XML).
  *
  * Imagens são lidas no computador antes de qualquer IA: primeiro o QR (o link da consulta da
  * NFC-e abre a nota oficial), depois o texto (`import.analyze_image`, com o OCR embutido):
@@ -36,6 +36,7 @@ import { Button, Dialog, Icon, toast } from '@/design/components';
 import { cx } from '@/design/cx';
 import { B3ImportDialog } from '@/features/portfolio/import/B3ImportDialog';
 import { NotesImportDialog } from '@/features/portfolio/import/NotesImportDialog';
+import { TradesCsvDialog } from '@/features/portfolio/import/TradesCsvDialog';
 import type { PickedFile } from '@/features/portfolio/import/shared';
 import { fileToBase64 } from '@/features/transactions/ui/hooks';
 import { InlineError } from '@/features/transactions/ui/controls';
@@ -69,6 +70,7 @@ const KIND_TITLE = {
   statement: 'importacao-tipo-extratos',
   brokerage_note: 'importacao-tipo-notas',
   b3_report: 'importacao-tipo-b3',
+  trades_csv: 'importacao-tipo-operacoes',
   pension_statement: 'importacao-tipo-previdencia',
   receipt: 'importacao-tipo-cupons',
   payment: 'importacao-tipo-comprovantes',
@@ -81,6 +83,7 @@ const ORDER: Group[] = [
   'statement',
   'brokerage_note',
   'b3_report',
+  'trades_csv',
   'receipt',
   'pension_statement',
   'payment',
@@ -125,6 +128,7 @@ export function UniversalImport() {
   const [wizardFile, setWizardFile] = useState<PickedFile | null>(null);
   const [notes, setNotes] = useState<PickedFile[] | null>(null);
   const [b3, setB3] = useState<PickedFile[] | null>(null);
+  const [trades, setTrades] = useState<PickedFile | null>(null);
   const [payment, setPayment] = useState<Item | null>(null);
   const [quickNote, setQuickNote] = useState<QuickNoteSource | null>(null);
   const { data: settings } = useAppSettings();
@@ -461,9 +465,29 @@ export function UniversalImport() {
                         <Button size="sm" variant="primary" onClick={() => setPayment(i)}>
                           {t('importacao-pagamento-revisar')}
                         </Button>
+                      ) : k === 'trades_csv' ? (
+                        <Button size="sm" variant="primary" onClick={() => setTrades(i.picked)}>
+                          {t('importacao-opcsv-importar')}
+                        </Button>
                       ) : k === 'statement' ? (
-                        <Button size="sm" variant="primary" onClick={() => setWizardFile(i.picked)}>
-                          {t('importacao-importar')}
+                        <>
+                          {/* A CSV read as a statement may be a list of trades: the person says. */}
+                          {i.sniff.format === 'csv' ? (
+                            <Button size="sm" variant="ghost" onClick={() => setTrades(i.picked)}>
+                              {t('importacao-opcsv-como-operacoes')}
+                            </Button>
+                          ) : null}
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() => setWizardFile(i.picked)}
+                          >
+                            {t('importacao-importar')}
+                          </Button>
+                        </>
+                      ) : k === 'unknown' && i.sniff.format === 'csv' ? (
+                        <Button size="sm" variant="ghost" onClick={() => setTrades(i.picked)}>
+                          {t('importacao-opcsv-como-operacoes')}
                         </Button>
                       ) : k === 'brokerage_note' && i.sniff.needs_password ? (
                         <Button size="sm" variant="ghost" onClick={() => setWizardFile(i.picked)}>
@@ -538,6 +562,15 @@ export function UniversalImport() {
         onOpenChange={(o) => !o && setNotes(null)}
         onImported={afterImport}
         initialFiles={notes ?? undefined}
+      />
+      <TradesCsvDialog
+        open={trades != null}
+        onOpenChange={(o) => !o && setTrades(null)}
+        onImported={(names) => {
+          afterImport(names);
+          setItems((cur) => cur.filter((c) => !names.includes(c.file.name)));
+        }}
+        initialFile={trades}
       />
       <B3ImportDialog
         open={b3 != null}

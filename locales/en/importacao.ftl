@@ -17,6 +17,7 @@ importacao-email-link = Set up email import
 importacao-tipo-extratos = Statements and card bills
 importacao-tipo-notas = Brokerage notes
 importacao-tipo-b3 = B3 Área do Investidor
+importacao-tipo-operacoes = Investment trades (CSV)
 importacao-tipo-previdencia = Pension plan statements
 importacao-tipo-imagens = Other images (for the AI agent)
 importacao-tipo-anotacoes = Quick notes (one expense per line)
@@ -41,6 +42,8 @@ importacao-importar-notas = { $n ->
        *[other] Import { $n } notes
     }
 importacao-importar-b3 = Import from B3
+importacao-opcsv-importar = Import trades
+importacao-opcsv-como-operacoes = These are investment trades
 importacao-importar-agente = Import with the agent
 importacao-previdencia-dica = Import it in the asset's Pension tab, under Assets.
 importacao-anexar-agente = Attach to the agent
@@ -443,6 +446,81 @@ documento-texto-paginas-corridas = Pages as plain text (the check did not match)
 documento-texto-conteudo = Document content
 documento-texto-copiar = Copy
 documento-texto-copiado = Text copied
+
+## Investment trades in CSV (docs/import-trades-csv.md)
+
+importacao-opcsv-titulo = Import trades from a CSV
+importacao-opcsv-etapa-arquivo = File
+importacao-opcsv-etapa-colunas = Columns
+importacao-opcsv-etapa-previa = Preview
+importacao-opcsv-etapa-resultado = Result
+importacao-opcsv-conta = Broker or exchange account
+importacao-opcsv-conta-dica = The trades of the file go to this account.
+importacao-opcsv-arquivo = CSV file
+importacao-opcsv-arquivo-dica = The trade history exported by the broker or exchange, with one operation per row.
+importacao-opcsv-generico = The reader is generic: it recognizes the columns by their name and shows everything before writing. Check the preview.
+importacao-opcsv-ler = Read file
+importacao-opcsv-lendo = Reading the file…
+importacao-opcsv-confianca-alta = { $n } rows. The columns were recognized by their name; check and go on.
+importacao-opcsv-confianca-media = { $n } rows. The columns were recognized, but part of the rows could not be read: check the date and the quantity.
+importacao-opcsv-confianca-baixa = { $n } rows. Not every column could be recognized: choose the missing ones.
+importacao-opcsv-lembrado = Columns of the last import into this account. Check and go on.
+importacao-opcsv-col-data = Date
+importacao-opcsv-col-lado = Buy or sell
+importacao-opcsv-col-ativo = Asset
+importacao-opcsv-col-par = Pair (asset and currency together)
+importacao-opcsv-col-quantidade = Quantity
+importacao-opcsv-col-preco = Unit price
+importacao-opcsv-col-total = Total
+importacao-opcsv-col-taxa = Fee
+importacao-opcsv-col-moeda-taxa = Fee currency
+importacao-opcsv-col-cotacao = Price currency
+importacao-opcsv-col-tipo = Kind of row (deposit, withdrawal, yield)
+importacao-opcsv-col-id = Operation id
+importacao-opcsv-col-hora = Time
+importacao-opcsv-col-situacao = Status
+importacao-opcsv-col-operacao = Operation
+importacao-opcsv-col-valor = Value
+importacao-opcsv-formato-auto = Automatic
+importacao-opcsv-cripto = The file is from a crypto exchange
+importacao-opcsv-cripto-dica = An asset that is not registered yet comes in as a crypto asset.
+importacao-opcsv-ver-previa = See preview
+importacao-opcsv-linhas = Rows
+importacao-opcsv-resumo = { $novas } to write, { $repetidas } already recorded, { $fora } left out
+importacao-opcsv-ativos-rotulo = New assets
+importacao-opcsv-ativos-novos = { $n ->
+    [one] 1 asset will be registered
+   *[other] { $n } assets will be registered
+}
+importacao-opcsv-situacao-nova = New
+importacao-opcsv-situacao-repetida = Already recorded
+importacao-opcsv-situacao-fora = Left out
+importacao-opcsv-acao-compra = Purchase
+importacao-opcsv-acao-venda = Sale
+importacao-opcsv-acao-troca = Swap
+importacao-opcsv-acao-recebimento = Received
+importacao-opcsv-recebe = receives { $quantidade } { $ativo }
+importacao-opcsv-cadastra = registers the asset
+importacao-opcsv-linha-n = row { $n }
+importacao-opcsv-tabela = Trades of the file
+importacao-opcsv-filtrar = Filter the rows
+importacao-opcsv-gravar = Write
+importacao-opcsv-gravar-linha = Write row { $n }
+importacao-opcsv-gravar-n = { $n ->
+    [one] Write 1 trade
+   *[other] Write { $n } trades
+}
+importacao-opcsv-caixa = Move the account's cash
+importacao-opcsv-caixa-dica = Records the money going in or out with each purchase and sale. Leave it off if the account statement is imported apart.
+importacao-opcsv-resultado = { $n ->
+    [one] 1 trade written to { $conta }.
+   *[other] { $n } trades written to { $conta }.
+}
+importacao-opcsv-gravadas = { $n ->
+    [one] 1 trade imported
+   *[other] { $n } trades imported
+}
+importacao-opcsv-desfeita = Import undone
 
 ## Bring from another app (docs/migration-from-another-app.md)
 

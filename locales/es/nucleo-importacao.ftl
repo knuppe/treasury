@@ -159,6 +159,7 @@ nucleo-importacao-tipo-pdf-senha = PDF protegido con contraseña (nota de corret
 nucleo-importacao-dica-pdf-senha = la importación de notas pide la contraseña
 nucleo-importacao-dica-pdf-ilegivel = no se pudo leer el PDF
 nucleo-importacao-tipo-b3 = Informe del Área del Inversor B3 ({ $relatorios })
+nucleo-importacao-tipo-operacoes-csv = Operaciones de inversión en CSV
 nucleo-importacao-tipo-fatura-ofx = Resumen de tarjeta OFX
 nucleo-importacao-tipo-extrato-ofx = Extracto OFX
 nucleo-importacao-tipo-extrato-csv = Extracto CSV
@@ -311,6 +312,37 @@ nucleo-importacao-b3-posicao-sem-conta = institución sin cuenta elegida
 nucleo-importacao-b3-posicao-nao-listada = la app tiene una posición que la B3 no lista en esta institución: falta alguna venta o transferencia
 nucleo-importacao-b3-posicao-indisponivel = { $quantidade } no disponible en la B3 ({ $motivo })
 nucleo-importacao-b3-posicao-vencida = venció el { $data } y ya no está en la B3: registra el rescate del vencimiento
+
+## Operaciones en CSV (archivo de un bróker o exchange con asignación de columnas)
+
+nucleo-importacao-opcsv-historico = Importación de operaciones en CSV: { $arquivo }
+# Quién hizo el cambio en el historial ("Importación · Operaciones en CSV: …").
+nucleo-importacao-opcsv-autor = Operaciones en CSV: { $arquivo }
+# Nota grabada en cada operación y activo creados.
+nucleo-importacao-opcsv-nota = Importado de { $arquivo }
+nucleo-importacao-opcsv-erro-vazio = el archivo no tiene filas de operaciones
+nucleo-importacao-opcsv-erro-linhas = el archivo tiene más de { $maximo } filas: divídalo en archivos más pequeños
+nucleo-importacao-opcsv-erro-sem-data = elija la columna de la fecha
+nucleo-importacao-opcsv-erro-sem-quantidade = elija la columna de la cantidad
+nucleo-importacao-opcsv-erro-sem-preco = elija la columna del precio o la del valor total
+nucleo-importacao-opcsv-motivo-data = fecha no reconocida: { $valor }
+nucleo-importacao-opcsv-motivo-quantidade = cantidad no reconocida: { $valor }
+nucleo-importacao-opcsv-motivo-lado = tipo de operación no reconocido: { $valor }
+nucleo-importacao-opcsv-motivo-ativo = la fila no dice cuál es el activo
+nucleo-importacao-opcsv-motivo-preco = la fila no tiene precio ni valor total
+nucleo-importacao-opcsv-motivo-dinheiro = movimiento de dinero (depósito, retiro o comisión), no es una operación de inversión
+nucleo-importacao-opcsv-motivo-deposito = depósito o retiro del activo: una transferencia entre sus propias cuentas se registra con la operación de transferencia, en la página del activo
+nucleo-importacao-opcsv-motivo-ativo-desconhecido = { $ativo } no está registrado: registre el activo o marque que el archivo es de un exchange de cripto
+nucleo-importacao-opcsv-motivo-sem-cambio = sin tipo de cambio de { $de } a { $para } el { $data }
+nucleo-importacao-opcsv-motivo-sem-cotacao = sin cotización reciente de { $ativo } el { $data } para valorar la operación; después de la recolección de las cotizaciones, importe el archivo de nuevo
+nucleo-importacao-opcsv-motivo-desmarcada = fila desmarcada
+nucleo-importacao-opcsv-nota-taxa-ignorada = comisión en { $moeda } no registrada
+nucleo-importacao-opcsv-nota-classe = { $ativo } se registrará como { $classe }: revíselo
+nucleo-importacao-opcsv-aviso-repetido = Este archivo ya se importó en esta cuenta.
+nucleo-importacao-opcsv-aviso-sem-cotacao = { $n ->
+    [one] 1 operación quedó fuera por falta de cotización. Sus activos quedan registrados; después de la recolección de las cotizaciones, importe el archivo de nuevo.
+   *[other] { $n } operaciones quedaron fuera por falta de cotización. Sus activos quedan registrados; después de la recolección de las cotizaciones, importe el archivo de nuevo.
+}
 
 ## Notas de corretaje (SINACOR)
 

@@ -24,6 +24,7 @@ pub mod ofx;
 pub mod quick_note;
 pub mod sniff;
 pub mod text;
+pub mod trade_csv;
 
 #[cfg(test)]
 mod tests;
@@ -37,6 +38,8 @@ mod tests_member;
 mod tests_migrate;
 #[cfg(test)]
 mod tests_noted;
+#[cfg(test)]
+mod tests_trade_csv;
 #[cfg(test)]
 pub(crate) mod testutil;
 
