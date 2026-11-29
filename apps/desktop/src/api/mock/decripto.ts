@@ -86,12 +86,13 @@ function valueOf(t: Leg): number | null {
   return convert(t.gross, t.currency, 'BRL', t.date)?.amount ?? null;
 }
 
-function feesOf(t: Leg): number {
+/** Fees of the leg in reais (cents); `null` with fees and no exchange rate to convert them. */
+function feesOf(t: Leg): number | null {
   if (!t.fees) return 0;
   if (t.currency === 'BRL') return t.fees;
   const fx = t.fx_rate == null ? NaN : Number(t.fx_rate);
   if (Number.isFinite(fx) && fx > 0) return Math.round(t.fees * fx);
-  return convert(t.fees, t.currency, 'BRL', t.date)?.amount ?? 0;
+  return convert(t.fees, t.currency, 'BRL', t.date)?.amount ?? null;
 }
 
 function keyOf(memberId: string | null, month: string): string {
@@ -135,7 +136,10 @@ export function decriptoMonth(
     const sell = t.side === 'sell';
     let kind: DecriptoKind = sell ? 'sale' : 'purchase';
     let value = valueOf(t);
-    let fees = feesOf(t);
+    const ownFees = feesOf(t);
+    // Fees that could not be converted leave the line incomplete, like a missing value.
+    let feesMissing = ownFees == null;
+    let fees = ownFees ?? 0;
     let received: Leg | undefined;
     if (t.kind === 'swap') {
       // One operation: the line comes from the leg given.
@@ -143,7 +147,9 @@ export function decriptoMonth(
       kind = 'swap';
       if (sell && other) {
         received = other;
-        fees += feesOf(other);
+        const receivedFees = feesOf(other);
+        feesMissing ||= receivedFees == null;
+        fees += receivedFees ?? 0;
       }
       value ??= other ? valueOf(other) : null;
     } else if (t.kind === 'transfer') {
@@ -186,7 +192,7 @@ export function decriptoMonth(
       counterpart: t.kind === 'transfer' ? (other?.account_name ?? null) : null,
       value: value ?? 0,
       fees,
-      missing_value: value == null,
+      missing_value: value == null || feesMissing,
     });
   }
   const rule = ruleOf(month);

@@ -158,6 +158,45 @@ ir-decripto-incompleta = Alguna operación no tiene tipo de cambio o cotización
 ir-decripto-confirmar-contas = El lugar de la cripto de estas cuentas todavía es una suposición de la app: { $contas }. Confírmalo en "Dónde está custodiada la cripto".
 ir-decripto-nota = Operaciones con cripto en un bróker en el exterior, en una plataforma descentralizada o en billetera propia. Cuando la suma del mes pasa el límite, quien hizo las operaciones las declara a la Receita Federal en el sistema Coleta Nacional, en e-CAC, hasta el último día hábil del mes siguiente. Treasury solo prepara la lista: no se envía nada. La suma considera todas las operaciones listadas, la lectura más cautelosa de la norma, y el límite es por persona: usa el filtro de miembro.
 
+## DeCripto: archivo en el diseño de la Receita (diálogo de la tarjeta) y datos de las cuentas
+
+ir-decripto-arquivo-botao = Archivo de la Receita
+ir-decripto-arquivo-titulo = Archivo de la DeCripto de { $mes }
+ir-decripto-arquivo-descricao = Archivo de texto en el diseño de la Receita Federal, para enviar por el sistema Coleta Nacional, en e-CAC.
+ir-decripto-arquivo-nota = El archivo sigue el diseño { $versao } del manual de la Receita. Treasury no valida el archivo en el sistema Coleta Nacional: ejecuta la validación del sistema antes de transmitir y revisa los registros.
+ir-decripto-arquivo-carregando = Armando el archivo
+ir-decripto-arquivo-exterior = Operaciones en un bróker en el exterior
+ir-decripto-arquivo-sem-prestadora = Operaciones sin bróker (billetera propia)
+ir-decripto-arquivo-registros = { $n ->
+    [one] 1 registro
+   *[other] { $n } registros
+}
+ir-decripto-arquivo-salvar = Guardar archivo
+ir-decripto-arquivo-salvar-de = Guardar { $arquivo }
+ir-decripto-arquivo-salvar-titulo = Guardar el archivo de la DeCripto
+ir-decripto-arquivo-salvo = Archivo guardado sin cifrado
+ir-decripto-arquivo-salvo-texto = { $caminho }
+ir-decripto-arquivo-erro = No se pudo guardar el archivo
+ir-decripto-arquivo-vazio = Ninguna operación del mes pudo escribirse en el archivo. Los motivos están abajo.
+ir-decripto-arquivo-fora-titulo = Quedaron fuera del archivo
+ir-decripto-arquivo-fora-texto = Escribe estas operaciones en e-CAC, o registra el dato que falta y arma el archivo de nuevo.
+ir-decripto-arquivo-fora-de = Operaciones fuera del archivo
+ir-decripto-arquivo-col-motivo = Motivo
+ir-decripto-arquivo-contas-titulo = Datos de las cuentas para el archivo
+ir-decripto-arquivo-contas-texto = El diseño pide el nombre, la dirección de internet y el país del bróker en el exterior. En la billetera propia pide la otra parte de cada operación: la app solo sabe escribirla cuando es una plataforma descentralizada.
+ir-decripto-prestadora-de = Datos de { $conta } para la DeCripto
+ir-decripto-prestadora-abrir = Datos para la DeCripto
+ir-decripto-prestadora-faltam = faltan datos
+ir-decripto-prestadora-completos = completos
+ir-decripto-prestadora-nome = Nombre del bróker
+ir-decripto-prestadora-endereco = Dirección de internet
+ir-decripto-prestadora-pais = País
+ir-decripto-prestadora-pais-dica = Código de dos letras del país de domicilio fiscal del bróker: US, PT, KY…
+ir-decripto-prestadora-plataforma = Plataforma descentralizada
+ir-decripto-prestadora-plataforma-dica = Nombre de la plataforma por la que opera esta billetera. Déjalo vacío si las operaciones son con personas: esas quedan fuera del archivo.
+ir-decripto-prestadora-salvar = Guardar datos
+ir-decripto-prestadora-salvos = Datos de la cuenta guardados
+
 ## DARF
 
 ir-darfs-venceram = { $n ->

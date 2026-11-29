@@ -15,6 +15,8 @@ pub const READ_ONLY: &[&str] = &[
     "list_darfs",
     "crypto_custody",
     "decripto",
+    "decripto_providers",
+    "decripto_file",
     "annual_draft",
     "annual_compute",
     "darf_charges",
@@ -156,6 +158,28 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
                 a.member_id.as_deref(),
                 &a.month,
             )?)
+        }
+        "decripto_providers" => to_value(super::decripto_file::providers(ctx.conn())?),
+        "set_decripto_provider" => {
+            let a: super::decripto_file::SetDecriptoProviderArgs = parse_args(args)?;
+            crate::accounts::currency_and_kind(ctx.conn(), &a.account_id)?;
+            ctx.write(&t("nucleo-impostos-decripto-motivo-prestadora"), |tx| {
+                super::decripto_file::set_provider(tx, &a)
+            })?;
+            to_value(super::decripto_file::providers(ctx.conn())?)
+        }
+        "decripto_file" => {
+            let a: super::decripto::DecriptoArgs = parse_args(args)?;
+            to_value(super::decripto_file::build(
+                ctx.conn(),
+                a.member_id.as_deref(),
+                &a.month,
+            )?)
+        }
+        // Writes a plain-text file outside the vault, like the exports: never read-only.
+        "save_decripto_file" => {
+            let a: super::decripto_file::SaveDecriptoFileArgs = parse_args(args)?;
+            to_value(super::decripto_file::save(ctx.conn(), ctx.paths, &a)?)
         }
         "list_darfs" => {
             let a: ListArgs = parse_args(args)?;

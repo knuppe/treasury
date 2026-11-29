@@ -158,6 +158,45 @@ ir-decripto-incompleta = Some operation has no exchange rate or no quote on its 
 ir-decripto-confirmar-contas = Where the crypto of these accounts is held is still the app's guess: { $contas }. Confirm it under "Where the crypto is held".
 ir-decripto-nota = Crypto operations at an exchange abroad, on a decentralized platform or in your own wallet. When the month's total goes over the limit, whoever made the operations reports them to the Receita Federal in the Coleta Nacional system, in e-CAC, by the last business day of the following month. Treasury only prepares the list: nothing is sent. The total counts every operation listed, the most cautious reading of the rule, and the limit is per person: use the member filter.
 
+## DeCripto: file in the Receita's layout (dialog of the card) and account data
+
+ir-decripto-arquivo-botao = Receita file
+ir-decripto-arquivo-titulo = DeCripto file for { $mes }
+ir-decripto-arquivo-descricao = Text file in the Receita Federal's layout, to send through the Coleta Nacional system in e-CAC.
+ir-decripto-arquivo-nota = The file follows layout { $versao } of the Receita's manual. Treasury does not validate the file against the Coleta Nacional system: run the system's validation before transmitting and check the records.
+ir-decripto-arquivo-carregando = Building the file
+ir-decripto-arquivo-exterior = Operations at an exchange abroad
+ir-decripto-arquivo-sem-prestadora = Operations with no exchange (own wallet)
+ir-decripto-arquivo-registros = { $n ->
+    [one] 1 record
+   *[other] { $n } records
+}
+ir-decripto-arquivo-salvar = Save file
+ir-decripto-arquivo-salvar-de = Save { $arquivo }
+ir-decripto-arquivo-salvar-titulo = Save the DeCripto file
+ir-decripto-arquivo-salvo = File saved without encryption
+ir-decripto-arquivo-salvo-texto = { $caminho }
+ir-decripto-arquivo-erro = Couldn't save the file
+ir-decripto-arquivo-vazio = No operation of the month could be written to the file. The reasons are below.
+ir-decripto-arquivo-fora-titulo = Left out of the file
+ir-decripto-arquivo-fora-texto = Type these operations into e-CAC, or record what is missing and build the file again.
+ir-decripto-arquivo-fora-de = Operations left out of the file
+ir-decripto-arquivo-col-motivo = Reason
+ir-decripto-arquivo-contas-titulo = Account data for the file
+ir-decripto-arquivo-contas-texto = The layout asks for the name, internet address and country of the exchange abroad. In an own wallet it asks for the other party of each operation: the app can only write it when that party is a decentralized platform.
+ir-decripto-prestadora-de = Data of { $conta } for DeCripto
+ir-decripto-prestadora-abrir = Data for DeCripto
+ir-decripto-prestadora-faltam = data missing
+ir-decripto-prestadora-completos = complete
+ir-decripto-prestadora-nome = Exchange name
+ir-decripto-prestadora-endereco = Internet address
+ir-decripto-prestadora-pais = Country
+ir-decripto-prestadora-pais-dica = Two-letter code of the country of the exchange's tax domicile: US, PT, KY…
+ir-decripto-prestadora-plataforma = Decentralized platform
+ir-decripto-prestadora-plataforma-dica = Name of the platform this wallet operates through. Leave it empty if the operations are with people: those stay out of the file.
+ir-decripto-prestadora-salvar = Save data
+ir-decripto-prestadora-salvos = Account data saved
+
 ## DARFs
 
 ir-darfs-venceram = { $n ->

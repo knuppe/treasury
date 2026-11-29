@@ -13,12 +13,17 @@ import type { CarneLeaoArgs } from '../generated/CarneLeaoArgs';
 import type { CryptoCustody } from '../generated/CryptoCustody';
 import type { Darf } from '../generated/Darf';
 import type { DecriptoArgs } from '../generated/DecriptoArgs';
+import type { DecriptoFiles } from '../generated/DecriptoFiles';
+import type { DecriptoFileSaved } from '../generated/DecriptoFileSaved';
 import type { DecriptoMonth } from '../generated/DecriptoMonth';
+import type { DecriptoProvider } from '../generated/DecriptoProvider';
 import type { LateCharges } from '../generated/LateCharges';
 import type { MarkDarfPaidArgs } from '../generated/MarkDarfPaidArgs';
 import type { PhysicalGainArgs } from '../generated/PhysicalGainArgs';
+import type { SaveDecriptoFileArgs } from '../generated/SaveDecriptoFileArgs';
 import type { SetCryptoCustodyArgs } from '../generated/SetCryptoCustodyArgs';
 import type { SetDecriptoFiledArgs } from '../generated/SetDecriptoFiledArgs';
+import type { SetDecriptoProviderArgs } from '../generated/SetDecriptoProviderArgs';
 import type { TaxMonth } from '../generated/TaxMonth';
 import type { TaxMonthArgs } from '../generated/TaxMonthArgs';
 import type { TaxYear } from '../generated/TaxYear';
@@ -68,6 +73,28 @@ export const useDecriptoMonth = (args: DecriptoArgs | null) =>
   });
 export const useSetDecriptoFiled = () =>
   useCoreMutation<SetDecriptoFiledArgs, DecriptoMonth>('tax.set_decripto_filed', AFFECTS);
+
+/**
+ * The DeCripto file in the Receita's layout: what the file needs to know about each account
+ * outside a Brazilian provider (`tax.decripto_providers`), the month's files with what stayed
+ * out of them (`tax.decripto_file`) and saving one of them to a path chosen by the person
+ * (`tax.save_decripto_file`: plain text outside the vault, nothing in the vault changes).
+ */
+export const useDecriptoProviders = () =>
+  useCore<DecriptoProvider[]>('tax', 'decripto_providers', {});
+export const useSetDecriptoProvider = () =>
+  useCoreMutation<SetDecriptoProviderArgs, DecriptoProvider[]>(
+    'tax.set_decripto_provider',
+    AFFECTS,
+  );
+export const useDecriptoFiles = (args: DecriptoArgs | null) =>
+  useCore<DecriptoFiles>('tax', 'decripto_file', args ? clean(args) : {}, {
+    enabled: Boolean(args?.month),
+  });
+export const useSaveDecriptoFile = () =>
+  useCoreMutation<SaveDecriptoFileArgs, DecriptoFileSaved>('tax.save_decripto_file', {
+    affects: [],
+  });
 
 /** Prévia da declaração de ajuste anual (ano-calendário) montada a partir do cofre. */
 export const useAnnualDraft = (args: { year: number; member_id?: string }) =>

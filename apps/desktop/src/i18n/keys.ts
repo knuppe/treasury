@@ -10303,6 +10303,27 @@ export interface Messages {
   'ir-darfs-vencidos': { n: string | number };
   'ir-data': never;
   'ir-data-pagamento': never;
+  'ir-decripto-arquivo-botao': never;
+  'ir-decripto-arquivo-carregando': never;
+  'ir-decripto-arquivo-col-motivo': never;
+  'ir-decripto-arquivo-contas-texto': never;
+  'ir-decripto-arquivo-contas-titulo': never;
+  'ir-decripto-arquivo-descricao': never;
+  'ir-decripto-arquivo-erro': never;
+  'ir-decripto-arquivo-exterior': never;
+  'ir-decripto-arquivo-fora-de': never;
+  'ir-decripto-arquivo-fora-texto': never;
+  'ir-decripto-arquivo-fora-titulo': never;
+  'ir-decripto-arquivo-nota': { versao: string | number };
+  'ir-decripto-arquivo-registros': { n: string | number };
+  'ir-decripto-arquivo-salvar': never;
+  'ir-decripto-arquivo-salvar-de': { arquivo: string | number };
+  'ir-decripto-arquivo-salvar-titulo': never;
+  'ir-decripto-arquivo-salvo': never;
+  'ir-decripto-arquivo-salvo-texto': { caminho: string | number };
+  'ir-decripto-arquivo-sem-prestadora': never;
+  'ir-decripto-arquivo-titulo': { mes: string | number };
+  'ir-decripto-arquivo-vazio': never;
   'ir-decripto-carregando': never;
   'ir-decripto-col-conta': never;
   'ir-decripto-col-cripto': never;
@@ -10323,6 +10344,18 @@ export interface Messages {
   'ir-decripto-nota': never;
   'ir-decripto-obrigatoria': never;
   'ir-decripto-prazo': never;
+  'ir-decripto-prestadora-abrir': never;
+  'ir-decripto-prestadora-completos': never;
+  'ir-decripto-prestadora-de': { conta: string | number };
+  'ir-decripto-prestadora-endereco': never;
+  'ir-decripto-prestadora-faltam': never;
+  'ir-decripto-prestadora-nome': never;
+  'ir-decripto-prestadora-pais': never;
+  'ir-decripto-prestadora-pais-dica': never;
+  'ir-decripto-prestadora-plataforma': never;
+  'ir-decripto-prestadora-plataforma-dica': never;
+  'ir-decripto-prestadora-salvar': never;
+  'ir-decripto-prestadora-salvos': never;
   'ir-decripto-regra-in1888': never;
   'ir-decripto-regra-in2291': never;
   'ir-decripto-selo-dispensada': never;
@@ -14487,9 +14520,23 @@ export interface Messages {
   'nucleo-impostos-dados-us-metodo-1': never;
   'nucleo-impostos-dados-us-metodo-2': never;
   'nucleo-impostos-dados-us-nome': never;
+  'nucleo-impostos-decripto-arquivo-erro-endereco': never;
+  'nucleo-impostos-decripto-arquivo-erro-mes': never;
+  'nucleo-impostos-decripto-arquivo-erro-pais': never;
+  'nucleo-impostos-decripto-arquivo-erro-vazio': { mes: string | number };
+  'nucleo-impostos-decripto-arquivo-fora-carteiras': never;
+  'nucleo-impostos-decripto-arquivo-fora-cnpj': never;
+  'nucleo-impostos-decripto-arquivo-fora-contraparte': never;
+  'nucleo-impostos-decripto-arquivo-fora-desconhecida': never;
+  'nucleo-impostos-decripto-arquivo-fora-permuta': never;
+  'nucleo-impostos-decripto-arquivo-fora-prestadora': never;
+  'nucleo-impostos-decripto-arquivo-fora-simbolo': never;
+  'nucleo-impostos-decripto-arquivo-fora-tamanho': never;
+  'nucleo-impostos-decripto-arquivo-fora-valor': never;
   'nucleo-impostos-decripto-erro-data': never;
   'nucleo-impostos-decripto-motivo-entregue': { mes: string | number };
   'nucleo-impostos-decripto-motivo-nao-entregue': { mes: string | number };
+  'nucleo-impostos-decripto-motivo-prestadora': never;
   'nucleo-impostos-decripto-tipo-airdrop': never;
   'nucleo-impostos-decripto-tipo-compra': never;
   'nucleo-impostos-decripto-tipo-de-prestadora': never;
@@ -29596,6 +29643,27 @@ export const KEYS: readonly MessageKey[] = [
   'ir-darfs-vencidos',
   'ir-data',
   'ir-data-pagamento',
+  'ir-decripto-arquivo-botao',
+  'ir-decripto-arquivo-carregando',
+  'ir-decripto-arquivo-col-motivo',
+  'ir-decripto-arquivo-contas-texto',
+  'ir-decripto-arquivo-contas-titulo',
+  'ir-decripto-arquivo-descricao',
+  'ir-decripto-arquivo-erro',
+  'ir-decripto-arquivo-exterior',
+  'ir-decripto-arquivo-fora-de',
+  'ir-decripto-arquivo-fora-texto',
+  'ir-decripto-arquivo-fora-titulo',
+  'ir-decripto-arquivo-nota',
+  'ir-decripto-arquivo-registros',
+  'ir-decripto-arquivo-salvar',
+  'ir-decripto-arquivo-salvar-de',
+  'ir-decripto-arquivo-salvar-titulo',
+  'ir-decripto-arquivo-salvo',
+  'ir-decripto-arquivo-salvo-texto',
+  'ir-decripto-arquivo-sem-prestadora',
+  'ir-decripto-arquivo-titulo',
+  'ir-decripto-arquivo-vazio',
   'ir-decripto-carregando',
   'ir-decripto-col-conta',
   'ir-decripto-col-cripto',
@@ -29616,6 +29684,18 @@ export const KEYS: readonly MessageKey[] = [
   'ir-decripto-nota',
   'ir-decripto-obrigatoria',
   'ir-decripto-prazo',
+  'ir-decripto-prestadora-abrir',
+  'ir-decripto-prestadora-completos',
+  'ir-decripto-prestadora-de',
+  'ir-decripto-prestadora-endereco',
+  'ir-decripto-prestadora-faltam',
+  'ir-decripto-prestadora-nome',
+  'ir-decripto-prestadora-pais',
+  'ir-decripto-prestadora-pais-dica',
+  'ir-decripto-prestadora-plataforma',
+  'ir-decripto-prestadora-plataforma-dica',
+  'ir-decripto-prestadora-salvar',
+  'ir-decripto-prestadora-salvos',
   'ir-decripto-regra-in1888',
   'ir-decripto-regra-in2291',
   'ir-decripto-selo-dispensada',
@@ -33118,9 +33198,23 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-impostos-dados-us-metodo-1',
   'nucleo-impostos-dados-us-metodo-2',
   'nucleo-impostos-dados-us-nome',
+  'nucleo-impostos-decripto-arquivo-erro-endereco',
+  'nucleo-impostos-decripto-arquivo-erro-mes',
+  'nucleo-impostos-decripto-arquivo-erro-pais',
+  'nucleo-impostos-decripto-arquivo-erro-vazio',
+  'nucleo-impostos-decripto-arquivo-fora-carteiras',
+  'nucleo-impostos-decripto-arquivo-fora-cnpj',
+  'nucleo-impostos-decripto-arquivo-fora-contraparte',
+  'nucleo-impostos-decripto-arquivo-fora-desconhecida',
+  'nucleo-impostos-decripto-arquivo-fora-permuta',
+  'nucleo-impostos-decripto-arquivo-fora-prestadora',
+  'nucleo-impostos-decripto-arquivo-fora-simbolo',
+  'nucleo-impostos-decripto-arquivo-fora-tamanho',
+  'nucleo-impostos-decripto-arquivo-fora-valor',
   'nucleo-impostos-decripto-erro-data',
   'nucleo-impostos-decripto-motivo-entregue',
   'nucleo-impostos-decripto-motivo-nao-entregue',
+  'nucleo-impostos-decripto-motivo-prestadora',
   'nucleo-impostos-decripto-tipo-airdrop',
   'nucleo-impostos-decripto-tipo-compra',
   'nucleo-impostos-decripto-tipo-de-prestadora',

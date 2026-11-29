@@ -56,6 +56,21 @@ nucleo-impostos-decripto-tipo-recebida = Transfer received
 nucleo-impostos-decripto-tipo-para-prestadora = Transfer to a provider
 nucleo-impostos-decripto-tipo-para-carteira = Transfer to own wallet
 nucleo-impostos-decripto-tipo-enviada = Transfer sent
+# File in the Receita's layout (`tax::decripto_file`): why an operation is left out.
+nucleo-impostos-decripto-motivo-prestadora = Account data for the DeCripto file
+nucleo-impostos-decripto-arquivo-fora-valor = no value in reais (no exchange rate or quote on the date) or no quantity
+nucleo-impostos-decripto-arquivo-fora-simbolo = the crypto asset has no ticker to use as its symbol
+nucleo-impostos-decripto-arquivo-fora-prestadora = the name, internet address or country of the exchange abroad is missing
+nucleo-impostos-decripto-arquivo-fora-contraparte = the record asks for the identification of the other party, which the app does not keep; if the account operates through a decentralized platform, record its name
+nucleo-impostos-decripto-arquivo-fora-cnpj = the Brazilian institution of the other account has no CNPJ
+nucleo-impostos-decripto-arquivo-fora-desconhecida = the app does not know where the transfer came from or went to
+nucleo-impostos-decripto-arquivo-fora-carteiras = transfer between own wallets: the record identifies the holder by CPF, which the app does not keep
+nucleo-impostos-decripto-arquivo-fora-tamanho = a value does not fit the size of its field
+nucleo-impostos-decripto-arquivo-fora-permuta = swap with no record of the crypto asset received
+nucleo-impostos-decripto-arquivo-erro-endereco = the internet address must have up to 80 characters and no spaces
+nucleo-impostos-decripto-arquivo-erro-pais = the country must be the two-letter code (US, PT, KY…)
+nucleo-impostos-decripto-arquivo-erro-mes = the DeCripto file only exists for months from July 2026 on
+nucleo-impostos-decripto-arquivo-erro-vazio = there are no operations of { $mes } to write in this file
 
 ## Taxes paid: settings, categories and income statements (`tax_burden`)
 

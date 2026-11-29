@@ -19,6 +19,31 @@ ir-decripto-tabela-copiada-texto = { $n ->
 }
 ir-decripto-confirmar-contas = O lugar da cripto destas contas ainda é uma suposição da app: { $contas }. Confirme em "Onde a cripto está custodiada".
 ir-decripto-nota = Operações com cripto em corretora no estrangeiro, em plataforma descentralizada ou em carteira própria. Quando a soma do mês passa o limite, quem fez as operações declara à Receita Federal no sistema Coleta Nacional, no e-CAC, até ao último dia útil do mês seguinte. O Treasury só prepara a lista: nada é enviado. A soma considera todas as operações listadas, a leitura mais cautelosa da regra, e o limite é por pessoa: use o filtro de membro.
+ir-decripto-arquivo-botao = Ficheiro da Receita
+ir-decripto-arquivo-titulo = Ficheiro da DeCripto de { $mes }
+ir-decripto-arquivo-descricao = Ficheiro de texto no leiaute da Receita Federal, para enviar pelo sistema Coleta Nacional, no e-CAC.
+ir-decripto-arquivo-nota = O ficheiro segue o leiaute { $versao } do manual da Receita. O Treasury não valida o ficheiro no sistema Coleta Nacional: execute a validação do sistema antes de transmitir e confira os registos.
+ir-decripto-arquivo-carregando = A montar o ficheiro
+ir-decripto-arquivo-exterior = Operações em corretora no estrangeiro
+ir-decripto-arquivo-registros = { $n ->
+    [one] 1 registo
+   *[other] { $n } registos
+}
+ir-decripto-arquivo-salvar = Guardar ficheiro
+ir-decripto-arquivo-salvar-de = Guardar { $arquivo }
+ir-decripto-arquivo-salvar-titulo = Guardar o ficheiro da DeCripto
+ir-decripto-arquivo-salvo = Ficheiro guardado sem criptografia
+ir-decripto-arquivo-erro = Não foi possível guardar o ficheiro
+ir-decripto-arquivo-vazio = Nenhuma operação do mês pôde ser escrita no ficheiro. Os motivos estão abaixo.
+ir-decripto-arquivo-fora-titulo = Ficaram fora do ficheiro
+ir-decripto-arquivo-fora-texto = Introduza estas operações no e-CAC, ou registe o dado em falta e monte o ficheiro de novo.
+ir-decripto-arquivo-fora-de = Operações fora do ficheiro
+ir-decripto-arquivo-contas-titulo = Dados das contas para o ficheiro
+ir-decripto-arquivo-contas-texto = O leiaute pede o nome, o endereço na internet e o país da corretora no estrangeiro. Na carteira própria, pede a outra parte de cada operação: a app só sabe escrever quando ela é uma plataforma descentralizada.
+ir-decripto-prestadora-pais-dica = Código de duas letras do país de domicílio fiscal da corretora: US, PT, KY…
+ir-decripto-prestadora-plataforma-dica = Nome da plataforma por onde esta carteira opera. Deixe vazio se as operações são com pessoas: essas ficam fora do ficheiro.
+ir-decripto-prestadora-salvar = Guardar dados
+ir-decripto-prestadora-salvos = Dados da conta guardados
 ir-notas-apuracao = Notas do apuramento
 ir-periodo-apuracao = Período de apuramento
 ir-vendas-apuracao = Vendas que entraram no apuramento

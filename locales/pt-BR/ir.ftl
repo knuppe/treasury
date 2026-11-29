@@ -157,6 +157,45 @@ ir-decripto-incompleta = Alguma operação está sem câmbio ou sem cotação na
 ir-decripto-confirmar-contas = O lugar da cripto destas contas ainda é uma suposição do app: { $contas }. Confirme em "Onde a cripto está custodiada".
 ir-decripto-nota = Operações com cripto em corretora no exterior, em plataforma descentralizada ou em carteira própria. Quando a soma do mês passa do limite, quem fez as operações declara à Receita Federal no sistema Coleta Nacional, no e-CAC, até o último dia útil do mês seguinte. O Treasury só prepara a lista: nada é enviado. A soma considera todas as operações listadas, a leitura mais cautelosa da regra, e o limite é por pessoa: use o filtro de membro.
 
+## DeCripto: arquivo no leiaute da Receita (diálogo do cartão) e dados das contas
+
+ir-decripto-arquivo-botao = Arquivo da Receita
+ir-decripto-arquivo-titulo = Arquivo da DeCripto de { $mes }
+ir-decripto-arquivo-descricao = Arquivo de texto no leiaute da Receita Federal, para enviar pelo sistema Coleta Nacional, no e-CAC.
+ir-decripto-arquivo-nota = O arquivo segue o leiaute { $versao } do manual da Receita. O Treasury não valida o arquivo no sistema Coleta Nacional: rode a validação do sistema antes de transmitir e confira os registros.
+ir-decripto-arquivo-carregando = Montando o arquivo
+ir-decripto-arquivo-exterior = Operações em corretora no exterior
+ir-decripto-arquivo-sem-prestadora = Operações sem corretora (carteira própria)
+ir-decripto-arquivo-registros = { $n ->
+    [one] 1 registro
+   *[other] { $n } registros
+}
+ir-decripto-arquivo-salvar = Salvar arquivo
+ir-decripto-arquivo-salvar-de = Salvar { $arquivo }
+ir-decripto-arquivo-salvar-titulo = Salvar o arquivo da DeCripto
+ir-decripto-arquivo-salvo = Arquivo salvo sem criptografia
+ir-decripto-arquivo-salvo-texto = { $caminho }
+ir-decripto-arquivo-erro = Não foi possível salvar o arquivo
+ir-decripto-arquivo-vazio = Nenhuma operação do mês pôde ser escrita no arquivo. Os motivos estão abaixo.
+ir-decripto-arquivo-fora-titulo = Ficaram fora do arquivo
+ir-decripto-arquivo-fora-texto = Digite estas operações no e-CAC, ou registre o dado que falta e monte o arquivo de novo.
+ir-decripto-arquivo-fora-de = Operações fora do arquivo
+ir-decripto-arquivo-col-motivo = Motivo
+ir-decripto-arquivo-contas-titulo = Dados das contas para o arquivo
+ir-decripto-arquivo-contas-texto = O leiaute pede o nome, o endereço na internet e o país da corretora no exterior. Na carteira própria, pede a outra parte de cada operação: o app só sabe escrever quando ela é uma plataforma descentralizada.
+ir-decripto-prestadora-de = Dados de { $conta } para a DeCripto
+ir-decripto-prestadora-abrir = Dados para a DeCripto
+ir-decripto-prestadora-faltam = faltam dados
+ir-decripto-prestadora-completos = completos
+ir-decripto-prestadora-nome = Nome da corretora
+ir-decripto-prestadora-endereco = Endereço na internet
+ir-decripto-prestadora-pais = País
+ir-decripto-prestadora-pais-dica = Código de duas letras do país de domicílio fiscal da corretora: US, PT, KY…
+ir-decripto-prestadora-plataforma = Plataforma descentralizada
+ir-decripto-prestadora-plataforma-dica = Nome da plataforma por onde esta carteira opera. Deixe vazio se as operações são com pessoas: essas ficam fora do arquivo.
+ir-decripto-prestadora-salvar = Salvar dados
+ir-decripto-prestadora-salvos = Dados da conta salvos
+
 ## DARFs
 
 ir-darfs-venceram = { $n ->

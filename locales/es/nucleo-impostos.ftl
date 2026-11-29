@@ -56,6 +56,21 @@ nucleo-impostos-decripto-tipo-recebida = Transferencia recibida
 nucleo-impostos-decripto-tipo-para-prestadora = Transferencia a un proveedor
 nucleo-impostos-decripto-tipo-para-carteira = Transferencia a billetera propia
 nucleo-impostos-decripto-tipo-enviada = Transferencia enviada
+# Archivo en el diseño de la Receita (`tax::decripto_file`): por qué una operación queda fuera.
+nucleo-impostos-decripto-motivo-prestadora = Datos de la cuenta para el archivo de la DeCripto
+nucleo-impostos-decripto-arquivo-fora-valor = sin valor en reales (falta el tipo de cambio o la cotización en la fecha) o sin cantidad
+nucleo-impostos-decripto-arquivo-fora-simbolo = el criptoactivo no tiene ticker para usar como símbolo
+nucleo-impostos-decripto-arquivo-fora-prestadora = falta el nombre, la dirección de internet o el país del bróker en el exterior
+nucleo-impostos-decripto-arquivo-fora-contraparte = el registro pide la identificación de la otra parte, que la app no guarda; si la cuenta opera por una plataforma descentralizada, registra su nombre
+nucleo-impostos-decripto-arquivo-fora-cnpj = la institución brasileña de la otra cuenta no tiene CNPJ
+nucleo-impostos-decripto-arquivo-fora-desconhecida = la app no sabe el origen o el destino de la transferencia
+nucleo-impostos-decripto-arquivo-fora-carteiras = transferencia entre billeteras propias: el registro identifica al titular por el CPF, que la app no guarda
+nucleo-impostos-decripto-arquivo-fora-tamanho = un valor no cabe en el tamaño del campo
+nucleo-impostos-decripto-arquivo-fora-permuta = permuta sin el criptoactivo recibido registrado
+nucleo-impostos-decripto-arquivo-erro-endereco = la dirección de internet debe tener hasta 80 caracteres, sin espacios
+nucleo-impostos-decripto-arquivo-erro-pais = el país debe ser el código de dos letras (US, PT, KY…)
+nucleo-impostos-decripto-arquivo-erro-mes = el archivo de la DeCripto solo existe para meses a partir de julio de 2026
+nucleo-impostos-decripto-arquivo-erro-vazio = no hay operaciones de { $mes } para grabar en este archivo
 
 ## Impuestos pagados: ajustes, categorías y constancias de ingresos (`tax_burden`)
 

@@ -3,9 +3,12 @@
  * abroad or in the person's own wallet, which the person reports to the Receita Federal when
  * the month's total goes over the limit (IN RFB 2.291/2025; IN RFB 1.888/2019 before July
  * 2026). The card shows the total against the limit, the due date and the operations, copies
- * the table to paste elsewhere and keeps the mark of a filed month. Nothing is sent: the
- * statement is typed by the person into the Coleta Nacional system in e-CAC.
+ * the table to paste elsewhere and keeps the mark of a filed month. From July 2026 the month
+ * can also be saved as a file in the Receita's layout (`DecriptoFileDialog`). Nothing is sent:
+ * the statement is typed or uploaded by the person in the Coleta Nacional system in e-CAC.
  */
+import { useState } from 'react';
+
 import { useDecriptoMonth, useSetDecriptoFiled } from '@/api/hooks/tax';
 import type { DecriptoMonth } from '@/api/generated/DecriptoMonth';
 import type { DecriptoOperation } from '@/api/generated/DecriptoOperation';
@@ -20,6 +23,7 @@ import { formatDate, formatMonthLong } from '@/lib/format';
 
 import { copyToClipboard } from './CopyValue';
 import { CryptoCustodyPicker } from './CryptoCustodyPicker';
+import { DecriptoFileDialog } from './DecriptoFileDialog';
 import { copyText } from './transform';
 
 /** Quantity as the statement takes it: up to ten decimal places. */
@@ -80,6 +84,7 @@ const STATUS_LABEL: Record<Status, () => string> = {
 export function DecriptoCard({ month: m, memberId }: { month: TaxMonth; memberId: string | null }) {
   const query = useDecriptoMonth({ month: m.month, ...(memberId ? { member_id: memberId } : {}) });
   const setFiled = useSetDecriptoFiled();
+  const [fileOpen, setFileOpen] = useState(false);
   const summary = m.decripto;
   if (!summary) return null;
   const d = query.data?.month === m.month ? query.data : null;
@@ -120,6 +125,12 @@ export function DecriptoCard({ month: m, memberId }: { month: TaxMonth; memberId
           {d && d.operations.length > 0 ? (
             <Button variant="ghost" size="sm" onClick={() => copy(d)}>
               {t('ir-decripto-copiar-tabela')}
+            </Button>
+          ) : null}
+          {/* The Receita's layout is the DeCripto one: it only exists from July 2026. */}
+          {summary.rule === 'in2291' && summary.operations > 0 ? (
+            <Button variant="ghost" size="sm" onClick={() => setFileOpen(true)}>
+              {t('ir-decripto-arquivo-botao')}
             </Button>
           ) : null}
           {status === 'filed' ? (
@@ -283,6 +294,13 @@ export function DecriptoCard({ month: m, memberId }: { month: TaxMonth; memberId
           </div>
         ) : null}
       </div>
+      {fileOpen ? (
+        <DecriptoFileDialog
+          month={m.month}
+          memberId={memberId}
+          onClose={() => setFileOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

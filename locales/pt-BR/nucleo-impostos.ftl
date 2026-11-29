@@ -54,6 +54,21 @@ nucleo-impostos-decripto-tipo-recebida = Transferência recebida
 nucleo-impostos-decripto-tipo-para-prestadora = Transferência para prestadora
 nucleo-impostos-decripto-tipo-para-carteira = Transferência para carteira própria
 nucleo-impostos-decripto-tipo-enviada = Transferência enviada
+# Arquivo no leiaute da Receita (`tax::decripto_file`): motivos de uma operação ficar fora.
+nucleo-impostos-decripto-motivo-prestadora = Dados da conta para o arquivo da DeCripto
+nucleo-impostos-decripto-arquivo-fora-valor = sem valor em reais (falta câmbio ou cotação na data) ou sem quantidade
+nucleo-impostos-decripto-arquivo-fora-simbolo = o criptoativo não tem ticker para servir de símbolo
+nucleo-impostos-decripto-arquivo-fora-prestadora = faltam o nome, o endereço na internet ou o país da corretora no exterior
+nucleo-impostos-decripto-arquivo-fora-contraparte = o registro pede a identificação da outra parte, que o app não guarda; se a conta opera por uma plataforma descentralizada, registre o nome dela
+nucleo-impostos-decripto-arquivo-fora-cnpj = a instituição brasileira da outra conta está sem CNPJ
+nucleo-impostos-decripto-arquivo-fora-desconhecida = o app não sabe a origem ou o destino da transferência
+nucleo-impostos-decripto-arquivo-fora-carteiras = transferência entre carteiras próprias: o registro identifica o titular pelo CPF, que o app não guarda
+nucleo-impostos-decripto-arquivo-fora-tamanho = um valor não cabe no tamanho do campo
+nucleo-impostos-decripto-arquivo-fora-permuta = permuta sem o criptoativo recebido registrado
+nucleo-impostos-decripto-arquivo-erro-endereco = o endereço na internet deve ter até 80 caracteres, sem espaços
+nucleo-impostos-decripto-arquivo-erro-pais = o país deve ser o código de duas letras (US, PT, KY…)
+nucleo-impostos-decripto-arquivo-erro-mes = o arquivo da DeCripto só existe para meses a partir de julho de 2026
+nucleo-impostos-decripto-arquivo-erro-vazio = não há operações de { $mes } para gravar neste arquivo
 
 ## Impostos pagos: ajustes, categorias e informes de rendimentos (`tax_burden`)
 

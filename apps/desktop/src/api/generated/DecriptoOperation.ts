@@ -39,6 +39,6 @@ value: number,
  */
 fees: number, 
 /**
- * No exchange rate (or no quote, in a transfer) for the date: `value` is short.
+ * No exchange rate for the date, for the value or for the fees: `value` or `fees` is short.
  */
 missing_value: boolean, };

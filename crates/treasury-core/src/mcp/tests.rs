@@ -2597,6 +2597,9 @@ fn every_read_shown_by_the_interface_has_a_tool() {
             "tax.annual_compute",
             "recalcula o formulário da declaração editado na tela",
         ),
+        // What the person types about each account for the DeCripto file (the exchange's
+        // name, address and country, or the wallet's platform).
+        ("tax.decripto_providers", "opções de formulário"),
         ("tax_burden.categories", "tabelas de referência"),
         ("tax_burden.dataset", "tabelas de referência"),
         ("tax_burden.datasets", "tabelas de referência"),
@@ -2620,6 +2623,8 @@ fn every_read_shown_by_the_interface_has_a_tool() {
         ("categories.usage", "list_categories"),
         ("changes.get", "get_change_history"),
         ("debt.get", "list_loans"),
+        // The month's list as text in the Receita's layout: the same operations.
+        ("tax.decripto_file", "get_decripto_month"),
         ("fx.list", "get_fx_reference_rate"),
         ("household.get", "list_members"),
         ("household.members_overview", "list_members"),

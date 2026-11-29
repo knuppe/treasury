@@ -34,6 +34,12 @@ import type { Trade } from '@/api/generated/Trade';
 
 import { extraMockHandler, onMockReset, registerMockHandlers } from '../mockRegistry';
 import { decriptoMonth, decriptoMonthsOf, decriptoSummary, setDecriptoFiled } from './decripto';
+import {
+  decriptoFiles,
+  decriptoProviders,
+  saveDecriptoFile,
+  setDecriptoProvider,
+} from './decriptoFile';
 import { guarded } from './ledger/boot';
 import { addMonths, isIsoDate, monthEnd, today } from './ledger/dates';
 import { currencyAndKind, insertTxn } from './ledger/domain';
@@ -870,6 +876,12 @@ registerMockHandlers(
       setDecriptoFiled(memberArg(a), month, a.filed === true ? day : null);
       return decriptoMonth(memberArg(a), month, darfDueDate);
     },
+    'tax.decripto_providers': () => decriptoProviders(),
+    'tax.set_decripto_provider': (a) => setDecriptoProvider(a),
+    'tax.decripto_file': (a) =>
+      decriptoFiles(decriptoMonth(memberArg(a), monthArg(a), darfDueDate)),
+    'tax.save_decripto_file': (a) =>
+      saveDecriptoFile(decriptoMonth(memberArg(a), monthArg(a), darfDueDate), a.layout, a.path),
     'tax.generate_darf': (a) => {
       // Sem apuração de cripto no mock: não há DARF 4600 a gerar.
       if (a.revenue_code === '4600') invalid('não há imposto a pagar neste mês');

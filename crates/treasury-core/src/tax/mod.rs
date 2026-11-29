@@ -10,6 +10,7 @@ pub mod annual;
 pub mod annual_draft;
 pub mod api;
 pub mod decripto;
+pub mod decripto_file;
 pub mod engine;
 pub mod exclusive;
 pub mod gcap;

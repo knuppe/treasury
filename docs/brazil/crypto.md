@@ -107,8 +107,9 @@ DeCripto is the monthly statement of crypto operations the Receita Federal asks 
 person who operates outside a Brazilian service provider. The app builds the list of the
 month, compares its total with the limit and reminds the person to file. It appears in
 Reports › IR, in the month's detail, as the card "DeCripto: crypto outside a Brazilian
-exchange". Nothing is sent anywhere: the person types the statement into the Coleta Nacional
-system in e-CAC.
+exchange". From July 2026 the month can also be saved as a file in the Receita's layout.
+Nothing is sent anywhere: the person types the statement, or uploads the file, in the Coleta
+Nacional system in e-CAC.
 
 ### The rule
 
@@ -127,8 +128,8 @@ system in e-CAC.
 
 Sources read: the text of IN RFB 2.291/2025 (published in the Diário Oficial on 2025-11-17) and
 the Receita's Perguntas e Respostas IRPF 2026, question 473, which describes the obligation
-under IN RFB 1.888/2019 and announces the new rule. The Receita's layout manual for the
-statement file was not read; the app does not produce that file.
+under IN RFB 1.888/2019 and announces the new rule. The file follows the Receita's "Manual de
+Orientação do Leiaute da DeCripto", version 1.01 (Ato Declaratório Executivo Copes 02/2025).
 
 ### Which operations enter the list
 
@@ -163,10 +164,11 @@ Each trade row becomes one line, typed by art. 6 of the rule:
   PTAX sell rate when the app has it), the same conversion the monthly crypto tax uses.
 - A transfer is worth the market value of the day: the asset's closing price on the date (or
   the last one before it) × the day's exchange rate. The rows of a transfer carry the cost, not
-  the price. Without a quote, the row's own value is used.
+  the price. Without a quote, the row's own value is used. With a quote and no exchange rate
+  for it, the line has no value: the row's cost would pass for the market value.
 - Fees are converted the same way and shown apart. They do not count in the total.
-- An operation with no exchange rate for its date is listed with no value; the card warns that
-  the total may be short.
+- An operation with no exchange rate for its date is listed with no value, and one whose fees
+  cannot be converted is marked the same way; the card warns that the numbers may be short.
 
 ### The total and the limit
 
@@ -182,11 +184,68 @@ family, without the filter).
 ### Reminder
 
 A closed month that is above the limit and not marked as filed appears in "To resolve", with
-the total, the limit and the deadline, for the last twelve months. When the accounts with
-operations say whose they are, each member is checked alone; when none does, the family's
-total is. Marking the month as filed in the card removes the reminder; a mark for the whole
-family covers every member. The month still open is not reminded: it can only be filed after
-it ends.
+the total, the limit and the deadline, for the last twelve months. When every account with
+operations says whose it is, each member is checked alone. When some account has no owner,
+its operations are in nobody's total, so the family's total is checked instead: the reminder
+may come up for a family whose members are each under the limit, but a month is never missed.
+Marking the month as filed in the card removes the reminder; a mark for the whole family
+covers every member. The month still open is not reminded: it can only be filed after it ends.
+
+### The file in the Receita's layout
+
+For a month from July 2026 on, the card's "Receita file" button builds the statement as text
+in the layout of the Receita's manual (version 1.01) and saves it where the person chooses.
+The file is plain text outside the vault, like every export, and the dialog says so. **The app
+does not validate the file against the Coleta Nacional system**: the person should run the
+system's own validation before transmitting, and check the records.
+
+The format (manual, sections 2.2 and 2.3): UTF-8, one record per line, fields separated by
+"|", lines ended by CR LF, dates as DDMMAAAA, decimals with a comma and no thousands
+separator, quantities with two to ten decimals. A person's file has no opening or closing
+record: it is only the operation records, ordered by record type and then by date.
+
+A person files one of two layouts, and a month with both kinds of account gets two files:
+
+- **Operations at a provider abroad** (manual, section 5), for the accounts held abroad. Every
+  record ends with the provider's name, internet address and two-letter country code. These
+  are recorded per account, where the place of the crypto is chosen and in the file's dialog;
+  the name defaults to the account's institution (or the account's name) and the address to
+  the institution's.
+- **Operations with no provider** (manual, section 6), for the person's own wallets. Every
+  record ends with the identification of the other party. The app can write two cases: a
+  decentralized platform (type 8, country BR and the platform's name, recorded per account)
+  and a Brazilian institution identified by its CNPJ (a transfer to or from an account in
+  Brazil).
+
+How each line of the list becomes a record:
+
+- Purchase: record 0110. Sale: 0120. Both with operation code I.
+- Swap: 0210, code II, with the crypto received and then the crypto given.
+- Airdrop, staking yield, mining, other receipt and transfers received: 0350, code III, with
+  the manual's inbound transfer type (1 airdrop, 2 staking, 3 mining, 5 from a provider,
+  8 other, 9 unknown).
+- Transfers sent: 0450, code IV, with the outbound type (1 to a provider, 6 unknown).
+- Transfer from a provider abroad to the person's own wallet: 0650, code VI.
+- A transfer from the own wallet to a provider abroad is written in the provider's file, as
+  its arrival there: 0350 with the type 8 (it did not come from another provider).
+- Transfers and quantities received carry the valuation criterion 2 (value from a company or
+  site that publishes quotes), since the app values them by the day's quote. Purchases, sales
+  and swaps leave it empty.
+
+What the app does not hold is never invented. An operation is left out of the file, and
+listed in the dialog with the reason, when:
+
+- it has no value in reais or no quantity (no exchange rate or quote on the date);
+- the crypto asset has no ticker to use as its symbol, or a value does not fit its field;
+- the provider abroad has no name, address or country recorded;
+- it happened in an own wallet with no decentralized platform recorded: the other party would
+  be a person, whose identification the app does not keep;
+- the Brazilian institution on the other side of a transfer has no CNPJ;
+- the origin or the destination of a transfer is not recorded;
+- it is a transfer between two own wallets: the record identifies the holder by CPF, which
+  the app does not keep.
+
+Those operations are typed by the person into e-CAC.
 
 ## In the code
 
@@ -212,6 +271,12 @@ it ends.
 - MCP: `get_decripto_month` (read).
 - Interface: `features/tax/DecriptoCard.tsx`, with the table, the "Copy table" action
   (tab-separated, with a header) and the filed mark.
+- `crates/treasury-core/src/tax/decripto_file.rs`: the records, the account data (setting
+  `tax.decripto_providers`) and the operations left out. Commands: `tax.decripto_providers` and
+  `tax.decripto_file` (read), `tax.set_decripto_provider`, and `tax.save_decripto_file`, which
+  writes the text to the chosen path with the export's checks (`export::check_destination`,
+  `export::write_private`). Interface: `features/tax/DecriptoFileDialog.tsx` and
+  `features/tax/DecriptoProviderFields.tsx`.
 
 ## Limitations
 
@@ -224,12 +289,20 @@ it ends.
 - IOF on stablecoins: no rule in force was confirmed in an official text, so nothing is
   computed.
 - Outside Brazil the operations work the same way, but there is no crypto tax computation.
-- The app does not produce the file of the Receita's layout nor fills the form in e-CAC.
+- The DeCripto file follows the manual's field tables and examples, but it was never sent
+  through the Coleta Nacional system: its validation there is the person's step. The app does
+  not transmit anything nor fills the form in e-CAC.
+- The file leaves out what needs an identification the app does not keep: operations with a
+  person as the other party, transfers between own wallets (the holder's CPF) and transfers
+  with an unknown side. Records 0550 (goods or services above US$ 50,000), 0750 (involuntary
+  loss) and 0980 (atomic contract composition) are not written.
+- The file exists only for months under IN RFB 2.291/2025 (from July 2026); the earlier rule
+  had another layout.
 - Loans taken or paid, collateral, purchases of goods and services with crypto and involuntary
   losses (art. 6, III, d and g; IV, b to d; V and VII) have no operation of their own in the
   app; when recorded as a purchase, a sale or a transfer, they are listed as such.
-- The identification of the provider abroad or of the decentralized platform (art. 9) is not
-  recorded by the app: the line shows the account's name.
+- The identification of the provider abroad or of the decentralized platform (art. 9) is
+  recorded per account, for the file; the list on the card shows the account's name.
 - A decentralized platform is not a place of its own: operations there belong in an account
   marked as own wallet.
 - Outside Brazil the list is still available through the command, but nothing is reminded.

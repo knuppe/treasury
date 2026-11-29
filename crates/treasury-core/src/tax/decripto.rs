@@ -159,7 +159,7 @@ pub struct DecriptoOperation {
     /// Fees in reais (cents).
     #[ts(type = "number")]
     pub fees: i64,
-    /// No exchange rate (or no quote, in a transfer) for the date: `value` is short.
+    /// No exchange rate for the date, for the value or for the fees: `value` or `fees` is short.
     pub missing_value: bool,
 }
 
@@ -368,7 +368,8 @@ fn traded_value(conn: &Connection, leg: &Leg) -> Result<Option<Decimal>> {
 }
 
 /// Value of a transferred quantity in reais: the market price of the day (the transfer rows
-/// carry the cost, not the price), otherwise what the row says.
+/// carry the cost, not the price); with no quote at all, what the row says. A quote with no
+/// exchange rate for the day has no value: the row's cost would pass for the market value.
 fn market_value(conn: &Connection, leg: &Leg) -> Result<Option<Decimal>> {
     let date = parse_date(&leg.date)?;
     let quoted = crate::market::close_on(conn, &leg.asset_id, date)?.map(|(close, _)| close);
@@ -377,25 +378,29 @@ fn market_value(conn: &Connection, leg: &Leg) -> Result<Option<Decimal>> {
         [&leg.asset_id],
         |r| r.get(0),
     )?;
-    if let Some(close) = quoted {
-        let fx = if asset_currency == "BRL" {
-            Some(Decimal::ONE)
-        } else {
-            day_rate(conn, &asset_currency, &leg.date)?
-        };
-        if let Some(fx) = fx {
-            return Ok(Some(leg.quantity * close * fx));
+    let Some(close) = quoted else {
+        return traded_value(conn, leg);
+    };
+    let fx = if asset_currency == "BRL" {
+        Some(Decimal::ONE)
+    } else {
+        match day_rate(conn, &asset_currency, &leg.date)? {
+            Some(fx) => Some(fx),
+            // The rate recorded on the row is of the same currency and the same day.
+            None if asset_currency == leg.currency => leg.fx_rate,
+            None => None,
         }
-    }
-    traded_value(conn, leg)
+    };
+    Ok(fx.map(|fx| leg.quantity * close * fx))
 }
 
-fn fees_of(conn: &Connection, leg: &Leg) -> Result<i64> {
+/// Fees of the leg in reais (cents); `None` when the leg has fees and no exchange rate to
+/// convert them (they are unknown, not zero).
+fn fees_of(conn: &Connection, leg: &Leg) -> Result<Option<i64>> {
     if leg.fees == 0 {
-        return Ok(0);
+        return Ok(Some(0));
     }
-    let fx = rate_of(conn, leg)?.unwrap_or(Decimal::ZERO);
-    Ok(cents(Decimal::from(leg.fees) / Decimal::ONE_HUNDRED * fx))
+    Ok(rate_of(conn, leg)?.map(|fx| cents(Decimal::from(leg.fees) / Decimal::ONE_HUNDRED * fx)))
 }
 
 /// Type of a quantity received without a purchase, by the row's kind.
@@ -433,6 +438,9 @@ fn operations(
             continue;
         }
         let others = linked_legs(conn, &leg)?;
+        let own_fees = fees_of(conn, &leg)?;
+        // Fees that could not be converted leave the line incomplete, like a missing value.
+        let mut fees_missing = own_fees.is_none();
         let mut op = DecriptoOperation {
             trade_id: leg.id.clone(),
             date: leg.date.clone(),
@@ -454,7 +462,7 @@ fn operations(
             received_quantity: None,
             counterpart: None,
             value: 0,
-            fees: fees_of(conn, &leg)?,
+            fees: own_fees.unwrap_or(0),
             missing_value: false,
         };
         let value = match leg.kind.as_str() {
@@ -471,7 +479,9 @@ fn operations(
                     op.received_ticker = received.ticker.clone();
                     op.received_asset_name = Some(received.asset_name.clone());
                     op.received_quantity = Some(quantity_text(received.quantity));
-                    op.fees += fees_of(conn, received)?;
+                    let received_fees = fees_of(conn, received)?;
+                    fees_missing |= received_fees.is_none();
+                    op.fees += received_fees.unwrap_or(0);
                 }
                 match traded_value(conn, &leg)? {
                     Some(v) => Some(v),
@@ -512,7 +522,7 @@ fn operations(
                 traded_value(conn, &leg)?
             }
         };
-        op.missing_value = value.is_none();
+        op.missing_value = value.is_none() || fees_missing;
         op.value = value.map(cents).unwrap_or(0);
         op.kind_label = op.kind.label();
         if let Some(c) = custody.iter().find(|c| c.account_id == leg.account_id)
@@ -637,9 +647,11 @@ pub fn fill_year(
 }
 
 /// Closed months of the last year that have to be filed and are not marked as filed. The limit is per
-/// person: when the accounts with operations say whose they are, each member is checked alone;
-/// when none does, the family's total is. A month marked as filed for the whole family counts
-/// for every member.
+/// person: when every account with operations says whose it is, each member is checked alone.
+/// When some account has no owner, its operations belong to nobody's total, so the family's
+/// total is checked instead: the reminder may be raised for a family whose members are each
+/// under the limit, but never misses a month. A month marked as filed for the whole family
+/// counts for every member.
 pub fn pending(conn: &Connection, today: NaiveDate) -> Result<Vec<PendingMonth>> {
     if !crate::country::is_brazil(conn) {
         return Ok(vec![]);
@@ -666,17 +678,21 @@ pub fn pending(conn: &Connection, today: NaiveDate) -> Result<Vec<PendingMonth>>
             .map(|o| o.account_id.as_str())
             .collect();
         let mut owners: BTreeMap<String, String> = BTreeMap::new();
+        let mut unowned = false;
         for account in &accounts {
             let mut q = conn.prepare(
                 "SELECT m.id, m.name FROM account_member am JOIN member m ON m.id = am.member_id
                   WHERE am.account_id = ?1",
             )?;
+            let mut any = false;
             for row in q.query_map([account], |r| Ok((r.get(0)?, r.get(1)?)))? {
                 let (id, name): (String, String) = row?;
                 owners.insert(id, name);
+                any = true;
             }
+            unowned |= !any;
         }
-        if owners.is_empty() {
+        if owners.is_empty() || unowned {
             if family.required {
                 out.push(PendingMonth {
                     month: m.clone(),
@@ -1280,6 +1296,219 @@ mod tests {
         // Filed for the whole family: no member is asked again.
         set_filed(db.conn(), None, "2026-08", Some(day)).unwrap();
         assert!(pending(db.conn(), today).unwrap().is_empty());
+    }
+
+    /// Operations in an account with no owner are in nobody's total: the reminder then looks
+    /// at the family's total, so the month is not missed.
+    #[test]
+    fn an_account_with_no_owner_puts_the_reminder_on_the_family() {
+        let (_d, db) = db();
+        let ana: String = db
+            .conn()
+            .query_row(
+                "SELECT id FROM member ORDER BY sort_order, name LIMIT 1",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        db.conn()
+            .execute(
+                "INSERT INTO account_member (account_id, member_id) VALUES ('ex', ?1)",
+                params![ana],
+            )
+            .unwrap();
+        // Ana: R$ 10,000 abroad. The wallet, with no owner: R$ 40,000.
+        trade(
+            &db,
+            "t1",
+            "btc",
+            "ex",
+            "2026-08-04",
+            "buy",
+            "0.02",
+            "100000",
+            "trade",
+            None,
+        );
+        trade(
+            &db,
+            "t2",
+            "btc",
+            "wallet",
+            "2026-08-05",
+            "buy",
+            "0.08",
+            "100000",
+            "trade",
+            None,
+        );
+        assert!(!month(db.conn(), Some(&ana), "2026-08").unwrap().required);
+        assert!(month(db.conn(), None, "2026-08").unwrap().required);
+        let today = parse_date("2026-09-10").unwrap();
+        let open = pending(db.conn(), today).unwrap();
+        assert_eq!(open.len(), 1);
+        assert_eq!(open[0].member_id, None);
+        assert_eq!((open[0].total, open[0].limit), (5_000_000, 3_500_000));
+        // Ana's own mark does not cover the wallet; the family's does.
+        let day = parse_date("2026-09-12").unwrap();
+        set_filed(db.conn(), Some(&ana), "2026-08", Some(day)).unwrap();
+        assert_eq!(pending(db.conn(), today).unwrap().len(), 1);
+        set_filed(db.conn(), None, "2026-08", Some(day)).unwrap();
+        assert!(pending(db.conn(), today).unwrap().is_empty());
+    }
+
+    /// A transfer is valued by the day's quote. With a quote and no exchange rate for it, the
+    /// line has no value: the cost on the row must not pass for the market value.
+    #[test]
+    fn a_transfer_with_a_quote_and_no_exchange_rate_has_no_value() {
+        let (_d, db) = db();
+        // A token quoted in euros (no euro rate in the vault), moved between dollar accounts.
+        db.conn()
+            .execute_batch(
+                "INSERT INTO asset (id, ticker, name, class, currency, created_at, updated_at)
+                 VALUES ('eurt', 'EURT', 'EURT', 'crypto', 'EUR', 'x', 'x');
+                 INSERT INTO price (asset_id, date, close, source, fetched_at)
+                 VALUES ('eurt', '2026-08-10', '2', 'manual', 'x'),
+                        ('btc', '2026-04-10', '90000', 'manual', 'x');",
+            )
+            .unwrap();
+        trade(
+            &db,
+            "x1",
+            "eurt",
+            "ex",
+            "2026-08-10",
+            "sell",
+            "1000",
+            "1.5",
+            "transfer",
+            Some("L1"),
+        );
+        trade(
+            &db,
+            "x2",
+            "eurt",
+            "wallet",
+            "2026-08-10",
+            "buy",
+            "1000",
+            "1.5",
+            "transfer",
+            Some("L1"),
+        );
+        let m = month(db.conn(), None, "2026-08").unwrap();
+        assert_eq!(kinds(&m), [DecriptoKind::TransferToOwnWallet]);
+        assert!(m.operations[0].missing_value);
+        assert_eq!((m.operations[0].value, m.total), (0, 0));
+        assert!(m.incomplete);
+        // With the euro's rate: 1,000 × € 2.00 × R$ 6.00.
+        db.conn()
+            .execute(
+                "INSERT INTO fx_rate (id, base, quote, date, rate, source, fetched_at, created_at, updated_at)
+                 VALUES ('eur', 'EUR', 'BRL', '2026-08-01', '6', 'bcb_ptax_venda', 'x', 'x', 'x')",
+                [],
+            )
+            .unwrap();
+        let m = month(db.conn(), None, "2026-08").unwrap();
+        assert_eq!(m.operations[0].value, 1_200_000);
+        assert!(!m.incomplete);
+
+        // Same currency as the row and no rate for the day (April 2026): the rate recorded on
+        // the row values the quote; without it, the line has no value.
+        trade(
+            &db,
+            "y1",
+            "btc",
+            "ex",
+            "2026-04-10",
+            "sell",
+            "0.1",
+            "60000",
+            "transfer",
+            Some("L2"),
+        );
+        trade(
+            &db,
+            "y2",
+            "btc",
+            "wallet",
+            "2026-04-10",
+            "buy",
+            "0.1",
+            "60000",
+            "transfer",
+            Some("L2"),
+        );
+        let m = month(db.conn(), None, "2026-04").unwrap();
+        assert!(m.operations[0].missing_value && m.incomplete);
+        db.conn()
+            .execute("UPDATE trade SET fx_rate = '5.2' WHERE id = 'y1'", [])
+            .unwrap();
+        let m = month(db.conn(), None, "2026-04").unwrap();
+        // 0.1 × US$ 90,000 (the quote, not the US$ 60,000 of cost) × R$ 5.20.
+        assert_eq!(m.operations[0].value, 4_680_000);
+        assert!(!m.incomplete);
+    }
+
+    /// Fees that cannot be converted are unknown, not zero: the line and the month are marked
+    /// as incomplete even when the value itself is known.
+    #[test]
+    fn fees_with_no_exchange_rate_leave_the_line_incomplete() {
+        let (_d, db) = db();
+        // A token quoted in reais, moved between dollar accounts in a month with no dollar rate.
+        db.conn()
+            .execute_batch(
+                "INSERT INTO asset (id, ticker, name, class, currency, created_at, updated_at)
+                 VALUES ('brz', 'BRZ', 'BRZ', 'crypto', 'BRL', 'x', 'x');
+                 INSERT INTO price (asset_id, date, close, source, fetched_at)
+                 VALUES ('brz', '2026-04-10', '1', 'manual', 'x');",
+            )
+            .unwrap();
+        trade(
+            &db,
+            "x1",
+            "brz",
+            "ex",
+            "2026-04-10",
+            "sell",
+            "5000",
+            "0.2",
+            "transfer",
+            Some("L1"),
+        );
+        trade(
+            &db,
+            "x2",
+            "brz",
+            "wallet",
+            "2026-04-10",
+            "buy",
+            "5000",
+            "0.2",
+            "transfer",
+            Some("L1"),
+        );
+        db.conn()
+            .execute("UPDATE trade SET fees = 1000 WHERE id = 'x1'", [])
+            .unwrap();
+        let m = month(db.conn(), None, "2026-04").unwrap();
+        let op = &m.operations[0];
+        assert_eq!((op.value, op.fees), (500_000, 0));
+        assert!(
+            op.missing_value,
+            "the fee of US$ 10 has no rate to convert it"
+        );
+        assert!(m.incomplete);
+        // With the rate on the row: US$ 10 × R$ 5.20.
+        db.conn()
+            .execute("UPDATE trade SET fx_rate = '5.2' WHERE id = 'x1'", [])
+            .unwrap();
+        let m = month(db.conn(), None, "2026-04").unwrap();
+        assert_eq!(
+            (m.operations[0].value, m.operations[0].fees),
+            (500_000, 5_200)
+        );
+        assert!(!m.operations[0].missing_value && !m.incomplete);
     }
 
     #[test]
