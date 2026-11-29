@@ -98,6 +98,7 @@ A few more rules:
 | [learned-rules.md](learned-rules.md) | Learned rules and annual expenses in the forecast |
 | [import-matching.md](import-matching.md) | Duplicate detection in the import: bank id, already noted, planned, possible duplicate |
 | [subscriptions.md](subscriptions.md) | Subscriptions and recurring charges |
+| [quick-entry.md](quick-entry.md) | Noting an expense from the menu bar, the tray or `treasury --quick` |
 | [forecast.md](forecast.md) | Balance forecast and how much to spend today |
 | [notifications.md](notifications.md) | Reminders and system notifications |
 | [to-resolve.md](to-resolve.md) | To resolve, next step and closing the month |
