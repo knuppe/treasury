@@ -239,7 +239,8 @@ fn classify(dir: &Path, f: &Seen) -> Option<Offer> {
         content_base64: base64::engine::general_purpose::STANDARD.encode(&bytes),
     })
     .ok()?;
-    (r.kind != FileKind::Unknown).then(|| Offer {
+    // A quick note belongs to the Inbox folder; a .txt in Downloads is not offered.
+    (!matches!(r.kind, FileKind::Unknown | FileKind::QuickNote)).then(|| Offer {
         path: path.to_string_lossy().into_owned(),
         name: f.name.clone(),
         size: bytes.len() as u64,

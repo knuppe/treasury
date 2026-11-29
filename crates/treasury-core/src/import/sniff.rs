@@ -10,6 +10,8 @@
 //!   importação da B3;
 //! - **cupom fiscal** em PDF (DANFE NFC-e) ou o XML da NF-e/NFC-e → leitura do cupom
 //!   (Consumo);
+//! - **quick note** (`.txt` with one expense per line, `12,50 padaria`) → the note's drafts
+//!   (`import.note_preview`, docs/inbox.md);
 //! - **imagem** (PNG, JPEG, WebP, GIF, HEIC) → a interface lê o QR e o texto no computador
 //!   (`import.analyze_image`): cupom abre a compra; comprovante, boleto e o resto vão ao
 //!   agente, por último;
@@ -40,6 +42,8 @@ pub enum FileKind {
     Receipt,
     /// Imagem: lida no computador (QR e OCR) antes de qualquer IA.
     Image,
+    /// Quick note: a `.txt` with one expense per line (`12,50 padaria`), written on the phone.
+    QuickNote,
     Unknown,
 }
 
@@ -272,6 +276,19 @@ pub fn sniff(a: &SniffArgs) -> Result<SniffResult> {
             }
         });
     }
+    // Quick note from the phone: a `.txt` with one expense per line.
+    if let Some(n) = super::quick_note::sniff_note(&a.filename, &bytes) {
+        return Ok(result(
+            a,
+            FileKind::QuickNote,
+            Some("txt"),
+            t_args(
+                "nucleo-importacao-tipo-nota-rapida",
+                &args(&[("n", n.into())]),
+            ),
+            Some(tr("nucleo-importacao-dica-nota-rapida")),
+        ));
+    }
     // XML da NF-e / NFC-e (o arquivo que a loja manda por e-mail).
     if let Ok(xml) = std::str::from_utf8(&bytes)
         && crate::receipts::nfce::looks_like_xml(xml)
@@ -428,6 +445,17 @@ mod tests {
         let txt = sniff(&args("lista.txt", b"comprar pao\nleite\n")).unwrap();
         assert_eq!(txt.kind, FileKind::Unknown);
         assert!(txt.note.is_some());
+        // A note with amounts is a quick note; the same lines in a .csv are not.
+        let note = sniff(&args("gastos.txt", b"12,50 padaria\n+100 venda bolo\n")).unwrap();
+        assert_eq!(
+            (note.kind, note.format.as_deref()),
+            (FileKind::QuickNote, Some("txt"))
+        );
+        let mostly_text = b"comprar pao\nleite\novos\n3,00 cafe\n";
+        assert_eq!(
+            sniff(&args("lista.txt", mostly_text)).unwrap().kind,
+            FileKind::Unknown
+        );
     }
 
     #[test]

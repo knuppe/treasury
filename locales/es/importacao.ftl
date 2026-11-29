@@ -19,6 +19,7 @@ importacao-tipo-notas = Notas de corretaje
 importacao-tipo-b3 = Área do Investidor de B3
 importacao-tipo-previdencia = Extractos de planes de pensión
 importacao-tipo-imagens = Otras imágenes (para el agente de IA)
+importacao-tipo-anotacoes = Notas rápidas (un gasto por línea)
 importacao-tipo-cupons = Tickets fiscales y facturas de compra
 importacao-tipo-comprovantes = Comprobantes de pago y boletos
 importacao-lendo-imagem = leyendo en este ordenador (QR y texto)…
@@ -402,6 +403,29 @@ caixa-status-desconhecido = tipo no reconocido
 caixa-aviso-novo = Nuevo archivo en la bandeja de entrada: { $tipo }
 caixa-aviso-desconhecido = { $nome } llegó a la bandeja de entrada, pero no se reconoció el tipo
 caixa-aviso-revisar = Revisar
+caixa-nota-abrir = Revisar y registrar
+caixa-nota-abrir-nome = Revisar y registrar { $nome }
+caixa-nota-titulo = Nota { $nome }
+caixa-nota-explica = Cada línea se convirtió en un movimiento. La cuenta y la categoría salen de lo que ya registraste: revísalas y registra una por una o todas a la vez. Las líneas sin fecha quedan el { $data }.
+    .simples = Cada línea de la nota se convierte en un gasto. Revisa la cuenta y registra. Las líneas sin fecha quedan el { $data }.
+caixa-nota-lista = Movimientos de la nota
+caixa-nota-conta-de = Cuenta de { $descricao }
+caixa-nota-conta-escolher = Elige la cuenta
+caixa-nota-categoria-de = Categoría de { $descricao }
+caixa-nota-lancar = Registrar
+caixa-nota-lancar-nome = Registrar { $descricao }
+caixa-nota-lancar-todas = Registrar todas
+    .simples = Registrar todo
+caixa-nota-lancado = registrado
+caixa-nota-lancados = { $n ->
+    [one] 1 movimiento registrado
+   *[other] { $n } movimientos registrados
+}
+caixa-nota-nao-lidas = Líneas no leídas
+caixa-nota-nao-lidas-explica = Estas líneas no se convirtieron en movimientos. La nota sigue en la bandeja de entrada hasta que corrijas el archivo o confirmes abajo.
+    .simples = Treasury no entendió estas líneas. La nota sigue aquí hasta que confirmes abajo.
+caixa-nota-linha = línea { $linha }
+caixa-nota-confirmar-nao-lidas = Sacar de la bandeja de entrada aunque haya líneas no leídas
 
 ## Documento como texto (Markdown)
 

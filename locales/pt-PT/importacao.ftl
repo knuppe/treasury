@@ -11,6 +11,7 @@ importacao-soltar = Largue os ficheiros aqui ou clique para escolher
 importacao-email-dica = Recebe extratos e faturas por e-mail? { $link } e chegam automaticamente para rever.
 
 importacao-tipo-imagens = Imagens (comprovativos, recibos, faturas, capturas de ecrã)
+importacao-tipo-anotacoes = Notas rápidas (uma despesa por linha)
 
 importacao-previdencia-dica = Importe no separador Previdência do ativo, em Ativos.
 importacao-motor-analisar = Configure um motor de IA em Agente › Configurar para analisar estes ficheiros.

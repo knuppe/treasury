@@ -445,3 +445,24 @@ nucleo-importacao-migracao-erro-cartao = Para criar o cartão “{ $nome }”, i
 nucleo-importacao-migracao-erro-conta = Escolha uma conta para os lançamentos de “{ $nome }”.
 nucleo-importacao-migracao-aviso-repetido = Este arquivo já foi trazido antes: o que já está no cofre aparece como duplicado e não é gravado de novo.
 nucleo-importacao-migracao-aviso-membros = Pessoas do arquivo que não estão na família: { $nomes }. Esses lançamentos ficam com o titular da conta.
+
+## Anotação rápida (docs/inbox.md)
+
+nucleo-importacao-tipo-nota-rapida = { $n ->
+    [one] Anotação rápida (1 lançamento)
+   *[other] Anotação rápida ({ $n } lançamentos)
+}
+nucleo-importacao-dica-nota-rapida = cada linha vira um lançamento para conferir; a conta e a categoria vêm do que você já lançou
+nucleo-caixa-nota-data-invalida = data que não existe ou improvável: { $data }
+nucleo-caixa-nota-sem-valor = sem valor (escreva, por exemplo, 12,50 padaria)
+nucleo-caixa-nota-valor-zero = valor zero
+nucleo-caixa-nota-sem-descricao = sem descrição (escreva o que foi, depois do valor)
+nucleo-caixa-nota-nao-e-nota = este arquivo não é uma anotação rápida
+nucleo-caixa-nota-sem-arquivo = informe o item da caixa de entrada ou o arquivo da anotação
+nucleo-caixa-nota-conta-nao-encontrada = nenhuma conta com o nome { $conta }; escolha a conta
+nucleo-caixa-nota-linha-nao-lida = a linha { $linha } não é um lançamento lido da anotação
+nucleo-caixa-nota-sem-conta = escolha a conta da linha { $linha }
+nucleo-caixa-nota-historico = { $n ->
+    [one] Anotação rápida lançada: 1 lançamento de { $arquivo }
+   *[other] Anotação rápida lançada: { $n } lançamentos de { $arquivo }
+}

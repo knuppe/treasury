@@ -16,6 +16,7 @@ pub const READ_ONLY: &[&str] = &[
     "card_pdf_preview",
     "inbox_list",
     "inbox_file",
+    "note_preview",
     "read_document",
     "migrate_detect",
     "migrate_plan",
@@ -178,6 +179,9 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             let a: A = parse_args(args)?;
             to_value(super::inbox::set_status(ctx.conn(), &a.id, a.status)?)
         }
+        // Quick notes (docs/inbox.md): drafts, then ordinary manual transactions.
+        "note_preview" => to_value(super::quick_note::preview(ctx.conn(), &parse_args(args)?)?),
+        "note_commit" => to_value(super::quick_note::commit(ctx, &parse_args(args)?)?),
         // Layouts que o app sabe ler (docs/layouts.md).
         "layouts" => to_value(crate::layouts::known(None)),
         "card_pdf_preview" => to_value(super::card_pdf_preview(&parse_args(args)?)?),

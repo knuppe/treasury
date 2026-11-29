@@ -19,6 +19,7 @@ importacao-tipo-notas = Brokerage notes
 importacao-tipo-b3 = B3 Área do Investidor
 importacao-tipo-previdencia = Pension plan statements
 importacao-tipo-imagens = Other images (for the AI agent)
+importacao-tipo-anotacoes = Quick notes (one expense per line)
 importacao-tipo-cupons = Receipts and purchase invoices
 importacao-tipo-comprovantes = Payment receipts and bank slips
 importacao-lendo-imagem = reading on this computer (QR and text)…
@@ -402,6 +403,29 @@ caixa-status-desconhecido = unrecognized type
 caixa-aviso-novo = New file in the inbox: { $tipo }
 caixa-aviso-desconhecido = { $nome } arrived in the inbox, but its type was not recognized
 caixa-aviso-revisar = Review
+caixa-nota-abrir = Review and record
+caixa-nota-abrir-nome = Review and record { $nome }
+caixa-nota-titulo = Note { $nome }
+caixa-nota-explica = Each line became a transaction. The account and category come from what you already recorded: check them and record one by one or all at once. Lines without a date go on { $data }.
+    .simples = Each line of the note becomes an expense. Check the account and record. Lines without a date go on { $data }.
+caixa-nota-lista = Transactions in the note
+caixa-nota-conta-de = Account for { $descricao }
+caixa-nota-conta-escolher = Choose the account
+caixa-nota-categoria-de = Category for { $descricao }
+caixa-nota-lancar = Record
+caixa-nota-lancar-nome = Record { $descricao }
+caixa-nota-lancar-todas = Record all
+    .simples = Record everything
+caixa-nota-lancado = recorded
+caixa-nota-lancados = { $n ->
+    [one] 1 transaction recorded
+   *[other] { $n } transactions recorded
+}
+caixa-nota-nao-lidas = Unread lines
+caixa-nota-nao-lidas-explica = These lines did not become transactions. The note stays in the inbox until you fix the file or confirm below.
+    .simples = Treasury did not understand these lines. The note stays here until you confirm below.
+caixa-nota-linha = line { $linha }
+caixa-nota-confirmar-nao-lidas = Remove from the inbox even with unread lines
 
 ## Documento como texto (Markdown)
 

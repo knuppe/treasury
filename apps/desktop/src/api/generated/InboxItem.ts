@@ -5,7 +5,7 @@ import type { InboxStatus } from "./InboxStatus";
 export type InboxItem = { id: string, filename: string, size: number, sha256: string, 
 /**
  * O tipo pelo conteúdo: `statement`, `brokerage_note`, `b3_report`, `pension_statement`,
- * `receipt`, `image` ou `unknown`.
+ * `receipt`, `image`, `quick_note` ou `unknown`.
  */
 detected_kind: FileKind, 
 /**

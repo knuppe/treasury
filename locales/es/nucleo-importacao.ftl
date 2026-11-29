@@ -443,3 +443,24 @@ nucleo-importacao-migracao-erro-cartao = Para crear la tarjeta “{ $nome }”, 
 nucleo-importacao-migracao-erro-conta = Elige una cuenta para los movimientos de “{ $nome }”.
 nucleo-importacao-migracao-aviso-repetido = Este archivo ya se trajo antes: lo que ya está en la bóveda aparece como duplicado y no se guarda de nuevo.
 nucleo-importacao-migracao-aviso-membros = Personas del archivo que no están en la familia: { $nomes }. Esos movimientos quedan con el titular de la cuenta.
+
+## Nota rápida (docs/inbox.md)
+
+nucleo-importacao-tipo-nota-rapida = { $n ->
+    [one] Nota rápida (1 movimiento)
+   *[other] Nota rápida ({ $n } movimientos)
+}
+nucleo-importacao-dica-nota-rapida = cada línea se convierte en un movimiento para revisar; la cuenta y la categoría salen de lo que ya registraste
+nucleo-caixa-nota-data-invalida = fecha que no existe o improbable: { $data }
+nucleo-caixa-nota-sem-valor = sin importe (escribe, por ejemplo, 12,50 panadería)
+nucleo-caixa-nota-valor-zero = importe cero
+nucleo-caixa-nota-sem-descricao = sin descripción (escribe qué fue, después del importe)
+nucleo-caixa-nota-nao-e-nota = este archivo no es una nota rápida
+nucleo-caixa-nota-sem-arquivo = indica el elemento de la bandeja de entrada o el archivo de la nota
+nucleo-caixa-nota-conta-nao-encontrada = ninguna cuenta se llama { $conta }; elige la cuenta
+nucleo-caixa-nota-linha-nao-lida = la línea { $linha } no es un movimiento leído de la nota
+nucleo-caixa-nota-sem-conta = elige la cuenta de la línea { $linha }
+nucleo-caixa-nota-historico = { $n ->
+    [one] Nota rápida registrada: 1 movimiento de { $arquivo }
+   *[other] Nota rápida registrada: { $n } movimientos de { $arquivo }
+}

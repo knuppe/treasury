@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router';
 import { call } from '@/api/client';
 import type { FileKind } from '@/api/generated/FileKind';
 import type { ImageAnalysis } from '@/api/generated/ImageAnalysis';
+import type { QuickNoteSource } from '@/api/generated/QuickNoteSource';
 import type { ReceiptArgs } from '@/api/generated/ReceiptArgs';
 import type { ReceiptPreview } from '@/api/generated/ReceiptPreview';
 import type { SniffResult } from '@/api/generated/SniffResult';
@@ -48,6 +49,7 @@ import { trashOfferedFile } from './downloadsWatch';
 import { ImportWizard } from './ImportWizard';
 import { useImportHub } from './importHub';
 import { PaymentDialog } from './PaymentDialog';
+import { QuickNoteDialog } from './QuickNoteDialog';
 
 /** O que a leitura local da imagem achou (QR do cupom ou o texto). */
 type Analysis =
@@ -71,6 +73,7 @@ const KIND_TITLE = {
   receipt: 'importacao-tipo-cupons',
   payment: 'importacao-tipo-comprovantes',
   image: 'importacao-tipo-imagens',
+  quick_note: 'importacao-tipo-anotacoes',
   unknown: 'importacao-tipo-desconhecidos',
 } as const satisfies Record<Group, MessageKey>;
 
@@ -81,6 +84,7 @@ const ORDER: Group[] = [
   'receipt',
   'pension_statement',
   'payment',
+  'quick_note',
   'image',
   'unknown',
 ];
@@ -122,6 +126,7 @@ export function UniversalImport() {
   const [notes, setNotes] = useState<PickedFile[] | null>(null);
   const [b3, setB3] = useState<PickedFile[] | null>(null);
   const [payment, setPayment] = useState<Item | null>(null);
+  const [quickNote, setQuickNote] = useState<QuickNoteSource | null>(null);
   const { data: settings } = useAppSettings();
   const preview = usePreviewReceipt();
   const photo = usePhotoReceipt();
@@ -426,6 +431,23 @@ export function UniversalImport() {
                         <span className="block truncate text-[13px] text-fg">{i.file.name}</span>
                         <span className="block text-[11.5px] text-dim">{describe(i)}</span>
                       </span>
+                      {k === 'quick_note' ? (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          aria-label={t('caixa-nota-abrir-nome', { nome: i.file.name })}
+                          onClick={() =>
+                            setQuickNote({
+                              filename: i.picked.filename,
+                              content_base64: i.picked.content_base64,
+                              // Lines without a date take the file's date.
+                              date: localDay(i.file.lastModified),
+                            })
+                          }
+                        >
+                          {t('caixa-nota-abrir')}
+                        </Button>
+                      ) : null}
                       {k === 'receipt' ? (
                         <Button
                           size="sm"
@@ -510,6 +532,7 @@ export function UniversalImport() {
             : null
         }
       />
+      <QuickNoteDialog source={quickNote} onClose={() => setQuickNote(null)} />
       <NotesImportDialog
         open={notes != null}
         onOpenChange={(o) => !o && setNotes(null)}
@@ -524,6 +547,13 @@ export function UniversalImport() {
       />
     </>
   );
+}
+
+/** The local day (`YYYY-MM-DD`) of a file's modification time. */
+function localDay(ms: number): string {
+  const d = new Date(ms || Date.now());
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
 /** Lê a imagem no computador: o QR do cupom primeiro, depois o texto (OCR embutido). */

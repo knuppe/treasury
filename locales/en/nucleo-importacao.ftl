@@ -443,3 +443,24 @@ nucleo-importacao-migracao-erro-cartao = To create the card “{ $nome }”, ent
 nucleo-importacao-migracao-erro-conta = Choose an account for the transactions of “{ $nome }”.
 nucleo-importacao-migracao-aviso-repetido = This file was brought before: what is already in the vault shows as a duplicate and is not saved again.
 nucleo-importacao-migracao-aviso-membros = People in the file who are not in the family: { $nomes }. Those transactions keep the account holder.
+
+## Quick note (docs/inbox.md)
+
+nucleo-importacao-tipo-nota-rapida = { $n ->
+    [one] Quick note (1 transaction)
+   *[other] Quick note ({ $n } transactions)
+}
+nucleo-importacao-dica-nota-rapida = each line becomes a transaction to check; the account and category come from what you already recorded
+nucleo-caixa-nota-data-invalida = date that does not exist or is unlikely: { $data }
+nucleo-caixa-nota-sem-valor = no amount (write, for example, 12.50 bakery)
+nucleo-caixa-nota-valor-zero = zero amount
+nucleo-caixa-nota-sem-descricao = no description (write what it was, after the amount)
+nucleo-caixa-nota-nao-e-nota = this file is not a quick note
+nucleo-caixa-nota-sem-arquivo = give the inbox item or the note file
+nucleo-caixa-nota-conta-nao-encontrada = no account named { $conta }; choose the account
+nucleo-caixa-nota-linha-nao-lida = line { $linha } is not a transaction read from the note
+nucleo-caixa-nota-sem-conta = choose the account for line { $linha }
+nucleo-caixa-nota-historico = { $n ->
+    [one] Quick note recorded: 1 transaction from { $arquivo }
+   *[other] Quick note recorded: { $n } transactions from { $arquivo }
+}

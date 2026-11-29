@@ -1782,10 +1782,12 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             (a statement, brokerage note, pension statement, payslip, receipt), save it in that \
             folder and call this tool: each file comes with its id, name, size, the type \
             detected from the content (`statement`, `brokerage_note`, `b3_report`, \
-            `pension_statement`, `receipt`, `image`, `unknown`) and the status (`pending`, \
-            `unrecognized`; `imported` and `dismissed` with `include_done`). Then pass \
-            `inbox_id` to the preview or import tool instead of the bytes. The same file twice \
-            becomes one item.",
+            `pension_statement`, `receipt`, `image`, `quick_note`, `unknown`) and the status \
+            (`pending`, `unrecognized`; `imported` and `dismissed` with `include_done`). Then \
+            pass `inbox_id` to the preview or import tool instead of the bytes. The same file \
+            twice becomes one item. A `quick_note` is a .txt the person wrote with one expense \
+            per line (`12,50 padaria`); the person confirms its lines in Treasury (Transactions \
+            › Inbox), there is no tool to record it.",
         command: "import.inbox_list",
         list_key: Some("items"),
         schema: schema::<InboxListInput>,

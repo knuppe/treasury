@@ -50,6 +50,7 @@ import { ExternalSourcesCard } from './ExternalSources';
 import { tRich } from './richText';
 import { SourceKeyCards } from './SourceKeys';
 import { ThemePicker } from './ThemePicker';
+import { InboxFolderField } from './InboxFolderField';
 import { McpAccess } from './McpAccess';
 
 /** Nome do idioma da interface, escrito na própria língua. */
@@ -244,6 +245,13 @@ export function PreferencesSection() {
                 pasta: settings.inbox_folder.trim() || '~/Treasury/Inbox',
               })}
             />
+            {settings.watch_inbox ? (
+              <InboxFolderField
+                value={settings.inbox_folder}
+                disabled={save.isPending}
+                onSave={(inbox_folder) => save.mutate({ inbox_folder })}
+              />
+            ) : null}
           </div>
         ) : null}
       </InstrumentCard>
