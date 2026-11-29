@@ -11058,6 +11058,13 @@ export interface Messages {
   };
   'mcp-resumo-fluxo-calculado': never;
   'mcp-resumo-fontes-ativo': { n: string | number };
+  'mcp-resumo-forma-gasto': {
+    cortar: string | number;
+    fixo: string | number;
+    mes: string | number;
+    variavel: string | number;
+  };
+  'mcp-resumo-forma-gasto-calculado': never;
   'mcp-resumo-fundamentus': {
     cache: string | number;
     indicadores: string | number;
@@ -17457,6 +17464,21 @@ export interface Messages {
   'painel-fluxo': never;
   'painel-fonte': never;
   'painel-fora-categorias': never;
+  'painel-forma': never;
+  'painel-forma-ainda-vem': never;
+  'painel-forma-ainda-vem-dica': never;
+  'painel-forma-barra': never;
+  'painel-forma-carregando': never;
+  'painel-forma-cortar': never;
+  'painel-forma-cortar-dica': never;
+  'painel-forma-fixo': never;
+  'painel-forma-fixo-cortar': never;
+  'painel-forma-fixo-dica': never;
+  'painel-forma-total': never;
+  'painel-forma-variavel': never;
+  'painel-forma-variavel-dica': never;
+  'painel-forma-vazio': never;
+  'painel-forma-ver-cortar': never;
   'painel-hoje': never;
   'painel-inflacao-grupo': never;
   'painel-inflacao-grupos': never;
@@ -29663,6 +29685,8 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-resumo-fluxo',
   'mcp-resumo-fluxo-calculado',
   'mcp-resumo-fontes-ativo',
+  'mcp-resumo-forma-gasto',
+  'mcp-resumo-forma-gasto-calculado',
   'mcp-resumo-fundamentus',
   'mcp-resumo-fundamentus-nao-existe',
   'mcp-resumo-ganho-bem',
@@ -35101,6 +35125,21 @@ export const KEYS: readonly MessageKey[] = [
   'painel-fluxo',
   'painel-fonte',
   'painel-fora-categorias',
+  'painel-forma',
+  'painel-forma-ainda-vem',
+  'painel-forma-ainda-vem-dica',
+  'painel-forma-barra',
+  'painel-forma-carregando',
+  'painel-forma-cortar',
+  'painel-forma-cortar-dica',
+  'painel-forma-fixo',
+  'painel-forma-fixo-cortar',
+  'painel-forma-fixo-dica',
+  'painel-forma-total',
+  'painel-forma-variavel',
+  'painel-forma-variavel-dica',
+  'painel-forma-vazio',
+  'painel-forma-ver-cortar',
   'painel-hoje',
   'painel-inflacao-grupo',
   'painel-inflacao-grupos',

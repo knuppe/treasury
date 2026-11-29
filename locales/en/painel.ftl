@@ -126,3 +126,34 @@ painel-abrir = Open
 painel-dispensar = Dismiss
 painel-mostrar-menos = Show less
 painel-ver-todas = See all { $n }
+
+## Fixed, variable, can be cut (docs/spending-shape.md)
+
+painel-forma = Fixed, variable, can be cut
+    .simples = Your month's spending in three parts
+painel-forma-carregando = Working out the month's spending…
+painel-forma-vazio = No expenses this month.
+    .simples = You have not written down any spending this month yet.
+painel-forma-barra = The month's expenses split into fixed, variable and can be cut
+    .simples = Your month's spending split into fixed bills, day to day and what you could cut
+painel-forma-total = Expenses this month
+    .simples = What went out
+painel-forma-fixo = Fixed
+    .simples = Fixed bills
+painel-forma-fixo-dica = Recurring payments, subscriptions and loan installments paid this month.
+    .simples = What you pay every month: rent, subscriptions, installments.
+painel-forma-fixo-cortar = Of which can be cut (non-essential)
+    .simples = Subscriptions you could cancel
+painel-forma-variavel = Variable
+    .simples = Day to day
+painel-forma-variavel-dica = Spending that changes every month in essential, debt and future categories, plus uncategorized.
+    .simples = Groceries, household bills and other spending that changes every month.
+painel-forma-cortar = Can be cut
+painel-forma-cortar-dica = Non-recurring spending in categories of the Non-essential group.
+    .simples = Leisure, eating out and purchases you do not need.
+painel-forma-ver-cortar = See these transactions
+    .simples = See this spending
+painel-forma-ainda-vem = Still to come
+    .simples = Still due
+painel-forma-ainda-vem-dica = Planned bills and installments due by the end of the month (not in the total above).
+    .simples = Bills that will still arrive this month. They are not added above.

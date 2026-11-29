@@ -37,6 +37,8 @@ const CALLS: [string, object][] = [
   ['reports.inflation', { months: 24, end_month: '2026-09', basis: 'cash' }],
   ['reports.spend_groups', { from: '2026-04', to: '2026-09' }],
   ['reports.spend_groups', { from: '2026-09', to: '2026-09', basis: 'cash', member_id: 'mem-ana' }],
+  ['reports.spending_shape', {}],
+  ['reports.spending_shape', { month: '2026-09', basis: 'cash', member_id: 'mem-ana' }],
   ['reports.explain', { metric: 'spending', params: { ...SEP, category_id: 'cat-moradia' } }],
   ['reports.explain', { metric: 'income', params: SEP }],
   ['reports.explain', { metric: 'savings_rate', params: { month: '2026-09' } }],

@@ -41,6 +41,7 @@ import { resetGoals } from './ledger/goalsState';
 import { getLedger, resetLedger } from './ledger/ledger';
 import { portfolioSummary } from './ledger/portfolio';
 import { spendGroups } from './ledger/spendGroups';
+import { spendingShape } from './ledger/spendingShape';
 import {
   byMember,
   calendar,
@@ -139,6 +140,12 @@ register({
     spendGroups(
       monthArg(a, 'from'),
       monthArg(a, 'to'),
+      basisArg(a),
+      optStr(a, 'member_id') ?? null,
+    ),
+  'reports.spending_shape': (a) =>
+    spendingShape(
+      monthArg(a, 'month', currentMonth()),
       basisArg(a),
       optStr(a, 'member_id') ?? null,
     ),
