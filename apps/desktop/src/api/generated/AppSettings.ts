@@ -16,7 +16,9 @@ budget_basis: Basis,
  */
 flow_basis: Basis, 
 /**
- * Manter rotinas no menu bar/bandeja ao fechar a janela.
+ * Old switch that nothing ever read, kept so saved settings still parse. Its place is
+ * `keep_running` in `config.toml` (`system.shell_settings`, docs/quick-entry.md), which the
+ * shell can read with the vault locked.
  */
 close_to_tray: boolean, locale: string, 
 /**

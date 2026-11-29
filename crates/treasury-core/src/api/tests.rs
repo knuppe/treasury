@@ -580,6 +580,39 @@ fn auto_update_downloads_by_default_and_lives_outside_the_vault() {
     );
 }
 
+/// Keep running and open at login (docs/quick-entry.md): off by default, in `config.toml`
+/// outside the vault, readable with no vault at all.
+#[test]
+fn shell_settings_are_off_by_default_and_live_outside_the_vault() {
+    let (_d, api) = api();
+    let s = api.call("system.shell_settings", Value::Null).unwrap();
+    assert_eq!(s["keep_running"], false);
+    assert_eq!(s["open_at_login"], false);
+    let tray = cfg!(any(target_os = "macos", target_os = "windows"));
+    assert_eq!(s["tray"], tray);
+    let s = api
+        .call(
+            "system.set_shell_settings",
+            json!({ "keep_running": true, "open_at_login": true }),
+        )
+        .unwrap();
+    // Without the icon (Linux) the window cannot be reopened, so it never keeps running.
+    assert_eq!(s["keep_running"], tray);
+    assert_eq!(s["open_at_login"], true);
+    let toml = std::fs::read_to_string(&api.paths().config_path).unwrap();
+    assert!(toml.contains("open_at_login = true"), "{toml}");
+    api.call(
+        "system.set_shell_settings",
+        json!({ "keep_running": false, "open_at_login": false }),
+    )
+    .unwrap();
+    let toml = std::fs::read_to_string(&api.paths().config_path).unwrap();
+    assert!(
+        !toml.contains("keep_running") && !toml.contains("open_at_login"),
+        "{toml}"
+    );
+}
+
 /// The old setting (`auto_update = false`) becomes "off"; saving the new one removes the old one.
 #[test]
 fn the_old_auto_update_switch_still_counts() {

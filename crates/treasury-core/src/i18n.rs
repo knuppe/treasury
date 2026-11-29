@@ -332,8 +332,12 @@ fn with_units(l: Locale, minor: u64, units: u32) -> String {
 /// Dinheiro no idioma: o símbolo da moeda "da casa" do idioma, senão o código ISO; as casas
 /// decimais são as da moeda.
 pub fn money(l: Locale, cents: i64, currency: &str) -> String {
-    let neg = cents < 0;
     let n = with_units(l, cents.unsigned_abs(), crate::money::minor_units(currency));
+    with_symbol(l, cents < 0, &n, currency)
+}
+
+/// The number with the currency symbol of the language (or the ISO code) and the sign.
+fn with_symbol(l: Locale, neg: bool, n: &str, currency: &str) -> String {
     let body = match (l, currency) {
         (Locale::PtBr, "BRL") => format!("R$ {n}"),
         (Locale::En, "USD") => format!("${n}"),
@@ -345,6 +349,15 @@ pub fn money(l: Locale, cents: i64, currency: &str) -> String {
         _ => format!("{currency} {n}"),
     };
     if neg { format!("\u{2212}{body}") } else { body }
+}
+
+/// Money in whole units of the currency, rounded down (`R$ 84`), for short labels such as the
+/// menu bar item.
+pub fn money_whole(l: Locale, minor: i64, currency: &str) -> String {
+    // Toward zero: what is left today is never shown larger than it is.
+    let whole = minor / 10i64.pow(crate::money::minor_units(currency));
+    let n = group(l, &whole.unsigned_abs().to_string());
+    with_symbol(l, whole < 0, &n, currency)
 }
 
 /// Data no idioma: `14/10/2026` (pt, es) ou `Oct 14, 2026` (en).
