@@ -4,35 +4,21 @@
  * lançamentos ainda sem categoria; "Não sugerir" tira a sugestão de vez. Nada é criado sozinho.
  */
 import type { LearnedRule } from '@/api/generated/LearnedRule';
-import {
-  useApplyRules,
-  useCreateRule,
-  useIgnoreLearnedRule,
-  useLearnedRules,
-} from '@/api/hooks/rules';
-import { Button, Icon, toast } from '@/design/components';
-import { errorText } from '@/features/transactions/ui/errors';
+import { useState } from 'react';
+
+import { useIgnoreLearnedRule, useLearnedRules } from '@/api/hooks/rules';
+import { Button, Icon } from '@/design/components';
 import { t } from '@/i18n';
 
+import { useAcceptLearned } from './offerRule';
+
 function Row({ item }: { item: LearnedRule }) {
-  const create = useCreateRule();
-  const apply = useApplyRules();
+  const accept = useAcceptLearned();
   const ignore = useIgnoreLearnedRule();
-  const busy = create.isPending || apply.isPending || ignore.isPending;
-  const accept = async () => {
-    try {
-      const rule = await create.mutateAsync(item.rule);
-      // Os que já estão sem categoria recebem a regra agora (com desfazer no histórico).
-      const applied =
-        item.uncategorized > 0 ? (await apply.mutateAsync({ rule_ids: [rule.id] })).updated : 0;
-      toast({
-        tone: 'success',
-        title: t('regras-sugeridas-criada'),
-        description: t('regras-sugeridas-aplicada', { n: applied }),
-      });
-    } catch (e) {
-      toast({ tone: 'error', title: t('regras-sugeridas-erro'), description: errorText(e) });
-    }
+  const [busy, setBusy] = useState(false);
+  const create = () => {
+    setBusy(true);
+    void accept(item).finally(() => setBusy(false));
   };
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line/60 py-2 last:border-b-0">
@@ -50,13 +36,13 @@ function Row({ item }: { item: LearnedRule }) {
         </span>
       </div>
       <div className="flex shrink-0 gap-1.5">
-        <Button size="sm" variant="secondary" disabled={busy} onClick={() => void accept()}>
+        <Button size="sm" variant="secondary" disabled={busy} onClick={create}>
           {t('regras-sugeridas-criar')}
         </Button>
         <Button
           size="sm"
           variant="ghost"
-          disabled={busy}
+          disabled={busy || ignore.isPending}
           onClick={() => ignore.mutate({ key: item.key })}
         >
           {t('regras-sugeridas-ignorar')}

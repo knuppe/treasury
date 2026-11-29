@@ -14,7 +14,7 @@ import type { TxnView } from '@/api/generated/TxnView';
 
 import { extraMockHandler, onMockReset, registerMockHandlers } from '../mockRegistry';
 import { guarded } from './ledger/boot';
-import { nowUtc } from './ledger/dates';
+import { addDays, nowUtc, today as mockToday } from './ledger/dates';
 import {
   categoryPaths,
   filterTxns,
@@ -439,6 +439,60 @@ onMockReset(() => {
   learnedIgnored = new Set();
 });
 
+/** Mirror of `rules::learned::offer_for_txn`: the rule to offer right after a category
+ * change, with one other consistent transaction of the merchant in the last 12 months. */
+function offerForTxn(ids: string[]): LearnedRule | null {
+  const today = mockToday();
+  const since = addDays(today, -365);
+  const splits = splitIds();
+  const window = rows('txn')
+    .filter(
+      (t) =>
+        (t.kind === 'income' || t.kind === 'expense') &&
+        t.status !== 'planned' &&
+        !t.transfer_id &&
+        !splits.has(t.id) &&
+        t.date >= since &&
+        t.date <= today,
+    )
+    .map((t) => ({ t, key: significantRun(t.description).join(' ') }));
+  const active = loadRules();
+  const seen = new Set<string>();
+  let best: LearnedRule | null = null;
+  for (const id of ids) {
+    const me = window.find((w) => w.t.id === id);
+    if (!me?.t.category_id) continue;
+    const { key } = me;
+    if (key.length < 4 || learnedIgnored.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    let same = 0;
+    let uncategorized = 0;
+    let other = false;
+    for (const w of window) {
+      if (w.t.id === id || w.key !== key) continue;
+      if (!w.t.category_id) uncategorized++;
+      else if (w.t.category_id === me.t.category_id) same++;
+      else other = true;
+    }
+    if (other || same + uncategorized < 1) continue;
+    if (evaluate(active, subject(me.t)).category_id) continue;
+    const rule = suggestFromTxn(id);
+    if (!rule.actions.category_id) continue;
+    const offer: LearnedRule = {
+      key,
+      category_id: me.t.category_id,
+      category_path: categoryPaths().get(me.t.category_id) ?? '',
+      count: same + 1,
+      uncategorized,
+      sample_txn_id: id,
+      sample_description: me.t.description,
+      rule,
+    };
+    if (!best || offer.uncategorized > best.uncategorized) best = offer;
+  }
+  return best;
+}
+
 function invoke<T>(cmd: string, args: Record<string, unknown> = {}): T {
   return extraMockHandler(cmd)!(args) as T;
 }
@@ -540,6 +594,11 @@ registerMockHandlers(
         },
       ];
     },
+    'rules.offer_for_txn': (args) =>
+      offerForTxn([
+        ...(typeof args.txn_id === 'string' ? [args.txn_id] : []),
+        ...(Array.isArray(args.txn_ids) ? args.txn_ids.map(String) : []),
+      ]),
     'rules.learned_ignore': (args) => {
       learnedIgnored.add(str(args, 'key'));
       return null;

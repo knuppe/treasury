@@ -14,7 +14,14 @@ fn reason(key: &str, name: &str) -> String {
     )
 }
 
-pub const READ_ONLY: &[&str] = &["list", "get", "test", "suggest_from_txn", "learned"];
+pub const READ_ONLY: &[&str] = &[
+    "list",
+    "get",
+    "test",
+    "suggest_from_txn",
+    "learned",
+    "offer_for_txn",
+];
 
 #[derive(Deserialize)]
 struct IdArg {
@@ -65,6 +72,20 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             ctx.conn(),
             crate::time::today_local(),
         )?),
+        // Right after a category change: the rule for that merchant, with a lower threshold.
+        "offer_for_txn" => {
+            let a: super::learned::OfferArgs = parse_args(args)?;
+            let ids: Vec<String> = a
+                .txn_id
+                .into_iter()
+                .chain(a.txn_ids.into_iter().flatten())
+                .collect();
+            to_value(super::learned::offer_for_txn(
+                ctx.conn(),
+                &ids,
+                crate::time::today_local(),
+            )?)
+        }
         "learned_ignore" => {
             if *ctx.actor != crate::api::Actor::User {
                 return Err(Error::Forbidden(i18n::t("atencao-erro-so-interface")));

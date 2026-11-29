@@ -131,3 +131,8 @@ regras-sugeridas-aplicada = { $n ->
    *[other] { $n } transactions received the category.
 }
 regras-sugeridas-erro = Could not create the rule
+regras-oferta-titulo = Always use { $categoria } for “{ $trecho }”?
+regras-oferta-resolve = { $n ->
+    [one] Sorts 1 more uncategorized
+   *[other] Sorts { $n } more uncategorized
+}

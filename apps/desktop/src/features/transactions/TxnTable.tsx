@@ -5,6 +5,7 @@ import type { TxnPage } from '@/api/generated/TxnPage';
 import type { TxnSort } from '@/api/generated/TxnSort';
 import type { TxnView } from '@/api/generated/TxnView';
 import { useUpdateTxn } from '@/api/hooks/transactions';
+import { useOfferRule } from '@/features/rules/offerRule';
 import {
   Icon,
   Money,
@@ -136,6 +137,7 @@ function CategoryCell({
   onOpenTxn: () => void;
 }) {
   const update = useUpdateTxn();
+  const offerRule = useOfferRule();
   if (txn.splits.length > 0) {
     return (
       <button
@@ -194,6 +196,9 @@ function CategoryCell({
           update.mutate(
             { id: txn.id, category_id },
             {
+              onSuccess: () => {
+                if (category_id) offerRule([txn.id]);
+              },
               onError: (e) =>
                 toast({
                   tone: 'error',

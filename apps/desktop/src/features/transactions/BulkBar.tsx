@@ -19,6 +19,7 @@ import type { Point } from '@/design/pointer';
 import { t } from '@/i18n';
 
 import { LinkToProjectDialog } from '@/features/projects/ProjectDialogs';
+import { useOfferRule } from '@/features/rules/offerRule';
 
 import { CategoryPicker } from './ui/CategoryPicker';
 import { ConfirmDialog } from './ui/controls';
@@ -97,6 +98,7 @@ export function BulkBar({
   ref?: Ref<BulkBarHandle>;
 }) {
   const setCategory = useSetCategory();
+  const offerRule = useOfferRule();
   const setStatus = useSetStatus();
   const setMember = useSetMember();
   const editTags = useEditTags();
@@ -228,11 +230,15 @@ export function BulkBar({
           setCategory.mutate(
             { ids, category_id },
             {
-              onSuccess: finish(
-                category_id
-                  ? t('lancamentos-categoria-definida')
-                  : t('lancamentos-categoria-removida'),
-              ),
+              onSuccess: (res) => {
+                finish(
+                  category_id
+                    ? t('lancamentos-categoria-definida')
+                    : t('lancamentos-categoria-removida'),
+                )(res);
+                // At most one offer for the batch: the merchant that resolves the most.
+                if (category_id && res.updated > 0) offerRule(ids);
+              },
               onError: fail(t('lancamentos-erro-categorizar')),
             },
           )

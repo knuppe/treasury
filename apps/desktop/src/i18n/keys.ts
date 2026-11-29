@@ -18497,6 +18497,8 @@ export interface Messages {
   'regras-nome': never;
   'regras-nome-exemplo': never;
   'regras-nova': never;
+  'regras-oferta-resolve': { n: string | number };
+  'regras-oferta-titulo': { categoria: string | number; trecho: string | number };
   'regras-operacao-condicao': { n: string | number };
   'regras-ou': never;
   'regras-prioridade': never;
@@ -36039,6 +36041,8 @@ export const KEYS: readonly MessageKey[] = [
   'regras-nome',
   'regras-nome-exemplo',
   'regras-nova',
+  'regras-oferta-resolve',
+  'regras-oferta-titulo',
   'regras-operacao-condicao',
   'regras-ou',
   'regras-prioridade',

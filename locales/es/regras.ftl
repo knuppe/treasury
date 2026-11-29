@@ -131,3 +131,8 @@ regras-sugeridas-aplicada = { $n ->
    *[other] { $n } movimientos recibieron la categoría.
 }
 regras-sugeridas-erro = No se pudo crear la regla
+regras-oferta-titulo = ¿Usar { $categoria } siempre para “{ $trecho }”?
+regras-oferta-resolve = { $n ->
+    [one] Resuelve 1 más sin categoría
+   *[other] Resuelve { $n } más sin categoría
+}

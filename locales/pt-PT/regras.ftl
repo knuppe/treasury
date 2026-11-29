@@ -29,3 +29,9 @@ regras-teste-n =
        *[other] { $n } lançamentos correspondem a esta regra
     }
 regras-teste-50 = 50 ou mais lançamento(s) correspondem a esta regra
+
+regras-oferta-titulo = Usar { $categoria } sempre para “{ $trecho }”?
+regras-oferta-resolve = { $n ->
+    [one] Resolve mais 1 sem categoria
+   *[other] Resolve mais { $n } sem categoria
+}

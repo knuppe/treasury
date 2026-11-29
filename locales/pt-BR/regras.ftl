@@ -132,3 +132,8 @@ regras-sugeridas-aplicada = { $n ->
    *[other] { $n } lançamentos receberam a categoria.
 }
 regras-sugeridas-erro = Não foi possível criar a regra
+regras-oferta-titulo = Usar { $categoria } sempre para “{ $trecho }”?
+regras-oferta-resolve = { $n ->
+    [one] Resolve mais 1 sem categoria
+   *[other] Resolve mais { $n } sem categoria
+}

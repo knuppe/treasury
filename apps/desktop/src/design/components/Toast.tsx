@@ -15,6 +15,8 @@ export interface ToastInput {
   duration?: number;
   /** Botão no aviso (ex.: Desfazer). */
   action?: { label: string; onClick: () => void };
+  /** A second, quieter button next to the first (e.g. "Do not suggest"). */
+  secondaryAction?: { label: string; onClick: () => void };
 }
 
 interface ToastItem extends Required<Pick<ToastInput, 'title' | 'tone'>> {
@@ -22,6 +24,7 @@ interface ToastItem extends Required<Pick<ToastInput, 'title' | 'tone'>> {
   description?: string;
   duration?: number;
   action?: { label: string; onClick: () => void };
+  secondaryAction?: { label: string; onClick: () => void };
 }
 
 interface ToastStore {
@@ -123,14 +126,27 @@ export function Toaster() {
               ) : null}
               {/* A ação fica embaixo do texto: ao lado, um rótulo longo (ex.: "Ver lançamentos
                   importados") espremia o título e a descrição numa coluna estreita. */}
-              {t.action ? (
-                <RToast.Action
-                  altText={t.action.label}
-                  onClick={t.action.onClick}
-                  className="label-caps -ml-2 mt-1.5 inline-flex max-w-full rounded-control px-2 py-1 text-left text-accent hover:bg-surface"
-                >
-                  {t.action.label}
-                </RToast.Action>
+              {t.action || t.secondaryAction ? (
+                <div className="-ml-2 mt-1.5 flex flex-wrap gap-x-1">
+                  {t.action ? (
+                    <RToast.Action
+                      altText={t.action.label}
+                      onClick={t.action.onClick}
+                      className="label-caps inline-flex max-w-full rounded-control px-2 py-1 text-left text-accent hover:bg-surface"
+                    >
+                      {t.action.label}
+                    </RToast.Action>
+                  ) : null}
+                  {t.secondaryAction ? (
+                    <RToast.Action
+                      altText={t.secondaryAction.label}
+                      onClick={t.secondaryAction.onClick}
+                      className="label-caps inline-flex max-w-full rounded-control px-2 py-1 text-left text-dim hover:bg-surface hover:text-fg"
+                    >
+                      {t.secondaryAction.label}
+                    </RToast.Action>
+                  ) : null}
+                </div>
               ) : null}
             </div>
             <RToast.Close

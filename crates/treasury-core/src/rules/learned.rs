@@ -88,19 +88,7 @@ pub fn ignore(conn: &Connection, key: &str) -> Result<()> {
 /// As regras que o app pode oferecer na data `today`: primeiro as que resolvem mais
 /// lançamentos sem categoria, depois as mais repetidas.
 pub fn learned(conn: &Connection, today: NaiveDate) -> Result<Vec<LearnedRule>> {
-    let since = fmt_date(today - Duration::days(WINDOW_DAYS));
-    let mut stmt = conn.prepare(
-        "SELECT t.id, t.description, t.category_id FROM txn t
-          WHERE t.kind IN ('income', 'expense') AND t.status != 'planned'
-            AND t.date BETWEEN ?1 AND ?2 AND t.transfer_id IS NULL
-            AND NOT EXISTS (SELECT 1 FROM txn_split s WHERE s.txn_id = t.id)
-          ORDER BY t.date DESC, t.created_at DESC, t.id DESC",
-    )?;
-    let rows: Vec<(Id, String, Option<Id>)> = stmt
-        .query_map([&since, &fmt_date(today)], |r| {
-            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
-        })?
-        .collect::<rusqlite::Result<_>>()?;
+    let rows = window_rows(conn, today)?;
 
     let mut groups: BTreeMap<String, Group> = BTreeMap::new();
     for (id, description, category) in rows {
@@ -170,6 +158,124 @@ pub fn learned(conn: &Connection, today: NaiveDate) -> Result<Vec<LearnedRule>> 
     out.sort_by(|a, b| (b.uncategorized, b.count, &a.key).cmp(&(a.uncategorized, a.count, &b.key)));
     out.truncate(LIMIT);
     Ok(out)
+}
+
+/// Other consistent transactions of the merchant needed to offer the rule right after a
+/// correction (`offer_for_txn`): one, instead of [`MIN_SAME`] for the passive list.
+pub const MIN_OTHERS_AFTER_EDIT: i64 = 1;
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct OfferArgs {
+    /// The transaction whose category the person just changed…
+    #[serde(default)]
+    #[ts(optional)]
+    pub txn_id: Option<Id>,
+    /// …or the transactions of a bulk edit: the offer that resolves the most uncategorized
+    /// transactions comes back (at most one).
+    #[serde(default)]
+    #[ts(optional)]
+    pub txn_ids: Option<Vec<Id>>,
+}
+
+/// Income and expense transactions of the window that a rule could learn from: not forecast,
+/// not transfers, not split. Most recent first.
+fn window_rows(conn: &Connection, today: NaiveDate) -> Result<Vec<(Id, String, Option<Id>)>> {
+    let since = fmt_date(today - Duration::days(WINDOW_DAYS));
+    let mut stmt = conn.prepare_cached(
+        "SELECT t.id, t.description, t.category_id FROM txn t
+          WHERE t.kind IN ('income', 'expense') AND t.status != 'planned'
+            AND t.date BETWEEN ?1 AND ?2 AND t.transfer_id IS NULL
+            AND NOT EXISTS (SELECT 1 FROM txn_split s WHERE s.txn_id = t.id)
+          ORDER BY t.date DESC, t.created_at DESC, t.id DESC",
+    )?;
+    let rows = stmt
+        .query_map([&since, &fmt_date(today)], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(rows)
+}
+
+/// The rule to offer right after the person changed the category of `txn_ids` (dialog, inline
+/// edit or bulk bar): the merchant has no active rule and at least
+/// [`MIN_OTHERS_AFTER_EDIT`] other transaction of the window has the same category or none.
+/// Same exclusions as [`learned`]; any transaction of the merchant with another category means
+/// no offer. With several transactions, the offer that resolves the most uncategorized ones.
+pub fn offer_for_txn(
+    conn: &Connection,
+    txn_ids: &[Id],
+    today: NaiveDate,
+) -> Result<Option<LearnedRule>> {
+    let window: Vec<(Id, String, Option<Id>, String)> = window_rows(conn, today)?
+        .into_iter()
+        .map(|(id, d, c)| {
+            let key = significant_run(&d).join(" ");
+            (id, d, c, key)
+        })
+        .collect();
+    let off = ignored(conn)?;
+    let rules = RuleSet::load_active(conn)?;
+    let paths = crate::categories::path_map(conn)?;
+    let mut seen = BTreeSet::new();
+    let mut best: Option<LearnedRule> = None;
+    for id in txn_ids {
+        // Only a transaction the window counts (income or expense, not forecast, no split…).
+        let Some((_, description, Some(category_id), key)) =
+            window.iter().find(|(w, ..)| w == id).cloned()
+        else {
+            continue;
+        };
+        if key.len() < 4 || off.contains(&key) || !seen.insert(key.clone()) {
+            continue;
+        }
+        let (mut same, mut uncategorized, mut other) = (0i64, 0i64, false);
+        for (w, _, c, k) in &window {
+            if w == id || *k != key {
+                continue;
+            }
+            match c {
+                Some(c) if *c == category_id => same += 1,
+                Some(_) => other = true,
+                None => uncategorized += 1,
+            }
+        }
+        if other || same + uncategorized < MIN_OTHERS_AFTER_EDIT {
+            continue;
+        }
+        let Some(facts) = facts_for(conn, Some(std::slice::from_ref(id)))?
+            .into_iter()
+            .next()
+        else {
+            continue;
+        };
+        if rules.evaluate(&facts.subject()).category_id.is_some() {
+            continue;
+        }
+        let Ok(rule) = suggest_from_txn(conn, id) else {
+            continue;
+        };
+        if rule.actions.category_id.is_none() {
+            continue;
+        }
+        let offer = LearnedRule {
+            category_path: paths.get(&category_id).cloned().unwrap_or_default(),
+            key,
+            category_id,
+            count: same + 1,
+            uncategorized,
+            sample_txn_id: id.clone(),
+            sample_description: description,
+            rule,
+        };
+        if best
+            .as_ref()
+            .is_none_or(|b| offer.uncategorized > b.uncategorized)
+        {
+            best = Some(offer);
+        }
+    }
+    Ok(best)
 }
 
 #[cfg(test)]
@@ -306,5 +412,175 @@ mod tests {
         ignore(conn, &found[0].key).unwrap();
         assert!(learned(conn, today).unwrap().is_empty());
         assert!(ignore(conn, " ").is_err());
+    }
+
+    #[test]
+    fn one_other_consistent_transaction_is_enough_after_an_edit() {
+        let today = parse_date("2026-11-20").unwrap();
+        let mut t = new_db();
+        let (edited, alone, mixed, ruled, other_bakery) = write(&mut t.db, |tx| {
+            let acc = fixture::account(tx, "Conta", "checking", "BRL", 0, "2026-01-01");
+            let food = cat(tx, "Alimentação › Padaria");
+            let fun = cat(tx, "Lazer");
+            // The edited one, one more with the same category and two uncategorized.
+            let edited = expense(
+                tx,
+                &acc,
+                "2026-11-10",
+                -900,
+                Some(&food),
+                None,
+                "PADARIA SOL 01",
+            );
+            expense(
+                tx,
+                &acc,
+                "2026-10-10",
+                -800,
+                Some(&food),
+                None,
+                "Padaria Sol 02",
+            );
+            expense(tx, &acc, "2026-09-10", -700, None, None, "PADARIA SOL 03");
+            expense(tx, &acc, "2026-08-10", -700, None, None, "PADARIA SOL 04");
+            // Alone: no other transaction of the merchant.
+            let alone = expense(
+                tx,
+                &acc,
+                "2026-11-11",
+                -500,
+                Some(&food),
+                None,
+                "QUITANDA LUA",
+            );
+            // Another category in the merchant's history: no pattern.
+            let mixed = expense(
+                tx,
+                &acc,
+                "2026-11-12",
+                -500,
+                Some(&food),
+                None,
+                "EMPORIO MAR 1",
+            );
+            expense(
+                tx,
+                &acc,
+                "2026-10-12",
+                -500,
+                Some(&fun),
+                None,
+                "EMPORIO MAR 2",
+            );
+            // An active rule already covers the merchant.
+            let ruled = expense(
+                tx,
+                &acc,
+                "2026-11-13",
+                -500,
+                Some(&food),
+                None,
+                "CAFE ESTRELA 1",
+            );
+            expense(tx, &acc, "2026-10-13", -500, None, None, "CAFE ESTRELA 2");
+            super::super::create(
+                tx,
+                &RuleInput {
+                    name: "Café".into(),
+                    priority: None,
+                    active: None,
+                    match_all: None,
+                    conditions: vec![super::super::RuleCondition {
+                        field: super::super::RuleField::Description,
+                        op: super::super::RuleOp::Contains,
+                        value: serde_json::json!("cafe estrela"),
+                        value2: None,
+                    }],
+                    actions: super::super::RuleActions {
+                        category_id: Some(food.clone()),
+                        ..Default::default()
+                    },
+                },
+            )?;
+            // Only forecast, split or old transactions besides it: they do not count.
+            let other_bakery = expense(
+                tx,
+                &acc,
+                "2026-11-14",
+                -500,
+                Some(&food),
+                None,
+                "DOCERIA NUVEM 1",
+            );
+            let planned = expense(tx, &acc, "2026-12-14", -500, None, None, "DOCERIA NUVEM 2");
+            tx.execute(
+                "UPDATE txn SET status = 'planned' WHERE id = ?1",
+                [&planned],
+            )?;
+            expense(tx, &acc, "2025-01-14", -500, None, None, "DOCERIA NUVEM 3");
+            Ok((edited, alone, mixed, ruled, other_bakery))
+        });
+        let conn = t.db.conn();
+        let offer = offer_for_txn(conn, std::slice::from_ref(&edited), today)
+            .unwrap()
+            .expect("offer");
+        assert_eq!(offer.key, "padaria sol");
+        assert_eq!((offer.count, offer.uncategorized), (2, 2));
+        assert_eq!(offer.category_path, "Alimentação › Padaria");
+        assert_eq!(
+            offer.rule.actions.category_id.as_deref(),
+            Some(offer.category_id.as_str())
+        );
+        for id in [&alone, &mixed, &ruled, &other_bakery] {
+            assert!(
+                offer_for_txn(conn, std::slice::from_ref(id), today)
+                    .unwrap()
+                    .is_none(),
+                "{id}"
+            );
+        }
+        // The passive list keeps its threshold of three.
+        assert!(learned(conn, today).unwrap().is_empty());
+
+        // Bulk: one offer at most, the one that resolves the most uncategorized.
+        let both = offer_for_txn(conn, &[alone.clone(), edited.clone()], today)
+            .unwrap()
+            .unwrap();
+        assert_eq!(both.key, "padaria sol");
+
+        // "Do not suggest" turns it off.
+        ignore(conn, "padaria sol").unwrap();
+        assert!(offer_for_txn(conn, &[edited], today).unwrap().is_none());
+    }
+
+    #[test]
+    fn transfers_and_split_transactions_get_no_offer() {
+        let today = parse_date("2026-11-20").unwrap();
+        let mut t = new_db();
+        let split = write(&mut t.db, |tx| {
+            let acc = fixture::account(tx, "Conta", "checking", "BRL", 0, "2026-01-01");
+            let food = cat(tx, "Alimentação");
+            let split = expense(
+                tx,
+                &acc,
+                "2026-11-10",
+                -900,
+                Some(&food),
+                None,
+                "ARMAZEM RIO 1",
+            );
+            expense(tx, &acc, "2026-10-10", -900, None, None, "ARMAZEM RIO 2");
+            tx.execute(
+                "INSERT INTO txn_split (id, txn_id, amount, category_id, created_at, updated_at)
+                 VALUES ('s1', ?1, -900, ?2, 'x', 'x')",
+                [&split, &food],
+            )?;
+            Ok(split)
+        });
+        assert!(
+            offer_for_txn(t.db.conn(), &[split], today)
+                .unwrap()
+                .is_none()
+        );
     }
 }

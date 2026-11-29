@@ -36,6 +36,27 @@ The app does not record "corrections": it looks at the result. Three transaction
 merchant with the same category count as three corrections, whether they came from a manual edit,
 the agent or a reviewed import.
 
+### Right after a correction
+
+The passive list waits for three transactions. Right after the person changes the category of a
+transaction (the transaction dialog, the inline edit in the table or the bulk bar), the bar is
+lower (`rules::learned::offer_for_txn`, command `rules.offer_for_txn` with `txn_id`, or
+`txn_ids` for a bulk edit):
+
+- the merchant (the same significant run) has no active rule that sets a category;
+- at least **one** other transaction of the merchant in the last 12 months has the same
+  category or none;
+- no transaction of the merchant in the window has another category;
+- the same exclusions as above: forecast, transfers, split transactions and the texts in
+  `rules.learned_ignored`.
+
+A non-blocking notice then asks "Always use Food › Bakery for 'padaria'? Sorts 6 more
+uncategorized", with "Create rule" (the same as the panel: creates the rule and applies it to the
+uncategorized ones, with undo in the history) and "Do not suggest" (adds the text to
+`rules.learned_ignored`). A bulk edit gets at most one notice: the merchant that resolves the most
+uncategorized transactions. The agent has no new tool: it already reads `list_learned_rules` and
+proposes `create_rule`.
+
 ## Fix once, apply always in the import preview
 
 Each preview row carries `merchant_key`: the significant run of its description joined with a

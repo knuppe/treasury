@@ -35,6 +35,7 @@ import {
   useFold,
 } from '@/design/components';
 import { ProjectSelect } from '@/features/projects/ProjectDialogs';
+import { useOfferRule } from '@/features/rules/offerRule';
 import { t } from '@/i18n';
 import { useBaseCurrency } from '@/state/currency';
 import { formatMoney, todayIso } from '@/lib/format';
@@ -236,6 +237,7 @@ export function TxnDialog({
 
   const createTxn = useCreateTxn();
   const updateTxn = useUpdateTxn();
+  const offerRule = useOfferRule();
   const createTransfer = useCreateTransfer();
   const createInstallments = useCreateInstallments();
   const addAttachment = useAddAttachment();
@@ -489,6 +491,7 @@ export function TxnDialog({
         }
         saved = await updateTxn.mutateAsync(patch);
         toast({ tone: 'success', title: t('lancamentos-atualizado') });
+        if (patch.category_id) offerRule([txn.id]);
       }
       onSaved?.(saved);
       onOpenChange(false);
