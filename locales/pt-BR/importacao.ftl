@@ -18,6 +18,7 @@ importacao-tipo-notas = Notas de corretagem
 importacao-tipo-b3 = Área do Investidor B3
 importacao-tipo-previdencia = Extratos de previdência
 importacao-tipo-imagens = Outras imagens (para o agente de IA)
+importacao-tipo-anotacoes = Anotações rápidas (um gasto por linha)
 importacao-tipo-cupons = Cupons fiscais e notas de compra
 importacao-tipo-comprovantes = Comprovantes de pagamento e boletos
 importacao-lendo-imagem = lendo no computador (QR e texto)…
@@ -403,6 +404,29 @@ caixa-status-desconhecido = tipo não reconhecido
 caixa-aviso-novo = Novo arquivo na caixa de entrada: { $tipo }
 caixa-aviso-desconhecido = { $nome } chegou na caixa de entrada, mas o tipo não foi reconhecido
 caixa-aviso-revisar = Revisar
+caixa-nota-abrir = Conferir e lançar
+caixa-nota-abrir-nome = Conferir e lançar { $nome }
+caixa-nota-titulo = Anotação { $nome }
+caixa-nota-explica = Cada linha virou um lançamento. A conta e a categoria vêm do que você já lançou: confira e lance uma por uma ou todas de uma vez. Linhas sem data ficam em { $data }.
+    .simples = Cada linha da anotação vira um gasto. Confira a conta e lance. Linhas sem data ficam em { $data }.
+caixa-nota-lista = Lançamentos da anotação
+caixa-nota-conta-de = Conta de { $descricao }
+caixa-nota-conta-escolher = Escolha a conta
+caixa-nota-categoria-de = Categoria de { $descricao }
+caixa-nota-lancar = Lançar
+caixa-nota-lancar-nome = Lançar { $descricao }
+caixa-nota-lancar-todas = Lançar todas
+    .simples = Lançar tudo
+caixa-nota-lancado = lançado
+caixa-nota-lancados = { $n ->
+    [one] 1 lançamento gravado
+   *[other] { $n } lançamentos gravados
+}
+caixa-nota-nao-lidas = Linhas não lidas
+caixa-nota-nao-lidas-explica = Estas linhas não viraram lançamento. A anotação fica na caixa de entrada até você corrigir o arquivo ou confirmar abaixo.
+    .simples = O Treasury não entendeu estas linhas. A anotação fica aqui até você confirmar abaixo.
+caixa-nota-linha = linha { $linha }
+caixa-nota-confirmar-nao-lidas = Tirar da caixa de entrada mesmo com linhas não lidas
 
 ## Documento como texto (Markdown)
 

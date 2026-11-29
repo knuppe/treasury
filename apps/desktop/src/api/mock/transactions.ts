@@ -105,7 +105,7 @@ const requireNonzero = (amount: number) => {
   if (amount === 0) invalid('o valor do lançamento não pode ser zero');
 };
 
-function create(args: Record<string, unknown>): string {
+export function create(args: Record<string, unknown>): string {
   const accountId = str(args, 'account_id');
   const { currency } = currencyAndKind(accountId);
   const date = str(args, 'date');

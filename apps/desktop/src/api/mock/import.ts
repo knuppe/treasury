@@ -41,6 +41,7 @@ import {
 } from './ledger/domain';
 import { invalid, notFound, str, text } from './ledger/errors';
 import { rememberOfx } from './ledger/ofxMatch';
+import { sniffNote } from './ledger/quickNote';
 import {
   author,
   find,
@@ -1537,6 +1538,14 @@ function sniff(args: Record<string, unknown>) {
       `Imagem ${img.toUpperCase()}`,
       'lida no computador (QR e texto): cupom fiscal abre a compra preenchida; o resto vai ao agente de IA só se você quiser',
     );
+  const notes = sniffNote(filename, head, mockToday());
+  if (notes != null)
+    return out(
+      'quick_note',
+      'txt',
+      notes === 1 ? 'Anotação rápida (1 lançamento)' : `Anotação rápida (${notes} lançamentos)`,
+      'cada linha vira um lançamento para conferir; a conta e a categoria vêm do que você já lançou',
+    );
   if (/<infNFe|portalfiscal\.inf\.br\/nfe/.test(head))
     return out(
       'receipt',
@@ -1590,9 +1599,14 @@ onMockReset(() => {
   inbox = [];
 });
 
+/** The stored item with its content (the quick note mock reads it). */
+export function mockInboxEntry(id: string): (InboxItem & { content_base64: string }) | undefined {
+  return inbox.find((x) => x.id === id);
+}
+
 /** Faz o papel de um arquivo que chegou na pasta de entrada (o mesmo conteúdo não duplica). */
 export function mockInboxAdd(filename: string, content: string): InboxItem | null {
-  const content_base64 = btoa(content);
+  const content_base64 = btoa(unescape(encodeURIComponent(content)));
   if (inbox.some((i) => i.content_base64 === content_base64)) return null;
   const s = sniff({ filename, content_base64 });
   const item = {

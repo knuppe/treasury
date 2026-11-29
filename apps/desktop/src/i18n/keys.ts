@@ -1620,6 +1620,11 @@ export interface Messages {
   'ajustes-pref-caixa': never;
   'ajustes-pref-caixa-entrada': never;
   'ajustes-pref-caixa-entrada-dica': { pasta: string | number };
+  'ajustes-pref-caixa-nuvem': { servico: string | number };
+  'ajustes-pref-caixa-pasta': never;
+  'ajustes-pref-caixa-pasta-escolher': never;
+  'ajustes-pref-caixa-pasta-padrao': never;
+  'ajustes-pref-caixa-pasta-salvar': never;
   'ajustes-pref-carteira': never;
   'ajustes-pref-competencia': never;
   'ajustes-pref-dev': never;
@@ -3534,6 +3539,23 @@ export interface Messages {
   'caixa-importar': never;
   'caixa-lista': never;
   'caixa-mostrar-todos': never;
+  'caixa-nota-abrir': never;
+  'caixa-nota-abrir-nome': { nome: string | number };
+  'caixa-nota-categoria-de': { descricao: string | number };
+  'caixa-nota-confirmar-nao-lidas': never;
+  'caixa-nota-conta-de': { descricao: string | number };
+  'caixa-nota-conta-escolher': never;
+  'caixa-nota-explica': { data: string | number };
+  'caixa-nota-lancado': never;
+  'caixa-nota-lancados': { n: string | number };
+  'caixa-nota-lancar': never;
+  'caixa-nota-lancar-nome': { descricao: string | number };
+  'caixa-nota-lancar-todas': never;
+  'caixa-nota-linha': { linha: string | number };
+  'caixa-nota-lista': never;
+  'caixa-nota-nao-lidas': never;
+  'caixa-nota-nao-lidas-explica': never;
+  'caixa-nota-titulo': { nome: string | number };
   'caixa-status-descartado': never;
   'caixa-status-desconhecido': never;
   'caixa-status-importado': never;
@@ -9185,6 +9207,7 @@ export interface Messages {
   'importacao-sep-virgula': never;
   'importacao-soltar': never;
   'importacao-sugestao-regra': never;
+  'importacao-tipo-anotacoes': never;
   'importacao-tipo-b3': never;
   'importacao-tipo-comprovantes': never;
   'importacao-tipo-cupons': never;
@@ -12234,6 +12257,16 @@ export interface Messages {
   'nucleo-caixa-erro-ferramenta': never;
   'nucleo-caixa-erro-grande': never;
   'nucleo-caixa-item': { id: string | number };
+  'nucleo-caixa-nota-conta-nao-encontrada': { conta: string | number };
+  'nucleo-caixa-nota-data-invalida': { data: string | number };
+  'nucleo-caixa-nota-historico': { arquivo: string | number; n: string | number };
+  'nucleo-caixa-nota-linha-nao-lida': { linha: string | number };
+  'nucleo-caixa-nota-nao-e-nota': never;
+  'nucleo-caixa-nota-sem-arquivo': never;
+  'nucleo-caixa-nota-sem-conta': { linha: string | number };
+  'nucleo-caixa-nota-sem-descricao': never;
+  'nucleo-caixa-nota-sem-valor': never;
+  'nucleo-caixa-nota-valor-zero': never;
   'nucleo-carteira-aviso-aportes-sem-cota': { valor: string | number };
   'nucleo-carteira-aviso-cisao': never;
   'nucleo-carteira-aviso-cotacao-parada': { data: string | number };
@@ -13855,6 +13888,7 @@ export interface Messages {
   'nucleo-importacao-dica-extrato-caixa': never;
   'nucleo-importacao-dica-fatura-pdf': never;
   'nucleo-importacao-dica-imagem': never;
+  'nucleo-importacao-dica-nota-rapida': never;
   'nucleo-importacao-dica-pdf-desconhecido': never;
   'nucleo-importacao-dica-pdf-ilegivel': never;
   'nucleo-importacao-dica-pdf-imagem': never;
@@ -13959,6 +13993,7 @@ export interface Messages {
   'nucleo-importacao-tipo-fatura-pdf-emissor': { emissor: string | number };
   'nucleo-importacao-tipo-imagem': { formato: string | number };
   'nucleo-importacao-tipo-nota': never;
+  'nucleo-importacao-tipo-nota-rapida': { n: string | number };
   'nucleo-importacao-tipo-pdf-senha': never;
   'nucleo-importacao-tipo-previdencia': never;
   'nucleo-importacao-valor-zero': never;
@@ -20916,6 +20951,11 @@ export const KEYS: readonly MessageKey[] = [
   'ajustes-pref-caixa',
   'ajustes-pref-caixa-entrada',
   'ajustes-pref-caixa-entrada-dica',
+  'ajustes-pref-caixa-nuvem',
+  'ajustes-pref-caixa-pasta',
+  'ajustes-pref-caixa-pasta-escolher',
+  'ajustes-pref-caixa-pasta-padrao',
+  'ajustes-pref-caixa-pasta-salvar',
   'ajustes-pref-carteira',
   'ajustes-pref-competencia',
   'ajustes-pref-dev',
@@ -22668,6 +22708,23 @@ export const KEYS: readonly MessageKey[] = [
   'caixa-importar',
   'caixa-lista',
   'caixa-mostrar-todos',
+  'caixa-nota-abrir',
+  'caixa-nota-abrir-nome',
+  'caixa-nota-categoria-de',
+  'caixa-nota-confirmar-nao-lidas',
+  'caixa-nota-conta-de',
+  'caixa-nota-conta-escolher',
+  'caixa-nota-explica',
+  'caixa-nota-lancado',
+  'caixa-nota-lancados',
+  'caixa-nota-lancar',
+  'caixa-nota-lancar-nome',
+  'caixa-nota-lancar-todas',
+  'caixa-nota-linha',
+  'caixa-nota-lista',
+  'caixa-nota-nao-lidas',
+  'caixa-nota-nao-lidas-explica',
+  'caixa-nota-titulo',
   'caixa-status-descartado',
   'caixa-status-desconhecido',
   'caixa-status-importado',
@@ -28121,6 +28178,7 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-sep-virgula',
   'importacao-soltar',
   'importacao-sugestao-regra',
+  'importacao-tipo-anotacoes',
   'importacao-tipo-b3',
   'importacao-tipo-comprovantes',
   'importacao-tipo-cupons',
@@ -30635,6 +30693,16 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-caixa-erro-ferramenta',
   'nucleo-caixa-erro-grande',
   'nucleo-caixa-item',
+  'nucleo-caixa-nota-conta-nao-encontrada',
+  'nucleo-caixa-nota-data-invalida',
+  'nucleo-caixa-nota-historico',
+  'nucleo-caixa-nota-linha-nao-lida',
+  'nucleo-caixa-nota-nao-e-nota',
+  'nucleo-caixa-nota-sem-arquivo',
+  'nucleo-caixa-nota-sem-conta',
+  'nucleo-caixa-nota-sem-descricao',
+  'nucleo-caixa-nota-sem-valor',
+  'nucleo-caixa-nota-valor-zero',
   'nucleo-carteira-aviso-aportes-sem-cota',
   'nucleo-carteira-aviso-cisao',
   'nucleo-carteira-aviso-cotacao-parada',
@@ -32064,6 +32132,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-importacao-dica-extrato-caixa',
   'nucleo-importacao-dica-fatura-pdf',
   'nucleo-importacao-dica-imagem',
+  'nucleo-importacao-dica-nota-rapida',
   'nucleo-importacao-dica-pdf-desconhecido',
   'nucleo-importacao-dica-pdf-ilegivel',
   'nucleo-importacao-dica-pdf-imagem',
@@ -32160,6 +32229,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-importacao-tipo-fatura-pdf-emissor',
   'nucleo-importacao-tipo-imagem',
   'nucleo-importacao-tipo-nota',
+  'nucleo-importacao-tipo-nota-rapida',
   'nucleo-importacao-tipo-pdf-senha',
   'nucleo-importacao-tipo-previdencia',
   'nucleo-importacao-valor-zero',

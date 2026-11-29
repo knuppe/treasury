@@ -2,12 +2,14 @@
  * Caixa de entrada de arquivos (Lançamentos › Caixa de entrada): os arquivos que chegaram na
  * pasta de entrada, já guardados no cofre e fora da pasta. "Importar" abre a janela única de
  * importação com o arquivo (o importador certo para cada tipo); depois de importado, sai da
- * lista. "Descartar" tira da lista sem importar.
+ * lista. "Descartar" tira da lista sem importar. A quick note (a .txt with one expense per line,
+ * docs/inbox.md) opens its own review instead: "Review and record".
  */
 import { useState } from 'react';
 
 import { call } from '@/api/client';
 import type { InboxFile } from '@/api/generated/InboxFile';
+import type { QuickNoteSource } from '@/api/generated/QuickNoteSource';
 import { useInbox, inboxFile, useSetInboxStatus } from '@/api/hooks/inbox';
 import { useAppSettings } from '@/api/hooks/settings';
 import { Button, EmptyState, toast } from '@/design/components';
@@ -20,6 +22,7 @@ import { formatDateTime } from '@/lib/format';
 
 import { DocumentTextDialog } from './DocumentTextDialog';
 import { useImportHub } from './importHub';
+import { QuickNoteDialog } from './QuickNoteDialog';
 
 const STATUS_KEY = {
   pending: 'caixa-status-pendente',
@@ -35,6 +38,7 @@ export function InboxPanel() {
   const setStatus = useSetInboxStatus();
   const folder = settings.data?.inbox_folder?.trim() || '~/Treasury/Inbox';
   const [reading, setReading] = useState<InboxFile | null>(null);
+  const [note, setNote] = useState<QuickNoteSource | null>(null);
   const showText = async (id: string) => {
     try {
       setReading(await call<InboxFile>('import.inbox_file', { id }));
@@ -92,7 +96,16 @@ export function InboxPanel() {
                   ].join(' · ')}
                 </span>
               </div>
-              {i.status === 'pending' ? (
+              {i.status === 'pending' && i.detected_kind === 'quick_note' ? (
+                <Button
+                  size="sm"
+                  variant="primary"
+                  aria-label={t('caixa-nota-abrir-nome', { nome: i.filename })}
+                  onClick={() => setNote({ inbox_id: i.id, filename: i.filename })}
+                >
+                  {t('caixa-nota-abrir')}
+                </Button>
+              ) : i.status === 'pending' ? (
                 <Button size="sm" variant="primary" onClick={() => void open(i.id)}>
                   {t('caixa-importar')}
                 </Button>
@@ -123,6 +136,7 @@ export function InboxPanel() {
         </ul>
       )}
       <DocumentTextDialog file={reading} onClose={() => setReading(null)} />
+      <QuickNoteDialog source={note} onClose={() => setNote(null)} />
     </section>
   );
 }
