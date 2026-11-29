@@ -59,6 +59,11 @@ reserve: number, reserve_monthly: number,
  */
 stocks: number, fiis: number, fixed_income: number, 
 /**
+ * Crypto at the start of the history (bitcoin and a dollar stablecoin at an exchange),
+ * with a swap, a transfer to an own wallet and staking yields along it.
+ */
+crypto: number, 
+/**
  * Aporte mensal na corretora.
  */
 invest_monthly: number, 

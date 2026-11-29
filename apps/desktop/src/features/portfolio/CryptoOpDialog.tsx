@@ -96,11 +96,16 @@ interface FormState {
   notes: string;
 }
 
+/** An amount of a recorded leg (in the asset's currency) in the family's currency, at the leg's exchange rate. */
+function legToBase(amount: number, leg: Trade, base: string): number {
+  return leg.fx_rate
+    ? productToMinor([minorToDecimal(amount, leg.currency), leg.fx_rate], base)
+    : amount;
+}
+
 /** Value of a recorded leg in the family's currency (its gross at its exchange rate). */
 function legValue(leg: Trade, base: string): number {
-  return leg.fx_rate
-    ? productToMinor([minorToDecimal(leg.gross, leg.currency), leg.fx_rate], base)
-    : leg.gross;
+  return legToBase(leg.gross, leg, base);
 }
 
 function initialState(
@@ -157,7 +162,9 @@ function initialState(
     quantity: out?.quantity ?? null,
     toQuantity: into?.quantity ?? null,
     value: out ? legValue(out, base) : null,
-    fees: out?.fees ?? 0,
+    // The row keeps the fee in the asset's currency; the field and the command take it in the
+    // family's currency.
+    fees: out ? legToBase(out.fees, out, base) : 0,
   };
 }
 
@@ -370,7 +377,7 @@ function CryptoOpForm(props: CryptoOpDialogProps & { other: Trade | undefined })
               <DecimalInput value={f.toQuantity} onValueChange={(v) => set('toQuantity', v)} />
             </Field>
             {valueField}
-            <MoreOptions>
+            <MoreOptions defaultOpen={Boolean(f.fees)}>
               <Field label={t('carteira-cripto-taxa')} hint={t('carteira-cripto-taxa-dica')}>
                 <MoneyInput value={f.fees} onValueChange={(v) => set('fees', v)} currency={base} />
               </Field>

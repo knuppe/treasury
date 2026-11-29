@@ -128,6 +128,10 @@ carteira-provento-interest = Interest
 carteira-provento-rent = Stock lending
 carteira-provento-amortization = Amortization
 carteira-provento-other = Other payouts
+carteira-provento-staking = Staking yield
+carteira-provento-airdrop = Airdrop
+carteira-provento-mineracao = Mining
+carteira-provento-recebimento = Crypto received
 
 carteira-evento-split = Split
 carteira-evento-reverse-split = Reverse split
@@ -1261,6 +1265,7 @@ carteira-etiqueta-outros =
 ## Income ledger (features/portfolio/IncomeLedger.tsx)
 carteira-fonte-aviso-oficial = Official notice
 carteira-fonte-extrato-b3 = B3 statement
+carteira-fonte-recebimento-cripto = Crypto operation
 carteira-razao-titulo = Income by the official sources
 carteira-razao-calculando = Checking the income…
 carteira-razao-recebido = Received by the sources

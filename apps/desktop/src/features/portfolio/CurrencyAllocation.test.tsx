@@ -98,8 +98,13 @@ describe('stablecoins in the allocation', () => {
     renderApp('unlocked', {}, '#/carteira?aba=alocacao');
     const s = (await mockCall('portfolio.summary', {})) as PortfolioSummary;
     expect(s.by_currency.reduce((t, c) => t + c.market_value_base, 0)).toBe(s.market_value);
+    // The crypto class is the coins with no reference currency plus the stablecoins, and the
+    // sample's dollar stablecoin counts in the dollar line.
     const crypto = s.by_class.find((c) => c.class === 'crypto');
-    expect(s.by_currency.find((c) => c.currency === null)?.market_value_base).toBe(
+    const stable = s.by_currency.reduce((t, c) => t + c.stablecoins_base, 0);
+    expect(s.by_currency.find((c) => c.currency === 'USD')?.stablecoins_base).toBe(stable);
+    expect(stable).toBeGreaterThan(0);
+    expect((s.by_currency.find((c) => c.currency === null)?.market_value_base ?? 0) + stable).toBe(
       crypto?.market_value_base,
     );
     const list = await screen.findByRole('list', { name: 'Por moeda' }, { timeout: 15_000 });

@@ -41,8 +41,9 @@ demo without a password also opens without a password. Real vaults do not change
    groceries, transport (car, ride-hailing, bus and subway or none), school per child, health,
    leisure, subscriptions and shopping. The amounts come suggested from income ("Suggest from income").
 4. **Accounts and investments**: bank of the main account, credit card with a limit, emergency fund
-   (balance and monthly contribution), stocks, FIIs and Tesouro at the start of the history, monthly
-   contribution at the broker and VGBL pension (balance and contribution).
+   (balance and monthly contribution), stocks, FIIs, Tesouro and crypto at the start of the history,
+   monthly contribution at the broker and VGBL pension (balance and contribution). The comfortable
+   middle class and the young person living alone come with some crypto.
 5. **Debts and creation**: car financing and personal loan (installment and how many
    are left), overdraft (limit), bills paid late, revolving card balance, month summary (in, out, invested)
    and interface level. No password.
@@ -116,6 +117,17 @@ as the interface, and always the same for the same input (a draw with a seed tak
   FIIs every month and from stocks quarterly; VGBL pension with the plan (regressive) and contributions.
   **Quotes are fictional** (manual quote, weekly): the sample does not mix real prices
   with invented trades.
+- Crypto, when the profile has it (`demo/crypto.rs`): an exchange account and an own wallet, with
+  bitcoin and a dollar stablecoin bought at the start (60% and 40%), half of the stablecoin
+  swapped for ether a third of the way through the history, the ether transferred to the wallet
+  at the middle (the network fee comes out of what arrives) and the staking yield on the first
+  day of each month after that. The three coins are quoted in the family's currency, with the
+  stablecoin following the dollar (at parity in a dollar family). In Brazil the exchange is
+  marked as held in Brazil and the wallet as own custody, so the month of the swap shows the
+  crypto tax card (a sale under the exemption) and the months of the transfer and of the yields
+  show the DeCripto statement, under the limit ([brazil/crypto.md](brazil/crypto.md)). None of it
+  moves cash, and its draw is separate: the same profile with and without crypto has the same
+  everyday history.
 - Recurrences for salaries and fixed bills from next month on (due dates), the month's
   budget from what was entered and the emergency fund goal (6 months of essential
   spending).

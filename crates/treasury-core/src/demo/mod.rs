@@ -13,6 +13,7 @@
 //! misturar preços reais com operações inventadas.
 
 pub mod api;
+mod crypto;
 mod daily;
 #[cfg(test)]
 mod tests;
@@ -202,6 +203,11 @@ pub struct DemoProfile {
     #[serde(default)]
     #[ts(type = "number")]
     pub fixed_income: i64,
+    /// Crypto at the start of the history (bitcoin and a dollar stablecoin at an exchange),
+    /// with a swap, a transfer to an own wallet and staking yields along it.
+    #[serde(default)]
+    #[ts(type = "number")]
+    pub crypto: i64,
     /// Aporte mensal na corretora.
     #[serde(default)]
     #[ts(type = "number")]
@@ -351,6 +357,7 @@ pub fn validate(p: &DemoProfile) -> Result<()> {
         p.stocks,
         p.fiis,
         p.fixed_income,
+        p.crypto,
         p.invest_monthly,
         p.pension,
         p.pension_monthly,
@@ -673,7 +680,7 @@ pub fn generate(tx: &Transaction<'_>, p: &DemoProfile, today: NaiveDate) -> Resu
     }
     pay_card(&mut g, &acc)?;
     receipts(&mut g)?;
-    let assets = invest(&mut g, &acc)?;
+    let assets = invest(&mut g, &acc)? + crypto::generate(&mut g)?;
     overdraft_interest(&mut g, &acc)?;
     payslips(&mut g, &acc)?;
     future(&mut g, &acc)?;

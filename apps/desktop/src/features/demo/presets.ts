@@ -53,6 +53,7 @@ export interface Preset {
   stocks?: number;
   fiis?: number;
   fixedIncome?: number;
+  crypto?: number;
   investMonthly?: number;
   pension?: number;
   pensionMonthly?: number;
@@ -92,6 +93,7 @@ export const PRESETS: Record<PresetKind, Preset> = {
     stocks: 8_000_000,
     fiis: 4_000_000,
     fixedIncome: 5_000_000,
+    crypto: 1_500_000,
     investMonthly: 150_000,
     pension: 3_000_000,
     pensionMonthly: 50_000,
@@ -168,6 +170,7 @@ export const PRESETS: Record<PresetKind, Preset> = {
     reserveMonthly: 30_000,
     fiis: 200_000,
     fixedIncome: 500_000,
+    crypto: 300_000,
     investMonthly: 30_000,
     level: 'intermediario',
   },

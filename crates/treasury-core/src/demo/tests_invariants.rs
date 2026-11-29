@@ -26,7 +26,7 @@ fn presets() -> Vec<(&'static str, Value)> {
                 "school_per_child": 240_000, "health": 180_000, "leisure": 150_000, "subscriptions": 15_000,
                 "shopping": 90_000, "card_limit": 2_500_000, "reserve": 6_000_000, "reserve_monthly": 150_000,
                 "stocks": 8_000_000, "fiis": 4_000_000, "fixed_income": 5_000_000, "invest_monthly": 250_000,
-                "pension": 3_000_000, "pension_monthly": 80_000}),
+                "crypto": 1_500_000, "pension": 3_000_000, "pension_monthly": 80_000}),
         ),
         (
             "low_income",
@@ -50,7 +50,7 @@ fn presets() -> Vec<(&'static str, Value)> {
                 "housing_amount": 150_000, "condo": 35_000, "utilities": 28_000, "groceries": 70_000,
                 "transport": "app", "transport_amount": 45_000, "leisure": 70_000, "subscriptions": 9_000,
                 "shopping": 40_000, "card_limit": 500_000, "reserve": 300_000, "reserve_monthly": 30_000,
-                "fiis": 200_000, "fixed_income": 500_000, "invest_monthly": 30_000}),
+                "fiis": 200_000, "fixed_income": 500_000, "crypto": 300_000, "invest_monthly": 30_000}),
         ),
         (
             "retiree",

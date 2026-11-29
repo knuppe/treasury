@@ -97,6 +97,7 @@ demo-reserva-mes = Al fondo de emergencia, por mes
 demo-acoes = Acciones (al inicio del historial)
 demo-fiis = Fondos inmobiliarios (al inicio)
 demo-tesouro = Tesouro Direto (al inicio)
+demo-cripto = Cripto (al inicio)
 demo-aporte = Aporte a la corredora, por mes
 demo-previdencia = Plan de pensión VGBL (al inicio)
 demo-aporte-previdencia = Aporte al plan de pensión, por mes

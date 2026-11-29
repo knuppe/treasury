@@ -4213,6 +4213,7 @@ export interface Messages {
   'carteira-fonte-oecd': never;
   'carteira-fonte-oficial': never;
   'carteira-fonte-radar': never;
+  'carteira-fonte-recebimento-cripto': never;
   'carteira-fonte-sem-cotacao': never;
   'carteira-fonte-worldbank': never;
   'carteira-fonte-yahoo-intraday': never;
@@ -4460,14 +4461,18 @@ export interface Messages {
   'carteira-prov-situacao': never;
   'carteira-prov-texto': never;
   'carteira-prov-titulo': never;
+  'carteira-provento-airdrop': never;
   'carteira-provento-amortization': never;
   'carteira-provento-coupon': never;
   'carteira-provento-detalhado': never;
   'carteira-provento-dividend': never;
   'carteira-provento-fii-income': never;
   'carteira-provento-interest': never;
+  'carteira-provento-mineracao': never;
   'carteira-provento-other': never;
+  'carteira-provento-recebimento': never;
   'carteira-provento-rent': never;
+  'carteira-provento-staking': never;
   'carteira-provento-texto': {
     ativo: string | number;
     data: string | number;
@@ -6902,6 +6907,7 @@ export interface Messages {
   'demo-criado': { nome: string | number };
   'demo-criado-dica': { data: string | number; n: string | number };
   'demo-criar': never;
+  'demo-cripto': never;
   'demo-descricao': never;
   'demo-dois': never;
   'demo-emprestimo': never;
@@ -7039,6 +7045,9 @@ export interface Messages {
   'demodados-corretora--es': never;
   'demodados-corretora-instituicao': never;
   'demodados-corretora-instituicao--es': never;
+  'demodados-cripto-carteira': never;
+  'demodados-cripto-corretora': never;
+  'demodados-cripto-corretora-instituicao': never;
   'demodados-delivery': never;
   'demodados-delivery--es': never;
   'demodados-doacao': never;
@@ -23859,6 +23868,7 @@ export const KEYS: readonly MessageKey[] = [
   'carteira-fonte-oecd',
   'carteira-fonte-oficial',
   'carteira-fonte-radar',
+  'carteira-fonte-recebimento-cripto',
   'carteira-fonte-sem-cotacao',
   'carteira-fonte-worldbank',
   'carteira-fonte-yahoo-intraday',
@@ -24102,14 +24112,18 @@ export const KEYS: readonly MessageKey[] = [
   'carteira-prov-situacao',
   'carteira-prov-texto',
   'carteira-prov-titulo',
+  'carteira-provento-airdrop',
   'carteira-provento-amortization',
   'carteira-provento-coupon',
   'carteira-provento-detalhado',
   'carteira-provento-dividend',
   'carteira-provento-fii-income',
   'carteira-provento-interest',
+  'carteira-provento-mineracao',
   'carteira-provento-other',
+  'carteira-provento-recebimento',
   'carteira-provento-rent',
+  'carteira-provento-staking',
   'carteira-provento-texto',
   'carteira-proventos',
   'carteira-proventos-excluidos',
@@ -26468,6 +26482,7 @@ export const KEYS: readonly MessageKey[] = [
   'demo-criado',
   'demo-criado-dica',
   'demo-criar',
+  'demo-cripto',
   'demo-descricao',
   'demo-dois',
   'demo-emprestimo',
@@ -26605,6 +26620,9 @@ export const KEYS: readonly MessageKey[] = [
   'demodados-corretora--es',
   'demodados-corretora-instituicao',
   'demodados-corretora-instituicao--es',
+  'demodados-cripto-carteira',
+  'demodados-cripto-corretora',
+  'demodados-cripto-corretora-instituicao',
   'demodados-delivery',
   'demodados-delivery--es',
   'demodados-doacao',

@@ -97,6 +97,7 @@ demo-reserva-mes = To the emergency fund, per month
 demo-acoes = Stocks (at the start of the history)
 demo-fiis = Real estate funds (at the start)
 demo-tesouro = Tesouro Direto (at the start)
+demo-cripto = Crypto (at the start)
 demo-aporte = Contribution to the brokerage, per month
 demo-previdencia = VGBL pension plan (at the start)
 demo-aporte-previdencia = Contribution to the pension plan, per month

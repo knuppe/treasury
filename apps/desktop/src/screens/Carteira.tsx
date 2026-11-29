@@ -24,6 +24,7 @@ import { Link, useSearchParams } from 'react-router';
 
 import type { BalanceDue } from '@/api/generated/BalanceDue';
 
+import { useAssets } from '@/api/hooks/assets';
 import { useCountryFeatures } from '@/api/hooks/country';
 import { screenMeta } from '@/app/screens';
 import { usePassiveIncome, usePlansPending, usePortfolioSummary } from '@/api/hooks/portfolio';
@@ -38,10 +39,12 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/design/components';
+import { atLeast, useUiLevel } from '@/design/level';
 import { tRich } from '@/features/settings/richText';
 import { t } from '@/i18n';
 import { formatDate } from '@/lib/format';
 import { ActionDialog } from '@/features/portfolio/ActionDialog';
+import { CryptoOpDialog } from '@/features/portfolio/CryptoOpDialog';
 import { AllocationPanel } from '@/features/portfolio/AllocationPanel';
 import { DeflatorSelect } from '@/features/portfolio/components/DeflatorSelect';
 import { ErrorBlock, LoadingBlock, Notice } from '@/features/portfolio/components/States';
@@ -179,13 +182,15 @@ export default function Carteira() {
   const dialog =
     params.get('nova') === 'operacao'
       ? 'trade'
-      : params.get('novo') === 'provento'
-        ? 'income'
-        : params.get('novo') === 'proventos'
-          ? 'quick_income'
-          : params.get('novo') === 'evento'
-            ? 'action'
-            : null;
+      : params.get('nova') === 'cripto'
+        ? 'crypto'
+        : params.get('novo') === 'provento'
+          ? 'income'
+          : params.get('novo') === 'proventos'
+            ? 'quick_income'
+            : params.get('novo') === 'evento'
+              ? 'action'
+              : null;
   const presetAsset = params.get('ativo') ?? undefined;
   const importing = params.get('importar');
   const update = useCallback(
@@ -205,9 +210,9 @@ export default function Carteira() {
     [setParams],
   );
   const openDialog = useCallback(
-    (kind: 'trade' | 'income' | 'quick_income' | 'action') =>
+    (kind: 'trade' | 'crypto' | 'income' | 'quick_income' | 'action') =>
       update({
-        nova: kind === 'trade' ? 'operacao' : null,
+        nova: kind === 'trade' ? 'operacao' : kind === 'crypto' ? 'cripto' : null,
         novo:
           kind === 'income'
             ? 'provento'
@@ -244,6 +249,14 @@ export default function Carteira() {
 
   const s = summary.data;
   const empty = s && s.positions.length === 0 && s.realized === 0 && s.income === 0;
+  // Swap, transfer between accounts and received quantity: only for a family that has a crypto
+  // asset, and not at the basic level (the asset page has the same entry at every level).
+  const level = useUiLevel();
+  const cryptoAssets = useAssets(
+    { classes: ['crypto'] },
+    { enabled: atLeast(level, 'intermediario') },
+  );
+  const cryptoOps = atLeast(level, 'intermediario') && Boolean(cryptoAssets.data?.length);
 
   // Contexto para o agente: totais da carteira e as maiores posições.
   usePageContext({
@@ -322,6 +335,11 @@ export default function Carteira() {
               <Button variant="ghost" onClick={() => openDialog('income')}>
                 {t('carteira-provento-detalhado')}
               </Button>
+              {cryptoOps ? (
+                <Button variant="ghost" onClick={() => openDialog('crypto')}>
+                  {t('carteira-cripto-titulo')}
+                </Button>
+              ) : null}
               <Button
                 variant="primary"
                 icon={<Icon name="plus" size={12} />}
@@ -446,6 +464,11 @@ export default function Carteira() {
       />
       <IncomeDialog
         open={dialog === 'income'}
+        onOpenChange={(o) => !o && closeDialog()}
+        assetId={presetAsset}
+      />
+      <CryptoOpDialog
+        open={dialog === 'crypto'}
         onOpenChange={(o) => !o && closeDialog()}
         assetId={presetAsset}
       />

@@ -128,6 +128,10 @@ carteira-provento-interest = Juros
 carteira-provento-rent = Aluguel de ações
 carteira-provento-amortization = Amortização
 carteira-provento-other = Outros proventos
+carteira-provento-staking = Rendimento de staking
+carteira-provento-airdrop = Airdrop
+carteira-provento-mineracao = Mineração
+carteira-provento-recebimento = Cripto recebida
 
 carteira-evento-split = Desdobramento
 carteira-evento-reverse-split = Grupamento
@@ -1238,6 +1242,7 @@ carteira-etiqueta-outros =
 ## Income ledger (features/portfolio/IncomeLedger.tsx)
 carteira-fonte-aviso-oficial = Aviso oficial
 carteira-fonte-extrato-b3 = Extrato da B3
+carteira-fonte-recebimento-cripto = Operação de cripto
 carteira-razao-titulo = Proventos pelas fontes oficiais
 carteira-razao-calculando = Conferindo os proventos…
 carteira-razao-recebido = Recebido pelas fontes

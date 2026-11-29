@@ -119,4 +119,60 @@ describe('Assets › crypto operation dialog', () => {
     const grid = await screen.findByRole('grid', { name: 'Operações' });
     expect(await within(grid).findByText('Staking')).toBeTruthy();
   });
+
+  it('names the income of a received quantity by what it was', async () => {
+    const user = userEvent.setup();
+    // The sample has the yield the exchange pays on the stablecoin, in December and January.
+    renderApp('unlocked', {}, '#/carteira?aba=proventos');
+    await user.click(await screen.findByRole('radio', { name: 'Lançamentos' }));
+    const grid = await screen.findByRole('grid', { name: 'Proventos' });
+    await waitFor(() => expect(within(grid).getAllByText('Rendimento de staking')).toHaveLength(2));
+    expect(within(grid).queryByText('Outros proventos')).toBeNull();
+  });
+
+  it('editing a swap of a dollar-quoted crypto keeps the fee, which is typed in reais', async () => {
+    const user = userEvent.setup();
+    const swap = async () =>
+      (await trades('ast-btc')).find((t) => t.kind === 'swap' && t.date === '2026-10-01')!;
+    renderApp('unlocked', {}, '#/ativos?ativo=ast-btc');
+    await screen.findByRole('tab', { name: 'Operações' });
+    // 0.01 BTC for 600 USDC, worth R$ 3,000, with a fee of R$ 50.
+    const first = (await mockCall('portfolio.swap', {
+      account_id: 'acc-binance',
+      date: '2026-10-01',
+      from_asset_id: 'ast-btc',
+      from_quantity: '0.01',
+      to_asset_id: 'ast-usdc',
+      to_quantity: '600',
+      value: 300_000,
+      fees: 5_000,
+    })) as Trade;
+    // The row keeps the fee in the asset's currency: dollars, at the day's rate.
+    const rate = Number(first.fx_rate);
+    expect(rate).toBeGreaterThan(1);
+    expect(first.fees).toBe(Math.round(5_000 / rate));
+
+    const save = async () => {
+      await user.click(await screen.findByRole('tab', { name: 'Operações' }));
+      const grid = await screen.findByRole('grid', { name: 'Operações' });
+      await user.click(
+        await within(grid).findByRole('button', { name: 'Editar operação de 01/10/2026' }),
+      );
+      const dialog = await screen.findByRole('dialog', { name: 'Operação de cripto' });
+      // The field shows reais again, not the dollars of the row (R$ 50, give or take the cent
+      // lost when the fee was stored in dollars).
+      const fee = within(dialog).getByLabelText<HTMLInputElement>('Taxa paga em dinheiro');
+      const shown = Number(fee.value.replace(/[^0-9,]/g, '').replace(',', '.'));
+      expect(Math.abs(shown - 50)).toBeLessThanOrEqual(0.03);
+      await user.click(within(dialog).getByRole('button', { name: 'Salvar alterações' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'Operação de cripto' })).toBeNull(),
+      );
+    };
+    // Two saves in a row: the fee does not shrink by the exchange rate each time.
+    await save();
+    expect((await swap()).fees).toBe(first.fees);
+    await save();
+    expect((await swap()).fees).toBe(first.fees);
+  });
 });

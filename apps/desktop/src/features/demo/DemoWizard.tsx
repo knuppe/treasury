@@ -108,6 +108,7 @@ export interface Draft {
   stocks: number | null;
   fiis: number | null;
   fixedIncome: number | null;
+  crypto: number | null;
   investMonthly: number | null;
   pension: number | null;
   pensionMonthly: number | null;
@@ -206,6 +207,7 @@ export function initialDraft(level: ProfileLevel): Draft {
     stocks: null,
     fiis: null,
     fixedIncome: null,
+    crypto: null,
     investMonthly: null,
     pension: null,
     pensionMonthly: null,
@@ -268,6 +270,7 @@ export function fromPreset(kind: PresetKind, country: string, currency: string, 
     stocks: m(p.stocks),
     fiis: m(p.fiis),
     fixedIncome: m(p.fixedIncome),
+    crypto: m(p.crypto),
     investMonthly: m(p.investMonthly),
     pension: m(p.pension),
     pensionMonthly: m(p.pensionMonthly),
@@ -327,6 +330,7 @@ export function toProfile(d: Draft): DemoProfile {
     stocks: n(d.stocks),
     fiis: n(d.fiis),
     fixed_income: n(d.fixedIncome),
+    crypto: n(d.crypto),
     invest_monthly: n(d.investMonthly),
     pension: n(d.pension),
     pension_monthly: n(d.pensionMonthly),
@@ -926,6 +930,11 @@ function Wizard({
                   label={t('demo-tesouro')}
                   value={d.fixedIncome}
                   onChange={(v) => set('fixedIncome', v)}
+                />
+                <Amount
+                  label={t('demo-cripto')}
+                  value={d.crypto}
+                  onChange={(v) => set('crypto', v)}
                 />
                 <Amount
                   label={t('demo-aporte')}

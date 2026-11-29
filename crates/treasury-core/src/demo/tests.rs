@@ -929,3 +929,83 @@ fn comfortable_owns_what_it_finances_and_low_income_saves_little() {
     let best = h["bands"].as_array().unwrap().last().unwrap()["label"].clone();
     assert_ne!(h["band"]["label"], best, "{h}");
 }
+
+/// Crypto in the demo: an exchange and an own wallet, three coins, one swap, one transfer and
+/// the staking yields, without touching the everyday history. In Brazil the swap month shows
+/// the crypto tax card and the transfer month the DeCripto statement, under the limit.
+#[test]
+fn crypto_adds_its_operations_and_leaves_the_everyday_history_alone() {
+    let (_d, plain) = setup();
+    let without = new_demo(&plain, "Sem cripto", profile());
+    let (_d, api) = setup();
+    let mut p = profile();
+    p["crypto"] = json!(1_500_000);
+    let with = new_demo(&api, "Com cripto", p);
+    let (a, b) = (&without["summary"], &with["summary"]);
+    assert_eq!(a["transactions"], b["transactions"]);
+    assert_eq!(b["assets"], 12);
+    assert_eq!(b["accounts"], 8);
+    let balance = |api: &Api| {
+        let accounts = api.call("accounts.list", json!({})).unwrap();
+        accounts
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["kind"] == "checking")
+            .map(|a| a["balance"].clone())
+    };
+    assert_eq!(balance(&plain), balance(&api));
+
+    let trades = api.call("portfolio.list_trades", json!({})).unwrap();
+    let of = |kind: &str| -> Vec<&Value> {
+        trades
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|t| t["kind"] == kind)
+            .collect()
+    };
+    assert_eq!(of("swap").len(), 2, "{trades}");
+    assert_eq!(of("transfer").len(), 2);
+    assert_eq!(of("staking").len(), 5);
+    let month = |t: &Value| t["date"].as_str().unwrap()[..7].to_string();
+    let (swap_month, transfer_month) = (month(of("swap")[0]), month(of("transfer")[0]));
+
+    // The swap is a sale for the tax: the month has the crypto card, exempt.
+    let m = api.call("tax.month", json!({"month": swap_month})).unwrap();
+    assert!(m["crypto"]["sales_brazil"].as_i64().unwrap() > 0, "{m}");
+    assert_eq!(m["crypto"]["exempt"], true);
+    // The transfer arrives in the own wallet: listed in the statement, under the limit.
+    let d = api
+        .call("tax.decripto", json!({"month": transfer_month}))
+        .unwrap();
+    let kinds: Vec<&str> = d["operations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|o| o["kind"].as_str())
+        .collect();
+    assert_eq!(kinds, vec!["transfer_from_provider"], "{d}");
+    assert_eq!(d["required"], false);
+    assert!(d["unconfirmed_accounts"].as_array().unwrap().is_empty());
+    let attention = api.call("attention.list", json!({})).unwrap();
+    assert!(!attention.to_string().contains("decripto"), "{attention}");
+
+    // The stablecoin counts as dollar in the exposure by currency, and the yields are income.
+    let s = api.call("portfolio.summary", json!({})).unwrap();
+    let dollar = s["by_currency"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["currency"] == "USD")
+        .unwrap_or_else(|| panic!("{}", s["by_currency"]));
+    assert!(dollar["stablecoins_base"].as_i64().unwrap() > 0);
+    let income = api.call("portfolio.list_income", json!({})).unwrap();
+    let rewards = income
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["source"] == "reward")
+        .count();
+    assert_eq!(rewards, 5);
+}

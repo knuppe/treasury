@@ -357,6 +357,13 @@ const SEEDS: Seed[] = [
     class: 'crypto',
     walk: { start: 42_150, anchor: 106_400, vol: 0.52 },
   },
+  {
+    id: 'ast-usdc',
+    ticker: 'USDC',
+    name: 'USD Coin',
+    class: 'crypto',
+    walk: { start: 1, anchor: 1, vol: 0.002 },
+  },
 ];
 
 /** Nome oficial só quando difere do mostrado (como no núcleo). */

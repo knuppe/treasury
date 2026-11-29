@@ -150,6 +150,18 @@ describe("profile values in the country's currency", () => {
   });
 });
 
+describe('crypto in the sample', () => {
+  it('the middle class and the young person come with crypto, the others without', async () => {
+    const { fromPreset, initialDraft, toProfile } = await import('./DemoWizard');
+    const base = initialDraft('avancado');
+    const crypto = (kind: Parameters<typeof fromPreset>[0]) =>
+      toProfile(fromPreset(kind, 'BR', 'BRL', base)).crypto;
+    expect(crypto('comfortable')).toBe(1_500_000);
+    expect(crypto('single')).toBe(300_000);
+    expect([crypto('low_income'), crypto('struggling'), crypto('retiree')]).toEqual([0, 0, 0]);
+  });
+});
+
 describe('people in the sample family', () => {
   it('each profile sends age and sex consistent with the scenario', async () => {
     const { fromPreset, initialDraft, toProfile } = await import('./DemoWizard');

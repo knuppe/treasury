@@ -301,6 +301,8 @@ const SOURCE_NAMES: Record<string, string> = labels({
   fundos_net: { fixed: 'Fundos.NET' },
   official: 'carteira-fonte-aviso-oficial',
   b3: 'carteira-fonte-extrato-b3',
+  // Income record of a quantity received in crypto (`crypto_ops::REWARD_SOURCE`).
+  reward: 'carteira-fonte-recebimento-cripto',
   fundamentus: { fixed: 'Fundamentus' },
   brapi: { fixed: 'brapi.dev' },
   yahoo: { fixed: 'Yahoo Finance' },

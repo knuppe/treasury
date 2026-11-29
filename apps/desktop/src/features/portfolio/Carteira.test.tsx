@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -488,6 +488,23 @@ describe('08 · Portfolio with the mock', () => {
     expect(within(assets).getAllByRole('row').length).toBeGreaterThan(2);
     expect(screen.getByRole('table', { name: 'Correlação entre classes' })).toBeTruthy();
     expect(screen.getAllByText(/Sharpe \(CDI\)/).length).toBe(2);
+  });
+
+  it('offers the crypto operation to a family with a crypto asset, above the basic level', async () => {
+    const user = userEvent.setup();
+    const { queryClient } = openCarteira();
+    await user.click(await screen.findByRole('button', { name: 'Operação de cripto' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Operação de cripto' });
+    expect(within(dialog).getByRole('radio', { name: 'Troca' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // At the basic level the entry stays on the asset page only.
+    await mockCall('profile.set', { level: 'iniciante' });
+    await act(() => queryClient.invalidateQueries());
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Operação de cripto' })).toBeNull(),
+    );
+    expect(screen.getByRole('button', { name: 'Nova operação' })).toBeTruthy();
   });
 
   it('shows returns, dividends and passive income with a target', async () => {

@@ -674,7 +674,100 @@ function seed(): State {
       source: 'manual',
     });
   }
+  seedCrypto(s);
   return s;
+}
+
+/**
+ * Crypto operations of the seed at the exchange, as `portfolio::crypto_ops` writes them: a
+ * dollar stablecoin, a swap of part of it for bitcoin and the yield the exchange pays on the
+ * rest. They are written after every other row, so the ids of the rest of the seed do not
+ * move, and in months that already had crypto operations.
+ */
+function seedCrypto(s: State) {
+  const today = mockToday();
+  const exchange = 'acc-binance';
+  const close = (id: string, d: string) => closeOn(id, d)?.close ?? 0;
+  const fx = (d: string) => dec(fxToBrl('USD', d)?.rate ?? 5, 4);
+  const six = (v: number) => Math.floor(v * 1e6) / 1e6;
+  const row = (
+    asset_id: string,
+    d: string,
+    side: TradeSide,
+    qty: number,
+    price: number,
+    op?: { kind: TradeKind; link: string; fees?: number },
+  ): string => {
+    s.seq += 1;
+    const id = `trd-${s.seq}`;
+    s.trades.push({
+      id,
+      asset_id,
+      account_id: exchange,
+      date: d,
+      side,
+      quantity: dec(qty),
+      price: dec(price),
+      fees: op?.fees ?? (op ? 0 : cents(qty * price * 0.001)),
+      taxes: 0,
+      currency: 'USD',
+      fx_rate: fx(d),
+      day_trade: false,
+      txn_id: op ? null : `txn-${id}`,
+      note_number: null,
+      notes: null,
+      seq: s.seq,
+      ...(op ? { kind: op.kind, link_id: op.link } : {}),
+    });
+    return id;
+  };
+  const bought = '2025-11-21';
+  const swapped = '2025-11-25';
+  if (swapped > today) return;
+  row('ast-usdc', bought, 'buy', 1500, close('ast-usdc', bought));
+  // Swap: 600 USDC for bitcoin, both legs at the same market value.
+  const give = 600;
+  const value = give * close('ast-usdc', swapped);
+  const get = six(value / close('ast-btc', swapped));
+  const swap = `link-swap-${s.seq + 1}`;
+  row('ast-usdc', swapped, 'sell', give, value / give, {
+    kind: 'swap',
+    link: swap,
+    fees: cents(value * 0.002),
+  });
+  row('ast-btc', swapped, 'buy', get, value / get, { kind: 'swap', link: swap });
+  // The yield the exchange pays on the stablecoin left, received in the coin itself.
+  let held = 1500 - give;
+  for (const d of ['2025-12-01', '2026-01-02']) {
+    if (d > today) break;
+    const earned = six(held * 0.004);
+    const price = close('ast-usdc', d);
+    const gross = cents(earned * price);
+    if (earned <= 0 || gross <= 0) continue;
+    s.seq += 1;
+    const income = `inc-${s.seq}`;
+    s.incomes.push({
+      id: income,
+      asset_id: 'ast-usdc',
+      ticker: 'USDC',
+      asset_name: getAsset('ast-usdc').name,
+      account_id: exchange,
+      kind: 'other',
+      ex_date: null,
+      pay_date: d,
+      quantity: dec(earned),
+      gross,
+      tax_withheld: 0,
+      net: gross,
+      currency: 'USD',
+      fx_rate: fx(d),
+      status: 'received',
+      txn_id: null,
+      source: 'reward',
+    });
+    row('ast-usdc', d, 'buy', earned, price, { kind: 'staking', link: income });
+    held += earned;
+  }
 }
 
 /** Como `jcp_rate` do núcleo: 15% até 2025, 17,5% desde 2026 (LC 224/2025), pela data do crédito. */

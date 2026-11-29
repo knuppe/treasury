@@ -17,7 +17,7 @@ import { mockFail, onMockReset, registerMockHandlers, requireUnlocked } from '..
 import { allAssets, getAsset, pricePoints } from './assets';
 import { exchangeForYahoo, resolveExchange } from './exchanges';
 import { dec, hashSeed, prng } from './marketSim';
-import { syncedAssetIds } from './portfolio';
+import { stablePeg, syncedAssetIds } from './portfolio';
 
 const DELAY = 15;
 
@@ -41,7 +41,8 @@ function quoteOf(a: Asset, now = Date.now()): MarketQuote | null {
   if (!last) return null;
   const prev = Number(last.close);
   const rand = prng(hashSeed(`quote:${a.id}:${last.date}`));
-  const change = (rand() - 0.45) * 0.04;
+  // A stablecoin barely moves in a day; the rest swings up to about 2%.
+  const change = (rand() - 0.45) * (stablePeg(a) ? 0.0006 : 0.04);
   const price = prev * (1 + change);
   const ex = exchangeOf(a);
   // Crypto without a chosen source: the quote of the day comes from DefiLlama, as in the core.
@@ -95,13 +96,14 @@ function series(a: Asset, range: string): IntradaySeries {
     for (let d = days - 1; d >= 0; d--) {
       const rand = prng(hashSeed(`intraday:${a.id}:${d}`));
       // Ponte do fechamento anterior até o preço da cotação (dias antigos: em torno dele).
-      const from = d === 0 ? prev : prev * (1 + (rand() - 0.5) * 0.03);
-      const to = d === 0 ? target : from * (1 + (rand() - 0.5) * 0.01);
+      const swing = stablePeg(a) ? 0.01 : 1;
+      const from = d === 0 ? prev : prev * (1 + (rand() - 0.5) * 0.03 * swing);
+      const to = d === 0 ? target : from * (1 + (rand() - 0.5) * 0.01 * swing);
       const n = 78;
       let noise = 0;
       for (let i = 0; i < n; i++) {
         const ts = end - d * 86_400 - (n - 1 - i) * 300;
-        noise = noise * 0.9 + (rand() - 0.5) * 0.002;
+        noise = noise * 0.9 + (rand() - 0.5) * 0.002 * swing;
         const base = from + ((to - from) * i) / (n - 1);
         const v = i === n - 1 ? to : base * (1 + noise);
         points.push({ ts, price: dec(Number(v.toFixed(4))) });

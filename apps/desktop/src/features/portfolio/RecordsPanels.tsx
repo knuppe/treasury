@@ -47,7 +47,8 @@ import { formatDate, formatMoney } from '@/lib/format';
 
 import { ErrorBlock, errorMessage, LoadingBlock } from './components/States';
 import { formatDecimal, formatQuantity, formatUnitPrice } from './decimal';
-import { ACTION_KIND_LABEL, assetLabel, INCOME_KIND_LABEL, safeDate, sourceName } from './labels';
+import { ACTION_KIND_LABEL, assetLabel, safeDate, sourceName } from './labels';
+import { incomeKindLabel, useRewardKinds } from './rewardKinds';
 import { CryptoOpDialog, cryptoOpMode } from './CryptoOpDialog';
 import { TradeDialog } from './TradeDialog';
 
@@ -676,6 +677,15 @@ export function IncomeTable({
   const q = useIncome({ asset_id: assetId, from, to });
   const accounts = useInvestmentAccounts();
   const base = useBaseCurrency();
+  // A crypto reward is named by what it was (staking, airdrop…), not as "other".
+  const rewards = useRewardKinds(q.data ?? []);
+  const kindOf = (i: IncomeEvent) => incomeKindLabel(i.kind, rewards.get(i.id));
+  const incomeText = (i: IncomeEvent) =>
+    t('carteira-provento-texto', {
+      tipo: kindOf(i),
+      ativo: i.ticker ?? i.asset_name,
+      data: formatDate(i.pay_date),
+    });
   const removal = useDeleteRecords<IncomeEvent>(useDeleteIncomes(), {
     title: (n) => t('carteira-excluir-proventos', { n }),
     item: incomeText,
@@ -718,7 +728,8 @@ export function IncomeTable({
     {
       key: 'kind',
       header: t('carteira-col-tipo'),
-      cell: (i) => <span className="font-sans">{INCOME_KIND_LABEL[i.kind]}</span>,
+      cell: (i) => <span className="font-sans">{kindOf(i)}</span>,
+      sortValue: (i) => kindOf(i),
     },
     {
       key: 'qty',
@@ -826,10 +837,3 @@ export function IncomeTable({
     </div>
   );
 }
-
-const incomeText = (i: IncomeEvent) =>
-  t('carteira-provento-texto', {
-    tipo: INCOME_KIND_LABEL[i.kind],
-    ativo: i.ticker ?? i.asset_name,
-    data: formatDate(i.pay_date),
-  });

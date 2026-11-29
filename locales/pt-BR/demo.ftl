@@ -96,6 +96,7 @@ demo-reserva-mes = Para a reserva, por mês
 demo-acoes = Ações (no início do histórico)
 demo-fiis = Fundos imobiliários (no início)
 demo-tesouro = Tesouro Direto (no início)
+demo-cripto = Cripto (no início)
 demo-aporte = Aporte na corretora, por mês
 demo-previdencia = Previdência VGBL (no início)
 demo-aporte-previdencia = Aporte na previdência, por mês
