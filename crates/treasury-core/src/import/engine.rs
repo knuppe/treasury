@@ -1058,7 +1058,7 @@ pub(crate) fn manual_match(
             AND (t.kind IN ('expense', 'income') OR (t.kind = 'transfer' AND t.transfer_id IS NULL))
             AND (t.amount < 0) = (?2 < 0)
             AND abs(t.amount - ?2) <= max(100, abs(?2) * 5 / 100)
-            AND julianday(?3) - julianday(t.date) BETWEEN -3 AND 5
+            AND t.date BETWEEN date(?3, '-5 days') AND date(?3, '+3 days')
             AND NOT EXISTS (SELECT 1 FROM trade tr WHERE tr.txn_id = t.id)
             AND NOT EXISTS (SELECT 1 FROM income_event ie WHERE ie.txn_id = t.id)",
     )?;
