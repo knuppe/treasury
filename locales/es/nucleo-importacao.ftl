@@ -433,3 +433,24 @@ nucleo-caixa-erro-caminho-arquivo = no se pudo leer { $caminho }: { $erro }
 nucleo-caixa-erro-ferramenta = esta herramienta no lee archivos; `inbox_id` y `path` sirven en las vistas previas e importaciones
 nucleo-documento-nao-pdf = el archivo no es PDF ni texto; para imágenes, usa la lectura de imagen
 nucleo-importacao-cupom-erro-qr = No se pudo leer el QR de esta factura: falta la fecha, la identificación del emisor o el total. Compruebe que el código está completo o use la foto del ticket.
+
+## Nota rápida (docs/inbox.md)
+
+nucleo-importacao-tipo-nota-rapida = { $n ->
+    [one] Nota rápida (1 movimiento)
+   *[other] Nota rápida ({ $n } movimientos)
+}
+nucleo-importacao-dica-nota-rapida = cada línea se convierte en un movimiento para revisar; la cuenta y la categoría salen de lo que ya registraste
+nucleo-caixa-nota-data-invalida = fecha que no existe o improbable: { $data }
+nucleo-caixa-nota-sem-valor = sin importe (escribe, por ejemplo, 12,50 panadería)
+nucleo-caixa-nota-valor-zero = importe cero
+nucleo-caixa-nota-sem-descricao = sin descripción (escribe qué fue, después del importe)
+nucleo-caixa-nota-nao-e-nota = este archivo no es una nota rápida
+nucleo-caixa-nota-sem-arquivo = indica el elemento de la bandeja de entrada o el archivo de la nota
+nucleo-caixa-nota-conta-nao-encontrada = ninguna cuenta se llama { $conta }; elige la cuenta
+nucleo-caixa-nota-linha-nao-lida = la línea { $linha } no es un movimiento leído de la nota
+nucleo-caixa-nota-sem-conta = elige la cuenta de la línea { $linha }
+nucleo-caixa-nota-historico = { $n ->
+    [one] Nota rápida registrada: 1 movimiento de { $arquivo }
+   *[other] Nota rápida registrada: { $n } movimientos de { $arquivo }
+}

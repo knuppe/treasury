@@ -40,7 +40,38 @@ const PARTIAL: &[&str] = &[
     "download",
     "opdownload",
     "tmp",
+    // iCloud Drive placeholder of a file not downloaded yet (`.name.ext.icloud`).
+    "icloud",
 ];
+
+/// A cloud-synced file that is still only a placeholder (not downloaded to this computer): it
+/// waits for the next read instead of being stored as unrecognized. macOS marks it "dataless"
+/// (File Provider: iCloud Drive, Dropbox, Google Drive, OneDrive); Windows marks it offline or
+/// "recall on access". Empty files (a sync still writing) wait too.
+fn placeholder(meta: &std::fs::Metadata) -> bool {
+    if meta.len() == 0 {
+        return true;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use std::os::macos::fs::MetadataExt;
+        const SF_DATALESS: u32 = 0x4000_0000;
+        if meta.st_flags() & SF_DATALESS != 0 {
+            return true;
+        }
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        const OFFLINE: u32 = 0x1000;
+        const RECALL_ON_OPEN: u32 = 0x4_0000;
+        const RECALL_ON_DATA_ACCESS: u32 = 0x40_0000;
+        if meta.file_attributes() & (OFFLINE | RECALL_ON_OPEN | RECALL_ON_DATA_ACCESS) != 0 {
+            return true;
+        }
+    }
+    false
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
@@ -83,7 +114,7 @@ pub struct InboxItem {
     pub size: i64,
     pub sha256: String,
     /// O tipo pelo conteúdo: `statement`, `brokerage_note`, `b3_report`, `pension_statement`,
-    /// `receipt`, `image` ou `unknown`.
+    /// `receipt`, `image`, `quick_note` ou `unknown`.
     pub detected_kind: FileKind,
     /// O que foi reconhecido ("Extrato OFX (Nubank)").
     pub label: String,
@@ -182,6 +213,16 @@ fn kind_str(k: FileKind) -> String {
 
 /// Guarda um arquivo na caixa (ou devolve `None` se o mesmo conteúdo já está lá).
 pub fn add(conn: &Connection, filename: &str, bytes: &[u8]) -> Result<Option<InboxItem>> {
+    add_file(conn, filename, bytes, None)
+}
+
+/// [`add`] with the file's modification time: a quick note's lines without a date take it.
+pub fn add_file(
+    conn: &Connection,
+    filename: &str,
+    bytes: &[u8],
+    modified: Option<SystemTime>,
+) -> Result<Option<InboxItem>> {
     if bytes.len() as u64 > MAX_BYTES {
         return Err(Error::invalid(t("nucleo-caixa-erro-grande")));
     }
@@ -231,6 +272,11 @@ pub fn add(conn: &Connection, filename: &str, bytes: &[u8]) -> Result<Option<Inb
             now
         ],
     )?;
+    if kind == FileKind::QuickNote
+        && let Some(m) = modified
+    {
+        super::quick_note::remember_file_date(conn, &id, m)?;
+    }
     get(conn, &id).map(Some)
 }
 
@@ -263,6 +309,10 @@ pub fn scan_folder(conn: &Connection, dir: &Path, now: SystemTime) -> Result<Inb
         {
             continue;
         }
+        // Not downloaded from the cloud yet: the next read takes it.
+        if placeholder(&meta) {
+            continue;
+        }
         if meta.len() > MAX_BYTES {
             out.too_large.push(name);
             continue;
@@ -273,7 +323,7 @@ pub fn scan_folder(conn: &Connection, dir: &Path, now: SystemTime) -> Result<Inb
         if bytes.is_empty() {
             continue;
         }
-        match add(conn, &name, &bytes)? {
+        match add_file(conn, &name, &bytes, meta.modified().ok())? {
             Some(item) => out.added.push(item),
             None => out.duplicates += 1,
         }
@@ -404,6 +454,37 @@ mod tests {
         assert_eq!(list(db.conn(), &InboxListArgs::default()).unwrap().len(), 2);
         set_status(db.conn(), &ofx.id, InboxStatus::Imported).unwrap();
         assert_eq!(list(db.conn(), &InboxListArgs::default()).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn cloud_placeholders_wait_for_the_next_read() {
+        let (_d, db) = conn();
+        let inbox = tempfile::tempdir().unwrap();
+        let later = SystemTime::now() + Duration::from_secs(10);
+        // iCloud stubs (hidden or not) and an empty file still syncing.
+        std::fs::write(inbox.path().join(".gastos.txt.icloud"), b"bplist00").unwrap();
+        std::fs::write(inbox.path().join("gastos.txt.icloud"), b"bplist00").unwrap();
+        std::fs::write(inbox.path().join("foto.jpg"), b"").unwrap();
+        let r = scan_folder(db.conn(), inbox.path(), later).unwrap();
+        assert!(r.added.is_empty() && r.too_large.is_empty());
+        assert_eq!(std::fs::read_dir(inbox.path()).unwrap().count(), 3);
+        assert!(
+            list(
+                db.conn(),
+                &InboxListArgs {
+                    include_done: Some(true)
+                }
+            )
+            .unwrap()
+            .is_empty()
+        );
+        // Once downloaded, the note enters and leaves the folder.
+        std::fs::write(inbox.path().join("foto.jpg"), b"").unwrap();
+        std::fs::write(inbox.path().join("gastos.txt"), "12,50 padaria\n").unwrap();
+        let r = scan_folder(db.conn(), inbox.path(), later).unwrap();
+        assert_eq!(r.added.len(), 1);
+        assert_eq!(r.added[0].detected_kind, FileKind::QuickNote);
+        assert!(!inbox.path().join("gastos.txt").exists());
     }
 
     #[test]

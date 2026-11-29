@@ -201,7 +201,10 @@ pub fn identify(conn: &Connection, piece: &Piece, brazil: bool) -> Identified {
         FileKind::PensionStatement => Identified::new("pension_statement", s.label.clone()),
         FileKind::Image => identify_image(piece, &s.label),
         // Cupom (PDF/XML de NFC-e): o caminho de antes, que reconhece a nota e a chave.
-        FileKind::Unknown | FileKind::Receipt => identify_unknown(piece, brazil, &s.label),
+        // A quick note only comes through the Inbox folder: by e-mail it is an ordinary piece.
+        FileKind::Unknown | FileKind::Receipt | FileKind::QuickNote => {
+            identify_unknown(piece, brazil, &s.label)
+        }
     };
     if id.layout_id.is_none() {
         id.layout_id = layout_id;

@@ -433,3 +433,24 @@ nucleo-caixa-erro-caminho-arquivo = could not read { $caminho }: { $erro }
 nucleo-caixa-erro-ferramenta = this tool doesn't read files; `inbox_id` and `path` work in the previews and imports
 nucleo-documento-nao-pdf = the file is neither PDF nor text; for images, use the image reading
 nucleo-importacao-cupom-erro-qr = Could not read this invoice's QR: the date, the issuer's tax number or the total is missing. Check that the code is complete or use a photo of the receipt.
+
+## Quick note (docs/inbox.md)
+
+nucleo-importacao-tipo-nota-rapida = { $n ->
+    [one] Quick note (1 transaction)
+   *[other] Quick note ({ $n } transactions)
+}
+nucleo-importacao-dica-nota-rapida = each line becomes a transaction to check; the account and category come from what you already recorded
+nucleo-caixa-nota-data-invalida = date that does not exist or is unlikely: { $data }
+nucleo-caixa-nota-sem-valor = no amount (write, for example, 12.50 bakery)
+nucleo-caixa-nota-valor-zero = zero amount
+nucleo-caixa-nota-sem-descricao = no description (write what it was, after the amount)
+nucleo-caixa-nota-nao-e-nota = this file is not a quick note
+nucleo-caixa-nota-sem-arquivo = give the inbox item or the note file
+nucleo-caixa-nota-conta-nao-encontrada = no account named { $conta }; choose the account
+nucleo-caixa-nota-linha-nao-lida = line { $linha } is not a transaction read from the note
+nucleo-caixa-nota-sem-conta = choose the account for line { $linha }
+nucleo-caixa-nota-historico = { $n ->
+    [one] Quick note recorded: 1 transaction from { $arquivo }
+   *[other] Quick note recorded: { $n } transactions from { $arquivo }
+}

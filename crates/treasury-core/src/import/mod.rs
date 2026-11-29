@@ -20,6 +20,7 @@ pub mod inbox;
 pub mod norma43;
 pub mod notes;
 pub mod ofx;
+pub mod quick_note;
 pub mod sniff;
 pub mod text;
 

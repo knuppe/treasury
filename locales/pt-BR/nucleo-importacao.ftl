@@ -435,3 +435,24 @@ nucleo-caixa-erro-caminho-arquivo = não deu para ler { $caminho }: { $erro }
 nucleo-caixa-erro-ferramenta = esta ferramenta não lê arquivos; `inbox_id` e `path` valem nas prévias e importações
 nucleo-documento-nao-pdf = o arquivo não é PDF nem texto; para imagens, use a leitura de imagem
 nucleo-importacao-cupom-erro-qr = Não deu para ler o QR dessa fatura: faltam a data, a identificação de quem emitiu ou o total. Confira se o código está inteiro ou use a foto do cupom.
+
+## Anotação rápida (docs/inbox.md)
+
+nucleo-importacao-tipo-nota-rapida = { $n ->
+    [one] Anotação rápida (1 lançamento)
+   *[other] Anotação rápida ({ $n } lançamentos)
+}
+nucleo-importacao-dica-nota-rapida = cada linha vira um lançamento para conferir; a conta e a categoria vêm do que você já lançou
+nucleo-caixa-nota-data-invalida = data que não existe ou improvável: { $data }
+nucleo-caixa-nota-sem-valor = sem valor (escreva, por exemplo, 12,50 padaria)
+nucleo-caixa-nota-valor-zero = valor zero
+nucleo-caixa-nota-sem-descricao = sem descrição (escreva o que foi, depois do valor)
+nucleo-caixa-nota-nao-e-nota = este arquivo não é uma anotação rápida
+nucleo-caixa-nota-sem-arquivo = informe o item da caixa de entrada ou o arquivo da anotação
+nucleo-caixa-nota-conta-nao-encontrada = nenhuma conta com o nome { $conta }; escolha a conta
+nucleo-caixa-nota-linha-nao-lida = a linha { $linha } não é um lançamento lido da anotação
+nucleo-caixa-nota-sem-conta = escolha a conta da linha { $linha }
+nucleo-caixa-nota-historico = { $n ->
+    [one] Anotação rápida lançada: 1 lançamento de { $arquivo }
+   *[other] Anotação rápida lançada: { $n } lançamentos de { $arquivo }
+}
