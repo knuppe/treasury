@@ -104,6 +104,7 @@ export function toCategory(r: CategoryRow, paths = categoryPaths()): Category {
     color: r.color,
     is_essential: r.is_essential,
     spend_group: r.spend_group ?? null,
+    shared: r.kind === 'expense' && Boolean(r.shared),
     archived: r.archived,
     sort_order: r.sort_order,
     path: paths.get(r.id) ?? r.name,

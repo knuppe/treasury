@@ -19,7 +19,7 @@ use crate::paths::TreasuryPaths;
 const PASSWORD: &str = "senha-mestra-forte";
 
 /// Query tools (what an external client gets by default).
-const EXPECTED_TOOLS: [(&str, &str); 165] = [
+const EXPECTED_TOOLS: [(&str, &str); 166] = [
     ("get_net_worth", "reports.net_worth"),
     ("list_accounts", "accounts.list"),
     ("get_account_balance", "accounts.get"),
@@ -51,6 +51,7 @@ const EXPECTED_TOOLS: [(&str, &str); 165] = [
     ("get_spend_groups", "reports.spend_groups"),
     ("list_categories", "categories.list"),
     ("list_members", "household.list_members"),
+    ("get_household_settlement", "household.settlement"),
     ("get_dashboard", "reports.dashboard"),
     ("get_portfolio", "portfolio.summary"),
     ("get_concentration", "portfolio.concentration"),
@@ -921,6 +922,7 @@ async fn errors_are_readable_tool_errors() {
         ),
         ("list_categories", json!({"kind": "expense"})),
         ("list_members", json!({})),
+        ("get_household_settlement", json!({"month": "2026-10"})),
         ("get_dashboard", json!({"month": "2026-10"})),
         ("get_portfolio", json!({"deflator": "ipca"})),
         ("get_position", json!({"asset_id": "x"})),
@@ -1827,6 +1829,15 @@ fn tool_texts_follow_the_installation_locale() {
     assert_eq!(
         spec("get_iptu").summarize(&json!([{}, {}])),
         format!("2 IPTU bills. {cents}")
+    );
+    let settlement = json!({"month": "2026-10", "currency": "BRL", "total": 248_000,
+        "accumulated_debts": [{"amount": 76_000}]});
+    assert_eq!(
+        spec("get_household_settlement").summarize(&settlement),
+        format!(
+            "House settlement for 2026-10: house expenses of R$2,480.00; 1 settlement still open. \
+             {cents}"
+        )
     );
     // As it really arrives: the list without `list_key` comes wrapped in `{"result": [...]}`.
     let iptu = spec("get_iptu");

@@ -3,8 +3,11 @@
 pub mod api;
 pub mod banks;
 pub mod overview;
+pub mod settlement;
 #[cfg(test)]
 mod tests_members;
+#[cfg(test)]
+mod tests_settlement;
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};

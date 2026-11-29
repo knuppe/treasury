@@ -450,6 +450,7 @@ fn sankey_shows_investments_redemptions_and_debt_payments() {
                     color: None,
                     is_essential: None,
                     spend_group: None,
+                    shared: None,
                 },
             )
             .unwrap()

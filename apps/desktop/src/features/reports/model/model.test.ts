@@ -59,6 +59,7 @@ const cat = (id: string, name: string, parent: string | null = null, order = 0):
   color: null,
   is_essential: false,
   spend_group: 'non_essential',
+  shared: false,
   archived: false,
   sort_order: order,
   path: parent ? `${parent} › ${name}` : name,

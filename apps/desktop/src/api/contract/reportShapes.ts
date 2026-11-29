@@ -567,6 +567,7 @@ export const category: Shape = {
   color: 'string|null',
   is_essential: 'boolean',
   spend_group: { $nullable: spendGroup },
+  shared: 'boolean',
   archived: 'boolean',
   sort_order: 'number',
   path: 'string',

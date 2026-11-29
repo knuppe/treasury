@@ -135,6 +135,8 @@ export interface CategoryRow {
   is_essential: boolean;
   /** Grupo de gasto (só despesas); `is_essential` acompanha `essential`. */
   spend_group: SpendGroup | null;
+  /** House expense (V7, docs/household-settlement.md); absent = no. */
+  shared?: boolean;
   archived: boolean;
   sort_order: number;
   created_at: string;

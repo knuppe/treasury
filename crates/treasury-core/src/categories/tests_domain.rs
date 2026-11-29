@@ -10,6 +10,7 @@ fn input(name: &str, kind: CategoryKind, parent: Option<&str>) -> CategoryInput 
         color: None,
         is_essential: None,
         spend_group: None,
+        shared: None,
     }
 }
 
@@ -22,6 +23,7 @@ fn patch(id: &str) -> CategoryPatch {
         color: None,
         is_essential: None,
         spend_group: None,
+        shared: None,
         archived: None,
         sort_order: None,
     }

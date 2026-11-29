@@ -250,6 +250,7 @@ const categoryFields = {
   color: 'string|null',
   is_essential: 'boolean',
   spend_group: 'string|null',
+  shared: 'boolean',
   archived: 'boolean',
   sort_order: 'number',
   path: 'string',

@@ -625,6 +625,11 @@ mcp-resumo-grupos-item-sem-renda = { $grupo } { $valor }
 mcp-resumo-grupos-calculado = Grupos de gasto calculados.
 mcp-resumo-painel = Painel de { $mes }: patrimônio { $patrimonio }; receitas { $receitas }, despesas { $despesas }.
 mcp-resumo-painel-consultado = Painel do mês consultado.
+mcp-resumo-acerto-em-dia = Acerto da casa de { $mes }: despesas da casa de { $total }; tudo acertado até aqui.
+mcp-resumo-acerto = Acerto da casa de { $mes }: despesas da casa de { $total }; { $n ->
+    [one] 1 acerto em aberto
+   *[other] { $n } acertos em aberto
+}.
 mcp-resumo-ativo = ativo
 mcp-resumo-dados-ativos = { $n } ativo(s) conferido(s): { $completar } campo(s) para completar, { $conflitos } conflito(s) e { $divergencias } divergência(s) com o que você digitou.
 mcp-resumo-fontes-ativo =

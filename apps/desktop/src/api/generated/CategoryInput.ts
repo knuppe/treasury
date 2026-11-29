@@ -12,4 +12,8 @@ is_essential?: boolean,
 /**
  * Grupo de gasto (só despesas). Vence `is_essential`.
  */
-spend_group?: SpendGroup, };
+spend_group?: SpendGroup, 
+/**
+ * House expense (expenses only). Absent: the parent's (no parent: no).
+ */
+shared?: boolean, };

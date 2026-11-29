@@ -275,6 +275,7 @@ fn investments_redemptions_and_debts_add_up() {
                     color: None,
                     is_essential: None,
                     spend_group: None,
+                    shared: None,
                 },
             )
             .unwrap()

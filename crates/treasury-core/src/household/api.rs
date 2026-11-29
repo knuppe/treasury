@@ -17,6 +17,8 @@ pub const READ_ONLY: &[&str] = &[
     "list_institutions",
     "banks",
     "members_overview",
+    "settlement",
+    "settlement_setup",
 ];
 
 #[derive(Deserialize, Default)]
@@ -45,6 +47,36 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             ctx.conn(),
             &parse_args::<super::overview::MembersOverviewArgs>(args)?,
         )?),
+        // Monthly settlement between members (docs/household-settlement.md).
+        "settlement" => to_value(super::settlement::settlement(
+            ctx.conn(),
+            &parse_args::<super::settlement::SettlementArgs>(args)?,
+        )?),
+        "settlement_setup" => to_value(super::settlement::setup(ctx.conn())?),
+        "settlement_configure" => {
+            let a: super::settlement::SettlementConfigureArgs = parse_args(args)?;
+            // The house categories are domain data (history and undo); the configuration is a
+            // setting.
+            let cfg = ctx
+                .write(&t("nucleo-geral-motivo-acerto-configurado"), |tx| {
+                    let cfg = super::settlement::validate(tx, &a)?;
+                    if let Some(ids) = &a.category_ids {
+                        crate::categories::set_shared_exactly(tx, ids)?;
+                    }
+                    Ok(cfg)
+                })?
+                .value;
+            crate::settings::set(ctx.conn(), super::settlement::SETTING, &cfg)?;
+            to_value(super::settlement::setup(ctx.conn())?)
+        }
+        "settlement_transfer" => to_value(super::settlement::set_transfer(
+            ctx.conn(),
+            &parse_args::<super::settlement::SettlementTransferArgs>(args)?,
+        )?),
+        "settlement_off" => {
+            crate::settings::delete(ctx.conn(), super::settlement::SETTING)?;
+            to_value(super::settlement::setup(ctx.conn())?)
+        }
         "update" => {
             let p: HouseholdPatch = parse_args(args)?;
             to_value(

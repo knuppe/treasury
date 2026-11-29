@@ -682,6 +682,11 @@ mcp-resumo-grupos-item-sem-renda = { $grupo } { $valor }
 mcp-resumo-grupos-calculado = Spending groups calculated.
 mcp-resumo-painel = Dashboard for { $mes }: net worth { $patrimonio }; income { $receitas }, expenses { $despesas }.
 mcp-resumo-painel-consultado = Monthly dashboard checked.
+mcp-resumo-acerto-em-dia = House settlement for { $mes }: house expenses of { $total }; everything settled so far.
+mcp-resumo-acerto = House settlement for { $mes }: house expenses of { $total }; { $n ->
+    [one] 1 settlement still open
+   *[other] { $n } settlements still open
+}.
 mcp-resumo-ativo = asset
 mcp-resumo-dados-ativos = { $n } asset(s) checked: { $completar } field(s) to fill in, { $conflitos } conflict(s) and { $divergencias } difference(s) from what you typed.
 mcp-resumo-fontes-ativo = Origin and sources of { $n } asset field(s).
