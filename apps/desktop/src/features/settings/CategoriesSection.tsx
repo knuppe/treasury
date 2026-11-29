@@ -17,6 +17,7 @@ import {
   useSetCategoryGroup,
   useUpdateCategory,
 } from '@/api/hooks/categories';
+import { useSettlementSetup } from '@/api/hooks/household';
 import { useUndoToast } from '@/api/hooks/undoToast';
 import {
   Button,
@@ -356,6 +357,8 @@ interface TreeOptions {
   onSelect: (ids: readonly string[], on: boolean) => void;
   onGroup: (node: CategoryNode, group: SpendGroup) => void;
   onAction: (a: Action) => void;
+  /** The house settlement is set up (or some category is already the house's): show "House". */
+  house: boolean;
 }
 
 function NodeRow({
@@ -367,10 +370,10 @@ function NodeRow({
   depth: number;
   options: TreeOptions;
 }) {
-  const { kind, filter, selected, onSelect, onGroup, onAction } = options;
+  const { kind, filter, selected, onSelect, onGroup, onAction, house } = options;
   const update = useUpdateCategory();
   const [open, setOpen] = useState(depth > 0 || node.children.length <= 8);
-  const toggle = (patch: { archived?: boolean }) =>
+  const toggle = (patch: { archived?: boolean; shared?: boolean }) =>
     update.mutate(
       { id: node.id, ...patch },
       {
@@ -436,6 +439,23 @@ function NodeRow({
           {node.archived ? <span className="label-caps">{t('ajustes-cat-arquivada')}</span> : null}
         </span>
         <span className="flex items-center gap-2">
+          {/* House expense (docs/household-settlement.md): enters the settlement between members. */}
+          {expense && house ? (
+            <button
+              type="button"
+              aria-pressed={node.shared}
+              aria-label={t('ajustes-cat-da-casa-de', { nome: node.name })}
+              onClick={() => toggle({ shared: !node.shared })}
+              className={cx(
+                'h-6 rounded-control border px-2 text-[11.5px]',
+                node.shared
+                  ? 'border-accent/50 bg-accent-soft text-accent'
+                  : 'border-line text-dim hover:text-fg',
+              )}
+            >
+              {t('ajustes-cat-da-casa')}
+            </button>
+          ) : null}
           {expense && node.spend_group ? (
             <GroupSelect
               value={node.spend_group}
@@ -618,6 +638,7 @@ function TxnCategories({ header }: { header?: ReactNode }) {
   } = useCategoryTree({ kind, include_archived: archived });
   const [action, setAction] = useState<Action | null>(null);
   const setGroup = useSetCategoryGroup();
+  const settlement = useSettlementSetup().data;
   const undoToast = useUndoToast();
   const expense = kind === 'expense';
   const visible = expense ? data.filter((n) => matchesGroup(n, filter)) : data;
@@ -674,6 +695,7 @@ function TxnCategories({ header }: { header?: ReactNode }) {
     );
 
   const options: TreeOptions = {
+    house: Boolean(settlement?.config) || Boolean(settlement?.shared_category_ids.length),
     kind,
     filter: expense ? filter : ALL_GROUPS,
     selected,

@@ -503,6 +503,8 @@ ajustes-cat-nao-reatribuir = Don't reassign
 ajustes-cat-recolher = Collapse { $nome }
 ajustes-cat-expandir = Expand { $nome }
 ajustes-cat-arquivada = archived
+ajustes-cat-da-casa = House
+ajustes-cat-da-casa-de = { $nome } is a house expense
 ajustes-cat-sugeridas-despesa =
     { $n ->
         [one] { $n } suggested category from the default set (bill payments, loans and card; school, health, insurance, kids' savings…). The ones you already have don't change; in “See list”, choose which ones to add.

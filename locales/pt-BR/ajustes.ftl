@@ -502,6 +502,8 @@ ajustes-cat-nao-reatribuir = Não reatribuir
 ajustes-cat-recolher = Recolher { $nome }
 ajustes-cat-expandir = Expandir { $nome }
 ajustes-cat-arquivada = arquivada
+ajustes-cat-da-casa = Da casa
+ajustes-cat-da-casa-de = { $nome } é despesa da casa
 ajustes-cat-sugeridas-despesa =
     { $n ->
         [one] { $n } categoria sugerida do conjunto padrão (pagamentos de contas, empréstimos e cartão; escola, saúde, seguros, poupança dos filhos…). As que você já tem não mudam; em “Ver lista”, escolha quais entram.

@@ -11,7 +11,12 @@ is_essential: boolean,
 /**
  * Grupo de gasto (despesas); `null` nas receitas.
  */
-spend_group: SpendGroup | null, archived: boolean, sort_order: number, 
+spend_group: SpendGroup | null, 
+/**
+ * House expense (V7): what is spent here enters the settlement between members
+ * (docs/household-settlement.md). Always `false` on income categories.
+ */
+shared: boolean, archived: boolean, sort_order: number, 
 /**
  * Caminho completo para exibição: `Alimentação › Mercado`.
  */

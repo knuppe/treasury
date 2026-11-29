@@ -907,6 +907,27 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         summarize: |v| count_summary(v, "members", "mcp-resumo-n-membros"),
     },
     ToolSpec {
+        name: "get_household_settlement",
+        title: "House settlement between members",
+        description: "Monthly settlement of the house expenses between family members, once \
+            the family set it up (Family › Settlement): for a month `YYYY-MM` (default: current), \
+            the house expenses (expenses in categories marked as the house's, plus those marked \
+            \"Family\" by hand; a member chosen by hand makes one personal) that each participant \
+            paid from an account in their name only, each one's share (equal parts, by income of \
+            the last 12 months, or typed percentages), the transfers between participants that \
+            already settled part of it, who owes whom in the month and the balance accumulated \
+            since the start month (`accumulated_debts`: what is left to settle). Joint-account \
+            expenses are the house paying and stay outside (`outside_total`). To record a \
+            settlement, propose a transfer with `create_transfer` from the debtor's account to \
+            the creditor's (`from_account_id` and `to_account_id` of the debt). It is a report: \
+            no other number changes. Amounts in cents in the base currency.",
+        command: "household.settlement",
+        list_key: None,
+        schema: schema::<HouseholdSettlementInput>,
+        prepare: prepare::<HouseholdSettlementInput>,
+        summarize: sum_household_settlement,
+    },
+    ToolSpec {
         name: "get_dashboard",
         title: "Monthly dashboard",
         description: "Dashboard for a month `YYYY-MM` (default: current): net worth, income vs. \
@@ -6411,6 +6432,27 @@ fn sum_spend_groups(v: &Value) -> String {
             ("grupos", txt(groups)),
         ],
     )
+}
+
+fn sum_household_settlement(v: &Value) -> String {
+    let cur = currency(v);
+    let month = txt(v.get("month").and_then(Value::as_str).unwrap_or("?"));
+    let total = txt(money(v, "total", &cur).unwrap_or_default());
+    let open = v
+        .get("accumulated_debts")
+        .and_then(Value::as_array)
+        .map_or(0, Vec::len);
+    if open == 0 {
+        tx_args(
+            "mcp-resumo-acerto-em-dia",
+            &[("mes", month), ("total", total)],
+        )
+    } else {
+        tx_args(
+            "mcp-resumo-acerto",
+            &[("mes", month), ("total", total), ("n", open.into())],
+        )
+    }
 }
 
 fn sum_dashboard(v: &Value) -> String {

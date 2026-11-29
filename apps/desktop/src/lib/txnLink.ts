@@ -6,7 +6,8 @@
  * Parâmetros (todos opcionais; listas separadas por vírgula):
  * `from`, `to` (YYYY-MM-DD) · `basis` (`accrual` | `cash`) · `account` · `category`
  * (inclui subcategorias) · `member` · `kind` · `status` · `tag` · `q` (texto) ·
- * `statement` (fatura) · `import` (lote) · `project` (projeto) · `uncategorized=1`.
+ * `statement` (fatura) · `import` (lote) · `project` (projeto) · `uncategorized=1` ·
+ * `ownerless=1` (joint-account transactions nobody said whose they are).
  */
 import type { TxnFilter } from '@/api/generated/TxnFilter';
 
@@ -40,6 +41,7 @@ export function txnSearch(filter: TxnFilter): string {
     if (v && v.length > 0) p.set(param, v.join(','));
   }
   if (filter.uncategorized) p.set('uncategorized', '1');
+  if (filter.ownerless) p.set('ownerless', '1');
   return p.toString();
 }
 
@@ -61,5 +63,6 @@ export function parseTxnLink(search: string | URLSearchParams): TxnFilter {
     if (v) f[key] = v.split(',').filter(Boolean);
   }
   if (p.get('uncategorized') === '1') f.uncategorized = true;
+  if (p.get('ownerless') === '1') f.ownerless = true;
   return f;
 }

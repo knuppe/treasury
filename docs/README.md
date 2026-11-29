@@ -89,6 +89,7 @@ A few more rules:
 | Document | Contents |
 |---|---|
 | [members.md](members.md) | Finances per family member |
+| [household-settlement.md](household-settlement.md) | Settlement between members: house expenses, who paid, who owes whom |
 | [income.md](income.md) | Income, payslips and income forecast |
 | [account-freshness.md](account-freshness.md) | Accounts up to date and possibly incomplete balance |
 | [account-closing.md](account-closing.md) | Closing an account: date, checks and alerts |

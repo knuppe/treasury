@@ -314,6 +314,12 @@ pub struct TxnFilter {
     pub statement_id: Option<Id>,
     #[ts(optional)]
     pub uncategorized: Option<bool>,
+    /// Income and expenses never assigned to anyone (no member and no choice) in an account or
+    /// card with two or more holders, or none: the ones "To solve" asks about (docs/members.md).
+    /// A "Family" chosen by hand does not count.
+    #[serde(default)]
+    #[ts(optional)]
+    pub ownerless: Option<bool>,
     #[ts(optional)]
     pub sort: Option<TxnSort>,
     /// Tamanho da página (padrão 100, máximo 2000).

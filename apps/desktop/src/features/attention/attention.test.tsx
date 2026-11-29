@@ -1,10 +1,12 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { call } from '@/api/client';
 import type { Attention } from '@/api/generated/Attention';
 import type { MonthClose } from '@/api/generated/MonthClose';
+import type { TxnPage } from '@/api/generated/TxnPage';
+import { mockCall } from '@/api/mock';
 import { renderApp } from '@/test/renderApp';
 
 import { attentionExcerpt, attentionHref } from './AttentionCard';
@@ -119,5 +121,46 @@ describe('To resolve', () => {
       }),
     ).toBe('/lancamentos?importar=1&conta=c1');
     expect(attentionHref({ ...base, route: null, target: null })).toBeNull();
+  });
+});
+
+describe('To resolve: joint-account transactions with no owner', () => {
+  it('at Basic, opens the list of those transactions, where the bulk member answers them', async () => {
+    const user = userEvent.setup();
+    const { queryClient } = renderApp('unlocked', {}, '#/painel?resolver=1');
+    await screen.findByRole('region', { name: 'Para resolver' }, { timeout: 15_000 });
+    await mockCall('profile.set', { level: 'iniciante', tone: 'simples' });
+    await act(async () => {
+      await queryClient.invalidateQueries();
+    });
+    // The basic dashboard draws its own card.
+    await screen.findByText('Quanto entrou', undefined, { timeout: 15_000 });
+    const card = await screen.findByRole('region', { name: 'Para resolver' });
+    const ownerless = async () =>
+      (await call<Attention>('attention.list', {})).items.find((i) => i.kind === 'ownerless');
+    const item = (await ownerless())!;
+    expect(item.title).toBe(`${item.count} lançamentos da conta conjunta sem dono definido`);
+    const title = await within(card).findByText(item.title);
+    await user.click(within(title.closest('li')!).getByRole('button', { name: 'Abrir' }));
+
+    await waitFor(() => expect(window.location.hash).toContain('ownerless'));
+    // Transactions filtered to them: a chip, no new control in the basic filter bar.
+    const filters = await screen.findByRole(
+      'search',
+      { name: 'Filtros de lançamentos' },
+      { timeout: 15_000 },
+    );
+    expect(within(filters).getByText('Sem dono definido')).toBeTruthy();
+    expect(within(filters).queryByRole('checkbox', { name: 'Sem dono definido' })).toBeNull();
+    const page = await call<TxnPage>('transactions.query', { ownerless: true, limit: 500 });
+    expect(page.total).toBe(item.count);
+
+    await screen.findByRole('grid', { name: 'Lançamentos' });
+    await user.click(screen.getByRole('checkbox', { name: 'Selecionar todos desta página' }));
+    const bar = screen.getByRole('toolbar', { name: 'Ações nos lançamentos marcados' });
+    await user.click(within(bar).getByRole('button', { name: /Membro/ }));
+    const menu = await screen.findByRole('dialog', { name: 'Membro dos marcados' });
+    await user.click(within(menu).getByRole('button', { name: 'Ana' }));
+    await waitFor(async () => expect((await ownerless())?.count ?? 0).toBeLessThan(item.count));
   });
 });

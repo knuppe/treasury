@@ -532,6 +532,12 @@ registerMockHandlers(
                     : 'non_essential'
                 : (parentRow?.spend_group ?? 'non_essential');
         const essential = countsAsEssential(group);
+        // House expense (expenses only): the one asked for, else the parent's.
+        if (kind === 'income' && args.shared === true)
+          invalid('só categorias de despesa podem ser da casa');
+        const shared =
+          kind === 'expense' &&
+          (typeof args.shared === 'boolean' ? args.shared : Boolean(parentRow?.shared));
         const now = nowUtc();
         const row = put('category', {
           id: newId(),
@@ -542,6 +548,7 @@ registerMockHandlers(
           color: cleanOpt(args.color),
           is_essential: essential,
           spend_group: group,
+          shared,
           archived: false,
           sort_order: Math.max(-1, ...siblings.map((s) => s.sort_order)) + 1,
           created_at: now,
@@ -582,6 +589,11 @@ registerMockHandlers(
           const group = spendGroupArg(args.spend_group);
           changes.spend_group = group;
           changes.is_essential = countsAsEssential(group);
+        }
+        if (typeof args.shared === 'boolean') {
+          if (cur.kind === 'income' && args.shared)
+            invalid('só categorias de despesa podem ser da casa');
+          changes.shared = cur.kind === 'expense' && args.shared;
         }
         if (has(args, 'archived')) changes.archived = Boolean(optBool(args, 'archived'));
         if (has(args, 'sort_order')) changes.sort_order = Number(args.sort_order);

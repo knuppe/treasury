@@ -65,6 +65,7 @@ const category = (id: string, parent: string | null = null): Category => ({
   color: null,
   is_essential: false,
   spend_group: 'non_essential',
+  shared: false,
   archived: false,
   sort_order: 0,
   path: id,

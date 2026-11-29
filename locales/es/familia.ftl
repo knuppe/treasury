@@ -254,3 +254,68 @@ familia-rescisao-seguro-total = Total del seguro
 familia-rescisao-total = Total disponible
 familia-rescisao-meses = Cubre unos { $meses } meses de tu salario neto actual.
 familia-rescisao-tabelas = Contrato proyectado hasta { $fim }. INSS e IRRF: { $base }.
+
+## Ajuste de cuentas entre miembros (docs/household-settlement.md)
+
+familia-abas = Secciones de la familia
+familia-aba-membros = Miembros e ingresos
+familia-aba-acerto = Ajuste
+familia-acerto-convite-titulo = Dividir los gastos de la casa
+familia-acerto-convite-texto = ¿Quién paga qué de la casa? Treasury suma lo que pagó cada uno, calcula la parte de cada uno y dice quién le debe a quién. Ningún otro número de la app cambia.
+familia-acerto-configurar = Configurar el ajuste
+familia-acerto-setup-titulo = Ajuste de cuentas de la casa
+familia-acerto-passo = Paso { $n } de 3
+familia-acerto-q1 = ¿Quién participa en el ajuste?
+familia-acerto-q1-dica = Elige al menos dos personas.
+familia-acerto-q2 = ¿Cómo dividir los gastos de la casa?
+familia-acerto-modo-equal = { $n ->
+    [2] Mitad para cada uno
+   *[other] Partes iguales
+}
+familia-acerto-modo-income = Según los ingresos de cada uno
+familia-acerto-modo-income-dica = Quien gana más se queda con una parte mayor, según los ingresos de los últimos 12 meses.
+familia-acerto-modo-fixed = Porcentajes que yo elija
+familia-acerto-porcentagem = Parte de { $nome } (%)
+familia-acerto-soma = Suma: { $soma }% (debe dar 100%)
+familia-acerto-inicio = Empezar a contar en
+familia-acerto-q3 = ¿Qué categorías son de la casa?
+familia-acerto-q3-dica = Sugerimos las habituales. Revísalas antes de terminar: solo las marcadas entran en el ajuste.
+familia-acerto-outras = Otras categorías
+familia-acerto-voltar = Volver
+familia-acerto-avancar = Continuar
+familia-acerto-concluir = Terminar
+familia-acerto-mes = Mes del ajuste
+familia-acerto-mes-anterior = Mes anterior
+familia-acerto-mes-seguinte = Mes siguiente
+familia-acerto-frase-pagou = { $nome } pagó { $pago } de los gastos de la casa, { $genero ->
+    [female] su parte era { $parte }.
+    [male] su parte era { $parte }.
+   *[other] la parte de { $nome } era { $parte }.
+}
+familia-acerto-frase-deve = { $devedor } le debe { $valor } a { $credor }.
+familia-acerto-frase-quite = Nadie debe nada este mes.
+familia-acerto-frase-vazio = Ningún gasto de la casa este mes.
+familia-acerto-acumulado = Saldo desde { $mes }
+    .simples = Lo que falta ajustar desde { $mes }
+familia-acerto-acumulado-deve = En total, { $devedor } le debe { $valor } a { $credor }.
+familia-acerto-acumulado-quite = Todo ajustado hasta ahora.
+familia-acerto-registrar = Registrar ajuste
+familia-acerto-descricao-transferencia = Ajuste de cuentas de la casa
+familia-acerto-o-que-entrou = Lo que entró en el ajuste
+familia-acerto-col-data = Fecha
+familia-acerto-col-descricao = Descripción
+familia-acerto-col-categoria = Categoría
+familia-acerto-col-quem-pagou = Quién pagó
+familia-acerto-col-valor = Valor
+familia-acerto-pago-pela-casa = La casa
+familia-acerto-motivo-familia = Familia, elegida a mano
+familia-acerto-fora = { $valor } salieron de una cuenta conjunta: es la casa pagando, fuera de la división.
+familia-acerto-transferencias = Transferencias entre ustedes
+familia-acerto-nao-e-acerto = No es ajuste
+familia-acerto-contar = Contar como ajuste
+familia-acerto-nao-contada = No cuenta
+familia-acerto-membro = { $nome }: pagó { $pago }, parte de { $parte } ({ $pct }%)
+    .simples = { $nome } pagó { $pago } y su parte era { $parte } ({ $pct }%)
+familia-acerto-renda-sem-dados = Todavía no hay ingresos en los últimos 12 meses: la división quedó en partes iguales.
+familia-acerto-ajustar = Cambiar el ajuste
+familia-acerto-desligar = Desactivar el ajuste

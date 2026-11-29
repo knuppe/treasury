@@ -385,6 +385,7 @@ nucleo-lancamentos-categoria-erro-tipo-pai = a subcategoria deve ser do mesmo ti
 })
 nucleo-lancamentos-categoria-erro-ciclo = uma categoria não pode ficar dentro dela mesma nem de uma subcategoria sua
 nucleo-lancamentos-categoria-erro-grupo-receita = categorias de receita não têm grupo de gasto (essenciais, dívidas, futuro, não essencial)
+nucleo-lancamentos-categoria-erro-casa-receita = só categorias de despesa podem ser da casa
 nucleo-lancamentos-categoria-erro-mesmo-destino = escolha uma categoria diferente para receber os lançamentos
 nucleo-lancamentos-categoria-erro-juntar-tipos = { $origem } é de { $tipo_origem ->
     [receita] receita

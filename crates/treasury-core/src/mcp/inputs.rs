@@ -1012,6 +1012,22 @@ impl ToolInput for DashboardInput {
     }
 }
 
+/// Month of the house settlement between members.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HouseholdSettlementInput {
+    /// Month `YYYY-MM` (default: current month).
+    #[schemars(pattern(MONTH_PATTERN))]
+    pub month: Option<String>,
+}
+
+impl ToolInput for HouseholdSettlementInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        check_month("month", &self.month)?;
+        to_object(self)
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct FinancialHealthInput {

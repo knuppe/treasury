@@ -9,6 +9,11 @@ import type { Member } from '../generated/Member';
 import type { MemberInput } from '../generated/MemberInput';
 import type { MemberPatch } from '../generated/MemberPatch';
 import type { MembersOverview } from '../generated/MembersOverview';
+import type { Settlement } from '../generated/Settlement';
+import type { SettlementConfig } from '../generated/SettlementConfig';
+import type { SettlementConfigureArgs } from '../generated/SettlementConfigureArgs';
+import type { SettlementSetup } from '../generated/SettlementSetup';
+import type { SettlementTransferArgs } from '../generated/SettlementTransferArgs';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { vaultKeys } from '../vaultQueries';
@@ -62,3 +67,26 @@ export const useUpdateInstitution = () =>
 
 export const useDeleteInstitution = () =>
   useCoreMutation<{ id: string }, null>('household.delete_institution', { affects: ['household'] });
+
+// ── Settlement between members (docs/household-settlement.md) ─────────────
+
+/** The setup: the configuration (`null` before the guided setup) and the house categories. */
+export const useSettlementSetup = () => useCore<SettlementSetup>('household', 'settlement_setup');
+
+export const useSettlement = (month: string, enabled = true) =>
+  useCore<Settlement>('household', 'settlement', { month }, { enabled });
+
+export const useConfigureSettlement = () =>
+  useCoreMutation<SettlementConfigureArgs, SettlementSetup>('household.settlement_configure', {
+    affects: ['household', 'categories'],
+  });
+
+export const useSettlementTransfer = () =>
+  useCoreMutation<SettlementTransferArgs, SettlementConfig>('household.settlement_transfer', {
+    affects: ['household'],
+  });
+
+export const useSettlementOff = () =>
+  useCoreMutation<Record<string, never>, SettlementSetup>('household.settlement_off', {
+    affects: ['household'],
+  });

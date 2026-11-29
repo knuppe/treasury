@@ -78,3 +78,13 @@ familia-base-nenhum = sem valor indicado
 familia-rescisao-descricao = Quanto receberia ao sair deste emprego: as verbas da rescisão, o FGTS e o seguro-desemprego. É uma estimativa pelas regras gerais da CLT; nada é guardado.
 familia-rescisao-ferias-dica = Dias de férias de períodos já completos que não gozou.
 familia-rescisao-meses = Cobre cerca de { $meses } meses do seu salário líquido atual.
+
+## Acerto entre membros (docs/household-settlement.md)
+
+familia-aba-membros = Membros e rendimentos
+familia-acerto-convite-texto = Quem paga o quê da casa? O Treasury soma o que cada um pagou, calcula a parte de cada um e indica quem deve a quem. Nenhum outro número da aplicação muda.
+familia-acerto-frase-pagou = { $nome } pagou { $pago } das despesas da casa, { $genero ->
+    [female] a parte dela era { $parte }.
+    [male] a parte dele era { $parte }.
+   *[other] a parte de { $nome } era { $parte }.
+}

@@ -84,6 +84,7 @@ export function hasActiveFilters(f: TxnFilter): boolean {
     f.amount_min != null ||
     f.amount_max != null ||
     f.uncategorized ||
+    f.ownerless ||
     f.statement_id ||
     f.import_id,
   );

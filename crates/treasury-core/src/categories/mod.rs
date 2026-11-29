@@ -126,6 +126,9 @@ pub struct Category {
     pub is_essential: bool,
     /// Grupo de gasto (despesas); `null` nas receitas.
     pub spend_group: Option<SpendGroup>,
+    /// House expense (V7): what is spent here enters the settlement between members
+    /// (docs/household-settlement.md). Always `false` on income categories.
+    pub shared: bool,
     pub archived: bool,
     #[ts(type = "number")]
     pub sort_order: i64,
@@ -161,6 +164,10 @@ pub struct CategoryInput {
     #[serde(default)]
     #[ts(optional)]
     pub spend_group: Option<SpendGroup>,
+    /// House expense (expenses only). Absent: the parent's (no parent: no).
+    #[serde(default)]
+    #[ts(optional)]
+    pub shared: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -188,6 +195,10 @@ pub struct CategoryPatch {
     #[serde(default)]
     #[ts(optional)]
     pub spend_group: Option<SpendGroup>,
+    /// House expense (expenses only).
+    #[serde(default)]
+    #[ts(optional)]
+    pub shared: Option<bool>,
     #[ts(optional)]
     pub archived: Option<bool>,
     #[ts(optional, type = "number")]
@@ -1514,6 +1525,8 @@ struct Row {
     seed_key: Option<String>,
     /// Grupo de gasto (V129); `None` nas receitas.
     spend_group: Option<SpendGroup>,
+    /// House expense (V7).
+    shared: bool,
 }
 
 impl Row {
@@ -1528,7 +1541,7 @@ impl Row {
 fn load_rows(conn: &Connection) -> Result<Vec<Row>> {
     let mut stmt = conn.prepare(
         "SELECT id, parent_id, name, kind, icon, color, is_essential, archived, sort_order, seed_key,
-                spend_group
+                spend_group, shared
          FROM category ORDER BY sort_order, name COLLATE NOCASE, id",
     )?;
     let rows = stmt
@@ -1548,6 +1561,7 @@ fn load_rows(conn: &Connection) -> Result<Vec<Row>> {
                     .get::<_, Option<String>>(10)?
                     .as_deref()
                     .and_then(SpendGroup::parse),
+                shared: r.get(11)?,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -1591,6 +1605,7 @@ fn to_category(r: &Row, paths: &HashMap<Id, String>) -> Category {
         color: r.color.clone(),
         is_essential: r.essential(),
         spend_group: r.spend_group,
+        shared: r.shared && r.kind == CategoryKind::Expense,
         archived: r.archived,
         sort_order: r.sort_order,
         path: paths.get(&r.id).cloned().unwrap_or_else(|| r.name.clone()),
@@ -1800,10 +1815,14 @@ pub fn create(tx: &Transaction<'_>, input: &CategoryInput) -> Result<Category> {
             }
         }),
     };
+    let shared = no_shared_on_income(input.kind, input.shared)?.unwrap_or(match &parent {
+        Some(p) => get(tx, p)?.shared,
+        None => false,
+    });
     let id = new_id();
     tx.execute(
-        "INSERT INTO category (id, parent_id, name, kind, icon, color, is_essential, sort_order, created_at, updated_at, spend_group)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10)",
+        "INSERT INTO category (id, parent_id, name, kind, icon, color, is_essential, sort_order, created_at, updated_at, spend_group, shared)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10, ?11)",
         params![
             id,
             parent,
@@ -1814,10 +1833,24 @@ pub fn create(tx: &Transaction<'_>, input: &CategoryInput) -> Result<Category> {
             group.is_some_and(SpendGroup::is_essential),
             sort,
             now_utc(),
-            group.map(SpendGroup::as_str)
+            group.map(SpendGroup::as_str),
+            shared
         ],
     )?;
     get(tx, &id)
+}
+
+/// Only expense categories can be the house's.
+fn no_shared_on_income(kind: CategoryKind, shared: Option<bool>) -> Result<Option<bool>> {
+    if kind == CategoryKind::Income {
+        if shared == Some(true) {
+            return Err(Error::invalid(i18n::t(
+                "nucleo-lancamentos-categoria-erro-casa-receita",
+            )));
+        }
+        return Ok(Some(false));
+    }
+    Ok(shared)
 }
 
 /// Categoria de receita não tem grupo de gasto.
@@ -1885,12 +1918,13 @@ pub fn update(tx: &Transaction<'_>, patch: &CategoryPatch) -> Result<Category> {
             )
         })),
     };
+    let shared = no_shared_on_income(cur.kind, patch.shared)?.unwrap_or(cur.shared);
     tx.execute(
         "UPDATE category SET parent_id = ?2, name = ?3, icon = ?4, color = ?5, is_essential = ?6, archived = ?7,
-                sort_order = ?8, updated_at = ?9, spend_group = ?10
+                sort_order = ?8, updated_at = ?9, spend_group = ?10, shared = ?11
          WHERE id = ?1 AND (parent_id IS NOT ?2 OR name IS NOT ?3 OR icon IS NOT ?4 OR color IS NOT ?5
                             OR is_essential IS NOT ?6 OR archived IS NOT ?7 OR sort_order IS NOT ?8
-                            OR spend_group IS NOT ?10)",
+                            OR spend_group IS NOT ?10 OR shared IS NOT ?11)",
         params![
             cur.id,
             parent,
@@ -1901,7 +1935,8 @@ pub fn update(tx: &Transaction<'_>, patch: &CategoryPatch) -> Result<Category> {
             patch.archived.unwrap_or(cur.archived),
             patch.sort_order.unwrap_or(cur.sort_order),
             now_utc(),
-            group.map(SpendGroup::as_str)
+            group.map(SpendGroup::as_str),
+            shared
         ],
     )?;
     get(tx, &cur.id)
@@ -1927,6 +1962,52 @@ pub fn set_group(tx: &Transaction<'_>, ids: &[Id], group: SpendGroup) -> Result<
         )?;
     }
     Ok(n as u32)
+}
+
+/// Marks exactly `ids` as the house's expense categories and unmarks the other expense
+/// categories (the settlement setup's answer). Unknown ids and income categories are errors.
+/// Returns how many changed.
+pub fn set_shared_exactly(tx: &Transaction<'_>, ids: &[Id]) -> Result<u32> {
+    let wanted: HashSet<&str> = ids.iter().map(String::as_str).collect();
+    for id in &wanted {
+        if kind_of(tx, id)?.0 == CategoryKind::Income {
+            return Err(Error::invalid(i18n::t(
+                "nucleo-lancamentos-categoria-erro-casa-receita",
+            )));
+        }
+    }
+    let now = now_utc();
+    let mut n = 0;
+    for r in load_rows(tx)?
+        .iter()
+        .filter(|r| r.kind == CategoryKind::Expense)
+    {
+        let on = wanted.contains(r.id.as_str());
+        if r.shared != on {
+            n += tx.execute(
+                "UPDATE category SET shared = ?2, updated_at = ?3 WHERE id = ?1",
+                params![r.id, on, now],
+            )?;
+        }
+    }
+    Ok(n as u32)
+}
+
+/// The expense categories of the initial set that usually belong to the house: housing and
+/// its bills, groceries and home insurance. Only a suggestion: the settlement setup shows them
+/// for the person to confirm.
+pub fn house_suggestions(conn: &Connection) -> Result<Vec<Id>> {
+    let mut stmt = conn.prepare(
+        "SELECT c.id FROM category c
+          WHERE c.kind = 'expense' AND c.archived = 0
+            AND (c.seed_key IN ('categorias-moradia', 'categorias-mercado', 'categorias-seguro-residencial')
+                 OR c.parent_id IN (SELECT p.id FROM category p WHERE p.seed_key = 'categorias-moradia'))
+          ORDER BY c.sort_order, c.name",
+    )?;
+    let ids = stmt
+        .query_map([], |r| r.get(0))?
+        .collect::<rusqlite::Result<Vec<Id>>>()?;
+    Ok(ids)
 }
 
 /// Move todo o uso de `from` para `into` (lançamentos, divisões, orçamento, regras,

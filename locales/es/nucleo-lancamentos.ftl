@@ -376,6 +376,7 @@ nucleo-lancamentos-categoria-erro-tipo-pai = la subcategoría debe ser del mismo
 })
 nucleo-lancamentos-categoria-erro-ciclo = una categoría no puede quedar dentro de sí misma ni de una de sus subcategorías
 nucleo-lancamentos-categoria-erro-grupo-receita = las categorías de ingresos no tienen grupo de gasto (esenciales, deudas, futuro, no esencial)
+nucleo-lancamentos-categoria-erro-casa-receita = solo las categorías de gasto pueden ser de la casa
 nucleo-lancamentos-categoria-erro-mesmo-destino = elige una categoría distinta para recibir los movimientos
 nucleo-lancamentos-categoria-erro-juntar-tipos = { $origem } es de { $tipo_origem ->
     [receita] ingresos

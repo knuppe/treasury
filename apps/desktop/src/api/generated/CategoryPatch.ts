@@ -15,4 +15,8 @@ is_essential?: boolean,
  * Grupo de gasto (só despesas). Vence `is_essential`, que fica verdadeiro em `essential` e
  * `debt`.
  */
-spend_group?: SpendGroup, archived?: boolean, sort_order?: number, };
+spend_group?: SpendGroup, 
+/**
+ * House expense (expenses only).
+ */
+shared?: boolean, archived?: boolean, sort_order?: number, };

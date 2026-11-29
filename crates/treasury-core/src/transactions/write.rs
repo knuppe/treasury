@@ -856,12 +856,11 @@ pub fn set_category(
 /// Define (ou remove, com `None`) o titular de vários lançamentos; as outras pernas das
 /// transferências acompanham, como na edição. Devolve quantos lançamentos pedidos mudaram.
 /// Membro escolhido à mão (inclusive "família", sem membro): a conta não muda mais ele.
-fn mark_member_manual(tx: &Transaction<'_>, id: &str) -> Result<()> {
-    tx.execute(
+fn mark_member_manual(tx: &Transaction<'_>, id: &str) -> Result<usize> {
+    Ok(tx.execute(
         "UPDATE txn SET member_origin = 'manual' WHERE id = ?1 AND member_origin IS NOT 'manual'",
         [id],
-    )?;
-    Ok(())
+    )?)
 }
 
 pub fn set_member(tx: &Transaction<'_>, ids: &[Id], member_id: Option<&str>) -> Result<usize> {
@@ -872,6 +871,14 @@ pub fn set_member(tx: &Transaction<'_>, ids: &[Id], member_id: Option<&str>) -> 
     for id in dedup_ids(ids) {
         let cur = load_row(tx, &id)?;
         if cur.member_id.as_deref() == member_id {
+            // Same member, but not chosen yet (an inherited one, or a joint-account transaction
+            // nobody answered): the choice itself is the change.
+            if mark_member_manual(tx, &cur.id)? > 0 {
+                n += 1;
+                for leg in other_legs(tx, &cur)? {
+                    mark_member_manual(tx, &leg.id)?;
+                }
+            }
             continue;
         }
         let mut new = cur.clone();

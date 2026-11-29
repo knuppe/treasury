@@ -28,6 +28,13 @@ The category rules ready to be created ([learned-rules.md](learned-rules.md)) al
 month's grocery purchases without items (from two on; the link opens "Itemize" for the most recent
 one; once dismissed, it only returns the following month; [consumption.md](consumption.md)).
 
+With two or more active members, the joint-account transactions nobody said whose they are also
+enter as `todo` (`todo:ownerless`, "23 joint-account transactions with no owner"): income and
+expenses, not forecasts, with no member and no choice (`member_id` and `member_origin` empty), in
+an account or card with two or more holders or none. A "Family" chosen by hand is an answer and
+does not count. The link opens Transactions at `?ownerless=1` (a filter chip, not a control in the
+filter bar), where the bulk member action answers them ([members.md](members.md)).
+
 ### Dismiss
 
 - An **alert** becomes solved in the alerts inbox (the button says "Mark as solved").

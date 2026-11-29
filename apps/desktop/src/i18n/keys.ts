@@ -1162,6 +1162,8 @@ export interface Messages {
   'ajustes-cat-arvore-despesa': never;
   'ajustes-cat-arvore-receita': never;
   'ajustes-cat-criada': never;
+  'ajustes-cat-da-casa': never;
+  'ajustes-cat-da-casa-de': { nome: string | number };
   'ajustes-cat-dentro-de': never;
   'ajustes-cat-desfazer-dica': never;
   'ajustes-cat-despesas': never;
@@ -2420,6 +2422,8 @@ export interface Messages {
   'atencao-repetidos-corpo': never;
   'atencao-repetidos-titulo': { n: string | number };
   'atencao-resolver': never;
+  'atencao-sem-dono-corpo': never;
+  'atencao-sem-dono-titulo': { n: string | number };
   'atencao-sino': { n: string | number };
   'atencao-tabelas-acao': never;
   'atencao-tabelas-corpo': { tabelas: string | number };
@@ -8341,6 +8345,77 @@ export interface Messages {
   'estudo-seu-contexto': never;
   'estudo-titulo': never;
   'familia-13-salario': never;
+  'familia-aba-acerto': never;
+  'familia-aba-membros': never;
+  'familia-abas': never;
+  'familia-acerto-acumulado': { mes: string | number };
+  'familia-acerto-acumulado-deve': {
+    credor: string | number;
+    devedor: string | number;
+    valor: string | number;
+  };
+  'familia-acerto-acumulado-quite': never;
+  'familia-acerto-ajustar': never;
+  'familia-acerto-avancar': never;
+  'familia-acerto-col-categoria': never;
+  'familia-acerto-col-data': never;
+  'familia-acerto-col-descricao': never;
+  'familia-acerto-col-quem-pagou': never;
+  'familia-acerto-col-valor': never;
+  'familia-acerto-concluir': never;
+  'familia-acerto-configurar': never;
+  'familia-acerto-contar': never;
+  'familia-acerto-convite-texto': never;
+  'familia-acerto-convite-titulo': never;
+  'familia-acerto-descricao-transferencia': never;
+  'familia-acerto-desligar': never;
+  'familia-acerto-fora': { valor: string | number };
+  'familia-acerto-frase-deve': {
+    credor: string | number;
+    devedor: string | number;
+    valor: string | number;
+  };
+  'familia-acerto-frase-pagou': {
+    genero: string | number;
+    nome: string | number;
+    pago: string | number;
+    parte: string | number;
+  };
+  'familia-acerto-frase-quite': never;
+  'familia-acerto-frase-vazio': never;
+  'familia-acerto-inicio': never;
+  'familia-acerto-membro': {
+    nome: string | number;
+    pago: string | number;
+    parte: string | number;
+    pct: string | number;
+  };
+  'familia-acerto-mes': never;
+  'familia-acerto-mes-anterior': never;
+  'familia-acerto-mes-seguinte': never;
+  'familia-acerto-modo-equal': { n: string | number };
+  'familia-acerto-modo-fixed': never;
+  'familia-acerto-modo-income': never;
+  'familia-acerto-modo-income-dica': never;
+  'familia-acerto-motivo-familia': never;
+  'familia-acerto-nao-contada': never;
+  'familia-acerto-nao-e-acerto': never;
+  'familia-acerto-o-que-entrou': never;
+  'familia-acerto-outras': never;
+  'familia-acerto-pago-pela-casa': never;
+  'familia-acerto-passo': { n: string | number };
+  'familia-acerto-porcentagem': { nome: string | number };
+  'familia-acerto-q1': never;
+  'familia-acerto-q1-dica': never;
+  'familia-acerto-q2': never;
+  'familia-acerto-q3': never;
+  'familia-acerto-q3-dica': never;
+  'familia-acerto-registrar': never;
+  'familia-acerto-renda-sem-dados': never;
+  'familia-acerto-setup-titulo': never;
+  'familia-acerto-soma': { soma: string | number };
+  'familia-acerto-transferencias': never;
+  'familia-acerto-voltar': never;
   'familia-adicionar': never;
   'familia-aliquota-efetiva': { aliquota: string | number };
   'familia-base-holerite': { holerite: string | number };
@@ -10598,6 +10673,7 @@ export interface Messages {
   'lancamentos-sem-descricao': never;
   'lancamentos-sem-descricao-acoes': never;
   'lancamentos-sem-descricao-parenteses': never;
+  'lancamentos-sem-dono': never;
   'lancamentos-sem-membro': never;
   'lancamentos-sempre-ligar': never;
   'lancamentos-situacao': never;
@@ -10852,6 +10928,8 @@ export interface Messages {
   'mcp-recurso-resumo-do-mes': { mes: string | number };
   'mcp-recurso-resumo-titulo': never;
   'mcp-resultado-cortado': never;
+  'mcp-resumo-acerto': { mes: string | number; n: string | number; total: string | number };
+  'mcp-resumo-acerto-em-dia': { mes: string | number; total: string | number };
   'mcp-resumo-alteracao-aplicada': never;
   'mcp-resumo-anexo': never;
   'mcp-resumo-anexo-trecho': {
@@ -13232,6 +13310,11 @@ export interface Messages {
   'nucleo-fontes-yahoo-nome': never;
   'nucleo-fontes-yahoo-termos': never;
   'nucleo-fontes-yahoo-uso': never;
+  'nucleo-geral-acerto-erro-arquivado': { nome: string | number };
+  'nucleo-geral-acerto-erro-participantes': never;
+  'nucleo-geral-acerto-erro-porcentagens': { soma: string | number };
+  'nucleo-geral-acerto-nao-configurado': never;
+  'nucleo-geral-acerto-transferencia': { id: string | number };
   'nucleo-geral-arquivo': { caminho: string | number };
   'nucleo-geral-arquivo-backup': never;
   'nucleo-geral-arquivo-chaves': never;
@@ -13464,6 +13547,7 @@ export interface Messages {
   'nucleo-geral-instituicao': { id: string | number };
   'nucleo-geral-membro': { id: string | number };
   'nucleo-geral-mostrando-linhas': { limite: string | number; total: string | number };
+  'nucleo-geral-motivo-acerto-configurado': never;
   'nucleo-geral-motivo-demo': never;
   'nucleo-geral-motivo-familia': never;
   'nucleo-geral-motivo-feedback-apagar': never;
@@ -14176,6 +14260,7 @@ export interface Messages {
   'nucleo-lancamentos-autor-cartoes': never;
   'nucleo-lancamentos-autor-recorrencias': never;
   'nucleo-lancamentos-autor-regras-prontas': never;
+  'nucleo-lancamentos-categoria-erro-casa-receita': never;
   'nucleo-lancamentos-categoria-erro-ciclo': never;
   'nucleo-lancamentos-categoria-erro-em-uso': {
     divisoes: string | number;
@@ -20525,6 +20610,8 @@ export const KEYS: readonly MessageKey[] = [
   'ajustes-cat-arvore-despesa',
   'ajustes-cat-arvore-receita',
   'ajustes-cat-criada',
+  'ajustes-cat-da-casa',
+  'ajustes-cat-da-casa-de',
   'ajustes-cat-dentro-de',
   'ajustes-cat-desfazer-dica',
   'ajustes-cat-despesas',
@@ -21632,6 +21719,8 @@ export const KEYS: readonly MessageKey[] = [
   'atencao-repetidos-corpo',
   'atencao-repetidos-titulo',
   'atencao-resolver',
+  'atencao-sem-dono-corpo',
+  'atencao-sem-dono-titulo',
   'atencao-sino',
   'atencao-tabelas-acao',
   'atencao-tabelas-corpo',
@@ -27336,6 +27425,59 @@ export const KEYS: readonly MessageKey[] = [
   'estudo-seu-contexto',
   'estudo-titulo',
   'familia-13-salario',
+  'familia-aba-acerto',
+  'familia-aba-membros',
+  'familia-abas',
+  'familia-acerto-acumulado',
+  'familia-acerto-acumulado-deve',
+  'familia-acerto-acumulado-quite',
+  'familia-acerto-ajustar',
+  'familia-acerto-avancar',
+  'familia-acerto-col-categoria',
+  'familia-acerto-col-data',
+  'familia-acerto-col-descricao',
+  'familia-acerto-col-quem-pagou',
+  'familia-acerto-col-valor',
+  'familia-acerto-concluir',
+  'familia-acerto-configurar',
+  'familia-acerto-contar',
+  'familia-acerto-convite-texto',
+  'familia-acerto-convite-titulo',
+  'familia-acerto-descricao-transferencia',
+  'familia-acerto-desligar',
+  'familia-acerto-fora',
+  'familia-acerto-frase-deve',
+  'familia-acerto-frase-pagou',
+  'familia-acerto-frase-quite',
+  'familia-acerto-frase-vazio',
+  'familia-acerto-inicio',
+  'familia-acerto-membro',
+  'familia-acerto-mes',
+  'familia-acerto-mes-anterior',
+  'familia-acerto-mes-seguinte',
+  'familia-acerto-modo-equal',
+  'familia-acerto-modo-fixed',
+  'familia-acerto-modo-income',
+  'familia-acerto-modo-income-dica',
+  'familia-acerto-motivo-familia',
+  'familia-acerto-nao-contada',
+  'familia-acerto-nao-e-acerto',
+  'familia-acerto-o-que-entrou',
+  'familia-acerto-outras',
+  'familia-acerto-pago-pela-casa',
+  'familia-acerto-passo',
+  'familia-acerto-porcentagem',
+  'familia-acerto-q1',
+  'familia-acerto-q1-dica',
+  'familia-acerto-q2',
+  'familia-acerto-q3',
+  'familia-acerto-q3-dica',
+  'familia-acerto-registrar',
+  'familia-acerto-renda-sem-dados',
+  'familia-acerto-setup-titulo',
+  'familia-acerto-soma',
+  'familia-acerto-transferencias',
+  'familia-acerto-voltar',
   'familia-adicionar',
   'familia-aliquota-efetiva',
   'familia-base-holerite',
@@ -29431,6 +29573,7 @@ export const KEYS: readonly MessageKey[] = [
   'lancamentos-sem-descricao',
   'lancamentos-sem-descricao-acoes',
   'lancamentos-sem-descricao-parenteses',
+  'lancamentos-sem-dono',
   'lancamentos-sem-membro',
   'lancamentos-sempre-ligar',
   'lancamentos-situacao',
@@ -29631,6 +29774,8 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-recurso-resumo-do-mes',
   'mcp-recurso-resumo-titulo',
   'mcp-resultado-cortado',
+  'mcp-resumo-acerto',
+  'mcp-resumo-acerto-em-dia',
   'mcp-resumo-alteracao-aplicada',
   'mcp-resumo-anexo',
   'mcp-resumo-anexo-trecho',
@@ -31543,6 +31688,11 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-fontes-yahoo-nome',
   'nucleo-fontes-yahoo-termos',
   'nucleo-fontes-yahoo-uso',
+  'nucleo-geral-acerto-erro-arquivado',
+  'nucleo-geral-acerto-erro-participantes',
+  'nucleo-geral-acerto-erro-porcentagens',
+  'nucleo-geral-acerto-nao-configurado',
+  'nucleo-geral-acerto-transferencia',
   'nucleo-geral-arquivo',
   'nucleo-geral-arquivo-backup',
   'nucleo-geral-arquivo-chaves',
@@ -31768,6 +31918,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-geral-instituicao',
   'nucleo-geral-membro',
   'nucleo-geral-mostrando-linhas',
+  'nucleo-geral-motivo-acerto-configurado',
   'nucleo-geral-motivo-demo',
   'nucleo-geral-motivo-familia',
   'nucleo-geral-motivo-feedback-apagar',
@@ -32413,6 +32564,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-lancamentos-autor-cartoes',
   'nucleo-lancamentos-autor-recorrencias',
   'nucleo-lancamentos-autor-regras-prontas',
+  'nucleo-lancamentos-categoria-erro-casa-receita',
   'nucleo-lancamentos-categoria-erro-ciclo',
   'nucleo-lancamentos-categoria-erro-em-uso',
   'nucleo-lancamentos-categoria-erro-grupo-receita',

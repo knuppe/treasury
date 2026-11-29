@@ -53,6 +53,7 @@ lancamentos-buscar = Pesquisar lançamentos
 lancamentos-buscar-placeholder = Descrição, beneficiário ou notas
     .simples = Procurar um lançamento
 lancamentos-fatura-selecionada = Extrato do cartão selecionado
+lancamentos-sem-dono = Sem titular definido
 lancamentos-tirar-filtro = Remover filtro: { $filtro }
 lancamentos-valor-absoluto = Valor absoluto: aplica-se a entradas e saídas.
 

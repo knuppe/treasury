@@ -371,6 +371,7 @@ nucleo-lancamentos-categoria-erro-tipo-pai = the subcategory must be the same ty
 } category)
 nucleo-lancamentos-categoria-erro-ciclo = a category can't be inside itself or one of its subcategories
 nucleo-lancamentos-categoria-erro-grupo-receita = income categories have no spending group (essentials, debts, future, non-essential)
+nucleo-lancamentos-categoria-erro-casa-receita = only expense categories can belong to the house
 nucleo-lancamentos-categoria-erro-mesmo-destino = choose a different category to receive the transactions
 nucleo-lancamentos-categoria-erro-juntar-tipos = { $origem } is { $tipo_origem ->
     [receita] an income

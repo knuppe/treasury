@@ -254,3 +254,68 @@ familia-rescisao-seguro-total = Insurance total
 familia-rescisao-total = Total available
 familia-rescisao-meses = Covers about { $meses } months of your current net salary.
 familia-rescisao-tabelas = Contract projected until { $fim }. INSS and IRRF: { $base }.
+
+## Settlement between members (docs/household-settlement.md)
+
+familia-abas = Family sections
+familia-aba-membros = Members and income
+familia-aba-acerto = Settlement
+familia-acerto-convite-titulo = Split the house expenses
+familia-acerto-convite-texto = Who pays what for the house? Treasury adds up what each one paid, works out each one's share and says who owes whom. No other number in the app changes.
+familia-acerto-configurar = Set up the settlement
+familia-acerto-setup-titulo = House settlement
+familia-acerto-passo = Step { $n } of 3
+familia-acerto-q1 = Who takes part in the settlement?
+familia-acerto-q1-dica = Choose at least two people.
+familia-acerto-q2 = How should the house expenses be split?
+familia-acerto-modo-equal = { $n ->
+    [2] Half each
+   *[other] Equal parts
+}
+familia-acerto-modo-income = By each one's income
+familia-acerto-modo-income-dica = Whoever earns more takes a larger share, by the income of the last 12 months.
+familia-acerto-modo-fixed = Percentages I choose
+familia-acerto-porcentagem = { $nome }'s share (%)
+familia-acerto-soma = Total: { $soma }% (it must be 100%)
+familia-acerto-inicio = Start counting in
+familia-acerto-q3 = Which categories belong to the house?
+familia-acerto-q3-dica = We suggest the usual ones. Check them before finishing: only the checked ones enter the settlement.
+familia-acerto-outras = Other categories
+familia-acerto-voltar = Back
+familia-acerto-avancar = Continue
+familia-acerto-concluir = Finish
+familia-acerto-mes = Settlement month
+familia-acerto-mes-anterior = Previous month
+familia-acerto-mes-seguinte = Next month
+familia-acerto-frase-pagou = { $nome } paid { $pago } of the house expenses, { $genero ->
+    [female] her share was { $parte }.
+    [male] his share was { $parte }.
+   *[other] { $nome }'s share was { $parte }.
+}
+familia-acerto-frase-deve = { $devedor } owes { $credor } { $valor }.
+familia-acerto-frase-quite = Nobody owes anything this month.
+familia-acerto-frase-vazio = No house expenses this month.
+familia-acerto-acumulado = Balance since { $mes }
+    .simples = What is left to settle since { $mes }
+familia-acerto-acumulado-deve = In total, { $devedor } owes { $credor } { $valor }.
+familia-acerto-acumulado-quite = Everything settled so far.
+familia-acerto-registrar = Record settlement
+familia-acerto-descricao-transferencia = House settlement
+familia-acerto-o-que-entrou = What entered the settlement
+familia-acerto-col-data = Date
+familia-acerto-col-descricao = Description
+familia-acerto-col-categoria = Category
+familia-acerto-col-quem-pagou = Paid by
+familia-acerto-col-valor = Amount
+familia-acerto-pago-pela-casa = The house
+familia-acerto-motivo-familia = Family, chosen by hand
+familia-acerto-fora = { $valor } left a joint account: that is the house paying, outside the split.
+familia-acerto-transferencias = Transfers between you
+familia-acerto-nao-e-acerto = Not a settlement
+familia-acerto-contar = Count as settlement
+familia-acerto-nao-contada = Not counted
+familia-acerto-membro = { $nome }: paid { $pago }, share of { $parte } ({ $pct }%)
+    .simples = { $nome } paid { $pago } and their share was { $parte } ({ $pct }%)
+familia-acerto-renda-sem-dados = There is no income in the last 12 months yet: the split fell back to equal parts.
+familia-acerto-ajustar = Adjust the settlement
+familia-acerto-desligar = Turn off the settlement

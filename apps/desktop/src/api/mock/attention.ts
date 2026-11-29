@@ -179,6 +179,31 @@ function list(): Attention {
       count: Math.max(s.count, 1),
     });
   }
+  // Joint-account transactions with no owner, once there are two or more people to choose from.
+  const members = invoke<{ archived: boolean }[]>('household.list_members').filter(
+    (m) => !m.archived,
+  );
+  const ownerless =
+    members.length >= 2
+      ? invoke<{ total: number }>('transactions.query', { ownerless: true, limit: 1 }).total
+      : 0;
+  if (ownerless > 0) {
+    items.push({
+      ...item({
+        id: 'todo:ownerless',
+        source: 'todo',
+        kind: 'ownerless',
+        severity: 'info',
+        title:
+          ownerless === 1
+            ? '1 lançamento da conta conjunta sem dono definido'
+            : `${ownerless} lançamentos da conta conjunta sem dono definido`,
+        body: 'Vieram de contas ou cartões de mais de uma pessoa (ou de ninguém). Diga de quem é cada um, ou escolha Família, para o gasto de cada pessoa ficar certo.',
+      }),
+      route: '/lancamentos?ownerless=1',
+      count: ownerless,
+    });
+  }
   for (const i of invoke<Insights>('reports.insights').items) {
     if (i.tone !== 'warning' || i.kind === 'personal_inflation') continue;
     items.push({
