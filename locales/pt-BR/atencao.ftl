@@ -82,6 +82,7 @@ degraus-know-meses = { $n ->
    *[other] Há { $n } meses completos de lançamentos.
 } Com { $alvo } o Treasury consegue dizer para onde o dinheiro vai.
 degraus-know-meses-acao = Importe os extratos dos últimos meses ou continue anotando os gastos.
+degraus-know-migrar-acao = Se você já usava outro app ou uma planilha, dá para trazer o histórico com as contas e as categorias.
 degraus-know-categorias = { $pct } dos lançamentos dos últimos 90 dias têm categoria. A partir de { $alvo }, os totais por categoria passam a ser confiáveis.
 degraus-know-categorias-acao = { $n ->
     [one] Dê uma categoria ao lançamento que falta.

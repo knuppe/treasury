@@ -818,8 +818,7 @@ fn match_category(
     name: &str,
     kind: CategoryKind,
 ) -> Option<Id> {
-    let same =
-        |c: &&VaultCategory, n: &str| c.3 == kind && fold(&c.2) == fold(n);
+    let same = |c: &&VaultCategory, n: &str| c.3 == kind && fold(&c.2) == fold(n);
     match parent {
         Some(p) => {
             let parents: Vec<&Id> = cats

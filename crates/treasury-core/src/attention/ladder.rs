@@ -66,6 +66,12 @@ pub struct NextStep {
     pub rungs: Vec<LadderRung>,
     /// Leitura provisória: há conta do dia a dia sem extrato recente.
     pub estimated: bool,
+    /// A second way to do it, when there is one: while there is little history, bringing it
+    /// from another app (docs/migration-from-another-app.md).
+    #[serde(default)]
+    pub alt_action: Option<String>,
+    #[serde(default)]
+    pub alt_route: Option<String>,
 }
 
 /// O que cada degrau precisa dizer quando é o atual.
@@ -271,6 +277,9 @@ pub fn next_step(conn: &Connection, today: NaiveDate) -> Result<NextStep> {
         None => (5, invest(conn)?),
     };
     let l = i18n::current();
+    // Little history yet (no account, or fewer months than the first rung asks): the history
+    // can also come from another app.
+    let migrate = at == 0 && f.n() < KNOW_MONTHS;
     Ok(NextStep {
         rung: at as u32 + 1,
         key: RUNGS[at].into(),
@@ -288,5 +297,7 @@ pub fn next_step(conn: &Connection, today: NaiveDate) -> Result<NextStep> {
             })
             .collect(),
         estimated: !f.stale.is_empty(),
+        alt_action: migrate.then(|| i18n::t("degraus-know-migrar-acao")),
+        alt_route: migrate.then(|| "/lancamentos?migrar=1".to_string()),
     })
 }
