@@ -587,7 +587,7 @@ fn overrides_and_skips() {
             overrides: Some(vec![RowOverride {
                 index: 0,
                 category_id: Some(salario.clone()),
-                member_id: Some(bruno.clone()),
+                member_id: Some(Some(bruno.clone())),
                 description: Some("Pix do Fulano".into()),
                 kind: None,
                 tags: Some(vec!["família".into()]),

@@ -46,6 +46,22 @@ The transaction stores the actual member (V122), not just at report time:
 Core in `transactions::sole_owner` and `transactions::reinherit_members`; the mock repeats the rules
 (`ledger/domain.ts`).
 
+## Member in the import preview
+
+The import preview has a **Member** column ("whose was it?"). It starts visible when the account
+or card has two or more holders, or when it has no holder and the family has two or more active
+members; otherwise it waits in the column picker (at every level, Basic included).
+
+- Each row shows what the app deduced, as "Automatic (name)": a rule's member, else the member of
+  the additional or virtual card (`PreviewRow.inherited_member_id`), else the account's single
+  holder, else the family.
+- The person can pick a member or **Family** per row, or for all the checked rows of the current
+  filter ("Member of the checked rows").
+- On commit (`RowOverride.member_id`): absent = automatic, the row inherits as described above
+  (`member_origin = 'auto'`, or no origin on a joint account); an id = that member, `null` = the
+  family, both stored with `member_origin = 'manual'` and never recomputed. A forecast settled by
+  the row does not overwrite a family answer.
+
 ## Commands
 
 - `reports.dashboard`, `reports.month_flow`, `reports.net_worth_history` and `health.score`

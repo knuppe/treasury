@@ -1011,8 +1011,11 @@ fn settle_planned(tx: &Transaction<'_>, real_id: &str, planned_id: &str) -> Resu
     let now = now_utc();
     tx.execute(
         "UPDATE txn SET category_id = coalesce(category_id, ?2),
-                        member_id = coalesce(member_id, ?3),
-                        member_origin = CASE WHEN member_id IS NULL AND ?3 IS NOT NULL THEN 'manual' ELSE member_origin END,
+                        member_id = CASE WHEN member_origin = 'manual' THEN member_id
+                                         ELSE coalesce(member_id, ?3) END,
+                        member_origin = CASE WHEN member_origin = 'manual' THEN 'manual'
+                                             WHEN member_id IS NULL AND ?3 IS NOT NULL THEN 'manual'
+                                             ELSE member_origin END,
                         recurrence_id = coalesce(recurrence_id, ?4),
                         updated_at = ?5
           WHERE id = ?1",
@@ -1134,6 +1137,7 @@ fn build_rows(
             category_source: None,
             history_count: 0,
             history_hint_category_id: None,
+            inherited_member_id: None,
         })
         .collect();
     resolve_plastics(
@@ -1144,6 +1148,10 @@ fn build_rows(
         &mut rows,
         &mut parsed.warnings,
     )?;
+    for r in rows.iter_mut() {
+        r.inherited_member_id =
+            transactions::inherited_member(conn, account_id, r.card_plastic_id.as_deref())?;
+    }
     dedupe(conn, account_id, &mut rows, &mut parsed.warnings)?;
     mark_planned(conn, account_id, &mut rows)?;
 
@@ -1673,6 +1681,8 @@ struct ToInsert {
     rules: Vec<Id>,
     statement_month: Option<String>,
     planned_id: Option<Id>,
+    /// "Family" chosen in the preview: stored as chosen by hand, never inherited later.
+    family_chosen: bool,
 }
 
 /// `import.commit`: grava a prévia num único conjunto de alterações.
@@ -1705,7 +1715,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         if let Some(c) = &o.category_id {
             ensure_exists(conn, "category", c, crate::categories::category_ref)?;
         }
-        if let Some(m) = &o.member_id {
+        if let Some(Some(m)) = &o.member_id {
             ensure_exists(conn, "member", m, transactions::util::member_ref)?;
         }
     }
@@ -1797,9 +1807,14 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         {
             t.category_id = None;
         }
-        t.member_id = o
-            .and_then(|o| o.member_id.clone())
-            .or_else(|| r.suggested_member_id.clone().filter(|m| exists_member(m)));
+        // The person's answer (a member or the family) wins; else a rule's member; else the
+        // insert inherits it from the card or the account.
+        let chosen_member = o.and_then(|o| o.member_id.clone());
+        let family_chosen = matches!(chosen_member, Some(None));
+        t.member_id = match chosen_member {
+            Some(m) => m,
+            None => r.suggested_member_id.clone().filter(|m| exists_member(m)),
+        };
         let new_description = o
             .and_then(|o| o.description.clone())
             .map(|d| d.trim().to_string())
@@ -1834,6 +1849,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
             statement_month: p.statement_month.clone(),
             // Efetiva o previsto só quando a linha entra como prevista na prévia (nova).
             planned_id: r.planned_id.clone().filter(|_| r.status == RowStatus::New),
+            family_chosen,
         });
     }
 
@@ -1930,6 +1946,12 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
                 t.statement_id = Some(sid.clone());
             }
             let id = transactions::insert(tx, &t)?;
+            if item.family_chosen {
+                tx.execute(
+                    "UPDATE txn SET member_id = NULL, member_origin = 'manual' WHERE id = ?1",
+                    [&id],
+                )?;
+            }
             if item.renamed {
                 // A impressão digital segue a descrição do banco, para reimportações.
                 tx.execute(

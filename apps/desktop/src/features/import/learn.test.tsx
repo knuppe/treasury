@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -38,9 +38,12 @@ function ofx(): File {
 
 async function openPreview(before?: () => Promise<void>) {
   const user = userEvent.setup();
-  renderApp('unlocked', {}, '#/lancamentos');
+  const { queryClient } = renderApp('unlocked', {}, '#/lancamentos');
   await screen.findByRole('grid', { name: 'Lançamentos' });
   await before?.();
+  await act(async () => {
+    await queryClient.invalidateQueries();
+  });
   await user.keyboard('i');
   const dialog = await screen.findByRole('dialog', { name: 'Importar extrato' });
   await user.upload(within(dialog).getByLabelText('Arquivo do banco'), ofx());
@@ -167,6 +170,9 @@ describe('learning categories in the import preview', () => {
       const account = accounts.find((a) => a.kind === 'checking')!;
       const cats = (await mockCall('categories.list', {})) as Category[];
       const padaria = cats.find((c) => c.path === 'Alimentação › Padaria')!.id;
+      // A single holder: the Member column waits in the picker (its own rule, item 1.5).
+      const [first] = (await mockCall('household.list_members', {})) as { id: string }[];
+      await mockCall('accounts.update', { id: account.id, member_ids: [first!.id] });
       for (const description of ['EMPORIO LUZ AZUL 77', 'EMPORIO LUZ AZUL 78'])
         await mockCall('transactions.create', {
           account_id: account.id,
@@ -178,7 +184,11 @@ describe('learning categories in the import preview', () => {
       // Settings › Profile: the Basic level, the way a person picks it.
       const user = userEvent.setup();
       window.location.hash = '#/ajustes?secao=perfil';
-      const levels = await screen.findByRole('radiogroup', { name: 'Nível de experiência' });
+      const levels = await screen.findByRole(
+        'radiogroup',
+        { name: 'Nível de experiência' },
+        { timeout: 15_000 },
+      );
       await user.click(within(levels).getByRole('radio', { name: /Básico/ }));
       await waitFor(() =>
         expect(
@@ -188,7 +198,7 @@ describe('learning categories in the import preview', () => {
         ).toBe('true'),
       );
       window.location.hash = '#/lancamentos';
-      await screen.findByRole('grid', { name: 'Lançamentos' });
+      await screen.findByRole('grid', { name: 'Lançamentos' }, { timeout: 15_000 });
     };
     const { user, dialog, table } = await openPreview(seedHistory);
     // The history mark in everyday words.

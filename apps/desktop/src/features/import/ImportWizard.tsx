@@ -11,7 +11,7 @@ import type { PreviewRow } from '@/api/generated/PreviewRow';
 import type { RowOverride } from '@/api/generated/RowOverride';
 import { matchOfx, useAccounts, useUpdateAccount } from '@/api/hooks/accounts';
 import { useCategories } from '@/api/hooks/categories';
-import { useCreateInstitution, useInstitutions } from '@/api/hooks/household';
+import { useCreateInstitution, useInstitutions, useMembers } from '@/api/hooks/household';
 import { detectImport, previewImport, useCommitImport, usePresets } from '@/api/hooks/import';
 import {
   Button,
@@ -104,8 +104,15 @@ const PREVIEW_WIDTHS: Record<string, number> = {
   date: 104,
   description: 340,
   category: 240,
+  member: 150,
   amount: 136,
 };
+
+/** Member select: keep what the preview deduced, or the family as an explicit answer. */
+const MEMBER_AUTO = '__auto';
+const MEMBER_FAMILY = '__family';
+const memberValue = (o: RowOverride | undefined) =>
+  o?.member_id === undefined ? MEMBER_AUTO : o.member_id === null ? MEMBER_FAMILY : o.member_id;
 
 const STATUS_ORDER: readonly PreviewRow['status'][] = [
   'new',
@@ -176,6 +183,7 @@ export function ImportWizard({
   const updateAccount = useUpdateAccount();
   const createInstitution = useCreateInstitution();
   const { data: institutions = [] } = useInstitutions();
+  const { data: members = [] } = useMembers();
 
   const [step, setStep] = useState<Step>('file');
   const [accountId, setAccountId] = useState(initialAccountId ?? '');
@@ -222,6 +230,27 @@ export function ImportWizard({
   if (step === 'file' && !accountId && accounts[0])
     setAccountId(accounts.find((a) => a.kind === 'checking')?.id ?? accounts[0].id);
   const account = accounts.find((a) => a.id === accountId);
+  // "Whose was it?": the Member column starts visible on a joint account or card, or on an
+  // account without holders in a family of two or more (docs/members.md).
+  const holders = account?.member_ids.length ?? 0;
+  const showMembers = holders >= 2 || (holders === 0 && members.length >= 2);
+  const memberName = (id: string | null | undefined) =>
+    id ? (members.find((m) => m.id === id)?.name ?? '—') : t('importacao-membro-familia');
+  /** What the row gets if the person does not answer: a rule's member, else the inherited. */
+  const deducedMember = (r: PreviewRow) => r.suggested_member_id ?? r.inherited_member_id;
+  const memberOptions = (r: PreviewRow | null) => [
+    {
+      value: MEMBER_AUTO,
+      label: r
+        ? t('importacao-membro-auto', { nome: memberName(deducedMember(r)) })
+        : t('importacao-membro-auto-geral'),
+    },
+    { value: MEMBER_FAMILY, label: t('importacao-membro-familia') },
+    ...members.map((m) => ({ value: m.id, label: m.name })),
+  ];
+  const memberPatch = (v: string): Partial<RowOverride> => ({
+    member_id: v === MEMBER_AUTO ? undefined : v === MEMBER_FAMILY ? null : v,
+  });
   // Arquivo que diz com segurança o que é (OFX de fatura ou de conta, PDF de fatura ou de
   // extrato): a conta de destino só lista o tipo certo. CSV não diz: todas as contas.
   const fileKind = detect ? fileAccountKind(detect) : null;
@@ -538,13 +567,22 @@ export function ImportWizard({
             : categories.find((c) => c.id === r.suggested_category_id)?.path,
       },
       {
+        key: 'member',
+        header: t('importacao-col-membro'),
+        defaultHidden: !showMembers,
+        sortValue: (r) => {
+          const id = r.suggested_member_id ?? r.inherited_member_id;
+          return id ? (members.find((m) => m.id === id)?.name ?? '') : '';
+        },
+      },
+      {
         key: 'amount',
         header: t('importacao-col-valor'),
         numeric: true,
         sortValue: (r) => r.amount,
       },
     ],
-    [categories],
+    [categories, showMembers, members],
   );
   const previewTable = useDataColumns({
     label: t('importacao-previa'),
@@ -1101,6 +1139,36 @@ export function ImportWizard({
               description={t('importacao-incluir-possiveis-dica')}
             />
           ) : null}
+          {previewTable.shown.some((c) => c.key === 'member') ? (
+            <label className="flex items-center gap-2 text-[12.5px] text-dim">
+              {t('importacao-membro-marcadas')}
+              <select
+                value=""
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (!v) return;
+                  const next = new Map(overrides);
+                  const patch = memberPatch(v);
+                  for (const r of visibleRows.filter(willImport)) {
+                    const cur: RowOverride = { ...(next.get(r.index) ?? { index: r.index }) };
+                    if (patch.member_id === undefined) delete cur.member_id;
+                    else cur.member_id = patch.member_id;
+                    if (Object.keys(cur).length === 1) next.delete(r.index);
+                    else next.set(r.index, cur);
+                  }
+                  setOverrides(next);
+                }}
+                className="h-7 rounded-control border border-line bg-transparent px-1 text-[12.5px] text-fg outline-none focus:border-accent"
+              >
+                <option value="">{t('importacao-membro-marcadas-escolher')}</option>
+                {memberOptions(null).map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           {hints.length > 0 ? (
             <div>
               <Button
@@ -1288,6 +1356,31 @@ export function ImportWizard({
                                     </span>
                                   ) : null
                                 ) : null}
+                              </td>
+                            );
+                          case 'member':
+                            return (
+                              <td key="member" className="border-b border-line/60 px-2 py-1">
+                                {importable ? (
+                                  <select
+                                    aria-label={t('importacao-membro-linha', {
+                                      n: String(r.index + 1),
+                                    })}
+                                    value={memberValue(o)}
+                                    onChange={(e) =>
+                                      setOverride(r.index, memberPatch(e.target.value))
+                                    }
+                                    className="h-7 w-full rounded-control border border-transparent bg-transparent px-1 text-[12.5px] text-fg outline-none hover:border-line focus:border-accent"
+                                  >
+                                    {memberOptions(r).map((m) => (
+                                      <option key={m.value} value={m.value}>
+                                        {m.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                ) : (
+                                  <span className="text-dim">{memberName(deducedMember(r))}</span>
+                                )}
                               </td>
                             );
                           case 'amount':

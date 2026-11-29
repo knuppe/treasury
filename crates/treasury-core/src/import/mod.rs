@@ -28,6 +28,8 @@ mod tests;
 #[cfg(test)]
 mod tests_learn;
 #[cfg(test)]
+mod tests_member;
+#[cfg(test)]
 pub(crate) mod testutil;
 
 use serde::{Deserialize, Serialize};
@@ -309,6 +311,10 @@ pub struct PreviewRow {
     /// suggestion only (the row is not prefilled).
     #[serde(default)]
     pub history_hint_category_id: Option<Id>,
+    /// The member the row gets if nothing else chooses one (docs/members.md): the member of the
+    /// additional or virtual card, else the account's single holder; `null` = the family.
+    #[serde(default)]
+    pub inherited_member_id: Option<Id>,
 }
 
 /// Where a preview row's category came from.
@@ -453,8 +459,11 @@ pub struct RowOverride {
     pub index: u32,
     #[ts(optional)]
     pub category_id: Option<Id>,
+    /// Absent = keep what the preview deduced; `null` = the family (no member), chosen by the
+    /// person; an id = that member. Both explicit answers are stored as chosen by hand.
+    #[serde(default, deserialize_with = "crate::patch::double")]
     #[ts(optional)]
-    pub member_id: Option<Id>,
+    pub member_id: Option<Option<Id>>,
     #[ts(optional)]
     pub description: Option<String>,
     #[ts(optional)]

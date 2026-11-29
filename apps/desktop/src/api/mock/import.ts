@@ -31,6 +31,7 @@ import { addDays, brDate, isIsoDate, today as mockToday } from './ledger/dates';
 import {
   currencyAndKind,
   deleteRows,
+  inheritedMember,
   insertTxn,
   isTransferLike,
   replaceTags,
@@ -685,6 +686,7 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       category_source: null,
       history_count: 0,
       history_hint_category_id: null,
+      inherited_member_id: null,
     };
   });
 
@@ -761,6 +763,8 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
     row.note = row.note ? `${row.note} · ${note}` : note;
     row.planned_id = hit.id;
   }
+  for (const row of rowsOut)
+    row.inherited_member_id = inheritedMember(accountId, row.card_plastic_id);
   // Regras.
   const set = loadRules();
   const pending = rowsOut.map((row, i) => {
@@ -1132,11 +1136,14 @@ function commit(args: Record<string, unknown>): ImportResult {
             (o ? undefined : learnPlans.find((l) => l.compiled.matches(subject)));
           if (plan) category = plan.category_id;
         }
+        // The person's answer (a member or the family, `null`) wins; else a rule's member.
+        const familyChosen = o?.member_id === null;
         const member =
-          o?.member_id ??
-          (r.suggested_member_id && find('member', r.suggested_member_id)
-            ? r.suggested_member_id
-            : null);
+          o?.member_id !== undefined
+            ? o.member_id
+            : r.suggested_member_id && find('member', r.suggested_member_id)
+              ? r.suggested_member_id
+              : null;
         const newDesc = o?.description?.trim() || r.suggested_description || null;
         const renamed = Boolean(newDesc && newDesc !== r.description);
         const notes = [p.notes, renamed ? `Descrição no extrato: ${r.description}` : null]
@@ -1156,6 +1163,7 @@ function commit(args: Record<string, unknown>): ImportResult {
           external_id: r.external_id,
           import_id: batch,
         });
+        if (familyChosen) patch('txn', t.id, { member_id: null, member_origin: 'manual' });
         if (renamed)
           patch('txn', t.id, { fingerprint: fingerprint(r.date!, r.amount!, r.description) });
         const tags = o?.tags ?? r.suggested_tags;
@@ -1166,7 +1174,10 @@ function commit(args: Record<string, unknown>): ImportResult {
           const real = find('txn', t.id)!;
           patch('txn', t.id, {
             category_id: real.category_id ?? planned.category_id,
-            member_id: real.member_id ?? planned.member_id,
+            member_id:
+              real.member_origin === 'manual'
+                ? real.member_id
+                : (real.member_id ?? planned.member_id),
             recurrence_id: real.recurrence_id ?? planned.recurrence_id,
           });
           deleteRows([planned]);

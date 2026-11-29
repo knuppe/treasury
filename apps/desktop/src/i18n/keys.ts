@@ -8977,6 +8977,7 @@ export interface Messages {
   'importacao-col-erros': never;
   'importacao-col-importar': never;
   'importacao-col-inseridos': never;
+  'importacao-col-membro': never;
   'importacao-col-quando': never;
   'importacao-col-situacao': never;
   'importacao-col-valor': never;
@@ -9066,6 +9067,12 @@ export interface Messages {
   'importacao-lendo-arquivos': never;
   'importacao-lendo-imagem': never;
   'importacao-lido-linhas': never;
+  'importacao-membro-auto': { nome: string | number };
+  'importacao-membro-auto-geral': never;
+  'importacao-membro-familia': never;
+  'importacao-membro-linha': { n: string | number };
+  'importacao-membro-marcadas': never;
+  'importacao-membro-marcadas-escolher': never;
   'importacao-motor-analisar': never;
   'importacao-motor-imagens': never;
   'importacao-n-importados': { n: string | number };
@@ -27887,6 +27894,7 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-col-erros',
   'importacao-col-importar',
   'importacao-col-inseridos',
+  'importacao-col-membro',
   'importacao-col-quando',
   'importacao-col-situacao',
   'importacao-col-valor',
@@ -27976,6 +27984,12 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-lendo-arquivos',
   'importacao-lendo-imagem',
   'importacao-lido-linhas',
+  'importacao-membro-auto',
+  'importacao-membro-auto-geral',
+  'importacao-membro-familia',
+  'importacao-membro-linha',
+  'importacao-membro-marcadas',
+  'importacao-membro-marcadas-escolher',
   'importacao-motor-analisar',
   'importacao-motor-imagens',
   'importacao-n-importados',

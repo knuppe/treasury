@@ -60,4 +60,9 @@ history_count: number,
  * Exactly one transaction of the merchant in the last 12 months, with this category: a
  * suggestion only (the row is not prefilled).
  */
-history_hint_category_id: string | null, };
+history_hint_category_id: string | null, 
+/**
+ * The member the row gets if nothing else chooses one (docs/members.md): the member of the
+ * additional or virtual card, else the account's single holder; `null` = the family.
+ */
+inherited_member_id: string | null, };
