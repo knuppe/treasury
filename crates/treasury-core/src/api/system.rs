@@ -433,6 +433,10 @@ fn handle_vaults(api: &Api, action: &str, args: &Value) -> Result<Value> {
                         ))
                     })?;
                 vaults::remove(cfg, root, &a.id)?;
+                // Notes taken for it with the vault locked: no plain copy stays behind.
+                if let Err(e) = crate::import::quick_pending::forget(root, &entry.id, &entry.path) {
+                    tracing::warn!("notes taken with the vault locked: {e}");
+                }
                 if a.delete_file && entry.path.exists() {
                     to_trash(&entry.path, root)?;
                     let keys = crate::unlock::keys_path(&entry.path);
@@ -523,6 +527,15 @@ pub(super) fn handle_unlocked(
                 &a,
             )?)
         }),
+        // Notes taken in the quick window with the vault locked (docs/quick-entry.md): written
+        // to a local box outside the vault, never read back while locked (only the count).
+        ("quick", "note") => user_only(&|| {
+            let a: crate::import::quick_pending::LockedNoteArgs = parse_ref_args(args)?;
+            to_value(crate::import::quick_pending::append(&api.paths(), &a)?)
+        }),
+        ("quick", "waiting") => {
+            user_only(&|| to_value(crate::import::quick_pending::waiting(&api.paths())?))
+        }
         // Termos de uso (docs/terms.md): antes de existir cofre, por instalação.
         ("terms", "status") => to_value(crate::terms::status(&api.paths().root)),
         ("terms", "accept") => user_only(&|| {

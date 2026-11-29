@@ -22,6 +22,7 @@ pub mod norma43;
 pub mod notes;
 pub mod ofx;
 pub mod quick_note;
+pub mod quick_pending;
 pub mod sniff;
 pub mod text;
 pub mod trade_csv;

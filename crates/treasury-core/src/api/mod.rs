@@ -643,6 +643,7 @@ fn is_read_only(module: &str, action: &str) -> bool {
         "support" => crate::support::READ_ONLY,
         "terms" => &["status"],
         "system" => &["locale"],
+        "quick" => &["waiting"],
         _ => &[],
     };
     list.contains(&action)

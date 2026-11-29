@@ -280,6 +280,74 @@ pub fn add_file(
     get(conn, &id).map(Some)
 }
 
+/// A batch of notes taken with the vault locked (`quick_pending.rs`) becomes a quick note item.
+/// Its hash comes from the batch id, not only the content: replaying the same batch after a
+/// crash finds the item stored before (`None`), while two batches with the same lines (the same
+/// coffee on another unlock) are both kept.
+pub fn add_batch(
+    conn: &Connection,
+    filename: &str,
+    bytes: &[u8],
+    batch: &str,
+) -> Result<Option<InboxItem>> {
+    if bytes.len() as u64 > MAX_BYTES {
+        return Err(Error::invalid(t("nucleo-caixa-erro-grande")));
+    }
+    let mut tagged = format!("quick-pending:{batch}\n").into_bytes();
+    tagged.extend_from_slice(bytes);
+    let sha = hex(&tagged);
+    let exists: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM inbox_item WHERE sha256 = ?1)",
+        [&sha],
+        |r| r.get(0),
+    )?;
+    if exists {
+        return Ok(None);
+    }
+    let today = crate::time::today_local();
+    let read = super::quick_note::parse(&String::from_utf8_lossy(bytes), today, today)
+        .lines
+        .len();
+    let label = t_args(
+        "nucleo-importacao-tipo-nota-rapida",
+        &args(&[("n", read.into())]),
+    );
+    let id = new_id();
+    let now = now_utc();
+    conn.execute(
+        "INSERT INTO inbox_item (id, filename, size, sha256, detected_kind, label, status, note,
+                                 content, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'pending', ?7, ?8, ?9, ?9)",
+        params![
+            id,
+            filename,
+            bytes.len() as i64,
+            sha,
+            kind_str(FileKind::QuickNote),
+            label,
+            t("nucleo-importacao-dica-nota-rapida"),
+            bytes,
+            now
+        ],
+    )?;
+    get(conn, &id).map(Some)
+}
+
+/// [`scan`] plus the notes taken with the vault locked (`quick_pending.rs`), which come in even
+/// with the folder watch off: they were written for this vault and wait for nothing else.
+pub fn scan_all(conn: &Connection, paths: &crate::paths::TreasuryPaths) -> Result<InboxScan> {
+    let absorbed = match super::quick_pending::absorb(conn, paths) {
+        Ok(items) => items,
+        Err(e) => {
+            tracing::warn!("notes taken with the vault locked: {e}");
+            vec![]
+        }
+    };
+    let mut out = scan(conn)?;
+    out.added.splice(0..0, absorbed);
+    Ok(out)
+}
+
 /// Lê a pasta: o que chegou vira item da caixa e sai da pasta (o conteúdo fica no cofre).
 pub fn scan_folder(conn: &Connection, dir: &Path, now: SystemTime) -> Result<InboxScan> {
     let mut out = InboxScan {

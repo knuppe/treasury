@@ -159,10 +159,10 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
         "read_document" => to_value(crate::pdf_markdown::read_document(&parse_args(args)?)?),
         // Caixa de entrada de arquivos: lê a pasta antes de listar (o que chegou entra agora).
         "inbox_list" => {
-            super::inbox::scan(ctx.conn())?;
+            super::inbox::scan_all(ctx.conn(), ctx.paths)?;
             to_value(super::inbox::list(ctx.conn(), &parse_args(args)?)?)
         }
-        "inbox_scan" => to_value(super::inbox::scan(ctx.conn())?),
+        "inbox_scan" => to_value(super::inbox::scan_all(ctx.conn(), ctx.paths)?),
         "inbox_file" => {
             #[derive(serde::Deserialize)]
             struct A {

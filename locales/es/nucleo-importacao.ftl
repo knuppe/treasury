@@ -496,3 +496,12 @@ nucleo-caixa-nota-historico = { $n ->
     [one] Nota rápida registrada: 1 movimiento de { $arquivo }
    *[other] Nota rápida registrada: { $n } movimientos de { $arquivo }
 }
+
+## Notas con la bóveda bloqueada (ventana rápida, docs/quick-entry.md)
+
+nucleo-caixa-bloqueado-arquivo = Anotado con la bóveda bloqueada
+nucleo-caixa-bloqueado-erro-valor = escribe el monto del gasto (mayor que cero)
+nucleo-caixa-bloqueado-erro-valor-alto = monto demasiado alto para una nota: revisa los ceros
+nucleo-caixa-bloqueado-erro-descricao = escribe en qué fue el gasto
+nucleo-caixa-bloqueado-erro-descricao-longa = descripción demasiado larga: usa hasta { $maximo } caracteres
+nucleo-caixa-bloqueado-erro-cheia = ya hay { $maximo } notas esperando: desbloquea la bóveda y confirma las que están ahí

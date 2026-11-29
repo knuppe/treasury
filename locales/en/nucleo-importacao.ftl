@@ -496,3 +496,12 @@ nucleo-caixa-nota-historico = { $n ->
     [one] Quick note recorded: 1 transaction from { $arquivo }
    *[other] Quick note recorded: { $n } transactions from { $arquivo }
 }
+
+## Notes taken with the vault locked (quick window, docs/quick-entry.md)
+
+nucleo-caixa-bloqueado-arquivo = Noted with the vault locked
+nucleo-caixa-bloqueado-erro-valor = type the amount of the expense (more than zero)
+nucleo-caixa-bloqueado-erro-valor-alto = amount too large for a note: check the zeros
+nucleo-caixa-bloqueado-erro-descricao = write what the expense was for
+nucleo-caixa-bloqueado-erro-descricao-longa = description too long: use up to { $maximo } characters
+nucleo-caixa-bloqueado-erro-cheia = { $maximo } notes are already waiting: unlock the vault and confirm the ones there

@@ -498,3 +498,12 @@ nucleo-caixa-nota-historico = { $n ->
     [one] Anotação rápida lançada: 1 lançamento de { $arquivo }
    *[other] Anotação rápida lançada: { $n } lançamentos de { $arquivo }
 }
+
+## Anotações com o cofre bloqueado (janela rápida, docs/quick-entry.md)
+
+nucleo-caixa-bloqueado-arquivo = Anotado com o cofre bloqueado
+nucleo-caixa-bloqueado-erro-valor = digite o valor do gasto (maior que zero)
+nucleo-caixa-bloqueado-erro-valor-alto = valor alto demais para uma anotação: confira os zeros
+nucleo-caixa-bloqueado-erro-descricao = escreva com o que foi o gasto
+nucleo-caixa-bloqueado-erro-descricao-longa = descrição longa demais: use até { $maximo } caracteres
+nucleo-caixa-bloqueado-erro-cheia = já há { $maximo } anotações esperando: desbloqueie o cofre e confira as que estão lá
