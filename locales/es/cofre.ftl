@@ -84,6 +84,7 @@ cofre-desbloquear-senha-mac = Desbloquear con la contraseña de la Mac
 cofre-desbloquear-derivando = Derivando clave…
 cofre-desbloquear-erro-vazia = Escribe la contraseña maestra.
 cofre-desbloquear-esqueceu = ¿Olvidaste la contraseña?
+cofre-abrir-app-principal = Abrir Treasury
 cofre-auto-bloqueio = Bloqueo automático
 cofre-auto-bloqueio-minutos = { $minutos } min
 cofre-keychain = Llavero

@@ -324,7 +324,9 @@ describe('Settings › Preferences: daily profitability (advanced)', () => {
       await waitFor(() =>
         expect(screen.queryByRole('switch', { name: /Rentabilidade diária/ })).toBeNull(),
       );
-      expect(screen.getByRole('switch', { name: /Manter rotinas na bandeja/ })).toBeTruthy();
+      expect(
+        screen.getByRole('switch', { name: /Continuar aberto ao fechar a janela/ }),
+      ).toBeTruthy();
     }
   });
 });

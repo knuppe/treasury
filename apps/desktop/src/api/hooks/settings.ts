@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import type { AppInfo } from '../generated/AppInfo';
 import type { AppSettings } from '../generated/AppSettings';
+import type { ShellSettings } from '../generated/ShellSettings';
 import type { UpdateSettings } from '../generated/UpdateSettings';
 import type { VaultStatus } from '../generated/VaultStatus';
 import { vaultKeys } from '../vaultQueries';
@@ -36,5 +37,19 @@ export function useSaveUpdateSettings() {
   return useCoreMutation<UpdateSettings, UpdateSettings>('system.set_update_settings', {
     affects: [],
     onSuccess: (saved) => client.setQueryData(coreKey('system', 'update_settings', {}), saved),
+  });
+}
+
+/**
+ * Menu bar icon and open at login (docs/quick-entry.md): per installation, in `config.toml`,
+ * read by the app shell with the vault locked.
+ */
+export const useShellSettings = () => useCore<ShellSettings>('system', 'shell_settings', {});
+
+export function useSaveShellSettings() {
+  const client = useQueryClient();
+  return useCoreMutation<ShellSettings, ShellSettings>('system.set_shell_settings', {
+    affects: [],
+    onSuccess: (saved) => client.setQueryData(coreKey('system', 'shell_settings', {}), saved),
   });
 }

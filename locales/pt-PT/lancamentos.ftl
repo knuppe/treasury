@@ -173,3 +173,26 @@ lancamentos-vinculados-descricao-fora = { $operacao }. { $fora } ficaram de fora
 lancamentos-conferindo = A verificar os lançamentos…
 lancamentos-vinculados-nota = Vinculados, saem de receitas e despesas e passam a reforço, sem categoria. Pode desfazer no histórico ou desvincular um a um.
 lancamentos-nenhuma-operacao-marcados = Nenhuma operação corresponde aos marcados. As compras e vendas da carteira vinculam-se a um lançamento de cada vez (menu da linha); para vários, use uma meta ou as quotas de capital.
+
+## Janela rápida (registar uma despesa pela barra de menus, docs/quick-entry.md)
+
+lancamentos-rapido-titulo = Registar despesa
+lancamentos-rapido-abrindo = A abrir…
+lancamentos-rapido-sem-cofre = Crie o cofre no Treasury para registar despesas aqui.
+lancamentos-rapido-abrir-app = Abrir o Treasury
+lancamentos-rapido-pode-gastar = Pode gastar hoje: { $valor }
+lancamentos-rapido-valor = Valor
+lancamentos-rapido-descricao = Descrição
+lancamentos-rapido-descricao-dica = Ex.: supermercado, farmácia
+lancamentos-rapido-conta = Conta
+lancamentos-rapido-categoria = Categoria
+lancamentos-rapido-sem-categoria = Preenchida pela descrição
+lancamentos-rapido-tirar-categoria = Retirar a categoria
+lancamentos-rapido-salvar = Guardar
+lancamentos-rapido-dica = Enter guarda o movimento · Esc fecha
+    .simples = Enter guarda a despesa · Esc fecha
+lancamentos-rapido-salvo = Movimento registado: { $descricao }, { $valor }
+    .simples = Despesa registada: { $descricao }, { $valor }
+lancamentos-rapido-erro-valor = Escreva o valor da despesa.
+lancamentos-rapido-erro-descricao = Escreva em que foi a despesa.
+lancamentos-rapido-erro-conta = Crie primeiro uma conta no Treasury.

@@ -584,3 +584,26 @@ lancamentos-cartao-nao-informado = Not given
 lancamentos-campo-moeda-origem = Purchase currency
 lancamentos-moeda-origem-dica = Purchase abroad: the currency and amount the merchant charged.
 lancamentos-campo-valor-origem = Amount in the purchase currency
+
+## Quick window (note an expense from the menu bar, docs/quick-entry.md)
+
+lancamentos-rapido-titulo = Note an expense
+lancamentos-rapido-abrindo = Opening…
+lancamentos-rapido-sem-cofre = Create the vault in Treasury to note expenses here.
+lancamentos-rapido-abrir-app = Open Treasury
+lancamentos-rapido-pode-gastar = You can spend today: { $valor }
+lancamentos-rapido-valor = Amount
+lancamentos-rapido-descricao = Description
+lancamentos-rapido-descricao-dica = E.g. groceries, pharmacy
+lancamentos-rapido-conta = Account
+lancamentos-rapido-categoria = Category
+lancamentos-rapido-sem-categoria = Filled in from the description
+lancamentos-rapido-tirar-categoria = Remove the category
+lancamentos-rapido-salvar = Save
+lancamentos-rapido-dica = Enter saves the transaction · Esc closes
+    .simples = Enter saves the expense · Esc closes
+lancamentos-rapido-salvo = Transaction noted: { $descricao }, { $valor }
+    .simples = Expense noted: { $descricao }, { $valor }
+lancamentos-rapido-erro-valor = Type the amount of the expense.
+lancamentos-rapido-erro-descricao = Write what the expense was for.
+lancamentos-rapido-erro-conta = Create an account in Treasury first.

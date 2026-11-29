@@ -54,6 +54,7 @@ cofre-desbloquear-senha-mac = Desbloquear com a palavra-passe do Mac
 cofre-desbloquear-derivando = A derivar a chave…
 cofre-desbloquear-erro-vazia = Introduza a palavra-passe mestra.
 cofre-desbloquear-esqueceu = Esqueceu-se da palavra-passe?
+cofre-abrir-app-principal = Abrir o Treasury
 cofre-pin-conferindo = A verificar…
 cofre-usar-senha-mestra = Usar a palavra-passe mestra
 

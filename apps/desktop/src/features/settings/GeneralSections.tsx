@@ -14,7 +14,13 @@ import {
 import { useExportCsv, useExportJson } from '@/api/hooks/export';
 import { useMcpAudit, useMcpConfig } from '@/api/hooks/mcp';
 import { invalidatePerformance } from '@/api/hooks/portfolio';
-import { useAppInfo, useAppSettings, useSaveAppSettings } from '@/api/hooks/settings';
+import {
+  useAppInfo,
+  useAppSettings,
+  useSaveAppSettings,
+  useSaveShellSettings,
+  useShellSettings,
+} from '@/api/hooks/settings';
 import { useUndoToast } from '@/api/hooks/undoToast';
 import {
   Button,
@@ -71,6 +77,46 @@ function languageName(code: AppLocale): string {
 // ── Preferências ────────────────────────────────────────────────
 
 /** 11.9 · Preferências: competência × caixa, tema, privacidade, idioma. */
+/**
+ * Menu bar icon, keep running and open at login (docs/quick-entry.md). Per installation, in
+ * `config.toml`: the app shell reads them with the vault locked.
+ */
+/** The command a system shortcut runs to open the quick window. */
+const QUICK_COMMAND = 'treasury --quick';
+
+function ShellCard() {
+  const { data: shell } = useShellSettings();
+  const save = useSaveShellSettings();
+  if (!shell) return null;
+  return (
+    <InstrumentCard index="12.M" title={t('ajustes-pref-menu')}>
+      <div className="flex flex-col gap-3">
+        {shell.tray ? (
+          <Switch
+            checked={shell.keep_running}
+            disabled={save.isPending}
+            onChange={(keep_running) => save.mutate({ ...shell, keep_running })}
+            label={t('ajustes-pref-continuar')}
+            description={t('ajustes-pref-continuar-dica')}
+          />
+        ) : null}
+        <Switch
+          checked={shell.open_at_login}
+          disabled={save.isPending}
+          onChange={(open_at_login) => save.mutate({ ...shell, open_at_login })}
+          label={t('ajustes-pref-login')}
+          description={t('ajustes-pref-login-dica')}
+        />
+        <p className="text-[12px] text-dim">
+          {shell.tray ? t('ajustes-pref-atalho-rapido') : t('ajustes-pref-atalho-rapido-linux')}{' '}
+          <code className="num text-fg [font-variant-ligatures:none]">{QUICK_COMMAND}</code>
+        </p>
+        <InlineError error={save.error} />
+      </div>
+    </InstrumentCard>
+  );
+}
+
 export function PreferencesSection() {
   const { data: settings } = useAppSettings();
   const save = useSaveAppSettings();
@@ -182,12 +228,6 @@ export function PreferencesSection() {
                 ]}
               />
             </Field>
-            <Switch
-              checked={settings.close_to_tray}
-              onChange={(close_to_tray) => save.mutate({ close_to_tray })}
-              label={t('ajustes-pref-bandeja')}
-              description={t('ajustes-pref-bandeja-dica')}
-            />
             <KeyValue
               items={[
                 { label: t('casca-idioma'), value: languageName(locale) },
@@ -201,6 +241,7 @@ export function PreferencesSection() {
           </div>
         ) : null}
       </InstrumentCard>
+      <ShellCard />
       <InstrumentCard index="12.22" title={t('ajustes-pref-downloads')}>
         {settings ? (
           <div className="flex flex-col gap-3">

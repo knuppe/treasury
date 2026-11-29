@@ -11,6 +11,7 @@ import { DEFAULT_SCREEN, SCREEN_COMPONENTS, SCREENS, screenMeta } from './screen
 const NotFound = lazy(() => import('@/screens/NotFound'));
 const BoasVindas = lazy(() => import('@/features/profile/Onboarding'));
 const Ativo = lazy(() => import('@/screens/Ativo'));
+const QuickEntry = lazy(() => import('@/features/quickEntry/QuickEntry'));
 
 function screenRoute(id: string, path: string): RouteObject {
   const Screen = SCREEN_COMPONENTS.get(id)!;
@@ -41,6 +42,15 @@ export function appRoutes(): RouteObject[] {
       errorElement: <RouteError />,
       children: [
         ...devRoutes(),
+        // Quick window (docs/quick-entry.md): its own small gate, outside the app shell.
+        {
+          path: 'rapido',
+          element: (
+            <Suspense fallback={null}>
+              <QuickEntry />
+            </Suspense>
+          ),
+        },
         {
           element: (
             <VaultGate>

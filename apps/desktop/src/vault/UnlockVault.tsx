@@ -49,11 +49,31 @@ export function UnlockVault({ status }: { status: VaultStatus }) {
 }
 
 /**
+ * The same unlock in a small window (the quick window, docs/quick-entry.md): master password,
+ * Touch ID and PIN. Recovery and restoring a backup need room and stay in the main window
+ * (`onMore` brings it up).
+ */
+export function CompactUnlock({ status, onMore }: { status: VaultStatus; onMore: () => void }) {
+  const [mode, setMode] = useState<'password' | 'pin'>('password');
+  if (status.demo_no_password) return <DemoButton />;
+  return mode === 'pin' ? (
+    <PinForm onBack={() => setMode('password')} />
+  ) : (
+    <PasswordForm
+      status={status}
+      compact
+      onRecovery={onMore}
+      onPin={() => setMode('pin')}
+      onBackup={onMore}
+    />
+  );
+}
+
+/**
  * Demonstração sem senha (docs/demo.md): um botão abre pela chave fixa do app. O aviso lembra
  * que qualquer pessoa com o app abre esse cofre, por isso só serve para dados fictícios.
  */
 function UnlockDemo({ status }: { status: VaultStatus }) {
-  const unlock = useUnlockDemo();
   return (
     <VaultLayout
       kicker={t('cofre-demo-kicker', { nome: status.vault_name })}
@@ -70,17 +90,26 @@ function UnlockDemo({ status }: { status: VaultStatus }) {
           <Icon name="alert" size={14} className="mt-0.5 shrink-0" />
           <span>{t('cofre-demo-aviso')}</span>
         </p>
-        <Button
-          variant="primary"
-          loading={unlock.isPending}
-          onClick={() => unlock.mutate()}
-          autoFocus
-        >
-          {t('cofre-demo-abrir')}
-        </Button>
-        <FormError error={unlock.error} />
+        <DemoButton />
       </div>
     </VaultLayout>
+  );
+}
+
+function DemoButton() {
+  const unlock = useUnlockDemo();
+  return (
+    <>
+      <Button
+        variant="primary"
+        loading={unlock.isPending}
+        onClick={() => unlock.mutate()}
+        autoFocus
+      >
+        {t('cofre-demo-abrir')}
+      </Button>
+      <FormError error={unlock.error} />
+    </>
   );
 }
 
@@ -248,11 +277,14 @@ function PinForm({ onBack }: { onBack: () => void }) {
 
 function PasswordForm({
   status,
+  compact = false,
   onRecovery,
   onPin,
   onBackup,
 }: {
   status: VaultStatus;
+  /** Small window: no details footer, and one way to the main window instead of two rows. */
+  compact?: boolean;
   onRecovery: () => void;
   onPin: () => void;
   /** Abre a recuperação por backup, com o motivo quando o cofre deu erro ao abrir. */
@@ -299,19 +331,23 @@ function PasswordForm({
     <InstrumentCard
       index="01"
       title={t('cofre-desbloquear')}
-      footer={[
-        {
-          label: t('cofre-auto-bloqueio'),
-          value:
-            status.auto_lock_minutes > 0
-              ? t('cofre-auto-bloqueio-minutos', { minutos: status.auto_lock_minutes })
-              : t('cofre-desligado'),
-        },
-        {
-          label: t('cofre-keychain'),
-          value: status.keychain_enabled ? t('cofre-ligado') : t('cofre-desligado'),
-        },
-      ]}
+      footer={
+        compact
+          ? undefined
+          : [
+              {
+                label: t('cofre-auto-bloqueio'),
+                value:
+                  status.auto_lock_minutes > 0
+                    ? t('cofre-auto-bloqueio-minutos', { minutos: status.auto_lock_minutes })
+                    : t('cofre-desligado'),
+              },
+              {
+                label: t('cofre-keychain'),
+                value: status.keychain_enabled ? t('cofre-ligado') : t('cofre-desligado'),
+              },
+            ]
+      }
     >
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
         <Field
@@ -362,28 +398,44 @@ function PasswordForm({
 
         <QuickUnlock status={status} onPin={onPin} />
 
-        <div className="flex items-center justify-between border-t border-line pt-4">
-          <span className="text-[12.5px] text-dim">{t('cofre-desbloquear-esqueceu')}</span>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<Icon name="key" size={13} />}
-            onClick={onRecovery}
-          >
-            {t('cofre-recuperar')}
-          </Button>
-        </div>
-        <div className="-mt-2 flex items-center justify-between">
-          <span className="text-[12.5px] text-dim">{t('cofre-desbloquear-nao-abre')}</span>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<Icon name="restore" size={13} />}
-            onClick={() => onBackup(null)}
-          >
-            {t('cofre-backup-abrir-recuperacao')}
-          </Button>
-        </div>
+        {compact ? (
+          <div className="flex items-center justify-between border-t border-line pt-4">
+            <span className="text-[12.5px] text-dim">{t('cofre-desbloquear-esqueceu')}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Icon name="key" size={13} />}
+              onClick={onRecovery}
+            >
+              {t('cofre-abrir-app-principal')}
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between border-t border-line pt-4">
+              <span className="text-[12.5px] text-dim">{t('cofre-desbloquear-esqueceu')}</span>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Icon name="key" size={13} />}
+                onClick={onRecovery}
+              >
+                {t('cofre-recuperar')}
+              </Button>
+            </div>
+            <div className="-mt-2 flex items-center justify-between">
+              <span className="text-[12.5px] text-dim">{t('cofre-desbloquear-nao-abre')}</span>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={<Icon name="restore" size={13} />}
+                onClick={() => onBackup(null)}
+              >
+                {t('cofre-backup-abrir-recuperacao')}
+              </Button>
+            </div>
+          </>
+        )}
       </form>
     </InstrumentCard>
   );
