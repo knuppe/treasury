@@ -177,3 +177,8 @@ atencao-nao-avisar = Não avisar mais desta
 atencao-nao-avisar-dica = Para despesas que vocês pagam sem precisar de lembrete, como diarista. Continua na previsão e no orçamento; o aviso volta pelo sino em Lançamentos › Recorrências.
 atencao-nao-avisar-feito = Pronto: esta recorrência não avisa mais o vencimento.
 atencao-nao-avisar-erro = Não deu para desligar o aviso
+atencao-sem-dono-titulo = { $n ->
+    [one] 1 lançamento da conta conjunta sem dono definido
+   *[other] { $n } lançamentos da conta conjunta sem dono definido
+}
+atencao-sem-dono-corpo = Vieram de contas ou cartões de mais de uma pessoa (ou de ninguém). Diga de quem é cada um, ou escolha Família, para o gasto de cada pessoa ficar certo.

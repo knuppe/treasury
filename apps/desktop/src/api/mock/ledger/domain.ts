@@ -566,6 +566,22 @@ export function checkOrig(
   return { orig_amount: Math.abs(value) * Math.sign(amount), orig_currency: cur };
 }
 
+/**
+ * Joint-account transaction nobody said whose it is (core `transactions::query::OWNERLESS_SQL`):
+ * income or expense, not a forecast, no member and no choice, no split part with a member, in an
+ * account with two or more holders or none.
+ */
+export function isOwnerless(t: TxnRow, splits: readonly SplitRowLite[] = []): boolean {
+  return (
+    (t.kind === 'income' || t.kind === 'expense') &&
+    t.status !== 'planned' &&
+    !t.member_id &&
+    !t.member_origin &&
+    !splits.some((s) => s.member_id) &&
+    rows('account_member').filter((m) => m.account_id === t.account_id).length !== 1
+  );
+}
+
 /** Insere sem regras; associa a fatura do cartão pela data quando `statement_id` vier vazio. */
 /** Único membro da conta (o que os lançamentos sem membro herdam), como no núcleo. */
 export function soleOwnerOf(accountId: string): string | null {
@@ -922,6 +938,7 @@ export function filterTxns(f: TxnFilter): TxnRow[] {
     if (f.uncategorized != null && isUncategorized(t, splitsBy.get(t.id)) !== f.uncategorized) {
       return false;
     }
+    if (f.ownerless != null && isOwnerless(t, splitsBy.get(t.id)) !== f.ownerless) return false;
     return true;
   });
 }

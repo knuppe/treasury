@@ -177,3 +177,8 @@ atencao-nao-avisar = Stop reminding this one
 atencao-nao-avisar-dica = For expenses you pay without needing a reminder, such as a cleaner. It stays in the forecast and the budget; turn the reminder back on with the bell in Transactions › Recurrences.
 atencao-nao-avisar-feito = Done: this recurring item no longer reminds its due date.
 atencao-nao-avisar-erro = Could not turn off the reminder
+atencao-sem-dono-titulo = { $n ->
+    [one] 1 joint-account transaction with no owner
+   *[other] { $n } joint-account transactions with no owner
+}
+atencao-sem-dono-corpo = They came from accounts or cards that belong to more than one person (or to no one). Say whose each one is, or pick Family, so each person's spending comes out right.

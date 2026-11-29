@@ -2418,6 +2418,8 @@ export interface Messages {
   'atencao-regras-corpo': { nomes: string | number };
   'atencao-regras-titulo': { n: string | number };
   'atencao-resolver': never;
+  'atencao-sem-dono-corpo': never;
+  'atencao-sem-dono-titulo': { n: string | number };
   'atencao-sino': { n: string | number };
   'atencao-tabelas-acao': never;
   'atencao-tabelas-corpo': { tabelas: string | number };
@@ -10560,6 +10562,7 @@ export interface Messages {
   'lancamentos-sem-descricao': never;
   'lancamentos-sem-descricao-acoes': never;
   'lancamentos-sem-descricao-parenteses': never;
+  'lancamentos-sem-dono': never;
   'lancamentos-sem-membro': never;
   'lancamentos-sempre-ligar': never;
   'lancamentos-situacao': never;
@@ -21580,6 +21583,8 @@ export const KEYS: readonly MessageKey[] = [
   'atencao-regras-corpo',
   'atencao-regras-titulo',
   'atencao-resolver',
+  'atencao-sem-dono-corpo',
+  'atencao-sem-dono-titulo',
   'atencao-sino',
   'atencao-tabelas-acao',
   'atencao-tabelas-corpo',
@@ -29349,6 +29354,7 @@ export const KEYS: readonly MessageKey[] = [
   'lancamentos-sem-descricao',
   'lancamentos-sem-descricao-acoes',
   'lancamentos-sem-descricao-parenteses',
+  'lancamentos-sem-dono',
   'lancamentos-sem-membro',
   'lancamentos-sempre-ligar',
   'lancamentos-situacao',

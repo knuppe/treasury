@@ -68,6 +68,8 @@ pub const LIVE_ALERT_KINDS: &[&str] = &["due_soon", "budget_over", "stale_accoun
 pub const OUTDATED_TABLES_ID: &str = "data:outdated_tables";
 /// Key of the sales without a recorded purchase ([`crate::portfolio::uncovered`]).
 pub const UNCOVERED_SALES_ID: &str = "data:uncovered_sales";
+/// Key of the joint-account transactions with no owner ([`ownerless_count`]).
+pub const OWNERLESS_ID: &str = "todo:ownerless";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
@@ -568,6 +570,26 @@ fn todo_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionItem>>
             date: None,
         });
     }
+    // Joint-account transactions nobody said whose they are, once the family has two or
+    // more people to choose from (docs/members.md).
+    let ownerless = ownerless_count(conn)?;
+    if ownerless > 0 {
+        out.push(AttentionItem {
+            recurrence_id: None,
+            id: OWNERLESS_ID.into(),
+            source: AttentionSource::Todo,
+            kind: "ownerless".into(),
+            severity: AttentionSeverity::Info,
+            title: t_args("atencao-sem-dono-titulo", &args(&[("n", ownerless.into())])),
+            body: crate::i18n::t("atencao-sem-dono-corpo"),
+            action: None,
+            route: Some("/lancamentos?ownerless=1".into()),
+            target: None,
+            alert_id: None,
+            count: ownerless,
+            date: None,
+        });
+    }
     // Compras de mercado do mês sem itens, só para quem já usa Consumo (docs/consumption.md).
     let first = chrono::Datelike::with_day(&today, 1).unwrap_or(today);
     let open = crate::food::market_without_items(conn, first, today)?;
@@ -592,6 +614,19 @@ fn todo_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionItem>>
         });
     }
     Ok(out)
+}
+
+/// Transactions waiting for an owner, counted only when the vault has two or more active
+/// members (with one, every transaction is already that person's or the family's).
+pub fn ownerless_count(conn: &Connection) -> Result<i64> {
+    let members: i64 =
+        conn.query_row("SELECT count(*) FROM member WHERE archived = 0", [], |r| {
+            r.get(0)
+        })?;
+    if members < 2 {
+        return Ok(0);
+    }
+    crate::transactions::query::ownerless_count(conn)
 }
 
 fn alert_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionItem>> {

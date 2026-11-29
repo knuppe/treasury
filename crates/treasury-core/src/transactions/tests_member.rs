@@ -117,3 +117,117 @@ fn transactions_inherit_the_account_member() {
     .unwrap();
     assert_eq!(member_of(&api, &herdado).0, Some(beto));
 }
+
+/// "To solve" asks whose the joint-account transactions are: only those never answered count,
+/// an explicit "Family" is an answer, and the item opens the list filtered to them.
+#[test]
+fn ownerless_joint_transactions_go_to_the_to_solve_list() {
+    let (_d, api) = api();
+    let members = api.call("household.list_members", json!({})).unwrap();
+    let ids: Vec<String> = members.as_array().unwrap().iter().map(id).collect();
+    let account = |name: &str, holders: &[String]| {
+        id(&api
+            .call(
+                "accounts.create",
+                json!({"name": name, "kind": "checking", "opening_date": "2026-01-01", "member_ids": holders}),
+            )
+            .unwrap())
+    };
+    let joint = account("Conta Conjunta Quiri", &ids);
+    let nobody = account("Conta Sem Titular Quiri", &[]);
+    let own = account("Conta da Ana Quiri", &ids[..1]);
+    let create = |acc: &str, desc: &str| {
+        id(&api
+            .call(
+                "transactions.create",
+                json!({"account_id": acc, "date": "2026-10-10", "amount": -1_000, "description": desc}),
+            )
+            .unwrap())
+    };
+    let a = create(&joint, "feira quiri");
+    let b = create(&joint, "farmácia quiri");
+    let family = create(&joint, "luz quiri");
+    create(&nobody, "gás quiri");
+    create(&own, "café quiri");
+    api.call(
+        "transactions.set_member",
+        json!({"ids": [family], "member_id": null}),
+    )
+    .unwrap();
+
+    let page = api
+        .call("transactions.query", json!({"ownerless": true}))
+        .unwrap();
+    let mut found: Vec<&str> = page["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["description"].as_str().unwrap())
+        .collect();
+    found.sort();
+    assert_eq!(found, ["farmácia quiri", "feira quiri", "gás quiri"]);
+
+    let ownerless = |api: &Api| {
+        api.call("attention.list", json!({})).unwrap()["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["kind"] == "ownerless")
+            .cloned()
+    };
+    let item = ownerless(&api).expect("item");
+    assert_eq!(item["id"], "todo:ownerless");
+    assert_eq!(item["count"], 3);
+    assert_eq!(
+        item["title"],
+        "3 lançamentos da conta conjunta sem dono definido"
+    );
+    assert_eq!(item["route"], "/lancamentos?ownerless=1");
+
+    // Answering through the bulk member action takes them out of the count.
+    api.call(
+        "transactions.set_member",
+        json!({"ids": [a, b], "member_id": ids[1]}),
+    )
+    .unwrap();
+    assert_eq!(ownerless(&api).unwrap()["count"], 1);
+    // Dismissable like the other items.
+    api.call("attention.dismiss", json!({"id": "todo:ownerless"}))
+        .unwrap();
+    assert!(ownerless(&api).is_none());
+}
+
+/// With one active member there is no one else to choose: no item.
+#[test]
+fn ownerless_item_needs_two_active_members() {
+    let (_d, api) = api();
+    let members = api.call("household.list_members", json!({})).unwrap();
+    let beto = members
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| m["name"] == "Beto")
+        .map(id)
+        .unwrap();
+    let acc = id(&api
+        .call(
+            "accounts.create",
+            json!({"name": "Conta Solta Quiri", "kind": "checking", "opening_date": "2026-01-01"}),
+        )
+        .unwrap());
+    api.call(
+        "transactions.create",
+        json!({"account_id": acc, "date": "2026-10-10", "amount": -1_000, "description": "x"}),
+    )
+    .unwrap();
+    api.call("household.archive_member", json!({"id": beto}))
+        .unwrap();
+    let list = api.call("attention.list", json!({})).unwrap();
+    assert!(
+        list["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|i| i["kind"] != "ownerless")
+    );
+}

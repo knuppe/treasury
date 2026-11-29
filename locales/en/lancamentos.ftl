@@ -171,6 +171,7 @@ lancamentos-competencia = Accrual
 lancamentos-caixa = Cash
 lancamentos-so-sem-categoria = Uncategorized only
 lancamentos-fatura-selecionada = Selected card bill
+lancamentos-sem-dono = No owner set
 lancamentos-lote-importacao = Import batch
 lancamentos-limpar-filtros = Clear filters
 lancamentos-tirar-filtro = Remove filter: { $filtro }

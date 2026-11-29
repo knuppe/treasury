@@ -270,6 +270,13 @@ export function TxnFilters({ filter, onChange, searchRef }: TxnFiltersProps) {
             })
           }
         />
+        {/* Only from "To solve" (no control in the bar): the joint-account transactions with no owner. */}
+        {filter.ownerless ? (
+          <FilterChip
+            label={t('lancamentos-sem-dono')}
+            onClear={() => set({ ownerless: undefined })}
+          />
+        ) : null}
         {filter.statement_id ? (
           <FilterChip
             label={t('lancamentos-fatura-selecionada')}

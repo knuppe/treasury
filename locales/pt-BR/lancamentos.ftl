@@ -174,6 +174,7 @@ lancamentos-competencia = Competência
 lancamentos-caixa = Caixa
 lancamentos-so-sem-categoria = Só sem categoria
 lancamentos-fatura-selecionada = Fatura selecionada
+lancamentos-sem-dono = Sem dono definido
 lancamentos-lote-importacao = Lote de importação
 lancamentos-limpar-filtros = Limpar filtros
 lancamentos-tirar-filtro = Tirar filtro: { $filtro }

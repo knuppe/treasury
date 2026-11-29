@@ -509,7 +509,15 @@ function setMember(ids: string[], memberId: string | null): number {
   let n = 0;
   for (const id of new Set(ids)) {
     const cur = txnRow(id);
-    if (cur.member_id === memberId) continue;
+    if ((cur.member_id ?? null) === memberId) {
+      // Same member, not chosen yet (inherited, or nobody answered): the choice is the change.
+      if (cur.member_origin !== 'manual') {
+        patch('txn', id, { member_origin: 'manual' });
+        n++;
+        for (const leg of otherLegs(cur)) patch('txn', leg.id, { member_origin: 'manual' });
+      }
+      continue;
+    }
     patch('txn', id, { member_id: memberId, member_origin: 'manual', updated_at: nowUtc() });
     n++;
     for (const leg of otherLegs(cur))

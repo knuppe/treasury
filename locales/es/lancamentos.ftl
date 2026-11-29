@@ -171,6 +171,7 @@ lancamentos-competencia = Devengo
 lancamentos-caixa = Caja
 lancamentos-so-sem-categoria = Solo sin categoría
 lancamentos-fatura-selecionada = Resumen de tarjeta seleccionado
+lancamentos-sem-dono = Sin dueño definido
 lancamentos-lote-importacao = Lote de importación
 lancamentos-limpar-filtros = Borrar filtros
 lancamentos-tirar-filtro = Quitar filtro: { $filtro }

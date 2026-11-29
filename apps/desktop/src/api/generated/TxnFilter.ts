@@ -24,7 +24,13 @@ text?: string,
 /**
  * Faixa de valor absoluto, em centavos.
  */
-amount_min?: number, amount_max?: number, tag_ids?: Array<string>, project_ids?: Array<string>, import_id?: string, statement_id?: string, uncategorized?: boolean, sort?: TxnSort, 
+amount_min?: number, amount_max?: number, tag_ids?: Array<string>, project_ids?: Array<string>, import_id?: string, statement_id?: string, uncategorized?: boolean, 
+/**
+ * Income and expenses never assigned to anyone (no member and no choice) in an account or
+ * card with two or more holders, or none: the ones "To solve" asks about (docs/members.md).
+ * A "Family" chosen by hand does not count.
+ */
+ownerless?: boolean, sort?: TxnSort, 
 /**
  * Tamanho da página (padrão 100, máximo 2000).
  */

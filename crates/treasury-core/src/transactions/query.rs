@@ -420,7 +420,34 @@ fn build_where(conn: &Connection, f: &TxnFilter) -> Result<Where> {
             [],
         );
     }
+    if let Some(o) = f.ownerless {
+        w.push(
+            if o {
+                format!("({OWNERLESS_SQL})")
+            } else {
+                format!("NOT ({OWNERLESS_SQL})")
+            },
+            [],
+        );
+    }
     Ok(w)
+}
+
+/// A transaction `t` nobody answered "whose is it?" for: income or expense (not a forecast)
+/// with no member and no origin, no split part with a member, in an account with two or more
+/// holders or none. An explicit "Family" (`member_origin = 'manual'`) is an answer.
+pub(crate) const OWNERLESS_SQL: &str = "t.kind IN ('income', 'expense') AND t.status <> 'planned'
+     AND t.member_id IS NULL AND t.member_origin IS NULL
+     AND NOT EXISTS (SELECT 1 FROM txn_split sp WHERE sp.txn_id = t.id AND sp.member_id IS NOT NULL)
+     AND (SELECT count(*) FROM account_member am WHERE am.account_id = t.account_id) <> 1";
+
+/// How many transactions wait for an owner ([`OWNERLESS_SQL`]).
+pub fn ownerless_count(conn: &Connection) -> Result<i64> {
+    Ok(conn.query_row(
+        &format!("SELECT count(*) FROM txn t WHERE {OWNERLESS_SQL}"),
+        [],
+        |r| r.get(0),
+    )?)
 }
 
 /// Expressões de ordenação por texto (sem acentos nem maiúsculas; `tr_fold` precisa de

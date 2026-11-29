@@ -43,8 +43,21 @@ The transaction stores the actual member (V122), not just at report time:
 - Migration V122 marks as `manual` the transactions that already had a member and gives the account's member
   to those that did not (only in single-member accounts).
 
+- Choosing the same member a transaction already has (or "family" on one that has none) also
+  records the choice: a joint-account transaction answered "Family" in a batch stops waiting for an
+  owner.
+
 Core in `transactions::sole_owner` and `transactions::reinherit_members`; the mock repeats the rules
 (`ledger/domain.ts`).
+
+### Joint-account transactions with no owner
+
+With two or more active members, "To solve" counts the joint-account transactions never answered:
+income and expenses (not forecasts) with no member and no `member_origin`, in an account or card with
+two or more holders or none, and no split part with a member. "Family" chosen by hand counts as an
+answer. The item opens Transactions with the `ownerless` filter (`transactions.query
+{ownerless: true}`, `?ownerless=1` in the link), where the bulk member action answers them
+([to-resolve.md](to-resolve.md)).
 
 ## Member in the import preview
 

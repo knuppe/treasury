@@ -177,3 +177,8 @@ atencao-nao-avisar = No avisar más de esta
 atencao-nao-avisar-dica = Para gastos que pagan sin necesitar recordatorio, como la limpieza del hogar. Sigue en la previsión y en el presupuesto; el aviso vuelve con la campana en Movimientos › Recurrencias.
 atencao-nao-avisar-feito = Listo: esta recurrencia ya no avisa el vencimiento.
 atencao-nao-avisar-erro = No se pudo desactivar el aviso
+atencao-sem-dono-titulo = { $n ->
+    [one] 1 movimiento de la cuenta conjunta sin dueño definido
+   *[other] { $n } movimientos de la cuenta conjunta sin dueño definido
+}
+atencao-sem-dono-corpo = Vinieron de cuentas o tarjetas de más de una persona (o de nadie). Di de quién es cada uno, o elige Familia, para que el gasto de cada persona salga bien.
