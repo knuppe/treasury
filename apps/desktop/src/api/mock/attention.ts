@@ -127,9 +127,20 @@ function list(): Attention {
       count: cov.stale.length,
     });
   }
-  // Sales an official source reported and the portfolio has no purchase for.
-  const uncovered = invoke<{ open: number }>('portfolio.uncovered_sales').open;
+  // Sales an official source reported and the portfolio has no purchase for, and transfers
+  // between accounts that took out more than the account had (worded apart, as in the core).
+  const { open: uncovered, open_transfers: moved } = invoke<{
+    open: number;
+    open_transfers: number;
+  }>('portfolio.uncovered_sales');
   if (uncovered > 0) {
+    const sales = uncovered - moved;
+    const salesBody =
+      'A venda foi importada, mas a compra é anterior ao histórico que o Treasury tem. Ela fica fora do preço médio, do resultado e do imposto até você informar a compra ou aceitar sem custo.';
+    const alsoMoved =
+      moved === 1
+        ? ' Há também 1 transferência entre contas maior que a posição: só o que a conta tinha foi movido.'
+        : ` Há também ${moved} transferências entre contas maiores que a posição: só o que a conta tinha foi movido.`;
     items.push({
       ...item({
         id: 'data:uncovered_sales',
@@ -137,10 +148,17 @@ function list(): Attention {
         kind: 'uncovered_sales',
         severity: 'warning',
         title:
-          uncovered === 1
-            ? '1 venda sem compra registrada'
-            : `${uncovered} vendas sem compra registrada`,
-        body: 'A venda foi importada, mas a compra é anterior ao histórico que o Treasury tem. Ela fica fora do preço médio, do resultado e do imposto até você informar a compra ou aceitar sem custo.',
+          sales === 0
+            ? moved === 1
+              ? '1 transferência maior que a posição'
+              : `${moved} transferências maiores que a posição`
+            : sales === 1
+              ? '1 venda sem compra registrada'
+              : `${sales} vendas sem compra registrada`,
+        body:
+          sales === 0
+            ? 'A transferência tirou da conta mais do que havia registrado nela. Só o que existia foi movido; a diferença fica fora do custo e do imposto até você registrar a compra que falta ou corrigir a quantidade.'
+            : salesBody + (moved > 0 ? alsoMoved : ''),
       }),
       route: '/carteira?aba=vendas',
       count: uncovered,

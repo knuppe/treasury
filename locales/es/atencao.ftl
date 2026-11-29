@@ -17,6 +17,15 @@ atencao-vendas-sem-compra-titulo = { $n ->
    *[other] { $n } ventas sin compra registrada
 }
 atencao-vendas-sem-compra-corpo = La venta se importó, pero la compra es anterior al historial que tiene Treasury. Queda fuera del precio medio, del resultado y del impuesto hasta que registres la compra o la aceptes sin costo.
+atencao-vendas-sem-compra-corpo-transferencias = { $n ->
+    [one] También hay 1 transferencia entre cuentas mayor que la posición: solo se movió lo que la cuenta tenía.
+   *[other] También hay { $n } transferencias entre cuentas mayores que la posición: solo se movió lo que la cuenta tenía.
+}
+atencao-transferencias-sem-posicao-titulo = { $n ->
+    [one] 1 transferencia mayor que la posición
+   *[other] { $n } transferencias mayores que la posición
+}
+atencao-transferencias-sem-posicao-corpo = La transferencia sacó de la cuenta más de lo que había registrado en ella. Solo se movió lo que existía; la diferencia queda fuera del costo y del impuesto hasta que registres la compra que falta o corrijas la cantidad.
 atencao-repetidos-titulo = { $n ->
     [one] 1 movimiento repetido para revisar
    *[other] { $n } movimientos repetidos para revisar

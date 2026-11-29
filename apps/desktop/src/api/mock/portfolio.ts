@@ -121,7 +121,7 @@ const ACCOUNTS: {
   name: string;
   kind: AccountView['kind'];
   currency: string;
-  institution: string;
+  institution: string | null;
 }[] = [
   { id: 'acc-xp', name: 'XP Investimentos', kind: 'brokerage', currency: 'BRL', institution: 'XP' },
   {
@@ -145,6 +145,8 @@ const ACCOUNTS: {
     currency: 'USD',
     institution: 'Binance',
   },
+  // The family's own crypto wallet (self-custody): no institution behind it.
+  { id: 'acc-wallet', name: 'Carteira própria', kind: 'other', currency: 'USD', institution: null },
 ];
 
 function fallbackAccounts(): AccountView[] {
@@ -696,14 +698,14 @@ function seedCrypto(s: State) {
     side: TradeSide,
     qty: number,
     price: number,
-    op?: { kind: TradeKind; link: string; fees?: number },
+    op?: { kind: TradeKind; link: string; fees?: number; account?: string; fx?: string },
   ): string => {
     s.seq += 1;
     const id = `trd-${s.seq}`;
     s.trades.push({
       id,
       asset_id,
-      account_id: exchange,
+      account_id: op?.account ?? exchange,
       date: d,
       side,
       quantity: dec(qty),
@@ -711,7 +713,7 @@ function seedCrypto(s: State) {
       fees: op?.fees ?? (op ? 0 : cents(qty * price * 0.001)),
       taxes: 0,
       currency: 'USD',
-      fx_rate: fx(d),
+      fx_rate: op?.fx ?? fx(d),
       day_trade: false,
       txn_id: op ? null : `txn-${id}`,
       note_number: null,
@@ -768,6 +770,44 @@ function seedCrypto(s: State) {
     row('ast-usdc', d, 'buy', earned, price, { kind: 'staking', link: income });
     held += earned;
   }
+  // Part of the bitcoin leaves the exchange for the family's own wallet. The transfer carries
+  // the cost (the exchange's average, in dollars and in reais) and is not a sale; the network
+  // fee comes out of what arrives, so the cost of what arrives stays whole.
+  const moved = '2026-09-08';
+  if (moved > today) return;
+  const before = s.trades.filter(
+    (t) => t.asset_id === 'ast-btc' && t.account_id === exchange && t.date <= moved,
+  );
+  let qty = 0;
+  let cost = 0;
+  let costBase = 0;
+  for (const t of before) {
+    const q = Number(t.quantity);
+    if (t.side === 'buy') {
+      const paid = q * Number(t.price) + (t.fees + t.taxes) / 100;
+      qty += q;
+      cost += paid;
+      costBase += paid * Number(t.fx_rate ?? 5);
+    } else if (qty > 0) {
+      const share = Math.min(q, qty) / qty;
+      cost -= cost * share;
+      costBase -= costBase * share;
+      qty -= Math.min(q, qty);
+    }
+  }
+  const sent = 0.01;
+  const arrived = 0.0099;
+  if (qty < sent || cost <= 0) return;
+  const carried = (cost * sent) / qty;
+  const rate = dec(costBase / cost, 4);
+  const link = `link-transfer-${s.seq + 1}`;
+  row('ast-btc', moved, 'sell', sent, carried / sent, { kind: 'transfer', link, fx: rate });
+  row('ast-btc', moved, 'buy', arrived, carried / arrived, {
+    kind: 'transfer',
+    link,
+    fx: rate,
+    account: 'acc-wallet',
+  });
 }
 
 /** Como `jcp_rate` do núcleo: 15% até 2025, 17,5% desde 2026 (LC 224/2025), pela data do crédito. */
@@ -2697,6 +2737,15 @@ function cryptoTransfer(a: Record<string, unknown>): string {
 
 const REWARD_KINDS: readonly TradeKind[] = ['staking', 'airdrop', 'mining', 'reward'];
 
+/**
+ * What the quantity behind an income record was (`IncomeEvent.reward`): the kind of the trade
+ * row tied to the income by `link_id`, for the income of a quantity received in crypto.
+ */
+function rewardOf(incomeId: string): { reward?: TradeKind } {
+  const kind = state.trades.find((t) => t.link_id === incomeId)?.kind;
+  return kind && REWARD_KINDS.includes(kind) ? { reward: kind } : {};
+}
+
 function cryptoReward(a: Record<string, unknown>): string {
   const d = date(a.date);
   const kind = REWARD_KINDS.find((k) => k === a.kind);
@@ -3272,12 +3321,19 @@ function uncoveredSales(a: Record<string, unknown>): UncoveredSales {
         currency: asset.currency,
         missing_value: Math.round(u.missing * Number(t.price) * minorFactor(asset.currency)),
         accepted: acceptedSales.has(t.id),
+        // The exit leg of a transfer between accounts is not a sale.
+        transfer: t.kind === 'transfer',
       });
     }
   }
   rows.sort((x, y) => y.date.localeCompare(x.date) || x.name.localeCompare(y.name));
   const accepted = rows.filter((r) => r.accepted).length;
-  return { rows, open: rows.length - accepted, accepted };
+  return {
+    rows,
+    open: rows.length - accepted,
+    accepted,
+    open_transfers: rows.filter((r) => r.transfer && !r.accepted).length,
+  };
 }
 
 // Método de custo (o núcleo segue o país da família; no mock, Brasil = preço médio).
@@ -3407,6 +3463,7 @@ function ledgerEntries(a: Record<string, unknown>): IncomeLedgerEntry[] {
         status: i.status,
         source: i.source,
         cash: i.txn_id != null,
+        ...rewardOf(i.id),
       },
       state: 'matches',
       fix: null,
@@ -4032,7 +4089,8 @@ registerMockHandlers({
       .filter((i) => !a.asset_id || i.asset_id === a.asset_id)
       .filter((i) => typeof a.from !== 'string' || i.pay_date >= a.from)
       .filter((i) => typeof a.to !== 'string' || i.pay_date <= a.to)
-      .sort((x, y) => y.pay_date.localeCompare(x.pay_date));
+      .sort((x, y) => y.pay_date.localeCompare(x.pay_date))
+      .map((i) => ({ ...i, ...rewardOf(i.id) }));
   },
 
   'portfolio.create_income': (a) => {

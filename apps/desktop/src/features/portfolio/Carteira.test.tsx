@@ -110,6 +110,58 @@ describe('08 · Portfolio with the mock', () => {
     expect(await screen.findByText('1 venda sem compra registrada')).toBeTruthy();
   });
 
+  it('Sales: a transfer larger than the position is worded as a transfer, not as a sale', async () => {
+    const user = userEvent.setup();
+    openCarteira();
+    await screen.findByRole('tab', { name: 'Vendas' });
+    // A crypto bought and sent to another account; then the purchase is deleted, so the
+    // transfer takes out more than the account has.
+    const bought = (await mockCall('portfolio.create_trade', {
+      asset_id: 'ast-usdc',
+      account_id: 'acc-avenue',
+      date: '2026-09-01',
+      side: 'buy',
+      quantity: '5000',
+      price: '1',
+      cash_movement: false,
+    })) as { id: string };
+    await mockCall('portfolio.transfer', {
+      asset_id: 'ast-usdc',
+      from_account_id: 'acc-avenue',
+      to_account_id: 'acc-xp',
+      date: '2026-09-10',
+      quantity: '5000',
+    });
+    await mockCall('portfolio.delete_trade', { id: bought.id });
+    expect(await mockCall('portfolio.uncovered_sales', {})).toMatchObject({
+      open: 1,
+      open_transfers: 1,
+      rows: [{ transfer: true, account_id: 'acc-avenue' }],
+    });
+
+    await user.click(screen.getByRole('tab', { name: 'Vendas' }));
+    const list = await screen.findByRole('list', { name: 'Vendas sem compra registrada' });
+    expect(screen.getByText('1 transferência maior que a posição')).toBeTruthy();
+    expect(
+      screen.getByText(/Uma transferência entre contas tirou mais do que a conta tinha/),
+    ).toBeTruthy();
+    expect(screen.queryByText(/A venda veio de uma fonte oficial/)).toBeNull();
+    expect(within(list).getByText(/Transferência ·/)).toBeTruthy();
+    expect(within(list).getByRole('button', { name: 'Excluir a transferência' })).toBeTruthy();
+    expect(within(list).queryByRole('button', { name: 'Excluir a venda' })).toBeNull();
+
+    // "To resolve" words it the same way.
+    const attention = (await mockCall('attention.list', {})) as {
+      items: { id: string; title: string; body: string }[];
+    };
+    const item = attention.items.find((i) => i.id === 'data:uncovered_sales');
+    expect(item?.title).toBe('1 transferência maior que a posição');
+    expect(item?.body).toMatch(/^A transferência tirou da conta/);
+
+    await user.click(within(list).getByRole('button', { name: 'Aceitar sem custo' }));
+    expect(await screen.findByText('Transferência aceita sem custo')).toBeTruthy();
+  });
+
   it('Sales: each sale with the nominal result and the real one by the chosen deflator', async () => {
     const user = userEvent.setup();
     openCarteira('?aba=vendas');

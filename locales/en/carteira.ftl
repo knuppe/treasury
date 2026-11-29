@@ -1356,6 +1356,16 @@ carteira-sem-compra-titulo = { $n ->
    *[other] { $n } sales without a recorded purchase
 }
 carteira-sem-compra-texto = The sale came from an official source, but the purchase is older than the history Treasury has. It stays out of the average cost, the result and the tax until you decide. If you import the older history, it leaves this list by itself.
+carteira-sem-compra-titulo-transferencias = { $n ->
+    [one] 1 transfer larger than the position
+   *[other] { $n } transfers larger than the position
+}
+carteira-sem-compra-texto-transferencia = A transfer between accounts took out more than the account had. Only what existed was moved; the difference stays out of the cost and the tax until you record the missing purchase, fix the quantity or accept it without a cost.
+carteira-sem-compra-marca-transferencia = Transfer
+carteira-sem-compra-excluir-transferencia = Delete the transfer
+carteira-sem-compra-transferencia-de = Transfer of { $qtd } { $ativo } on { $data }
+carteira-sem-compra-transferencia-aceita = Transfer accepted without a cost
+carteira-sem-compra-transferencia-reaberta = The transfer went back to the list
 carteira-sem-compra-lista = Sales without a recorded purchase
 carteira-sem-compra-falta = { $falta } of { $total } missing
 carteira-sem-compra-informar = Record the purchase

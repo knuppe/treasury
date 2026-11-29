@@ -13,6 +13,10 @@
 //! - a sale whose cost the person does not have can be **accepted**: it stays out of the
 //!   results and stops asking. The accepted trade ids live in the [`ACCEPTED_SETTING`]
 //!   setting, inside the vault.
+//!
+//! A transfer between accounts whose exit is larger than the position enters the same list,
+//! marked as a transfer ([`UncoveredSale::transfer`]): it is not a sale, and only what the
+//! account had was moved.
 
 use std::collections::{HashMap, HashSet};
 
@@ -69,6 +73,10 @@ pub struct UncoveredSale {
     pub missing_value: i64,
     /// Accepted without a cost: stays out of the results and no longer asks.
     pub accepted: bool,
+    /// The row is the exit leg of a transfer between accounts, not a sale: more left the
+    /// account than it had, and only what it had was moved.
+    #[serde(default)]
+    pub transfer: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, TS)]
@@ -76,11 +84,15 @@ pub struct UncoveredSale {
 pub struct UncoveredSales {
     /// Most recent first.
     pub rows: Vec<UncoveredSale>,
-    /// Sales still to explain.
+    /// Rows still to explain (sales and transfers).
     #[ts(type = "number")]
     pub open: u32,
     #[ts(type = "number")]
     pub accepted: u32,
+    /// How many of the open rows are transfers larger than the position.
+    #[serde(default)]
+    #[ts(type = "number")]
+    pub open_transfers: u32,
 }
 
 #[derive(Debug, Clone, Deserialize, TS)]
@@ -160,6 +172,7 @@ pub fn list(conn: &Connection, args: &UncoveredSalesArgs) -> Result<UncoveredSal
                     currency: book.asset.currency.clone(),
                     missing_value: to_minor(*missing * t.price, &book.asset.currency),
                     accepted: accepted.contains(&t.id),
+                    transfer: t.kind == super::TradeKind::Transfer,
                 },
             ));
         }
@@ -167,15 +180,22 @@ pub fn list(conn: &Connection, args: &UncoveredSalesArgs) -> Result<UncoveredSal
     rows.sort_by(|a, b| (b.0, &a.1.name, &a.1.trade_id).cmp(&(a.0, &b.1.name, &b.1.trade_id)));
     let rows: Vec<UncoveredSale> = rows.into_iter().map(|(_, r)| r).collect();
     let accepted = rows.iter().filter(|r| r.accepted).count() as u32;
+    let open_transfers = rows.iter().filter(|r| r.transfer && !r.accepted).count() as u32;
     Ok(UncoveredSales {
         open: rows.len() as u32 - accepted,
         accepted,
+        open_transfers,
         rows,
     })
 }
 
-/// Number of sales still to explain (not accepted).
+/// Number of rows still to explain (not accepted).
 pub fn open_count(conn: &Connection) -> Result<u32> {
+    Ok(open_counts(conn)?.0)
+}
+
+/// Rows still to explain (not accepted) and how many of them are transfers.
+pub fn open_counts(conn: &Connection) -> Result<(u32, u32)> {
     // Without a sale in the vault there is nothing to replay.
     let any: bool = conn.query_row(
         "SELECT EXISTS (SELECT 1 FROM trade WHERE side = 'sell')",
@@ -183,9 +203,10 @@ pub fn open_count(conn: &Connection) -> Result<u32> {
         |r| r.get(0),
     )?;
     if !any {
-        return Ok(0);
+        return Ok((0, 0));
     }
-    Ok(list(conn, &UncoveredSalesArgs::default())?.open)
+    let list = list(conn, &UncoveredSalesArgs::default())?;
+    Ok((list.open, list.open_transfers))
 }
 
 /// Accepts a sale without a cost (or puts it back on the list). Ids of trades that no longer

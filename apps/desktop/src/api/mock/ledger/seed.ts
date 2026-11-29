@@ -29,10 +29,24 @@ import { fingerprint } from './text';
 export const SEED_HOUSEHOLD = 'Família Exemplo';
 
 /** Contas de corretora da carteira (`mock/portfolio.ts`), sem saldo em caixa. */
-const BROKERS: { id: string; name: string; currency: string; institution: string }[] = [
+const BROKERS: {
+  id: string;
+  name: string;
+  currency: string;
+  institution: string | null;
+  kind?: AccountKind;
+}[] = [
   { id: 'acc-inter', name: 'Inter Invest', currency: 'BRL', institution: 'Banco Inter' },
   { id: 'acc-avenue', name: 'Avenue (EUA)', currency: 'USD', institution: 'Avenue' },
   { id: 'acc-binance', name: 'Binance', currency: 'USD', institution: 'Binance' },
+  // The family's own crypto wallet: no institution behind it (self-custody).
+  {
+    id: 'acc-wallet',
+    name: 'Carteira própria',
+    currency: 'USD',
+    institution: null,
+    kind: 'other',
+  },
 ];
 
 const instId = (name: string) => `inst-${name.toLowerCase().replace(/\W+/g, '-')}`;
@@ -155,7 +169,7 @@ export function seedLedger(): void {
     ...ACCOUNTS,
     ...BROKERS.map((b) => ({
       ...b,
-      kind: 'brokerage' as const,
+      kind: b.kind ?? ('brokerage' as const),
       opening_balance: 0,
       member_ids: ['mem-ana'],
       include_in_net_worth: true,

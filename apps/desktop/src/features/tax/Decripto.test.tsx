@@ -61,7 +61,11 @@ describe('DeCripto with the mock', () => {
       kind_label: 'Venda',
     });
     expect(april.required).toBe(false);
-    expect(april.unconfirmed_accounts).toEqual(['Binance']);
+    // The places of the sample are chosen. A place that is only the app's guess (by the
+    // account's currency) is reported, so the person confirms it.
+    expect(april.unconfirmed_accounts).toEqual([]);
+    await mockCall('tax.set_crypto_custody', { account_id: 'acc-binance', place: null });
+    expect((await month('2026-04')).unconfirmed_accounts).toEqual(['Binance']);
 
     // R$ 50,000 in August: above the R$ 35,000 limit of the newer rule.
     await buyAbroad('2026-08-10');
@@ -88,9 +92,39 @@ describe('DeCripto with the mock', () => {
     expect(((await mockCall('tax.month', { month: '2026-07' })) as TaxMonth).decripto).toBeNull();
   });
 
+  it('the sample moved bitcoin to the own wallet: one line, under the limit', async () => {
+    renderApp('unlocked', {}, '#/relatorios?v=ir&ano=2026&mes=2026-09');
+    await screen.findByRole('grid', { name: 'Apuração mensal' });
+    // Both accounts are listed (the exchange abroad and the own wallet), so the transfer
+    // between them is one line, at the account it left, and its value counts once.
+    const september = await month('2026-09');
+    expect(september).toMatchObject({ rule: 'in2291', required: false, unconfirmed_accounts: [] });
+    expect(september.operations).toMatchObject([
+      {
+        kind: 'transfer_to_own_wallet',
+        account: 'Binance',
+        counterpart: 'Carteira própria',
+        ticker: 'BTC',
+        quantity: '0.01',
+      },
+    ]);
+    expect(september.total).toBe(september.operations[0]!.value);
+    expect(september.total).toBeLessThan(september.limit);
+    // The card of the month shows it, with nothing to confirm about the accounts.
+    const detail = await screen.findByRole('region', { name: 'Apuração de setembro de 2026' });
+    const table = await within(detail).findByRole('grid', {
+      name: 'Operações da DeCripto de setembro de 2026',
+    });
+    expect(within(table).getByText('Transferência para carteira própria')).toBeTruthy();
+    expect(within(detail).queryByText(/ainda é uma suposição do app/)).toBeNull();
+  });
+
   it('shows the card, copies the table and marks the month as filed', async () => {
     const user = userEvent.setup();
-    await renderAppWith();
+    // The exchange's place goes back to the app's guess, to see the card ask about it.
+    await renderAppWith(() =>
+      mockCall('tax.set_crypto_custody', { account_id: 'acc-binance', place: null }),
+    );
     const detail = await screen.findByRole('region', { name: 'Apuração de agosto de 2026' });
     expect(
       await within(detail).findByText('DeCripto: cripto fora de corretora brasileira'),
@@ -161,10 +195,11 @@ describe('DeCripto with the mock', () => {
 });
 
 /** Opens Reports › IR on August 2026 with a purchase abroad above the limit. */
-async function renderAppWith() {
+async function renderAppWith(setup?: () => Promise<unknown>) {
   const app = renderApp('unlocked', {}, '#/relatorios?v=ir&ano=2026&mes=2026-08');
   await screen.findByRole('grid', { name: 'Apuração mensal' });
   await buyAbroad('2026-08-10');
+  await setup?.();
   // The purchase was written behind the screen's back: read the year again.
   await app.queryClient.invalidateQueries({ queryKey: ['tax'] });
 }

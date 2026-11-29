@@ -238,17 +238,6 @@ export function useLinkedTrades(date: string | null) {
   });
 }
 
-/**
- * Trades of a period, to find the quantity received (staking, airdrop, mining) that pairs with
- * each income record of a crypto reward: the trade's `link_id` is the income's id.
- */
-export function usePeriodTrades(from: string | null, to: string | null) {
-  return useQuery({
-    ...query<Trade[]>('list_trades', { date_from: from, date_to: to, limit: 5000 }),
-    enabled: from != null && to != null,
-  });
-}
-
 /** Market value of a quantity of an asset on a date, by the app's quote (swap and reward). */
 export function useCryptoValue(args: CryptoValueArgs | null) {
   return useQuery({

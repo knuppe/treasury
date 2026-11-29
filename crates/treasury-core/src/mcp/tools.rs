@@ -1098,7 +1098,9 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         title: "Income distributions received",
         description: "Dividends, JCP, FII distributions, coupons and interest received (or \
             announced): payment date, record date (data-com), gross, withheld tax and net in cents \
-            in the asset's currency.",
+            in the asset's currency. The income of a quantity received in crypto comes as kind \
+            `other` with source `reward`, and `reward` says what it was: `staking`, `airdrop`, \
+            `mining` or `reward` (another receipt).",
         command: "portfolio.list_income",
         list_key: Some("income"),
         schema: schema::<ListIncomeInput>,
@@ -1155,7 +1157,10 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             (`recorded.cash` false), so the brokerage balance does not have it yet, even when \
             the amounts match; the user records the credit in Portfolio. History from before the \
             automatic recording has no cash entry on purpose and only carries a `note`. With \
-            `only_problems`, the entries with `cash_pending` stay.",
+            `only_problems`, the entries with `cash_pending` stay. The income of a quantity \
+            received in crypto carries `recorded.reward` (`staking`, `airdrop`, `mining` or \
+            `reward`): it matches by itself and never waits for cash, because it was paid in \
+            the crypto.",
         command: "portfolio.income_ledger",
         list_key: None,
         schema: schema::<IncomeLedgerInput>,
@@ -2833,13 +2838,16 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             the tax computation (the month comes with `incomplete`), so nothing is made up. A \
             row leaves the list when the purchase is recorded (`record_trade`, dated before \
             the sale) or the older history is imported; `accepted` rows are the ones the \
-            person chose to keep without a cost in the Treasury interface. `open` counts the \
-            sales still to explain.",
+            person chose to keep without a cost in the Treasury interface. A row with \
+            `transfer: true` is not a sale: it is a crypto transfer between accounts that took \
+            out more than the account had, and only what it had was moved (record the missing \
+            purchase or fix the transfer's quantity). `open` counts the rows still to explain \
+            and `open_transfers` how many of them are transfers.",
         command: "portfolio.uncovered_sales",
         list_key: Some("rows"),
         schema: schema::<UncoveredSalesInput>,
         prepare: prepare::<UncoveredSalesInput>,
-        summarize: |v| tx_args("mcp-resumo-vendas-sem-compra", &[("n", jv(&v["open"]))]),
+        summarize: sum_uncovered_sales,
     },
     ToolSpec {
         name: "list_screen_methods",
@@ -5694,6 +5702,28 @@ fn sum_pending_income(v: &Value) -> String {
             ("fonte_unica", count("single").into()),
         ],
     )
+}
+
+/// Sales without a recorded purchase and, apart, the transfers larger than the position.
+fn sum_uncovered_sales(v: &Value) -> String {
+    let open = v["open"].as_i64().unwrap_or(0);
+    let transfers = v["open_transfers"].as_i64().unwrap_or(0).min(open);
+    let sales = tx_args(
+        "mcp-resumo-vendas-sem-compra",
+        &[("n", (open - transfers).into())],
+    );
+    if transfers == 0 {
+        return sales;
+    }
+    let moved = tx_args(
+        "mcp-resumo-transferencias-sem-posicao",
+        &[("n", transfers.into())],
+    );
+    if transfers == open {
+        moved
+    } else {
+        format!("{sales} {moved}")
+    }
 }
 
 fn sum_income_ledger(v: &Value) -> String {

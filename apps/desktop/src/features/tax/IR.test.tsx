@@ -145,9 +145,21 @@ describe('09 · IR › where the crypto is held', () => {
     const user = userEvent.setup();
     open('?v=ir&ir=declaracao');
     await screen.findByRole('grid', { name: 'Bens e direitos' });
-    // The account in dollars is guessed as abroad and still has to be confirmed.
+    // In the sample the places are chosen (the exchange abroad, the family's own wallet), so
+    // nothing asks to be confirmed.
     const group = await screen.findByRole('radiogroup', { name: 'Custódia da cripto em Binance' });
-    expect(screen.getByText('confirme')).toBeTruthy();
+    expect(screen.queryByText('confirme')).toBeNull();
+    expect(
+      within(group).getByRole('radio', { name: 'Exterior' }).getAttribute('aria-checked'),
+    ).toBe('true');
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'Custódia da cripto em Carteira própria' }))
+        .getByRole('radio', { name: 'Carteira própria' })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
+    // Back to automatic, the account in dollars is guessed as abroad and has to be confirmed.
+    await user.click(within(group).getByRole('radio', { name: 'Automático (Exterior)' }));
+    expect(await screen.findByText('confirme')).toBeTruthy();
     expect(
       within(group)
         .getByRole('radio', { name: 'Automático (Exterior)' })

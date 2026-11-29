@@ -22,8 +22,9 @@ describe('mock ledger', () => {
 
   it('seeds the sample family with six accounts and months of transactions', async () => {
     const list = await accounts();
+    // `other` is the family's own crypto wallet, next to the brokers of the portfolio.
     expect(new Set(list.map((a) => a.kind))).toEqual(
-      new Set(['checking', 'savings', 'cash', 'credit_card', 'foreign', 'brokerage']),
+      new Set(['checking', 'savings', 'cash', 'credit_card', 'foreign', 'brokerage', 'other']),
     );
     // Same ids as the reports ledger and the portfolio.
     expect(list.map((a) => a.id)).toEqual(
@@ -34,6 +35,8 @@ describe('mock ledger', () => {
         'acc-xp',
         'acc-inter',
         'acc-avenue',
+        'acc-binance',
+        'acc-wallet',
       ]),
     );
     const usd = list.find((a) => a.currency === 'USD')!;

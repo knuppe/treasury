@@ -1018,3 +1018,196 @@ fn a_transfer_to_another_member_uses_the_cost_on_the_leg() {
         (Some(5_000_000), Some(5_000_000))
     );
 }
+
+/// The income of a received quantity is stored as "other", and the record says what the
+/// quantity was (the kind of the trade row tied to it), in the income list and in the ledger.
+/// Any other income has no such kind.
+#[test]
+fn the_income_of_a_received_quantity_says_what_it_was() {
+    let (_d, mut db) = db();
+    let eth = crypto(&mut db, "ETH", "BRL");
+    buy(&mut db, &eth, "xp", "2026-01-05", "10", "10000");
+    write(&mut db, |tx| {
+        crypto_ops::reward(
+            tx,
+            &reward_input(&eth, "xp", TradeKind::Staking, "0.05", Some(60_000)),
+        )
+    })
+    .unwrap();
+    write(&mut db, |tx| {
+        crypto_ops::reward(
+            tx,
+            &CryptoRewardInput {
+                date: "2026-03-12".into(),
+                ..reward_input(&eth, "xp", TradeKind::Airdrop, "1", Some(1_200_000))
+            },
+        )
+    })
+    .unwrap();
+    // An income typed by hand on the same asset: not a received quantity.
+    let manual: IncomeInput = serde_json::from_value(serde_json::json!({
+        "asset_id": eth, "account_id": "xp", "kind": "other", "pay_date": "2026-03-15",
+        "gross": 5_000, "cash_movement": false,
+    }))
+    .unwrap();
+    write(&mut db, |tx| records::create_income(tx, &manual)).unwrap();
+
+    // Newest first.
+    let incomes = records::list_income(db.conn(), Some(&eth), None, None).unwrap();
+    assert_eq!(
+        incomes
+            .iter()
+            .map(|i| (i.pay_date.as_str(), i.kind, i.reward))
+            .collect::<Vec<_>>(),
+        vec![
+            ("2026-03-15", IncomeKind::Other, None),
+            ("2026-03-12", IncomeKind::Other, Some(TradeKind::Airdrop)),
+            ("2026-03-10", IncomeKind::Other, Some(TradeKind::Staking)),
+        ]
+    );
+    // The field leaves the JSON when there is nothing to say.
+    let json = serde_json::to_value(&incomes).unwrap();
+    assert_eq!(json[0].get("reward"), None);
+    assert_eq!(json[2]["reward"], "staking");
+
+    let ledger = income_ledger::build_on(
+        db.conn(),
+        &income_ledger::LedgerArgs {
+            asset_id: Some(eth.clone()),
+            ..Default::default()
+        },
+        parse_date("2026-04-01").unwrap(),
+    )
+    .unwrap();
+    let mut seen: Vec<(String, Option<TradeKind>)> = ledger
+        .entries
+        .iter()
+        .filter_map(|e| e.recorded.as_ref())
+        .map(|r| (r.pay_date.clone(), r.reward))
+        .collect();
+    seen.sort_by(|a, b| a.0.cmp(&b.0));
+    assert_eq!(
+        seen,
+        vec![
+            ("2026-03-10".to_string(), Some(TradeKind::Staking)),
+            ("2026-03-12".to_string(), Some(TradeKind::Airdrop)),
+            ("2026-03-15".to_string(), None),
+        ]
+    );
+    // A received quantity is its own source and is paid in crypto: nothing to check and no
+    // cash to wait for. The income typed by hand still asks where it came from.
+    for e in &ledger.entries {
+        let reward = e.recorded.as_ref().is_some_and(|r| r.reward.is_some());
+        assert_eq!(
+            (
+                e.state == income_ledger::EntryState::Matches,
+                e.cash_pending
+            ),
+            (reward, !reward),
+            "{:?}",
+            e.pay_date
+        );
+        assert_eq!(e.note.is_none(), reward);
+    }
+    assert_eq!(
+        (ledger.counts.unexpected, ledger.counts.cash_pending),
+        (1, 1)
+    );
+    // The three count in what was received: R$ 600 + R$ 12,000 + R$ 50.
+    assert_eq!(ledger.received_base, 1_265_000);
+}
+
+/// A transfer larger than the position enters the list of sales without a recorded purchase
+/// marked as a transfer, and "To resolve" words it as a transfer: alone, with its own title;
+/// next to a sale, as a sentence after the sale's text.
+#[test]
+fn a_transfer_larger_than_the_position_is_listed_as_a_transfer() {
+    let (_d, mut db) = db();
+    let btc = crypto(&mut db, "BTC", "BRL");
+    let first = trade(
+        &mut db,
+        &btc,
+        "xp",
+        "2026-01-05",
+        TradeSide::Buy,
+        "0.4",
+        "100000",
+    )
+    .unwrap();
+    buy(&mut db, &btc, "xp", "2026-01-06", "0.6", "100000");
+    let out = write(&mut db, |tx| {
+        crypto_ops::transfer(tx, &transfer_input(&btc, "xp", "fora", "1", None))
+    })
+    .unwrap();
+    write(&mut db, |tx| records::delete_trade(tx, &first)).unwrap();
+
+    let list = uncovered::list(db.conn(), &Default::default()).unwrap();
+    assert_eq!((list.open, list.open_transfers, list.rows.len()), (1, 1, 1));
+    assert_eq!(
+        (
+            list.rows[0].trade_id.as_str(),
+            list.rows[0].transfer,
+            list.rows[0].missing_quantity.as_str()
+        ),
+        (out.as_str(), true, "0.4")
+    );
+    let today = parse_date("2026-04-01").unwrap();
+    let item = |db: &Db| {
+        crate::attention::list(db.conn(), today)
+            .unwrap()
+            .items
+            .into_iter()
+            .find(|i| i.id == crate::attention::UNCOVERED_SALES_ID)
+            .unwrap()
+    };
+    let only = item(&db);
+    assert_eq!(only.title, "1 transferência maior que a posição");
+    assert!(only.body.starts_with("A transferência tirou da conta"));
+    assert_eq!(only.count, 1);
+
+    // A sale of another crypto with no purchase at all: the sale's wording, and the transfer
+    // in a sentence of its own.
+    let eth = crypto(&mut db, "ETH", "BRL");
+    let bought = trade(
+        &mut db,
+        &eth,
+        "xp",
+        "2026-02-01",
+        TradeSide::Buy,
+        "2",
+        "10000",
+    )
+    .unwrap();
+    sell(&mut db, &eth, "xp", "2026-02-10", "2", "12000");
+    write(&mut db, |tx| records::delete_trade(tx, &bought)).unwrap();
+    let list = uncovered::list(db.conn(), &Default::default()).unwrap();
+    assert_eq!((list.open, list.open_transfers), (2, 1));
+    assert_eq!(
+        list.rows
+            .iter()
+            .map(|r| (r.ticker.as_deref(), r.transfer))
+            .collect::<Vec<_>>(),
+        vec![(Some("BTC"), true), (Some("ETH"), false)]
+    );
+    let both = item(&db);
+    assert_eq!(both.title, "1 venda sem compra registrada");
+    assert!(both.body.starts_with("A venda foi importada"));
+    assert!(
+        both.body
+            .ends_with("Há também 1 transferência entre contas maior que a posição: só o que a conta tinha foi movido.")
+    );
+    assert_eq!(both.count, 2);
+
+    // Accepted without a cost, the transfer stops asking and the item is the sale's alone.
+    uncovered::accept(
+        db.conn(),
+        &uncovered::UncoveredSaleAcceptArgs {
+            trade_id: out,
+            accepted: true,
+        },
+    )
+    .unwrap();
+    let list = uncovered::list(db.conn(), &Default::default()).unwrap();
+    assert_eq!((list.open, list.open_transfers, list.accepted), (1, 0, 1));
+    assert!(!item(&db).body.contains("transferência"));
+}

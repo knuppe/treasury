@@ -1382,6 +1382,16 @@ carteira-sem-compra-titulo = { $n ->
    *[other] { $n } ventas sin compra registrada
 }
 carteira-sem-compra-texto = La venta vino de una fuente oficial, pero la compra es anterior al historial que tiene Treasury. Queda fuera del precio medio, del resultado y del impuesto hasta que decidas. Si importas el historial anterior, sale de esta lista por sí sola.
+carteira-sem-compra-titulo-transferencias = { $n ->
+    [one] 1 transferencia mayor que la posición
+   *[other] { $n } transferencias mayores que la posición
+}
+carteira-sem-compra-texto-transferencia = Una transferencia entre cuentas sacó más de lo que la cuenta tenía. Solo se movió lo que existía; la diferencia queda fuera del costo y del impuesto hasta que registres la compra que falta, corrijas la cantidad o la aceptes sin costo.
+carteira-sem-compra-marca-transferencia = Transferencia
+carteira-sem-compra-excluir-transferencia = Eliminar la transferencia
+carteira-sem-compra-transferencia-de = Transferencia de { $qtd } { $ativo } el { $data }
+carteira-sem-compra-transferencia-aceita = Transferencia aceptada sin costo
+carteira-sem-compra-transferencia-reaberta = La transferencia volvió a la lista
 carteira-sem-compra-lista = Ventas sin compra registrada
 carteira-sem-compra-falta = faltan { $falta } de { $total }
 carteira-sem-compra-informar = Registrar la compra

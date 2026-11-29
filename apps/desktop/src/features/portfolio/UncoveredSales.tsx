@@ -10,6 +10,10 @@
  * - delete the sale.
  *
  * Importing the older history takes the rows off the list by itself.
+ *
+ * A transfer between accounts that took out more than the account had enters the same list
+ * (`transfer`): it is worded as a transfer, never as a sale, and deleting it deletes the whole
+ * operation.
  */
 import { useState } from 'react';
 
@@ -34,7 +38,7 @@ function dayBefore(iso: string): string {
 type SaleRecord = UncoveredSale & { id: string };
 
 function saleText(r: UncoveredSale): string {
-  return t('carteira-venda-de', {
+  return t(r.transfer ? 'carteira-sem-compra-transferencia-de' : 'carteira-venda-de', {
     qtd: formatQuantity(r.quantity),
     ativo: r.ticker ?? r.name,
     data: formatDate(r.date),
@@ -80,7 +84,13 @@ export function UncoveredSalesCard({ assetId }: { assetId?: string }) {
         onSuccess: () =>
           toast({
             tone: 'success',
-            title: on ? t('carteira-sem-compra-aceita') : t('carteira-sem-compra-reaberta'),
+            title: r.transfer
+              ? on
+                ? t('carteira-sem-compra-transferencia-aceita')
+                : t('carteira-sem-compra-transferencia-reaberta')
+              : on
+                ? t('carteira-sem-compra-aceita')
+                : t('carteira-sem-compra-reaberta'),
           }),
         onError: (e) =>
           toast({
@@ -102,6 +112,7 @@ export function UncoveredSalesCard({ assetId }: { assetId?: string }) {
         </span>
         <span className="text-[11.5px] text-dim">
           {r.account_name} ·{' '}
+          {r.transfer ? `${t('carteira-sem-compra-marca-transferencia')} · ` : ''}
           <Private>
             {t('carteira-sem-compra-falta', {
               falta: formatQuantity(r.missing_quantity),
@@ -135,7 +146,9 @@ export function UncoveredSalesCard({ assetId }: { assetId?: string }) {
               {t('carteira-sem-compra-aceitar')}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => askDelete([{ ...r, id: r.trade_id }])}>
-              {t('carteira-sem-compra-excluir')}
+              {r.transfer
+                ? t('carteira-sem-compra-excluir-transferencia')
+                : t('carteira-sem-compra-excluir')}
             </Button>
           </>
         )}
@@ -143,13 +156,24 @@ export function UncoveredSalesCard({ assetId }: { assetId?: string }) {
     </li>
   );
 
+  // Sales and transfers are told apart: the title counts the sales (or the transfers, when
+  // there is nothing else), and each kind has its own explanation.
+  const shown = showAccepted ? data.rows : open;
+  const transfers = open.filter((r) => r.transfer).length;
+  const sales = open.length - transfers;
+  const title =
+    transfers > 0 && sales === 0
+      ? t('carteira-sem-compra-titulo-transferencias', { n: transfers })
+      : t('carteira-sem-compra-titulo', { n: sales });
   return (
     <>
-      <Notice
-        tone={open.length > 0 ? 'warning' : 'info'}
-        title={t('carteira-sem-compra-titulo', { n: open.length })}
-      >
-        <p>{t('carteira-sem-compra-texto')}</p>
+      <Notice tone={open.length > 0 ? 'warning' : 'info'} title={title}>
+        {shown.some((r) => !r.transfer) || shown.length === 0 ? (
+          <p>{t('carteira-sem-compra-texto')}</p>
+        ) : null}
+        {shown.some((r) => r.transfer) ? (
+          <p>{t('carteira-sem-compra-texto-transferencia')}</p>
+        ) : null}
         <ul className="mt-2 flex flex-col" aria-label={t('carteira-sem-compra-lista')}>
           {open.map(row)}
           {showAccepted ? accepted.map(row) : null}

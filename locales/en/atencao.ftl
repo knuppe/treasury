@@ -17,6 +17,15 @@ atencao-vendas-sem-compra-titulo = { $n ->
    *[other] { $n } sales without a recorded purchase
 }
 atencao-vendas-sem-compra-corpo = The sale was imported, but the purchase is older than the history Treasury has. It stays out of the average cost, the result and the tax until you record the purchase or accept it without a cost.
+atencao-vendas-sem-compra-corpo-transferencias = { $n ->
+    [one] There is also 1 transfer between accounts larger than the position: only what the account had was moved.
+   *[other] There are also { $n } transfers between accounts larger than the position: only what the account had was moved.
+}
+atencao-transferencias-sem-posicao-titulo = { $n ->
+    [one] 1 transfer larger than the position
+   *[other] { $n } transfers larger than the position
+}
+atencao-transferencias-sem-posicao-corpo = The transfer took out of the account more than was recorded in it. Only what existed was moved; the difference stays out of the cost and the tax until you record the missing purchase or fix the quantity.
 atencao-repetidos-titulo = { $n ->
     [one] 1 repeated transaction to review
    *[other] { $n } repeated transactions to review

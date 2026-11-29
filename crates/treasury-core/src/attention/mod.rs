@@ -448,20 +448,46 @@ fn data_items(
             date: None,
         });
     }
-    // Sales an official source reported and the portfolio has no purchase for.
-    let uncovered = crate::portfolio::uncovered::open_count(conn)? as i64;
+    // Sales an official source reported and the portfolio has no purchase for, and transfers
+    // between accounts that took out more than the account had.
+    let (uncovered, transfers) = crate::portfolio::uncovered::open_counts(conn)?;
+    let (uncovered, transfers) = (uncovered as i64, transfers as i64);
     if uncovered > 0 {
+        // Only transfers: their own wording. Sales, alone or with transfers: the sales
+        // wording, plus a sentence about the transfers when there are any.
+        let (title, body) = if transfers == uncovered {
+            (
+                t_args(
+                    "atencao-transferencias-sem-posicao-titulo",
+                    &args(&[("n", transfers.into())]),
+                ),
+                i18n::t("atencao-transferencias-sem-posicao-corpo"),
+            )
+        } else {
+            let mut body = i18n::t("atencao-vendas-sem-compra-corpo");
+            if transfers > 0 {
+                body.push(' ');
+                body.push_str(&t_args(
+                    "atencao-vendas-sem-compra-corpo-transferencias",
+                    &args(&[("n", transfers.into())]),
+                ));
+            }
+            (
+                t_args(
+                    "atencao-vendas-sem-compra-titulo",
+                    &args(&[("n", (uncovered - transfers).into())]),
+                ),
+                body,
+            )
+        };
         out.push(AttentionItem {
             recurrence_id: None,
             id: UNCOVERED_SALES_ID.into(),
             source: AttentionSource::Data,
             kind: "uncovered_sales".into(),
             severity: AttentionSeverity::Warning,
-            title: t_args(
-                "atencao-vendas-sem-compra-titulo",
-                &args(&[("n", uncovered.into())]),
-            ),
-            body: i18n::t("atencao-vendas-sem-compra-corpo"),
+            title,
+            body,
             action: None,
             route: Some("/carteira?aba=vendas".into()),
             target: None,

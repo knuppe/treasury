@@ -324,6 +324,10 @@ mcp-resumo-vendas-sem-compra = { $n ->
     [one] 1 venta sin compra registrada.
    *[other] { $n } ventas sin compra registrada.
 }
+mcp-resumo-transferencias-sem-posicao = { $n ->
+    [one] 1 transferencia mayor que la posición.
+   *[other] { $n } transferencias mayores que la posición.
+}
 mcp-resumo-n-come-cotas = { $n } come-cotas.
 mcp-resumo-n-feedbacks = { $n ->
         [one] { $n } comentario.

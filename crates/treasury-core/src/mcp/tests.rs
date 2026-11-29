@@ -2694,3 +2694,27 @@ fn every_read_shown_by_the_interface_has_a_tool() {
         "exceptions that no longer apply: {stale:?}"
     );
 }
+
+/// The summary of the sales without a recorded purchase counts the transfers larger than the
+/// position apart from the sales.
+#[test]
+fn uncovered_sales_summary_names_the_transfers() {
+    use crate::i18n::{Locale, set_current};
+    set_current(Locale::En);
+    let spec = tools::find("list_uncovered_sales").expect("tool");
+    let s = |v: Value| spec.summarize(&v);
+    assert!(s(json!({"rows": [], "open": 2})).starts_with("2 sales without a recorded purchase."));
+    let mixed = s(json!({"rows": [], "open": 3, "open_transfers": 1}));
+    assert!(
+        mixed.starts_with(
+            "2 sales without a recorded purchase. 1 transfer larger than the position."
+        ),
+        "{mixed}"
+    );
+    let only = s(json!({"rows": [], "open": 2, "open_transfers": 2}));
+    assert!(
+        only.starts_with("2 transfers larger than the position."),
+        "{only}"
+    );
+    set_current(Locale::PtBr);
+}

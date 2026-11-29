@@ -17,4 +17,9 @@ missing_value: number,
 /**
  * Accepted without a cost: stays out of the results and no longer asks.
  */
-accepted: boolean, };
+accepted: boolean, 
+/**
+ * The row is the exit leg of a transfer between accounts, not a sale: more left the
+ * account than it had, and only what it had was moved.
+ */
+transfer: boolean, };

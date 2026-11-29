@@ -87,6 +87,34 @@ describe('crypto operations in the mock', () => {
   });
 });
 
+describe('crypto in the sample', () => {
+  it('has a transfer from the exchange to the own wallet that carries the cost and is no sale', async () => {
+    renderApp('unlocked');
+    const legs = (await trades('ast-btc')).filter((t) => t.kind === 'transfer');
+    expect(
+      legs
+        .map((t) => `${t.side} ${t.account_id} ${t.counterpart}`)
+        .sort((a, b) => a.localeCompare(b)),
+    ).toEqual(['buy acc-wallet Binance', 'sell acc-binance Carteira própria']);
+    const [into, out] = [legs.find((t) => t.side === 'buy')!, legs.find((t) => t.side === 'sell')!];
+    expect(into.link_id).toBe(out.link_id);
+    // The network keeps a little: less arrives, and the cost that left arrives whole.
+    expect(Number(into.quantity)).toBeLessThan(Number(out.quantity));
+    expect(into.gross).toBe(out.gross);
+    expect([into.cash_amount, out.cash_amount]).toEqual([0, 0]);
+    // Not a sale: the sales book of the year has only the real sale of April.
+    const sales = (await mockCall('portfolio.sales', {
+      asset_id: 'ast-btc',
+    })) as { rows: { date: string }[] };
+    expect(sales.rows.map((r) => r.date)).not.toContain(out.date);
+    // The wallet holds what arrived.
+    const wallet = (await mockCall('portfolio.summary', { account_ids: ['acc-wallet'] })) as {
+      positions: { asset: { ticker: string | null }; quantity: string }[];
+    };
+    expect(wallet.positions.map((p) => `${p.asset.ticker} ${p.quantity}`)).toEqual(['BTC 0.0099']);
+  });
+});
+
 describe('Assets › crypto operation dialog', () => {
   it('records a staking yield at the quote of the day and lists it by its kind', async () => {
     const user = userEvent.setup();
@@ -107,13 +135,16 @@ describe('Assets › crypto operation dialog', () => {
       expect(screen.queryByRole('dialog', { name: 'Operação de cripto' })).toBeNull(),
     );
 
+    // The dialog starts at the account where this crypto last moved: in the sample, the
+    // family's own wallet, which received part of the bitcoin from the exchange.
     const row = (await trades('ast-btc')).find((t) => t.kind === 'staking');
-    expect(row).toMatchObject({ side: 'buy', quantity: '0.001', account_id: 'acc-binance' });
+    expect(row).toMatchObject({ side: 'buy', quantity: '0.001', account_id: 'acc-wallet' });
     const incomes = (await mockCall('portfolio.list_income', {
       asset_id: 'ast-btc',
     })) as IncomeEvent[];
     expect(incomes).toHaveLength(1);
-    expect(incomes[0]).toMatchObject({ source: 'reward', id: row?.link_id });
+    // The record says what the quantity was; the interface names it without asking for trades.
+    expect(incomes[0]).toMatchObject({ source: 'reward', id: row?.link_id, reward: 'staking' });
 
     await user.click(await screen.findByRole('tab', { name: 'Operações' }));
     const grid = await screen.findByRole('grid', { name: 'Operações' });
@@ -128,6 +159,10 @@ describe('Assets › crypto operation dialog', () => {
     const grid = await screen.findByRole('grid', { name: 'Proventos' });
     await waitFor(() => expect(within(grid).getAllByText('Rendimento de staking')).toHaveLength(2));
     expect(within(grid).queryByText('Outros proventos')).toBeNull();
+    // An income typed by hand as "other" keeps its name, and has no kind of received quantity.
+    const all = (await mockCall('portfolio.list_income', {})) as IncomeEvent[];
+    expect(all.filter((i) => i.reward).map((i) => i.reward)).toEqual(['staking', 'staking']);
+    expect(all.some((i) => i.kind !== 'other' && i.reward)).toBe(false);
   });
 
   it('editing a swap of a dollar-quoted crypto keeps the fee, which is typed in reais', async () => {

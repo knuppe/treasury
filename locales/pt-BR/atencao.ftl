@@ -17,6 +17,15 @@ atencao-vendas-sem-compra-titulo = { $n ->
    *[other] { $n } vendas sem compra registrada
 }
 atencao-vendas-sem-compra-corpo = A venda foi importada, mas a compra é anterior ao histórico que o Treasury tem. Ela fica fora do preço médio, do resultado e do imposto até você informar a compra ou aceitar sem custo.
+atencao-vendas-sem-compra-corpo-transferencias = { $n ->
+    [one] Há também 1 transferência entre contas maior que a posição: só o que a conta tinha foi movido.
+   *[other] Há também { $n } transferências entre contas maiores que a posição: só o que a conta tinha foi movido.
+}
+atencao-transferencias-sem-posicao-titulo = { $n ->
+    [one] 1 transferência maior que a posição
+   *[other] { $n } transferências maiores que a posição
+}
+atencao-transferencias-sem-posicao-corpo = A transferência tirou da conta mais do que havia registrado nela. Só o que existia foi movido; a diferença fica fora do custo e do imposto até você registrar a compra que falta ou corrigir a quantidade.
 atencao-repetidos-titulo = { $n ->
     [one] 1 lançamento repetido para revisar
    *[other] { $n } lançamentos repetidos para revisar

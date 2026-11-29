@@ -104,6 +104,11 @@ for the missing purchase:
 - **Accepted without a cost.** The sale stops asking and stays out of the results. The accepted
   trade ids live in the `portfolio.uncovered_sales_accepted` setting, inside the vault; there is
   no migration.
+- **Transfers.** A crypto transfer between accounts that takes out more than the account had
+  ([brazil/crypto.md](brazil/crypto.md)) enters the same list with `transfer: true`. It is not a
+  sale and is never called one: the row, the title, the "To solve" item and the MCP summary
+  (`open_transfers`) word it as a transfer larger than the position. The same three choices
+  apply; deleting it deletes the whole transfer.
 
 Why not an automatic opening purchase: at zero cost the whole sale would become a gain and
 inflate the tax; at the sale price the result would be zero and the gap would be hidden; and

@@ -102,7 +102,17 @@ impl TradeKind {
             TradeKind::Staking | TradeKind::Airdrop | TradeKind::Mining | TradeKind::Reward
         )
     }
+
+    /// The kind read by [`REWARD_KIND_SQL`], when it is one of the received quantities.
+    pub fn reward_of(kind: Option<String>) -> Option<Self> {
+        kind.map(|k| TradeKind::parse(&k)).filter(|k| k.is_reward())
+    }
 }
+
+/// SQL expression with the kind of the quantity received in crypto behind the income row
+/// `i` (the trade row whose `link_id` is the income's id), or NULL for any other income.
+pub(crate) const REWARD_KIND_SQL: &str = "(SELECT t.kind FROM trade t WHERE t.link_id = i.id \
+     AND t.kind IN ('staking', 'airdrop', 'mining', 'reward') LIMIT 1)";
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -369,6 +379,12 @@ pub struct IncomeEvent {
     pub status: IncomeStatus,
     pub txn_id: Option<Id>,
     pub source: String,
+    /// What the quantity behind this income was, when the record pairs with a quantity
+    /// received in crypto (`staking`, `airdrop`, `mining` or `reward`): the kind of the trade
+    /// row tied to it by `link_id`. The income itself is stored as `other`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub reward: Option<TradeKind>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

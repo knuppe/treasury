@@ -40,7 +40,7 @@ use ts_rs::TS;
 use super::engine::{Book, brief_of, entitled_on, fx_to_base, load_book, replay_observed};
 use super::pending::{self, Candidate, kind_group, near};
 use super::records::{self, to_minor};
-use super::{AssetBrief, IncomeInput, IncomeKind, IncomeStatus};
+use super::{AssetBrief, IncomeInput, IncomeKind, IncomeStatus, TradeKind};
 use crate::error::{Error, Result};
 use crate::i18n::{self, t, t_args};
 use crate::ids::Id;
@@ -120,6 +120,11 @@ pub struct Recorded {
     pub source: String,
     /// It moved the brokerage cash.
     pub cash: bool,
+    /// What the quantity behind this income was, for the income of a quantity received in
+    /// crypto (`staking`, `airdrop`, `mining` or `reward`); see `IncomeEvent.reward`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub reward: Option<TradeKind>,
 }
 
 impl Recorded {
@@ -363,17 +368,21 @@ fn expected_of(c: &Candidate, qty: Decimal, class: crate::assets::AssetClass) ->
 
 fn recorded_of(conn: &Connection, asset_id: &str, account_id: &str) -> Result<Vec<Recorded>> {
     let rows = conn
-        .prepare_cached(
-            "SELECT id, kind, ex_date, pay_date, quantity, gross, tax_withheld, net, status, source, txn_id
-               FROM income_event WHERE asset_id = ?1 AND account_id = ?2 ORDER BY pay_date, id",
-        )?
+        .prepare_cached(&format!(
+            "SELECT i.id, i.kind, i.ex_date, i.pay_date, i.quantity, i.gross, i.tax_withheld, i.net,
+                    i.status, i.source, i.txn_id, {reward}
+               FROM income_event i WHERE i.asset_id = ?1 AND i.account_id = ?2
+              ORDER BY i.pay_date, i.id",
+            reward = super::REWARD_KIND_SQL,
+        ))?
         .query_map(params![asset_id, account_id], |r| {
             let kind: String = r.get(1)?;
             let status: String = r.get(8)?;
             let txn: Option<String> = r.get(10)?;
             Ok(Recorded {
                 id: r.get(0)?,
-                kind: serde_json::from_value(serde_json::Value::String(kind)).unwrap_or(IncomeKind::Other),
+                kind: serde_json::from_value(serde_json::Value::String(kind))
+                    .unwrap_or(IncomeKind::Other),
                 ex_date: r.get(2)?,
                 pay_date: r.get(3)?,
                 quantity: r.get(4)?,
@@ -387,6 +396,7 @@ fn recorded_of(conn: &Connection, asset_id: &str, account_id: &str) -> Result<Ve
                 },
                 source: r.get(9)?,
                 cash: txn.is_some(),
+                reward: TradeKind::reward_of(r.get(11)?),
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -498,7 +508,13 @@ fn cash_cut(conn: &Connection, today: NaiveDate) -> Result<NaiveDate> {
 /// Cash of a recorded distribution: `(cash_pending, note)`. A typo in the payment date and a
 /// repeated record have their own note and wait for nothing.
 fn cash_of(r: &Recorded, state: EntryState, cut: NaiveDate) -> (bool, Option<String>) {
-    if r.cash || r.status != IncomeStatus::Received || state == EntryState::Duplicate {
+    // The income of a quantity received in crypto is paid in the crypto itself: there is no
+    // cash to wait for.
+    if r.cash
+        || r.status != IncomeStatus::Received
+        || state == EntryState::Duplicate
+        || r.reward.is_some()
+    {
         return (false, None);
     }
     match d(&r.pay_date) {
@@ -658,6 +674,18 @@ fn ledger_of(
                 None,
                 Some(note("nucleo-carteira-razao-nota-data-improvavel", &[])),
                 0,
+            ),
+            // The income of a quantity received in crypto (staking, airdrop, mining) has no
+            // notice to compare with: the operation the person recorded is its source.
+            None if r.reward.is_some() => (
+                EntryState::Matches,
+                None,
+                None,
+                if r.status == IncomeStatus::Received {
+                    r.net
+                } else {
+                    0
+                },
             ),
             None => (
                 EntryState::Unexpected,

@@ -7,6 +7,10 @@ export type UncoveredSales = {
  */
 rows: Array<UncoveredSale>, 
 /**
- * Sales still to explain.
+ * Rows still to explain (sales and transfers).
  */
-open: number, accepted: number, };
+open: number, accepted: number, 
+/**
+ * How many of the open rows are transfers larger than the position.
+ */
+open_transfers: number, };

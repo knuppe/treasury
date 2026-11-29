@@ -6,7 +6,7 @@
  * (missing, repeated or with another amount) go through a preview and are applied in one
  * change set (`portfolio.income_rebuild`), which also turns the automatic recording on.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import type { IncomeLedgerCounts } from '@/api/generated/IncomeLedgerCounts';
 import type { IncomeLedgerEntry } from '@/api/generated/IncomeLedgerEntry';
@@ -44,7 +44,7 @@ import { ErrorBlock, LoadingBlock, Notice } from './components/States';
 import { Segmented } from './components/Segmented';
 import { formatQuantity, formatUnitPrice } from './decimal';
 import { sourceName } from './labels';
-import { incomeKindLabel, useRewardKinds } from './rewardKinds';
+import { incomeKindLabel } from './rewardKinds';
 import { IncomeTable } from './RecordsPanels';
 
 const STATE_TONE: Record<IncomeLedgerState, string> = {
@@ -118,7 +118,6 @@ const entryNet = (e: IncomeLedgerEntry) => e.expected_net ?? e.recorded?.net ?? 
 function columns(
   accountName: (id: string) => string,
   showAsset: boolean,
-  kindOf: (e: IncomeLedgerEntry) => string,
 ): TechColumn<IncomeLedgerEntry>[] {
   const cols: TechColumn<IncomeLedgerEntry>[] = [
     {
@@ -228,13 +227,8 @@ function columns(
 }
 
 /** Name of an entry's kind: a crypto reward by what it was (staking, airdrop…). */
-function useEntryKind(entries: readonly IncomeLedgerEntry[]) {
-  const rewards = useRewardKinds(entries.map((e) => e.recorded));
-  return useCallback(
-    (e: IncomeLedgerEntry) =>
-      incomeKindLabel(e.kind, e.recorded ? rewards.get(e.recorded.id) : undefined),
-    [rewards],
-  );
+function kindOf(e: IncomeLedgerEntry): string {
+  return incomeKindLabel(e.kind, e.recorded?.reward);
 }
 
 function useAccountName() {
@@ -459,8 +453,7 @@ export function AssetIncome({
   const accountName = useAccountName();
   const [view, setView] = useState<AssetView>('all');
   const entries = q.data?.entries ?? [];
-  const kindOf = useEntryKind(entries);
-  const cols = useMemo(() => columns(accountName, false, kindOf), [accountName, kindOf]);
+  const cols = useMemo(() => columns(accountName, false), [accountName]);
   const rows =
     view === 'check'
       ? entries.filter(toCheck)
@@ -563,7 +556,6 @@ function RebuildBody({ assetId, onDone }: { assetId?: string; onDone: () => void
   // (check them against the statement first).
   const [picked, setPicked] = useState<ReadonlyMap<string, boolean>>(new Map());
   const rows = (q.data?.entries ?? []).filter(toCheck);
-  const kindOf = useEntryKind(rows);
   if (q.isPending) return <LoadingBlock label={t('carteira-razao-calculando')} />;
   if (!rows.length) return <p className="text-[13px] text-dim">{t('carteira-razao-nada')}</p>;
   const isOn = (e: IncomeLedgerEntry) => picked.get(e.key) ?? proposable(e);

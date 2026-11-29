@@ -305,7 +305,13 @@ onMockReset(() => {
 
 function st(): State {
   if (state) return state;
-  state = { custody: {}, darfs: [], seq: 0 };
+  // Where the crypto of the sample is held: the exchange abroad and the family's own wallet,
+  // already chosen, so the month's cards and the yearly report show without a "confirm".
+  state = {
+    custody: { 'acc-binance': 'abroad', 'acc-wallet': 'self_custody' },
+    darfs: [],
+    seq: 0,
+  };
   // Fevereiro pago em dia; maio gerado e ainda não pago.
   const feb = computeMonths(null, '2026-02', today()).find((m) => m.month === '2026-02');
   if (feb && feb.darf_amount > 0) {

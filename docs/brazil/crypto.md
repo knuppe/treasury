@@ -97,8 +97,9 @@ The position leaves one account and enters another (exchange to wallet, exchange
   alone, the position arrives or leaves at the market value of the day.
 - A transfer larger than the position on its date (the purchase was deleted or is missing)
   moves only what the position held: nothing arrives out of nothing. The portfolio warns and
-  lists the row with the sales without a recorded purchase, and the month is flagged incomplete
-  when the quantity was leaving a tax pool.
+  lists the row with the sales without a recorded purchase, marked as a transfer (`transfer`)
+  and worded as one in the list, in "To resolve" and in the MCP summary, and the month is
+  flagged incomplete when the quantity was leaving a tax pool.
 
 ### Received quantity
 
@@ -109,6 +110,12 @@ Staking or "earn" yield, airdrop, mining or another reward.
   not a contribution, and it stays out of the contributions and withdrawals of the result
   bridge (the income line carries it).
 - Left blank, the value is the app's quote, under the same 3-day limit as the swap.
+- The income is stored as "other" with the source `reward`, and the income records carry what
+  the quantity was in `reward` (`staking`, `airdrop`, `mining` or `reward`), read from the
+  trade row tied to the income. The income lists name it by that ("Staking yield", "Airdrop",
+  "Mining", "Crypto received"), and the MCP sees the same field.
+- In the income ledger the record is its own source: it matches with nothing to check, and it
+  never waits for a cash entry, because it was paid in the crypto itself.
 - In an account abroad, the value is income of a financial investment abroad and adds to the
   income of the yearly summary (15%).
 - In an account in Brazil or an own wallet, the Q&A does not cover the case. The value is

@@ -747,6 +747,7 @@ fn row_to_income(r: &Row<'_>) -> rusqlite::Result<IncomeEvent> {
         },
         txn_id: r.get("txn_id")?,
         source: r.get("source")?,
+        reward: TradeKind::reward_of(r.get("reward")?),
     })
 }
 
@@ -756,11 +757,13 @@ pub fn list_income(
     from: Option<&str>,
     to: Option<&str>,
 ) -> Result<Vec<IncomeEvent>> {
-    let mut stmt = conn.prepare(
-        "SELECT i.*, a.ticker, a.name AS asset_name FROM income_event i JOIN asset a ON a.id = i.asset_id
+    let mut stmt = conn.prepare(&format!(
+        "SELECT i.*, a.ticker, a.name AS asset_name, {reward} AS reward
+           FROM income_event i JOIN asset a ON a.id = i.asset_id
          WHERE (?1 IS NULL OR i.asset_id = ?1) AND (?2 IS NULL OR i.pay_date >= ?2) AND (?3 IS NULL OR i.pay_date <= ?3)
          ORDER BY i.pay_date DESC",
-    )?;
+        reward = super::REWARD_KIND_SQL,
+    ))?;
     Ok(stmt
         .query_map(params![asset_id, from, to], row_to_income)?
         .collect::<rusqlite::Result<_>>()?)

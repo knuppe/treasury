@@ -2462,10 +2462,13 @@ export interface Messages {
   'atencao-tabelas-item': { ano: string | number; nome: string | number };
   'atencao-tabelas-titulo': { n: string | number };
   'atencao-titulo': never;
+  'atencao-transferencias-sem-posicao-corpo': never;
+  'atencao-transferencias-sem-posicao-titulo': { n: string | number };
   'atencao-vazio': never;
   'atencao-venceu-corpo': { conta: string | number; valor: string | number };
   'atencao-venceu-titulo': { data: string | number; descricao: string | number };
   'atencao-vendas-sem-compra-corpo': never;
+  'atencao-vendas-sem-compra-corpo-transferencias': { n: string | number };
   'atencao-vendas-sem-compra-titulo': { n: string | number };
   'atencao-ver-alertas': never;
   'atencao-ver-todos': { n: string | number };
@@ -4765,15 +4768,26 @@ export interface Messages {
   'carteira-sem-compra-aceitas': { n: string | number };
   'carteira-sem-compra-erro': never;
   'carteira-sem-compra-excluir': never;
+  'carteira-sem-compra-excluir-transferencia': never;
   'carteira-sem-compra-falta': { falta: string | number; total: string | number };
   'carteira-sem-compra-informar': never;
   'carteira-sem-compra-lista': never;
+  'carteira-sem-compra-marca-transferencia': never;
   'carteira-sem-compra-mostrar-aceitas': { n: string | number };
   'carteira-sem-compra-ocultar-aceitas': never;
   'carteira-sem-compra-reaberta': never;
   'carteira-sem-compra-reabrir': never;
   'carteira-sem-compra-texto': never;
+  'carteira-sem-compra-texto-transferencia': never;
   'carteira-sem-compra-titulo': { n: string | number };
+  'carteira-sem-compra-titulo-transferencias': { n: string | number };
+  'carteira-sem-compra-transferencia-aceita': never;
+  'carteira-sem-compra-transferencia-de': {
+    ativo: string | number;
+    data: string | number;
+    qtd: string | number;
+  };
+  'carteira-sem-compra-transferencia-reaberta': never;
   'carteira-sem-compra-ver-aceitas': never;
   'carteira-sem-cotacao': never;
   'carteira-sem-cotacao-dica': never;
@@ -11918,6 +11932,7 @@ export interface Messages {
   'mcp-resumo-taxas-mercado': { n: string | number };
   'mcp-resumo-transferencias': { n: string | number };
   'mcp-resumo-transferencias-nenhuma': never;
+  'mcp-resumo-transferencias-sem-posicao': { n: string | number };
   'mcp-resumo-venda-renda-fixa': {
     diferenca: string | number;
     empate: string | number;
@@ -22291,10 +22306,13 @@ export const KEYS: readonly MessageKey[] = [
   'atencao-tabelas-item',
   'atencao-tabelas-titulo',
   'atencao-titulo',
+  'atencao-transferencias-sem-posicao-corpo',
+  'atencao-transferencias-sem-posicao-titulo',
   'atencao-vazio',
   'atencao-venceu-corpo',
   'atencao-venceu-titulo',
   'atencao-vendas-sem-compra-corpo',
+  'atencao-vendas-sem-compra-corpo-transferencias',
   'atencao-vendas-sem-compra-titulo',
   'atencao-ver-alertas',
   'atencao-ver-todos',
@@ -24499,15 +24517,22 @@ export const KEYS: readonly MessageKey[] = [
   'carteira-sem-compra-aceitas',
   'carteira-sem-compra-erro',
   'carteira-sem-compra-excluir',
+  'carteira-sem-compra-excluir-transferencia',
   'carteira-sem-compra-falta',
   'carteira-sem-compra-informar',
   'carteira-sem-compra-lista',
+  'carteira-sem-compra-marca-transferencia',
   'carteira-sem-compra-mostrar-aceitas',
   'carteira-sem-compra-ocultar-aceitas',
   'carteira-sem-compra-reaberta',
   'carteira-sem-compra-reabrir',
   'carteira-sem-compra-texto',
+  'carteira-sem-compra-texto-transferencia',
   'carteira-sem-compra-titulo',
+  'carteira-sem-compra-titulo-transferencias',
+  'carteira-sem-compra-transferencia-aceita',
+  'carteira-sem-compra-transferencia-de',
+  'carteira-sem-compra-transferencia-reaberta',
   'carteira-sem-compra-ver-aceitas',
   'carteira-sem-cotacao',
   'carteira-sem-cotacao-dica',
@@ -30942,6 +30967,7 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-resumo-taxas-mercado',
   'mcp-resumo-transferencias',
   'mcp-resumo-transferencias-nenhuma',
+  'mcp-resumo-transferencias-sem-posicao',
   'mcp-resumo-venda-renda-fixa',
   'mcp-resumo-vendas',
   'mcp-resumo-vendas-sem-compra',
