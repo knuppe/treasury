@@ -132,6 +132,8 @@ regras-sugeridas-aplicada = { $n ->
 }
 regras-sugeridas-erro = No se pudo crear la regla
 regras-oferta-titulo = ¿Usar { $categoria } siempre para “{ $trecho }”?
+regras-oferta-valor-titulo = ¿{ $meio } de { $valor } en esta cuenta = { $categoria }?
+    .simples = ¿Todo { $meio } de { $valor } de esta cuenta es { $categoria }?
 regras-oferta-resolve = { $n ->
     [one] Resuelve 1 más sin categoría
    *[other] Resuelve { $n } más sin categoría

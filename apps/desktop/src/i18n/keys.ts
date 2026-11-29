@@ -2417,6 +2417,8 @@ export interface Messages {
   'atencao-origem': never;
   'atencao-regras-corpo': { nomes: string | number };
   'atencao-regras-titulo': { n: string | number };
+  'atencao-repetidos-corpo': never;
+  'atencao-repetidos-titulo': { n: string | number };
   'atencao-resolver': never;
   'atencao-sino': { n: string | number };
   'atencao-tabelas-acao': never;
@@ -10445,6 +10447,7 @@ export interface Messages {
   'lancamentos-n-marcados-destino': { destino: string | number; n: string | number };
   'lancamentos-n-marcados-escolha': { n: string | number };
   'lancamentos-n-marcados-toast': { n: string | number };
+  'lancamentos-n-repetidos-resolvidos': { n: string | number };
   'lancamentos-n-transferencias-ligadas': { n: string | number };
   'lancamentos-n-vinculados': { n: string | number };
   'lancamentos-nao-e': never;
@@ -10539,7 +10542,42 @@ export interface Messages {
   'lancamentos-recorrencias-vazio-titulo': never;
   'lancamentos-recorrente': never;
   'lancamentos-repeticao': never;
+  'lancamentos-repetido-anotado': never;
+  'lancamentos-repetido-bloqueado': never;
+  'lancamentos-repetido-campo-attachments': never;
+  'lancamentos-repetido-campo-category': never;
+  'lancamentos-repetido-campo-description': never;
+  'lancamentos-repetido-campo-kind': never;
+  'lancamentos-repetido-campo-links': never;
+  'lancamentos-repetido-campo-member': never;
+  'lancamentos-repetido-campo-project': never;
+  'lancamentos-repetido-campo-splits': never;
+  'lancamentos-repetido-campo-tags': never;
+  'lancamentos-repetido-campo-transfer': never;
+  'lancamentos-repetido-fica': never;
+  'lancamentos-repetido-ficar-anotado': never;
+  'lancamentos-repetido-ficar-importado': never;
+  'lancamentos-repetido-importado': never;
+  'lancamentos-repetido-lado': {
+    conta: string | number;
+    data: string | number;
+    descricao: string | number;
+    lado: string | number;
+    origem: string | number;
+  };
+  'lancamentos-repetido-leva': { campos: string | number };
+  'lancamentos-repetido-nao-e': never;
+  'lancamentos-repetido-perde': { campos: string | number };
+  'lancamentos-repetido-rotulo': { data: string | number; descricao: string | number };
+  'lancamentos-repetido-sai': never;
+  'lancamentos-repetidos-aviso': { n: string | number };
+  'lancamentos-repetidos-aviso-nota': never;
+  'lancamentos-repetidos-descricao': never;
+  'lancamentos-repetidos-erro': never;
+  'lancamentos-repetidos-lista': never;
+  'lancamentos-repetidos-titulo': never;
   'lancamentos-resgate': never;
+  'lancamentos-resolver-n-repetidos': { n: string | number };
   'lancamentos-restante-ultima': never;
   'lancamentos-resultado': never;
   'lancamentos-retomar': never;
@@ -11340,6 +11378,8 @@ export interface Messages {
   'mcp-resumo-renda-passiva-calculada': never;
   'mcp-resumo-rentabilidade': { acumulado: string | number; meses: string | number };
   'mcp-resumo-rentabilidade-calculada': never;
+  'mcp-resumo-repetidos': { n: string | number };
+  'mcp-resumo-repetidos-nenhum': never;
   'mcp-resumo-rescisao': {
     fgts: string | number;
     liquido: string | number;
@@ -14241,6 +14281,7 @@ export interface Messages {
   'nucleo-lancamentos-erro-perna-sinal': never;
   'nucleo-lancamentos-erro-pernas-mesma-conta': never;
   'nucleo-lancamentos-erro-recusar-so-interface': never;
+  'nucleo-lancamentos-erro-repetidos-so-interface': never;
   'nucleo-lancamentos-erro-resgate-entrada': never;
   'nucleo-lancamentos-erro-sem-valor': never;
   'nucleo-lancamentos-erro-status-invalido': { valor: string | number };
@@ -14314,6 +14355,7 @@ export interface Messages {
   'nucleo-lancamentos-historico-regras-prontas-encargos': never;
   'nucleo-lancamentos-historico-regras-prontas-pix': never;
   'nucleo-lancamentos-historico-regras-prontas-restaurantes': never;
+  'nucleo-lancamentos-historico-repetidos': { n: string | number };
   'nucleo-lancamentos-historico-status': { n: string | number; status: string | number };
   'nucleo-lancamentos-historico-tag-alterada': never;
   'nucleo-lancamentos-historico-tag-apagada': { nome: string | number };
@@ -14404,6 +14446,9 @@ export interface Messages {
   'nucleo-lancamentos-regra-erro-texto': never;
   'nucleo-lancamentos-regra-erro-texto-vazio': never;
   'nucleo-lancamentos-regra-nome-sugerido': { trecho: string | number };
+  'nucleo-lancamentos-regra-nome-valor': { trecho: string | number; valor: string | number };
+  'nucleo-lancamentos-repetido-erro-mudou': never;
+  'nucleo-lancamentos-repetido-nota-descricao': { descricao: string | number };
   'nucleo-lancamentos-rrule-anual': { n: string | number };
   'nucleo-lancamentos-rrule-ate': { data: string | number; regra: string | number };
   'nucleo-lancamentos-rrule-dia-com-artigo': { dia: string | number; genero: string | number };
@@ -18532,6 +18577,11 @@ export interface Messages {
   'regras-nova': never;
   'regras-oferta-resolve': { n: string | number };
   'regras-oferta-titulo': { categoria: string | number; trecho: string | number };
+  'regras-oferta-valor-titulo': {
+    categoria: string | number;
+    meio: string | number;
+    valor: string | number;
+  };
   'regras-operacao-condicao': { n: string | number };
   'regras-ou': never;
   'regras-prioridade': never;
@@ -21579,6 +21629,8 @@ export const KEYS: readonly MessageKey[] = [
   'atencao-origem',
   'atencao-regras-corpo',
   'atencao-regras-titulo',
+  'atencao-repetidos-corpo',
+  'atencao-repetidos-titulo',
   'atencao-resolver',
   'atencao-sino',
   'atencao-tabelas-acao',
@@ -29238,6 +29290,7 @@ export const KEYS: readonly MessageKey[] = [
   'lancamentos-n-marcados-destino',
   'lancamentos-n-marcados-escolha',
   'lancamentos-n-marcados-toast',
+  'lancamentos-n-repetidos-resolvidos',
   'lancamentos-n-transferencias-ligadas',
   'lancamentos-n-vinculados',
   'lancamentos-nao-e',
@@ -29328,7 +29381,36 @@ export const KEYS: readonly MessageKey[] = [
   'lancamentos-recorrencias-vazio-titulo',
   'lancamentos-recorrente',
   'lancamentos-repeticao',
+  'lancamentos-repetido-anotado',
+  'lancamentos-repetido-bloqueado',
+  'lancamentos-repetido-campo-attachments',
+  'lancamentos-repetido-campo-category',
+  'lancamentos-repetido-campo-description',
+  'lancamentos-repetido-campo-kind',
+  'lancamentos-repetido-campo-links',
+  'lancamentos-repetido-campo-member',
+  'lancamentos-repetido-campo-project',
+  'lancamentos-repetido-campo-splits',
+  'lancamentos-repetido-campo-tags',
+  'lancamentos-repetido-campo-transfer',
+  'lancamentos-repetido-fica',
+  'lancamentos-repetido-ficar-anotado',
+  'lancamentos-repetido-ficar-importado',
+  'lancamentos-repetido-importado',
+  'lancamentos-repetido-lado',
+  'lancamentos-repetido-leva',
+  'lancamentos-repetido-nao-e',
+  'lancamentos-repetido-perde',
+  'lancamentos-repetido-rotulo',
+  'lancamentos-repetido-sai',
+  'lancamentos-repetidos-aviso',
+  'lancamentos-repetidos-aviso-nota',
+  'lancamentos-repetidos-descricao',
+  'lancamentos-repetidos-erro',
+  'lancamentos-repetidos-lista',
+  'lancamentos-repetidos-titulo',
   'lancamentos-resgate',
+  'lancamentos-resolver-n-repetidos',
   'lancamentos-restante-ultima',
   'lancamentos-resultado',
   'lancamentos-retomar',
@@ -29790,6 +29872,8 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-resumo-renda-passiva-calculada',
   'mcp-resumo-rentabilidade',
   'mcp-resumo-rentabilidade-calculada',
+  'mcp-resumo-repetidos',
+  'mcp-resumo-repetidos-nenhum',
   'mcp-resumo-rescisao',
   'mcp-resumo-rescisao-seguro',
   'mcp-resumo-rescisao-sem-seguro',
@@ -32402,6 +32486,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-lancamentos-erro-perna-sinal',
   'nucleo-lancamentos-erro-pernas-mesma-conta',
   'nucleo-lancamentos-erro-recusar-so-interface',
+  'nucleo-lancamentos-erro-repetidos-so-interface',
   'nucleo-lancamentos-erro-resgate-entrada',
   'nucleo-lancamentos-erro-sem-valor',
   'nucleo-lancamentos-erro-status-invalido',
@@ -32463,6 +32548,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-lancamentos-historico-regras-prontas-encargos',
   'nucleo-lancamentos-historico-regras-prontas-pix',
   'nucleo-lancamentos-historico-regras-prontas-restaurantes',
+  'nucleo-lancamentos-historico-repetidos',
   'nucleo-lancamentos-historico-status',
   'nucleo-lancamentos-historico-tag-alterada',
   'nucleo-lancamentos-historico-tag-apagada',
@@ -32528,6 +32614,9 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-lancamentos-regra-erro-texto',
   'nucleo-lancamentos-regra-erro-texto-vazio',
   'nucleo-lancamentos-regra-nome-sugerido',
+  'nucleo-lancamentos-regra-nome-valor',
+  'nucleo-lancamentos-repetido-erro-mudou',
+  'nucleo-lancamentos-repetido-nota-descricao',
   'nucleo-lancamentos-rrule-anual',
   'nucleo-lancamentos-rrule-ate',
   'nucleo-lancamentos-rrule-dia-com-artigo',
@@ -36101,6 +36190,7 @@ export const KEYS: readonly MessageKey[] = [
   'regras-nova',
   'regras-oferta-resolve',
   'regras-oferta-titulo',
+  'regras-oferta-valor-titulo',
   'regras-operacao-condicao',
   'regras-ou',
   'regras-prioridade',

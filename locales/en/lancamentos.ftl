@@ -569,6 +569,55 @@ lancamentos-copias-saldo-refeito = { $n ->
    *[other] The { $n } balance adjustments that counted them were redone.
 }
 lancamentos-copias-erro = Could not delete the copies
+
+## Noted and imported (old repeats)
+
+lancamentos-repetidos-aviso = { $n ->
+    [one] { $n } transaction noted by hand also came from the statement
+   *[other] { $n } transactions noted by hand also came from the statement
+}
+    .simples = { $n ->
+        [one] { $n } expense shows up twice: you noted it and the bank brought it too
+       *[other] { $n } expenses show up twice: you noted them and the bank brought them too
+    }
+lancamentos-repetidos-aviso-nota = Same account, same amount and a close date: they count twice in the cash flow.
+    .simples = They count twice until you review them.
+lancamentos-repetidos-titulo = Noted and imported
+lancamentos-repetidos-descricao = Each line is a transaction noted by hand that also came from the statement in the same account. By default the noted one stays, with the bank's date, amount and id, and the imported copy goes; what only the copy had moves to the one that stays. You can undo it in the history.
+    .simples = Each line is an expense that shows up twice: the one you noted and the one from the bank. Only one stays, with everything both had. You can undo it in the history.
+lancamentos-repetidos-lista = Repeats found
+lancamentos-repetido-rotulo = Resolve { $descricao } of { $data }
+lancamentos-repetido-anotado = noted
+lancamentos-repetido-importado = imported
+lancamentos-repetido-fica = Stays
+lancamentos-repetido-sai = Goes
+lancamentos-repetido-lado = { $lado } ({ $origem }): { $conta }, { $data } · { $descricao }
+lancamentos-repetido-leva = Moves to the one that stays: { $campos }.
+lancamentos-repetido-perde = This way you lose: { $campos }. Check before ticking it.
+    .simples = This way you lose: { $campos }. Look before ticking it.
+lancamentos-repetido-bloqueado = Both are linked to records of the same kind: resolve it by opening each one.
+lancamentos-repetido-ficar-importado = Keep the imported one
+lancamentos-repetido-ficar-anotado = Keep the noted one
+lancamentos-repetido-nao-e = Not a repeat
+lancamentos-resolver-n-repetidos = { $n ->
+    [one] Resolve { $n } repeat
+   *[other] Resolve { $n } repeats
+}
+lancamentos-n-repetidos-resolvidos = { $n ->
+    [one] { $n } repeat resolved
+   *[other] { $n } repeats resolved
+}
+lancamentos-repetidos-erro = Could not resolve the repeats
+lancamentos-repetido-campo-category = category
+lancamentos-repetido-campo-splits = split
+lancamentos-repetido-campo-tags = tags
+lancamentos-repetido-campo-attachments = attachments
+lancamentos-repetido-campo-links = links (receipt, payslip, installment…)
+lancamentos-repetido-campo-project = project
+lancamentos-repetido-campo-member = member
+lancamentos-repetido-campo-description = description (in the notes)
+lancamentos-repetido-campo-transfer = transfer link
+lancamentos-repetido-campo-kind = transaction type
 lancamentos-resgate = Withdrawal
 lancamentos-sem-categoria-aporte = Investment contribution
 lancamentos-sem-categoria-resgate = Investment withdrawal

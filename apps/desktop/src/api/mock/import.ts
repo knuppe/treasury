@@ -212,12 +212,33 @@ function ofxDate(raw: string | null): string | null {
   return isIsoDate(iso) ? iso : null;
 }
 
+/** Mirror of `ACQUIRER_PREFIXES` (import/csv_file.rs). */
+const ACQUIRERS = new Set(
+  'cappta dl ebanx ec ifd iz mp mercpago pag pagseguro pg picpay pp paypal ps sq stone sumup zp'.split(
+    ' ',
+  ),
+);
+
+/** Mirror of `row_payee` (import/engine.rs): the file's payee, else on a card a purchase or
+ * refund takes the cleaned descriptor when there is something to clean. */
+function rowPayee(
+  r: { payee: string | null; description: string },
+  card: boolean,
+  kind: TxnKind | null,
+) {
+  if (r.payee?.trim()) return r.payee;
+  if (!card || (kind !== 'expense' && kind !== 'income')) return null;
+  const p = cardPayee(r.description);
+  return p.trim() && p !== r.description.trim() ? p : null;
+}
+
 /** Favorecido do descritor da maquininha, como `card_payee` do núcleo. */
 function cardPayee(descriptor: string): string {
   let s = descriptor.trim();
   if (fold(s).startsWith('deposito')) return '';
   const star = s.indexOf('*');
-  if (star >= 0 && star <= 10 && /^[A-Za-z0-9 ]*$/.test(s.slice(0, star)))
+  // Only a known acquirer or payment app ("UBER *TRIP": the merchant comes first).
+  if (star >= 0 && star <= 10 && ACQUIRERS.has(fold(s.slice(0, star)).replace(/ /g, '')))
     s = s.slice(star + 1).trimStart();
   for (const suffix of [' BRA', ' BR']) {
     if (s.length > suffix.length && s.toUpperCase().endsWith(suffix)) {
@@ -668,7 +689,7 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       date: r.date,
       amount: r.amount,
       description: r.description,
-      payee: r.payee,
+      payee: rowPayee(r, card, kind),
       external_id: r.external_id,
       status: ignored[index] ? 'ignored' : r.error ? 'error' : 'new',
       duplicate_of: null,
@@ -857,10 +878,11 @@ function suggestFromHistory(list: Pending[]) {
   }
 }
 
-/** Mirror of `adopt_manual` (import/engine.rs): the noted transaction takes the bank's data. */
-function adoptManual(
+/** Mirror of `adopt_manual` (import/engine.rs): the noted transaction takes the bank's data.
+ * Also used to clean old repeats (`./repeats.ts`), with the imported copy as the bank side. */
+export function adoptManual(
   id: string,
-  r: PreviewRow,
+  r: Pick<PreviewRow, 'date' | 'amount' | 'description' | 'external_id'>,
   accountId: string,
   batch: string,
   suggested: string | null,

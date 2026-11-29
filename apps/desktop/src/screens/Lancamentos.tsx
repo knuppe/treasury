@@ -69,7 +69,7 @@ import {
   TransferLinkDialog,
   type TransferLinkMode,
 } from '@/features/transactions/TransferLinkDialog';
-import { CopySuggestions } from '@/features/transactions/CopySuggestions';
+import { CopySuggestions, RepeatSuggestions } from '@/features/transactions/CopySuggestions';
 import { TransferSuggestions } from '@/features/transactions/TransferSuggestions';
 import { TxnTable } from '@/features/transactions/TxnTable';
 import {
@@ -612,6 +612,7 @@ export default function Lancamentos() {
 
         <TabsContent value="lancamentos" className="flex flex-col gap-4">
           <CopySuggestions />
+          <RepeatSuggestions />
           <TransferSuggestions />
           <TxnFilters filter={state.filter} onChange={(f) => update(f)} searchRef={searchRef} />
 

@@ -2,7 +2,8 @@
  * "Use <category> always for '<merchant>'?" right after the person changes the category of a
  * transaction (dialog, inline edit, bulk bar): `rules.offer_for_txn` (docs/learned-rules.md).
  * The notice never blocks; "Create rule" does what the suggested-rules panel does and "Do not
- * suggest" dismisses the merchant for good.
+ * suggest" dismisses the merchant (or, for a rule by amount, that text + amount + account) for
+ * good.
  */
 import { useCallback } from 'react';
 
@@ -12,6 +13,7 @@ import { useApplyRules, useCreateRule, useIgnoreLearnedRule } from '@/api/hooks/
 import { toast } from '@/design/components';
 import { errorText } from '@/features/transactions/ui/errors';
 import { t } from '@/i18n';
+import { formatMoney } from '@/lib/format';
 
 /** Creates the learned rule and applies it to the merchant's uncategorized transactions. */
 export function useAcceptLearned() {
@@ -37,6 +39,20 @@ export function useAcceptLearned() {
   );
 }
 
+/** The question of the notice: by merchant ("Use Food › Bakery always for 'padaria'?") or,
+ * for a description with only payment words, by amount ("Pix of R$ 180.00 in this account =
+ * Cleaner?"). */
+export function offerTitle(offer: LearnedRule): string {
+  const a = offer.by_amount;
+  if (!a) return t('regras-oferta-titulo', { categoria: offer.category_path, trecho: offer.key });
+  return t('regras-oferta-valor-titulo', {
+    meio: a.method,
+    valor: formatMoney(Math.abs(a.amount), a.currency),
+    // The category's own name reads better in a short question than the whole path.
+    categoria: offer.category_path.split(' › ').pop() || offer.category_path,
+  });
+}
+
 /** Call after a successful category change with the transactions that changed. */
 export function useOfferRule() {
   const accept = useAcceptLearned();
@@ -52,10 +68,7 @@ export function useOfferRule() {
           if (!offer) return;
           toast({
             tone: 'info',
-            title: t('regras-oferta-titulo', {
-              categoria: offer.category_path,
-              trecho: offer.key,
-            }),
+            title: offerTitle(offer),
             ...(offer.uncategorized > 0
               ? { description: t('regras-oferta-resolve', { n: offer.uncategorized }) }
               : {}),

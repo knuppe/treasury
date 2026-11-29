@@ -1912,6 +1912,23 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         summarize: sum_cross_account_duplicates,
     },
     ToolSpec {
+        name: "list_noted_repeats",
+        title: "Transactions noted by hand and also imported",
+        description: "Old repeats: the same expense noted by hand and imported later from the \
+            statement into the same account, from before the import learned to adopt noted \
+            transactions (same amount, bank date 3 days before to 5 days after the noted one, one \
+            to one). Each pair has `noted` and `imported`, what keeping each side carries over or \
+            would lose (`keep_noted`, `keep_imported`: category, splits, tags, attachments, links…) \
+            and the suggested side (`keep`, `checked` when it loses nothing). They count twice in \
+            the cash flow. Resolving is the user's decision, in Transactions › review (the noted \
+            one stays with the bank data by default); never delete either side yourself.",
+        command: "transactions.noted_repeats",
+        list_key: None,
+        schema: schema::<EmptyInput>,
+        prepare: prepare::<EmptyInput>,
+        summarize: sum_noted_repeats,
+    },
+    ToolSpec {
         name: "list_operation_candidates",
         title: "Operations a transaction may have paid",
         description: "For an account transaction (e.g. \"APLICACAO CDB\", \"COTA CAPITAL\", \
@@ -5242,6 +5259,15 @@ fn sum_cross_account_duplicates(v: &Value) -> String {
         tx("mcp-resumo-copias-nenhuma")
     } else {
         tx_args("mcp-resumo-copias", &[("n", n.into())])
+    }
+}
+
+fn sum_noted_repeats(v: &Value) -> String {
+    let n = v.as_array().map_or(0, Vec::len);
+    if n == 0 {
+        tx("mcp-resumo-repetidos-nenhum")
+    } else {
+        tx_args("mcp-resumo-repetidos", &[("n", n.into())])
     }
 }
 

@@ -58,6 +58,26 @@ uncategorized ones, with undo in the history) and "Do not suggest" (adds the tex
 uncategorized transactions. The agent has no new tool: it already reads `list_learned_rules` and
 proposes `create_rule`.
 
+### A nameless Pix: by amount
+
+Some descriptions name no one: "PIX ENVIADO", "TED ENVIADA 0611", only payment words and digits
+(`rules::has_significant_word` is false). Grouping them by text would offer a rule for every
+Pix. Instead, right after the correction (`offer_for_txn` only, not the passive list):
+
+- the text is the first run of words without digits of the description (`pix enviado`);
+- at least **2** other transactions of the last 12 months in the **same account** with the
+  **same amount** (and so the same sign) and that text have the same category, and none has
+  another one (uncategorized ones count as what the rule resolves);
+- no active rule already sets the category, and the offer was not dismissed.
+
+The rule has three conditions, all required: description contains the text, amount equals the
+amount, account equals the account. The offer carries `by_amount` (account, amount, currency,
+text and the method, "Pix" or "TED"), and the notice asks "Pix of R$ 180.00 in this account =
+Cleaner?" (the category's own name, not the path). At the Basic level: "Is every Pix of R$ 180.00
+from this account Cleaner?". "Do not suggest" stores the key `amount:<account>:<amount>:<text>` in
+`rules.learned_ignored`, apart from the merchant keys: dismissing one amount does not dismiss the
+others, nor the merchants.
+
 ## Fix once, apply always in the import preview
 
 Each preview row carries `merchant_key`: the significant run of its description joined with a

@@ -54,6 +54,7 @@ nucleo-lancamentos-historico-alterado = Transaction changed: { $descricao }
 nucleo-lancamentos-historico-apagado = Transaction deleted: { $descricao }
 nucleo-lancamentos-historico-apagados = { $n } transactions deleted
 nucleo-lancamentos-historico-copias-apagadas = { $n } cross-account copies deleted
+nucleo-lancamentos-historico-repetidos = { $n } repeated transactions resolved (noted and imported)
 nucleo-lancamentos-historico-transferencia = Transfer: { $origem } → { $destino }
 nucleo-lancamentos-historico-pagamento-fatura = Card bill payment: { $origem } → { $destino }
 nucleo-lancamentos-historico-aporte = Investment: { $origem } → { $destino }
@@ -330,6 +331,7 @@ nucleo-lancamentos-historico-regras-prontas-encargos = Built-in rules: card inte
 nucleo-lancamentos-autor-regras-prontas = built-in rules
 # Name of the rule suggested from a transaction (becomes the rule's name if saved).
 nucleo-lancamentos-regra-nome-sugerido = Description contains “{ $trecho }”
+nucleo-lancamentos-regra-nome-valor = Description contains “{ $trecho }” and amount { $valor }
 nucleo-lancamentos-regra-erro-texto = the condition needs a text
 nucleo-lancamentos-regra-erro-centavos = the condition amount must be a whole number, in cents (e.g. -5000 = { $exemplo })
 nucleo-lancamentos-regra-erro-numero = the amount condition needs a number
@@ -385,6 +387,9 @@ nucleo-lancamentos-categoria-erro-tem-subcategorias = { $n ->
 nucleo-lancamentos-categoria-erro-em-uso = { $nome } is in use ({ $lancamentos } transaction(s), { $divisoes } split(s), { $orcamento } budget line(s), { $regras } rule(s), { $recorrencias } recurring item(s), { $parcelamentos } installment plan(s)); choose a category to take over that use
 nucleo-lancamentos-erro-anexo-so-interface = saving an attachment to disk is only possible from the app interface
 nucleo-lancamentos-erro-copias-so-interface = deleting cross-account copies is only possible from the app interface
+nucleo-lancamentos-erro-repetidos-so-interface = resolving repeated transactions is only possible from the app interface
+nucleo-lancamentos-repetido-erro-mudou = a noted transaction changed while you were reviewing; open the review again
+nucleo-lancamentos-repetido-nota-descricao = Noted as: { $descricao }
 nucleo-lancamentos-erro-origem-mesma-moeda = the original currency is the account's own; leave the original amount empty
 nucleo-lancamentos-erro-origem-valor = the amount in the original currency can't be zero
 nucleo-lancamentos-erro-origem-par = enter the original amount and currency together

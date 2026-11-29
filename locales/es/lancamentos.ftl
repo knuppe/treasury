@@ -572,6 +572,55 @@ lancamentos-copias-saldo-refeito = { $n ->
    *[other] Se rehicieron los { $n } ajustes de saldo que las contaban.
 }
 lancamentos-copias-erro = No se pudieron eliminar las copias
+
+## Anotados e importados (repetidos antiguos)
+
+lancamentos-repetidos-aviso = { $n ->
+    [one] { $n } movimiento anotado a mano también vino del extracto
+   *[other] { $n } movimientos anotados a mano también vinieron del extracto
+}
+    .simples = { $n ->
+        [one] { $n } gasto aparece dos veces: lo anotaste y el banco también lo trajo
+       *[other] { $n } gastos aparecen dos veces: los anotaste y el banco también los trajo
+    }
+lancamentos-repetidos-aviso-nota = Misma cuenta, mismo monto y fecha cercana: cuentan dos veces en el flujo.
+    .simples = Cuentan doble hasta que los revises.
+lancamentos-repetidos-titulo = Anotados e importados
+lancamentos-repetidos-descricao = Cada línea es un movimiento anotado a mano que también vino del extracto en la misma cuenta. Por defecto queda el anotado, con la fecha, el monto y el identificador del banco, y sale la copia importada; lo que solo tenía la copia pasa al que queda. Puedes deshacerlo en el historial.
+    .simples = Cada línea es un gasto que aparece dos veces: el que anotaste y el que vino del banco. Queda uno solo, con todo lo que tenían los dos. Puedes deshacerlo en el historial.
+lancamentos-repetidos-lista = Repetidos encontrados
+lancamentos-repetido-rotulo = Resolver { $descricao } del { $data }
+lancamentos-repetido-anotado = anotado
+lancamentos-repetido-importado = importado
+lancamentos-repetido-fica = Queda
+lancamentos-repetido-sai = Sale
+lancamentos-repetido-lado = { $lado } ({ $origem }): { $conta }, { $data } · { $descricao }
+lancamentos-repetido-leva = Pasa al que queda: { $campos }.
+lancamentos-repetido-perde = Así se pierde: { $campos }. Revisa antes de marcarlo.
+    .simples = Así se pierde: { $campos }. Mira antes de marcarlo.
+lancamentos-repetido-bloqueado = Los dos están vinculados a registros del mismo tipo: resuélvelo abriendo cada uno.
+lancamentos-repetido-ficar-importado = Quedarse con el importado
+lancamentos-repetido-ficar-anotado = Quedarse con el anotado
+lancamentos-repetido-nao-e = No es repetido
+lancamentos-resolver-n-repetidos = { $n ->
+    [one] Resolver { $n } repetido
+   *[other] Resolver { $n } repetidos
+}
+lancamentos-n-repetidos-resolvidos = { $n ->
+    [one] { $n } repetido resuelto
+   *[other] { $n } repetidos resueltos
+}
+lancamentos-repetidos-erro = No se pudieron resolver los repetidos
+lancamentos-repetido-campo-category = categoría
+lancamentos-repetido-campo-splits = división
+lancamentos-repetido-campo-tags = etiquetas
+lancamentos-repetido-campo-attachments = adjuntos
+lancamentos-repetido-campo-links = vínculos (ticket, recibo de sueldo, cuota…)
+lancamentos-repetido-campo-project = proyecto
+lancamentos-repetido-campo-member = miembro
+lancamentos-repetido-campo-description = descripción (en las notas)
+lancamentos-repetido-campo-transfer = vínculo de transferencia
+lancamentos-repetido-campo-kind = tipo de movimiento
 lancamentos-resgate = Rescate
 lancamentos-sem-categoria-aporte = Aporte en inversiones
 lancamentos-sem-categoria-resgate = Rescate de inversiones

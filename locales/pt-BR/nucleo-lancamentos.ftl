@@ -54,6 +54,7 @@ nucleo-lancamentos-historico-alterado = Lançamento alterado: { $descricao }
 nucleo-lancamentos-historico-apagado = Lançamento apagado: { $descricao }
 nucleo-lancamentos-historico-apagados = { $n } lançamentos apagados
 nucleo-lancamentos-historico-copias-apagadas = { $n } cópias entre contas apagadas
+nucleo-lancamentos-historico-repetidos = { $n } lançamentos repetidos resolvidos (anotado e importado)
 nucleo-lancamentos-historico-transferencia = Transferência: { $origem } → { $destino }
 nucleo-lancamentos-historico-pagamento-fatura = Pagamento de fatura: { $origem } → { $destino }
 nucleo-lancamentos-historico-aporte = Aporte: { $origem } → { $destino }
@@ -344,6 +345,7 @@ nucleo-lancamentos-historico-regras-prontas-encargos = Regras prontas: juros e e
 nucleo-lancamentos-autor-regras-prontas = regras prontas
 # Nome da regra sugerida a partir de um lançamento (vira o nome da regra, se gravada).
 nucleo-lancamentos-regra-nome-sugerido = Descrição contém “{ $trecho }”
+nucleo-lancamentos-regra-nome-valor = Descrição contém “{ $trecho }” e valor { $valor }
 nucleo-lancamentos-regra-erro-texto = a condição precisa de um texto
 nucleo-lancamentos-regra-erro-centavos = valor da condição deve ser inteiro, em centavos (ex.: -5000 = { $exemplo })
 nucleo-lancamentos-regra-erro-numero = a condição de valor precisa de um número
@@ -400,6 +402,9 @@ nucleo-lancamentos-categoria-erro-tem-subcategorias =
 nucleo-lancamentos-categoria-erro-em-uso = { $nome } está em uso ({ $lancamentos } lançamento(s), { $divisoes } divisão(ões), { $orcamento } linha(s) de orçamento, { $regras } regra(s), { $recorrencias } recorrência(s), { $parcelamentos } parcelamento(s)); escolha uma categoria para receber esse uso
 nucleo-lancamentos-erro-anexo-so-interface = salvar anexo no disco só pela interface do app
 nucleo-lancamentos-erro-copias-so-interface = apagar cópias entre contas só pela interface do app
+nucleo-lancamentos-erro-repetidos-so-interface = resolver lançamentos repetidos só pela interface do app
+nucleo-lancamentos-repetido-erro-mudou = um lançamento anotado mudou enquanto você revisava; abra a revisão de novo
+nucleo-lancamentos-repetido-nota-descricao = Anotado como: { $descricao }
 nucleo-lancamentos-erro-origem-mesma-moeda = a moeda de origem é a mesma da conta; deixe o valor de origem vazio
 nucleo-lancamentos-erro-origem-valor = o valor na moeda de origem não pode ser zero
 nucleo-lancamentos-erro-origem-par = informe o valor e a moeda de origem juntos

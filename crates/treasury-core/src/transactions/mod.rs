@@ -23,6 +23,8 @@ pub(crate) mod testkit;
 mod tests_domain;
 #[cfg(test)]
 mod tests_member;
+#[cfg(test)]
+mod tests_repeats;
 
 pub use bulk::{EditTagsArgs, SameDescription, SameDescriptionArgs, edit_tags, same_description};
 pub use extras::{

@@ -19,7 +19,10 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{RuleInput, RuleSet, facts_for, significant_run, suggest_from_txn};
+use super::{
+    RuleCondition, RuleField, RuleInput, RuleOp, RuleSet, facts_for, significant_run,
+    suggest_from_txn,
+};
 use crate::error::{Error, Result};
 use crate::ids::Id;
 use crate::time::fmt_date;
@@ -53,6 +56,26 @@ pub struct LearnedRule {
     pub sample_description: String,
     /// A regra pronta para `rules.create`.
     pub rule: RuleInput,
+    /// A description with only payment words ("PIX ENVIADO"): the rule goes by text, amount
+    /// and account instead of the merchant. `key` is then the ignore key of this offer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub by_amount: Option<AmountBasis>,
+}
+
+/// What a rule by text + amount + account looks at (`LearnedRule::by_amount`).
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct AmountBasis {
+    pub account_id: Id,
+    /// Signed amount, in cents.
+    #[ts(type = "number")]
+    pub amount: i64,
+    pub currency: String,
+    /// The text the rule looks for in the description (`pix enviado`).
+    pub text: String,
+    /// The payment method, as shown to the person ("Pix", "TED").
+    pub method: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -154,6 +177,7 @@ pub fn learned(conn: &Connection, today: NaiveDate) -> Result<Vec<LearnedRule>> 
             sample_txn_id,
             sample_description,
             rule,
+            by_amount: None,
         });
     }
     out.sort_by(|a, b| (b.uncategorized, b.count, &a.key).cmp(&(a.uncategorized, a.count, &b.key)));
@@ -256,6 +280,25 @@ pub fn offer_for_txn(
         else {
             continue;
         };
+        // Only payment words ("PIX ENVIADO"): no merchant to learn; maybe the amount.
+        if !super::has_significant_word(&description) {
+            if let Some(offer) = amount_offer(
+                conn,
+                id,
+                &description,
+                &category_id,
+                &off,
+                &rules,
+                &paths,
+                today,
+            )? && best
+                .as_ref()
+                .is_none_or(|b| offer.uncategorized > b.uncategorized)
+            {
+                best = Some(offer);
+            }
+            continue;
+        }
         if key.len() < 4 || off.contains(&key) || !seen.insert(key.clone()) {
             continue;
         }
@@ -297,6 +340,7 @@ pub fn offer_for_txn(
             sample_txn_id: id.clone(),
             sample_description: description,
             rule,
+            by_amount: None,
         };
         if best
             .as_ref()
@@ -306,6 +350,147 @@ pub fn offer_for_txn(
         }
     }
     Ok(best)
+}
+
+/// Other transactions with the same text, amount and account needed to offer a rule by amount
+/// (a nameless Pix to the same person every week).
+pub const MIN_SAME_AMOUNT: i64 = 2;
+
+/// The text a rule by amount looks for: the first run of words without digits of the folded
+/// description (`PIX ENVIADO 12/10` → `pix enviado`).
+fn amount_text(description: &str) -> String {
+    let folded = crate::import::text::fold(description);
+    let words: Vec<&str> = folded
+        .split(' ')
+        .skip_while(|w| w.chars().any(|c| c.is_ascii_digit()))
+        .take_while(|w| !w.is_empty() && !w.chars().any(|c| c.is_ascii_digit()))
+        .collect();
+    let text = words.join(" ");
+    text.chars().take(60).collect::<String>().trim().to_string()
+}
+
+/// The ignore key of a rule by amount ("Do not suggest"), apart from the merchant keys.
+pub fn amount_ignore_key(account_id: &str, amount: i64, text: &str) -> String {
+    format!("amount:{account_id}:{amount}:{text}")
+}
+
+/// The offer for a transaction whose description has no merchant: at least
+/// [`MIN_SAME_AMOUNT`] other transactions of the window in the same account with the same
+/// amount (and so the same sign) and text have the same category, none another one.
+#[allow(clippy::too_many_arguments)]
+fn amount_offer(
+    conn: &Connection,
+    id: &str,
+    description: &str,
+    category_id: &str,
+    off: &BTreeSet<String>,
+    rules: &RuleSet,
+    paths: &std::collections::HashMap<Id, String>,
+    today: NaiveDate,
+) -> Result<Option<LearnedRule>> {
+    use crate::import::text::fold;
+    let text = amount_text(description);
+    if text.len() < 3 || !fold(description).contains(&text) {
+        return Ok(None);
+    }
+    let (account_id, amount, currency): (Id, i64, String) = conn.query_row(
+        "SELECT account_id, amount, currency FROM txn WHERE id = ?1",
+        [id],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    let key = amount_ignore_key(&account_id, amount, &text);
+    if amount == 0 || off.contains(&key) {
+        return Ok(None);
+    }
+    let since = fmt_date(today - Duration::days(WINDOW_DAYS));
+    let mut stmt = conn.prepare_cached(
+        "SELECT t.description, t.category_id FROM txn t
+          WHERE t.account_id = ?1 AND t.amount = ?2 AND t.id <> ?3
+            AND t.kind IN ('income', 'expense') AND t.status != 'planned'
+            AND t.date BETWEEN ?4 AND ?5 AND t.transfer_id IS NULL
+            AND NOT EXISTS (SELECT 1 FROM txn_split s WHERE s.txn_id = t.id)",
+    )?;
+    let others: Vec<(String, Option<Id>)> = stmt
+        .query_map(
+            rusqlite::params![account_id, amount, id, since, fmt_date(today)],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?
+        .collect::<rusqlite::Result<_>>()?;
+    let (mut same, mut uncategorized) = (0i64, 0i64);
+    for (_, c) in others.iter().filter(|(d, _)| fold(d).contains(&text)) {
+        match c {
+            Some(c) if c == category_id => same += 1,
+            Some(_) => return Ok(None),
+            None => uncategorized += 1,
+        }
+    }
+    if same < MIN_SAME_AMOUNT {
+        return Ok(None);
+    }
+    let Some(facts) = facts_for(conn, Some(&[id.to_string()]))?.into_iter().next() else {
+        return Ok(None);
+    };
+    if rules.evaluate(&facts.subject()).category_id.is_some() {
+        return Ok(None);
+    }
+    let method = match text.split(' ').next().unwrap_or("") {
+        "pix" => "Pix".to_string(),
+        w => w.to_uppercase(),
+    };
+    let money = crate::transactions::util::money_text(amount.abs(), &currency);
+    let rule = RuleInput {
+        name: crate::i18n::t_args(
+            "nucleo-lancamentos-regra-nome-valor",
+            &crate::i18n::args(&[
+                ("trecho", text.to_uppercase().into()),
+                ("valor", money.into()),
+            ]),
+        ),
+        priority: Some(100),
+        active: Some(true),
+        match_all: Some(true),
+        conditions: vec![
+            RuleCondition {
+                field: RuleField::Description,
+                op: RuleOp::Contains,
+                value: serde_json::Value::String(text.clone()),
+                value2: None,
+            },
+            RuleCondition {
+                field: RuleField::Amount,
+                op: RuleOp::Equals,
+                value: serde_json::Value::from(amount),
+                value2: None,
+            },
+            RuleCondition {
+                field: RuleField::AccountId,
+                op: RuleOp::Equals,
+                value: serde_json::Value::String(account_id.clone()),
+                value2: None,
+            },
+        ],
+        actions: super::RuleActions {
+            category_id: Some(category_id.to_string()),
+            ..Default::default()
+        },
+    };
+    Ok(Some(LearnedRule {
+        key,
+        category_id: category_id.to_string(),
+        category_path: paths.get(category_id).cloned().unwrap_or_default(),
+        count: same + 1,
+        uncategorized,
+        sample_txn_id: id.to_string(),
+        sample_description: description.to_string(),
+        rule,
+        by_amount: Some(AmountBasis {
+            account_id,
+            amount,
+            currency,
+            text,
+            method,
+        }),
+    }))
 }
 
 #[cfg(test)]
@@ -611,6 +796,163 @@ mod tests {
             offer_for_txn(t.db.conn(), &[split], today)
                 .unwrap()
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn a_nameless_pix_with_the_same_amount_offers_a_rule_by_amount() {
+        let today = parse_date("2026-11-20").unwrap();
+        let mut t = new_db();
+        let (edited, alone, mixed, other_account, uncategorized) = write(&mut t.db, |tx| {
+            let acc = fixture::account(tx, "Conta", "checking", "BRL", 0, "2026-01-01");
+            let poup = fixture::account(tx, "Outra", "checking", "BRL", 0, "2026-01-01");
+            let maid = cat(tx, "Moradia › Diarista e serviços domésticos");
+            let fun = cat(tx, "Lazer");
+            // Every week the same nameless Pix: two before, one still uncategorized.
+            for d in ["2026-10-30", "2026-11-06"] {
+                expense(tx, &acc, d, -18_000, Some(&maid), None, "PIX ENVIADO");
+            }
+            let uncategorized = expense(tx, &acc, "2026-11-13", -18_000, None, None, "PIX ENVIADO");
+            let edited = expense(
+                tx,
+                &acc,
+                "2026-11-20",
+                -18_000,
+                Some(&maid),
+                None,
+                "PIX ENVIADO",
+            );
+            // Another amount: only one other transaction, not enough.
+            expense(
+                tx,
+                &acc,
+                "2026-11-01",
+                -5_000,
+                Some(&fun),
+                None,
+                "PIX ENVIADO",
+            );
+            let alone = expense(
+                tx,
+                &acc,
+                "2026-11-08",
+                -5_000,
+                Some(&fun),
+                None,
+                "PIX ENVIADO",
+            );
+            // Another category with the same amount and text: no pattern.
+            for d in ["2026-10-02", "2026-10-09"] {
+                expense(tx, &acc, d, -7_700, Some(&maid), None, "PIX ENVIADO");
+            }
+            expense(
+                tx,
+                &acc,
+                "2026-10-16",
+                -7_700,
+                Some(&fun),
+                None,
+                "PIX ENVIADO",
+            );
+            let mixed = expense(
+                tx,
+                &acc,
+                "2026-10-23",
+                -7_700,
+                Some(&maid),
+                None,
+                "PIX ENVIADO",
+            );
+            // The same in another account does not count.
+            let other_account = expense(
+                tx,
+                &poup,
+                "2026-11-20",
+                -18_000,
+                Some(&maid),
+                None,
+                "PIX ENVIADO",
+            );
+            Ok((edited, alone, mixed, other_account, uncategorized))
+        });
+        let conn = t.db.conn();
+        let offer = offer_for_txn(conn, std::slice::from_ref(&edited), today)
+            .unwrap()
+            .expect("offer by amount");
+        let basis = offer.by_amount.clone().unwrap();
+        assert_eq!(
+            (basis.amount, basis.text.as_str()),
+            (-18_000, "pix enviado")
+        );
+        assert_eq!(basis.method, "Pix");
+        assert_eq!((offer.count, offer.uncategorized), (3, 1));
+        assert_eq!(offer.rule.conditions.len(), 3);
+        assert!(offer.key.starts_with("amount:"));
+        for id in [&alone, &mixed, &other_account] {
+            assert!(
+                offer_for_txn(conn, std::slice::from_ref(id), today)
+                    .unwrap()
+                    .is_none(),
+                "{id}"
+            );
+        }
+        // The rule is valid and sorts the uncategorized one.
+        let mut t2 = t;
+        let rule = offer.rule.clone();
+        write(&mut t2.db, |tx| super::super::create(tx, &rule).map(|_| ()));
+        let conn = t2.db.conn();
+        let set = RuleSet::load_active(conn).unwrap();
+        let facts = facts_for(conn, Some(std::slice::from_ref(&uncategorized)))
+            .unwrap()
+            .remove(0);
+        assert_eq!(
+            set.evaluate(&facts.subject()).category_id.as_deref(),
+            Some(offer.category_id.as_str())
+        );
+        // With the rule active, nothing more to offer.
+        assert!(
+            offer_for_txn(conn, std::slice::from_ref(&edited), today)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn do_not_suggest_works_for_the_rule_by_amount() {
+        let today = parse_date("2026-11-20").unwrap();
+        let mut t = new_db();
+        let edited = write(&mut t.db, |tx| {
+            let acc = fixture::account(tx, "Conta", "checking", "BRL", 0, "2026-01-01");
+            let maid = cat(tx, "Moradia › Diarista e serviços domésticos");
+            for d in ["2026-10-30", "2026-11-06"] {
+                expense(tx, &acc, d, -18_000, Some(&maid), None, "Pix enviado 0611");
+            }
+            Ok(expense(
+                tx,
+                &acc,
+                "2026-11-13",
+                -18_000,
+                Some(&maid),
+                None,
+                "PIX ENVIADO",
+            ))
+        });
+        let conn = t.db.conn();
+        let offer = offer_for_txn(conn, std::slice::from_ref(&edited), today)
+            .unwrap()
+            .unwrap();
+        ignore(conn, &offer.key).unwrap();
+        assert!(
+            offer_for_txn(conn, std::slice::from_ref(&edited), today)
+                .unwrap()
+                .is_none()
+        );
+        // The merchant list never groups nameless descriptions by amount.
+        assert!(
+            learned(conn, today)
+                .unwrap()
+                .iter()
+                .all(|r| r.by_amount.is_none())
         );
     }
 }

@@ -55,6 +55,7 @@ nucleo-lancamentos-historico-alterado = Movimiento modificado: { $descricao }
 nucleo-lancamentos-historico-apagado = Movimiento eliminado: { $descricao }
 nucleo-lancamentos-historico-apagados = { $n } movimientos eliminados
 nucleo-lancamentos-historico-copias-apagadas = { $n } copias entre cuentas eliminadas
+nucleo-lancamentos-historico-repetidos = { $n } movimientos repetidos resueltos (anotado e importado)
 nucleo-lancamentos-historico-transferencia = Transferencia: { $origem } → { $destino }
 nucleo-lancamentos-historico-pagamento-fatura = Pago de tarjeta: { $origem } → { $destino }
 nucleo-lancamentos-historico-aporte = Aporte: { $origem } → { $destino }
@@ -335,6 +336,7 @@ nucleo-lancamentos-historico-regras-prontas-encargos = Reglas predefinidas: inte
 nucleo-lancamentos-autor-regras-prontas = reglas predefinidas
 # Nombre de la regla sugerida a partir de un movimiento (se vuelve el nombre de la regla, si se guarda).
 nucleo-lancamentos-regra-nome-sugerido = La descripción contiene “{ $trecho }”
+nucleo-lancamentos-regra-nome-valor = La descripción contiene “{ $trecho }” y monto { $valor }
 nucleo-lancamentos-regra-erro-texto = la condición necesita un texto
 nucleo-lancamentos-regra-erro-centavos = el importe de la condición debe ser entero, en centavos (p. ej.: -5000 = { $exemplo })
 nucleo-lancamentos-regra-erro-numero = la condición de importe necesita un número
@@ -390,6 +392,9 @@ nucleo-lancamentos-categoria-erro-tem-subcategorias = { $n ->
 nucleo-lancamentos-categoria-erro-em-uso = { $nome } está en uso ({ $lancamentos } movimiento(s), { $divisoes } división(es), { $orcamento } línea(s) de presupuesto, { $regras } regla(s), { $recorrencias } recurrencia(s), { $parcelamentos } plan(es) de cuotas); elige una categoría para recibir ese uso
 nucleo-lancamentos-erro-anexo-so-interface = guardar un adjunto en el disco solo desde la interfaz de la app
 nucleo-lancamentos-erro-copias-so-interface = eliminar copias entre cuentas solo desde la interfaz de la app
+nucleo-lancamentos-erro-repetidos-so-interface = resolver movimientos repetidos solo desde la interfaz de la app
+nucleo-lancamentos-repetido-erro-mudou = un movimiento anotado cambió mientras revisabas; abre la revisión de nuevo
+nucleo-lancamentos-repetido-nota-descricao = Anotado como: { $descricao }
 nucleo-lancamentos-erro-origem-mesma-moeda = la moneda de origen es la misma de la cuenta; deja vacío el monto de origen
 nucleo-lancamentos-erro-origem-valor = el monto en la moneda de origen no puede ser cero
 nucleo-lancamentos-erro-origem-par = indica el monto y la moneda de origen juntos
