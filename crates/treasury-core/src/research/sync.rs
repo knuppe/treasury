@@ -41,7 +41,8 @@ pub enum SyncSource {
     /// Cadastro, taxas e prazos dos fundos e ETFs cadastrados (CVM) e carteiras teóricas
     /// dos índices da B3 (score de fundos e ETFs).
     Funds,
-    /// Criptoativos cadastrados: CoinGecko e DefiLlama (score de cripto).
+    /// Criptoativos cadastrados e as maiores moedas do mapa do mercado: CoinGecko, DefiLlama,
+    /// Coin Metrics e mempool.space (score de cripto).
     Crypto,
     /// brapi.dev (opcional, com token): segunda fonte de indicadores e proventos.
     Brapi,

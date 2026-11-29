@@ -5,6 +5,10 @@
 //! Tudo vem do universo do dia (`research_universe` com o score em lote de
 //! `market_score`): nada de rede aqui. Nada disso é recomendação de investimento: mostra quem
 //! cumpre critérios públicos (CVM Res. 20/2021).
+//!
+//! The map also carries the crypto universe (`score::crypto::universe`): the largest coins,
+//! with the health and the attractiveness of the crypto score. Its scale is its own, so the
+//! screen shows it in a tab apart from stocks and FIIs.
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -73,6 +77,16 @@ pub struct MarketMapPoint {
     pub market_cap: Option<f64>,
     pub held: bool,
     pub watched: bool,
+    /// Partial score: more than 30% of the health was imputed (crypto without the data of
+    /// the coin's own page). The band is the one the partial score falls in.
+    #[serde(default)]
+    pub partial: bool,
+    /// Crypto: day of the market data behind the point, and whether it is past the 24 hours
+    /// CoinGecko's terms give to renew stored data (the screen then says it is old).
+    #[serde(default)]
+    pub as_of: Option<String>,
+    #[serde(default)]
+    pub stale: bool,
 }
 
 fn median(mut v: Vec<f64>) -> Option<f64> {
@@ -165,7 +179,7 @@ pub fn map(conn: &Connection, today: NaiveDate, bazin: BazinParams) -> Result<Ve
         .prepare("SELECT asset_id FROM watchlist_item")?
         .query_map([], |r| r.get(0))?
         .collect::<rusqlite::Result<_>>()?;
-    Ok(rows
+    let mut points: Vec<MarketMapPoint> = rows
         .into_iter()
         .filter_map(|r| {
             let h = *r.metrics.get("health")?;
@@ -183,9 +197,36 @@ pub fn map(conn: &Connection, today: NaiveDate, bazin: BazinParams) -> Result<Ve
                 score: r.metrics.get("score").copied(),
                 band: r.score_band,
                 market_cap: r.metrics.get("market_cap").copied(),
+                partial: false,
+                as_of: None,
+                stale: false,
             })
         })
-        .collect())
+        .collect();
+    // Crypto: the universe of the largest coins and the family's own. The market value goes
+    // in reais when there is a rate (the bubbles only compare within the class).
+    let usd_brl = crate::fx::rate(conn, "USD", "BRL", &crate::time::fmt_date(today))?
+        .map(|(r, ..)| super::to_f64(r));
+    for c in crate::score::crypto::universe::map_coins(conn, today)? {
+        points.push(MarketMapPoint {
+            held: c.asset_id.as_ref().is_some_and(|id| held.contains(id)),
+            watched: c.asset_id.as_ref().is_some_and(|id| watched.contains(id)),
+            ticker: c.symbol,
+            name: c.name,
+            class: AssetClass::Crypto,
+            sector: Some(crate::score::crypto::universe::kind_label(c.kind)),
+            asset_id: c.asset_id,
+            health: c.health,
+            attractiveness: c.attractiveness,
+            score: c.score,
+            band: c.band,
+            market_cap: c.market_cap_usd.map(|v| v * usd_brl.unwrap_or(1.0)),
+            partial: c.partial,
+            as_of: c.as_of,
+            stale: c.stale,
+        });
+    }
+    Ok(points)
 }
 
 fn observed(conn: &Connection) -> Result<Vec<String>> {

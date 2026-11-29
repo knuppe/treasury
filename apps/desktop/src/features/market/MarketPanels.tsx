@@ -3,6 +3,10 @@
  * mapa Saúde × Atratividade do universo, com o score calculado na coleta para todo o mercado.
  * É uma lista de quem cumpre critérios públicos, nunca recomendação (CVM Res. 20/2021): o
  * aviso fica à vista em cada aba.
+ *
+ * The map has a tab for crypto: the largest coins by market value, with the health and the
+ * attractiveness of the crypto score. Its scale is not comparable with the one of stocks, so
+ * "Todos" stays stocks and FIIs.
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -196,11 +200,45 @@ const BAND_COLOR: Record<string, keyof ChartTheme> = {
   risco: 'negative',
 };
 
-function mapOption(t0: ChartTheme, points: MarketMapPoint[]): EChartsOption {
+export type MapKind = 'todos' | 'stock_br' | 'fii' | 'crypto';
+
+/** The class tab of the map as it goes in the URL (`?classe=`); "Todos" has no value. */
+const MAP_KIND_PARAM: Record<Exclude<MapKind, 'todos'>, string> = {
+  stock_br: 'acoes',
+  fii: 'fiis',
+  crypto: 'cripto',
+};
+
+export function mapKindParam(kind: MapKind): string | null {
+  return kind === 'todos' ? null : MAP_KIND_PARAM[kind];
+}
+
+export function mapKindOf(param: string | null): MapKind {
+  const hit = Object.entries(MAP_KIND_PARAM).find(([, v]) => v === param);
+  return (hit?.[0] as MapKind | undefined) ?? 'todos';
+}
+
+/** Sources of the crypto map, with the link each one asks for next to its data. */
+const CRYPTO_MAP_SOURCES = [
+  ['CoinGecko', 'https://www.coingecko.com/'],
+  ['DefiLlama', 'https://defillama.com/'],
+  ['Coin Metrics (CC BY-NC 4.0)', 'https://coinmetrics.io/'],
+  ['mempool.space', 'https://mempool.space/'],
+] as const;
+
+function mapOption(t0: ChartTheme, points: MarketMapPoint[], crypto: boolean): EChartsOption {
   const base = baseOption(t0);
   const caps = points.map((p) => p.market_cap ?? 0).filter((v) => v > 0);
   const max = Math.max(1, ...caps);
-  const size = (v: number | null) => 6 + 18 * Math.sqrt(Math.max(0, v ?? 0) / max);
+  const min = Math.min(max, ...caps);
+  // Crypto spans four orders of magnitude (one coin is most of the market): on a square-root
+  // scale every bubble but the first would be a dot, so the size follows the logarithm.
+  const span = Math.log(max / min);
+  const size = (v: number | null) => {
+    const x = Math.max(0, v ?? 0);
+    if (crypto) return 6 + 18 * (x > 0 && span > 0 ? Math.log(x / min) / span : 0);
+    return 6 + 18 * Math.sqrt(x / max);
+  };
   const color = (p: MarketMapPoint) => String(t0[BAND_COLOR[p.band ?? ''] ?? 'textDim']);
   return {
     ...base,
@@ -216,10 +254,13 @@ function mapOption(t0: ChartTheme, points: MarketMapPoint[]): EChartsOption {
           { label: t('mercado-mapa-saude'), value: formatNumber(p.health, 0) },
           { label: t('mercado-mapa-atratividade'), value: formatNumber(p.attractiveness, 0) },
           {
-            label: t('mercado-col-score'),
+            label: p.partial ? t('mercado-mapa-score-parcial') : t('mercado-col-score'),
             value: p.score == null ? '—' : formatNumber(p.score, 0),
           },
-          { label: t('mercado-col-setor'), value: p.sector ?? '—' },
+          {
+            label: crypto ? t('mercado-mapa-tipo') : t('mercado-col-setor'),
+            value: p.sector ?? '—',
+          },
         ]);
       },
     },
@@ -245,11 +286,13 @@ function mapOption(t0: ChartTheme, points: MarketMapPoint[]): EChartsOption {
         data: points.map((p) => ({
           value: [p.attractiveness, p.health],
           symbolSize: size(p.market_cap),
+          // A partial score is drawn hollow: the ring keeps the color of its band.
           itemStyle: {
-            color: color(p),
+            color: p.partial ? 'transparent' : color(p),
             opacity: 0.75,
-            borderColor: p.held || p.watched ? String(t0.text) : 'transparent',
-            borderWidth: p.held || p.watched ? 2 : 0,
+            borderColor:
+              p.held || p.watched ? String(t0.text) : p.partial ? color(p) : 'transparent',
+            borderWidth: p.held || p.watched ? 2 : p.partial ? 1.5 : 0,
           },
         })),
         markArea: {
@@ -267,16 +310,35 @@ function mapOption(t0: ChartTheme, points: MarketMapPoint[]): EChartsOption {
   };
 }
 
-/** Mapa: Saúde (vertical) × Atratividade (horizontal), bolha pelo valor de mercado. */
-export function MarketMapPanel() {
+/**
+ * Mapa: Saúde (vertical) × Atratividade (horizontal), bolha pelo valor de mercado. The class
+ * tab comes from the screen (it lives in the URL) or, without it, stays in the panel.
+ */
+export function MarketMapPanel({
+  kind: controlled,
+  onKind,
+}: {
+  kind?: MapKind;
+  onKind?: (kind: MapKind) => void;
+} = {}) {
   const q = useMarketMap();
   const navigate = useNavigate();
-  const [kind, setKind] = useState<'todos' | 'stock_br' | 'fii'>('todos');
+  const [own, setOwn] = useState<MapKind>('todos');
+  const kind = controlled ?? own;
+  const setKind = (k: MapKind) => {
+    setOwn(k);
+    onKind?.(k);
+  };
+  const crypto = kind === 'crypto';
+  // "Todos" is the stock exchange (stocks and FIIs): the crypto score has a scale of its own.
   const points = useMemo(
-    () => (q.data ?? []).filter((p) => kind === 'todos' || p.class === kind),
+    () =>
+      (q.data ?? []).filter((p) => (kind === 'todos' ? p.class !== 'crypto' : p.class === kind)),
     [q.data, kind],
   );
-  const option = useCallback((th: ChartTheme) => mapOption(th, points), [points]);
+  const option = useCallback((th: ChartTheme) => mapOption(th, points, crypto), [points, crypto]);
+  // Day of the list behind the crypto points (the family's own coins may have another).
+  const asOf = points.find((p) => p.as_of && !p.asset_id)?.as_of ?? points[0]?.as_of ?? null;
   if (q.isPending) return <LoadingBlock />;
   if (q.isError) return <ErrorBlock error={q.error} onRetry={() => void q.refetch()} />;
   if (!q.data.length)
@@ -285,7 +347,7 @@ export function MarketMapPanel() {
     );
   return (
     <div className="flex flex-col gap-3">
-      <Segmented<'todos' | 'stock_br' | 'fii'>
+      <Segmented<MapKind>
         label={t('mercado-mapa-classe')}
         value={kind}
         onChange={setKind}
@@ -293,20 +355,73 @@ export function MarketMapPanel() {
           { value: 'todos', label: t('mercado-todos') },
           { value: 'stock_br', label: t('mercado-acoes') },
           { value: 'fii', label: t('mercado-fiis') },
+          { value: 'crypto', label: t('mercado-cripto') },
         ]}
       />
-      <InstrumentCard index="10.2" title={t('mercado-mapa-titulo')}>
-        <EChart
-          option={option}
-          height={420}
-          ariaLabel={t('mercado-mapa-aria', { n: points.length })}
-          onClick={(e) => {
-            const p = points[e.dataIndex];
-            if (p) void navigate(subjectHref(p.asset_id, p.ticker));
-          }}
+      {points.length === 0 ? (
+        <EmptyState
+          title={crypto ? t('mercado-mapa-cripto-vazio') : t('mercado-mapa-vazio')}
+          description={
+            crypto ? t('mercado-mapa-cripto-vazio-texto') : t('mercado-mapa-vazio-texto')
+          }
         />
-      </InstrumentCard>
-      <Notice title={t('mercado-mapa-leitura')}>{t('mercado-mapa-leitura-texto')}</Notice>
+      ) : (
+        <InstrumentCard index="10.2" title={t('mercado-mapa-titulo')}>
+          <EChart
+            option={option}
+            height={420}
+            ariaLabel={
+              crypto
+                ? t('mercado-mapa-cripto-aria', { n: points.length })
+                : t('mercado-mapa-aria', { n: points.length })
+            }
+            onClick={(e) => {
+              const p = points[e.dataIndex];
+              // A coin of the universe that is not an asset of the family has no page.
+              if (p && (p.asset_id || p.class !== 'crypto'))
+                void navigate(subjectHref(p.asset_id, p.ticker));
+            }}
+          />
+        </InstrumentCard>
+      )}
+      {crypto ? (
+        <>
+          <Notice title={t('mercado-mapa-cripto-leitura')}>
+            {t('mercado-mapa-cripto-leitura-texto')}
+          </Notice>
+          {points.some((p) => p.stale) ? (
+            <Notice tone="warning" title={t('mercado-mapa-cripto-antigos')}>
+              {t('mercado-mapa-cripto-antigos-texto')}
+            </Notice>
+          ) : null}
+          {points.some((p) => p.partial) ? (
+            <Notice title={t('mercado-mapa-cripto-parcial')}>
+              {t('mercado-mapa-cripto-parcial-texto')}
+            </Notice>
+          ) : null}
+          {/* Attribution with a link next to the data, as CoinGecko and Coin Metrics ask. */}
+          <p aria-label={t('mercado-mapa-cripto-fontes')} className="text-[12px] text-dim">
+            {asOf
+              ? t('mercado-mapa-cripto-fontes-data', { data: formatDate(asOf) })
+              : t('mercado-mapa-cripto-fontes-texto')}{' '}
+            {CRYPTO_MAP_SOURCES.map(([name, href], i) => (
+              <span key={href}>
+                {i > 0 ? ' · ' : null}
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-accent underline-offset-2 hover:underline"
+                >
+                  {name}
+                </a>
+              </span>
+            ))}
+          </p>
+        </>
+      ) : (
+        <Notice title={t('mercado-mapa-leitura')}>{t('mercado-mapa-leitura-texto')}</Notice>
+      )}
       <NotAdvice />
     </div>
   );

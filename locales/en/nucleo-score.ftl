@@ -640,3 +640,31 @@ nucleo-score-fii-nota-por-area = weighted by area: the quarterly report does not
 nucleo-score-fii-nota-walt-acima-36 = { $pct } of the revenue ends in more than 36 months, the report's last band; it counts as 5 years (premise). With 3 years in that band, the least possible, the average term would be { $minimo } years.
 nucleo-score-fii-nota-cobertura-vendas = { $pct } of the result of these quarters came from sales of assets; without them, the coverage would be { $sem }.
 nucleo-score-confianca-dy-estimado = DY estimated from the CVM reports (no distributions paid on the B3)
+
+## Market map, crypto: attractiveness, use and universe
+
+nucleo-score-cripto-nota-tvl-protocolo = value locked in the token's protocol
+nucleo-score-cripto-periodo-primeira-cotacao = first price on { $data }
+nucleo-score-cripto-nota-primeira-cotacao = no genesis block date: counted from the first price on record at DefiLlama
+nucleo-score-cripto-nota-media-200 = average of the last 200 daily closes
+nucleo-score-cripto-faixa-sem-variacao = the price did not move in the last 12 months
+nucleo-score-cripto-uso-moeda = payment or store-of-value coin: its price is not measured by fees or value locked
+nucleo-score-cripto-uso-fora-da-escala = { $vezes } is past the end of the scale: this coin's value does not come from that use
+nucleo-score-cripto-sem-taxas-rede = not a network with fees on DefiLlama (or the collection is missing)
+nucleo-score-cripto-sem-receita-protocolo = not the token of a protocol with revenue on DefiLlama (or the collection is missing)
+nucleo-score-cripto-sem-tvl-protocolo = not the token of a protocol with value locked on DefiLlama (or the collection is missing)
+nucleo-score-cripto-sem-mvrv = Coin Metrics' open API does not publish this coin's MVRV (or the collection is missing)
+nucleo-score-cripto-nota-atratividade = Attractiveness (price against its history, price against use and momentum) is not part of the score: it measures the price, not the robustness. Crypto has no cash flow, so it is not a fair price.
+nucleo-score-erro-defillama-sem-taxas = DefiLlama response without the list of fees
+nucleo-score-cripto-passo-categoria = CoinGecko: coins of the category { $categoria }
+nucleo-score-cripto-passo-universo = CoinGecko: the largest coins by market cap
+nucleo-score-cripto-passo-precos-lote = DefiLlama: prices of the last days of { $n } coins
+nucleo-score-cripto-passo-primeira-cotacao = DefiLlama: first price of the coins
+nucleo-score-cripto-passo-taxas = DefiLlama: fees of networks and protocols
+nucleo-score-cripto-passo-receita = DefiLlama: revenue of the protocols
+nucleo-score-cripto-passo-protocolos = DefiLlama: protocols and value locked
+nucleo-score-cripto-passo-mvrv = Coin Metrics: MVRV
+nucleo-score-cripto-tipo-rede = Network
+nucleo-score-cripto-tipo-protocolo = Protocol
+nucleo-score-cripto-tipo-moeda = Currency
+nucleo-score-cripto-tipo-token = Token

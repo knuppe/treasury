@@ -239,6 +239,11 @@ pub struct Profile {
     pub label: String,
     #[serde(default)]
     pub attractiveness: Vec<String>,
+    /// The attractiveness dimensions stay out of the score: they only make the attractiveness
+    /// sub-score (crypto, where a low price says nothing about robustness). Their weights
+    /// add up to 100 on their own and a dimension without data is left out, not imputed.
+    #[serde(default)]
+    pub attractiveness_outside_score: bool,
     #[serde(default)]
     pub critical: Vec<String>,
     #[serde(default)]
@@ -246,6 +251,13 @@ pub struct Profile {
     #[serde(default)]
     pub dimension_labels: BTreeMap<String, String>,
     pub dimensions: indexmap_like::OrderedDims,
+}
+
+impl Profile {
+    /// The dimension only makes the attractiveness sub-score, never the score.
+    pub fn outside_score(&self, dimension: &str) -> bool {
+        self.attractiveness_outside_score && self.attractiveness.iter().any(|a| a == dimension)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -516,16 +528,37 @@ impl Methodology {
             }
         }
         for (pk, p) in &self.profiles {
-            let total: f64 = p.dimensions.0.iter().map(|(_, d)| d.weight).sum();
+            let total: f64 = p
+                .dimensions
+                .0
+                .iter()
+                .filter(|(dk, _)| !p.outside_score(dk))
+                .map(|(_, d)| d.weight)
+                .sum();
             if (total - 100.0).abs() > 1e-9 {
                 return err(format!("pesos do perfil {pk} somam {total}, não 100"));
+            }
+            if p.attractiveness_outside_score {
+                let outside: f64 = p
+                    .dimensions
+                    .0
+                    .iter()
+                    .filter(|(dk, _)| p.outside_score(dk))
+                    .map(|(_, d)| d.weight)
+                    .sum();
+                if (outside - 100.0).abs() > 1e-9 {
+                    return err(format!(
+                        "pesos da atratividade do perfil {pk} somam {outside}, não 100"
+                    ));
+                }
             }
             for (dk, d) in &p.dimensions.0 {
                 if !self.dimensions.contains_key(dk) {
                     return err(format!("dimensão desconhecida {dk} em {pk}"));
                 }
-                if d.weight < 0.0 || d.weight > 35.0 {
-                    return err(format!("peso de {dk} em {pk} fora de 0–35"));
+                let max = if p.outside_score(dk) { 60.0 } else { 35.0 };
+                if d.weight < 0.0 || d.weight > max {
+                    return err(format!("peso de {dk} em {pk} fora de 0–{max}"));
                 }
                 if d.metrics.0.is_empty() {
                     return err(format!("dimensão {dk} de {pk} sem métricas"));

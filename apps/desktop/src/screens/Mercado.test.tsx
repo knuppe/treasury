@@ -116,6 +116,37 @@ describe('10 · Market', () => {
     expect(screen.getByRole('img', { name: /Mapa de \d+ papéis/ })).toBeTruthy();
   });
 
+  it('crypto tab of the map: its own universe, reading note and sources', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/mercado?aba=mapa');
+    expect(await screen.findByText('Saúde × Atratividade')).toBeTruthy();
+    const all = (await mockCall('research.market_map', {})) as { class: string }[];
+    const coins = all.filter((p) => p.class === 'crypto').length;
+    expect(coins).toBeGreaterThan(0);
+    // "Todos" is stocks and FIIs: the crypto scale is not comparable with theirs.
+    expect(
+      screen.getByRole('img', {
+        name: `Mapa de ${all.length - coins} papéis: saúde no eixo vertical, atratividade no horizontal`,
+      }),
+    ).toBeTruthy();
+    await user.click(screen.getByRole('radio', { name: 'Cripto' }));
+    expect(
+      await screen.findByRole('img', { name: new RegExp(`Mapa de ${coins} criptomoedas`) }),
+    ).toBeTruthy();
+    expect(screen.getByText('Como ler o mapa de cripto')).toBeTruthy();
+    expect(screen.getByText(/não preço justo/)).toBeTruthy();
+    expect(screen.getByText('Bolhas vazadas: score parcial')).toBeTruthy();
+    const sources = screen.getByLabelText('Fontes dos dados do mapa de cripto');
+    expect(within(sources).getByRole('link', { name: 'CoinGecko' })).toBeTruthy();
+    expect(within(sources).getByRole('link', { name: 'Coin Metrics (CC BY-NC 4.0)' })).toBeTruthy();
+    // The fixed notice stays in every tab.
+    expect(screen.getByText(/Não é recomendação de investimento/)).toBeTruthy();
+    // The class goes in the URL, so a link opens the crypto tab; another tab drops it.
+    expect(window.location.hash).toContain('classe=cripto');
+    await user.click(screen.getByRole('tab', { name: 'Panorama' }));
+    await waitFor(() => expect(window.location.hash).not.toContain('classe='));
+  });
+
   it('methods: cards, the recipe with what was adapted, the list and the why of a security', async () => {
     const user = userEvent.setup();
     renderApp('unlocked', {}, '#/mercado?aba=metodos');

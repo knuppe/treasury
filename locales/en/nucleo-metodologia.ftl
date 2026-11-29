@@ -54,6 +54,9 @@ nucleo-metodologia-dimensao-crypto_mercado = Liquidity and market
 nucleo-metodologia-dimensao-crypto_seguranca = Security and decentralization
 nucleo-metodologia-dimensao-crypto_dev = Development
 nucleo-metodologia-dimensao-crypto_risco = Risk
+nucleo-metodologia-dimensao-crypto_preco_historico = Price against its history
+nucleo-metodologia-dimensao-crypto_preco_uso = Price against use
+nucleo-metodologia-dimensao-crypto_momentum = Momentum
 nucleo-metodologia-dimensao-stable_reservas = Reserves and transparency
 nucleo-metodologia-dimensao-stable_paridade = Peg history
 nucleo-metodologia-dimensao-stable_liquidez = Liquidity
@@ -84,7 +87,15 @@ nucleo-metodologia-metrica-crypto_commits_4w = Commits in 4 weeks
 nucleo-metodologia-metrica-crypto_github_stars = GitHub stars
 nucleo-metodologia-metrica-crypto_volatility = Annual volatility
 nucleo-metodologia-metrica-crypto_max_drawdown = Largest drop in 12 months
-nucleo-metodologia-metrica-crypto_ath_drawdown = Distance from the all-time high
+nucleo-metodologia-metrica-crypto_ath_discount = Discount from the all-time high
+nucleo-metodologia-metrica-crypto_price_to_ma200 = Price ÷ 200-day average
+nucleo-metodologia-metrica-crypto_range_position = Position in the 12-month range
+nucleo-metodologia-metrica-crypto_mcap_to_fees = Market cap ÷ the network's yearly fees
+nucleo-metodologia-metrica-crypto_mcap_to_tvl = Market cap ÷ the network's TVL
+nucleo-metodologia-metrica-crypto_protocol_mcap_to_revenue = Market cap ÷ the protocol's yearly revenue
+nucleo-metodologia-metrica-crypto_protocol_mcap_to_tvl = Market cap ÷ the protocol's TVL
+nucleo-metodologia-metrica-crypto_mvrv = MVRV (market cap ÷ realized value)
+nucleo-metodologia-metrica-crypto_momentum_12_1 = Momentum 12-1
 nucleo-metodologia-metrica-stable_backing = Type of backing
 nucleo-metodologia-metrica-stable_attestation = Reserve attestation and audit
 nucleo-metodologia-metrica-stable_max_deviation = Largest deviation from the peg (12 months)
@@ -143,7 +154,7 @@ nucleo-metodologia-metrica-etf_max_drawdown = Largest drop (maximum drawdown)
 
 ## Metric formulas
 
-nucleo-metodologia-formula-crypto_tvl = TVL of the network's protocols (DefiLlama), in reais at the PTAX rate; networks only (layer 1 and 2)
+nucleo-metodologia-formula-crypto_tvl = TVL of the network's protocols or, for a protocol token, of the protocol itself (DefiLlama), in reais at the PTAX rate
 nucleo-metodologia-formula-crypto_watchlist_users = CoinGecko users with the asset on their watchlist or portfolio (a proxy for adoption)
 nucleo-metodologia-formula-crypto_active_addresses = Average active addresses per day over 30 days (Coin Metrics, open Community API, CC BY-NC 4.0); networks outside the open API have no data
 nucleo-metodologia-formula-crypto_fdv_to_mcap = Fully diluted valuation ÷ market cap (above 3 = a lot of supply still to be released)
@@ -155,14 +166,22 @@ nucleo-metodologia-formula-crypto_market_cap = Circulating supply × price (Coin
 nucleo-metodologia-formula-crypto_rank = Market cap ranking on CoinGecko (top 20 = lower risk of disappearing)
 nucleo-metodologia-formula-crypto_volume = Volume traded in the last 24 hours (CoinGecko), in reais at the PTAX rate
 nucleo-metodologia-formula-crypto_turnover = 24-hour volume ÷ market cap (very low = illiquid; very high = speculative)
-nucleo-metodologia-formula-crypto_age_years = Years since the genesis block (CoinGecko); a history with no failure is the security measure available
+nucleo-metodologia-formula-crypto_age_years = Years since the genesis block (CoinGecko) or, without that date, since the first price on record at DefiLlama; a history with no failure is the security measure available
 nucleo-metodologia-formula-crypto_hacks = 100 − 50 per attack on the network itself (51%, forged proof, validator key…) in DefiLlama's list of hacks (`targetType` Chain, by the network's name); attacks on the network's protocols don't count
 nucleo-metodologia-formula-crypto_nakamoto = Smallest number of validators or pools that controls more than 1/3 (PoS) or 1/2 (PoW) of the network; bitcoin only, from the week's blocks per mining pool (mempool.space); other networks have no free source
 nucleo-metodologia-formula-crypto_commits_4w = Commits to the main repository in the last 4 weeks (CoinGecko, GitHub data)
 nucleo-metodologia-formula-crypto_github_stars = Stars of the main repository (CoinGecko, GitHub data)
 nucleo-metodologia-formula-crypto_volatility = Standard deviation of the daily returns over 12 months × √(observations per year) (the app's prices; without them, DefiLlama's prices in dollars)
 nucleo-metodologia-formula-crypto_max_drawdown = Largest drop from the previous peak in the last 12 months
-nucleo-metodologia-formula-crypto_ath_drawdown = 1 − price ÷ all-time high in dollars (CoinGecko)
+nucleo-metodologia-formula-crypto_ath_discount = 1 − price ÷ all-time high in dollars (CoinGecko); it measures the price, not the robustness
+nucleo-metodologia-formula-crypto_price_to_ma200 = Last price ÷ average of the last 200 daily closes (the Mayer multiple); below 1 the price is under its own average
+nucleo-metodologia-formula-crypto_range_position = (price − low) ÷ (high − low) of the closes of the last 12 months; 0% = at the low
+nucleo-metodologia-formula-crypto_mcap_to_fees = Market cap ÷ fees paid by the network's users in 12 months (DefiLlama); smart-contract networks only, and only up to the end of the scale (beyond it the coin's value does not come from that use)
+nucleo-metodologia-formula-crypto_mcap_to_tvl = Market cap ÷ value locked in the network's protocols (DefiLlama); smart-contract networks only, and only up to the end of the scale
+nucleo-metodologia-formula-crypto_protocol_mcap_to_revenue = Token's market cap ÷ the protocol's revenue in 12 months, the part of the fees the protocol keeps (DefiLlama); protocol tokens only, and only up to the end of the scale
+nucleo-metodologia-formula-crypto_protocol_mcap_to_tvl = Token's market cap ÷ value locked in the protocol, bridges left out (DefiLlama); protocol tokens only, and only up to the end of the scale
+nucleo-metodologia-formula-crypto_mvrv = Market cap ÷ realized value, the sum of the coins at the price of their last move (Coin Metrics, open Community API, CC BY-NC 4.0); below 1 the market is worth less than the average cost of the coins
+nucleo-metodologia-formula-crypto_momentum_12_1 = Return from 12 months ago to 1 month ago (the last month left out), from the daily closes
 nucleo-metodologia-formula-stable_backing = Score of the declared backing mechanism (DefiLlama: fiat currency, crypto, algorithmic); table in classes/crypto.json
 nucleo-metodologia-formula-stable_attestation = Frequency and quality of the attestations (full audit = best)
 nucleo-metodologia-formula-stable_max_deviation = Largest |price ÷ peg − 1| in the daily closes in dollars over the last 12 months

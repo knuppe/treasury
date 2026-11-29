@@ -2229,10 +2229,54 @@ function marketOverview(): MarketOverview {
   };
 }
 
+/**
+ * Crypto universe of the map (as `score::crypto::universe`): fixed points, the largest coins
+ * with their kind in the "sector". [ticker, name, kind, health, attractiveness, market cap in
+ * billions of reais, partial score, asset id].
+ */
+const CRYPTO_MAP: readonly [string, string, string, number, number, number, boolean, string?][] = [
+  ['BTC', 'Bitcoin', 'Moeda', 74, 69, 6460, false, 'ast-btc'],
+  ['ETH', 'Ethereum', 'Rede', 78, 67, 1084, false],
+  ['BNB', 'BNB', 'Rede', 62, 58, 391, true],
+  ['XRP', 'XRP', 'Moeda', 57, 80, 320, false],
+  ['SOL', 'Solana', 'Rede', 61, 65, 226, true],
+  ['TRX', 'TRON', 'Rede', 76, 60, 153, false],
+  ['DOGE', 'Dogecoin', 'Moeda', 53, 84, 48, false],
+  ['LINK', 'Chainlink', 'Protocolo', 59, 67, 38, true],
+  ['ADA', 'Cardano', 'Rede', 53, 63, 29, false],
+  ['UNI', 'Uniswap', 'Protocolo', 56, 72, 15, false],
+  ['AAVE', 'Aave', 'Protocolo', 56, 77, 7.6, false],
+  ['PEPE', 'Pepe', 'Token', 49, 72, 7.8, true],
+];
+
+const cryptoBand = (score: number) =>
+  score >= 75 ? 'robusto' : score >= 60 ? 'saudavel' : score >= 40 ? 'atencao' : 'risco';
+
+function cryptoMap(held: Set<string>, watched: Set<string>): MarketMapPoint[] {
+  if (state.empty) return [];
+  return CRYPTO_MAP.map(([ticker, name, kind, health, attractiveness, cap, partial, asset]) => ({
+    ticker,
+    name,
+    class: 'crypto',
+    sector: kind,
+    asset_id: asset ?? null,
+    health,
+    attractiveness,
+    score: health,
+    band: cryptoBand(health),
+    market_cap: cap * 1e9,
+    held: Boolean(asset && held.has(asset)),
+    watched: Boolean(asset && watched.has(asset)),
+    partial,
+    as_of: mockToday(),
+    stale: false,
+  }));
+}
+
 function marketMap(): MarketMapPoint[] {
   const held = heldIds();
   const watched = watchedIds();
-  return universe().flatMap((e) => {
+  const stocks: MarketMapPoint[] = universe().flatMap((e) => {
     const h = e.metrics.health;
     const a = e.metrics.attractiveness;
     if (h == null || a == null) return [];
@@ -2250,9 +2294,13 @@ function marketMap(): MarketMapPoint[] {
         market_cap: e.metrics.market_cap ?? null,
         held: Boolean(e.assetId && held.has(e.assetId)),
         watched: Boolean(e.assetId && watched.has(e.assetId)),
+        partial: false,
+        as_of: null,
+        stale: false,
       },
     ];
   });
+  return [...stocks, ...cryptoMap(held, watched)];
 }
 
 // ── Métodos (como `research::methods`, receitas de methodology/screens/v0.1.0) ──

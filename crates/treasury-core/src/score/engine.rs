@@ -354,7 +354,14 @@ pub fn run(i: Input<'_>) -> Output {
     let mut imputed_w = 0.0;
     let mut covered_w = 0.0;
     let mut level_factors: Vec<(f64, f64)> = vec![];
-    let total_w: f64 = p.dimensions.0.iter().map(|(_, d)| d.weight).sum();
+    // Dimensions that only make the attractiveness sub-score carry no weight in the score.
+    let total_w: f64 = p
+        .dimensions
+        .0
+        .iter()
+        .filter(|(dk, _)| !p.outside_score(dk))
+        .map(|(_, d)| d.weight)
+        .sum();
     let level_factor = |l: Option<Level>| {
         m.confidence
             .peer_level_factor
@@ -365,6 +372,7 @@ pub fn run(i: Input<'_>) -> Output {
 
     for (dk, dw) in &p.dimensions.0 {
         let label = m.dimension_label(p, dk);
+        let outside = p.outside_score(dk);
         let dim_total: f64 = dw.metrics.0.iter().map(|(_, w)| w).sum();
         let mut ms = vec![];
         let (mut acc, mut cov) = (0.0, 0.0);
@@ -386,13 +394,13 @@ pub fn run(i: Input<'_>) -> Output {
             if let Some(sc) = score {
                 acc += w * sc;
                 cov += w;
-                if def.direction != Direction::Range && !def.absolute_only {
+                if !outside && def.direction != Direction::Range && !def.absolute_only {
                     level_factors.push((
                         dw.weight * w / dim_total,
                         level_factor(s.as_ref().and_then(|s| s.level)),
                     ));
                 }
-            } else if !missing.iter().any(|x: &MissingItem| x.key == *mk) {
+            } else if !outside && !missing.iter().any(|x: &MissingItem| x.key == *mk) {
                 missing.push(MissingItem {
                     key: mk.clone(),
                     label: m.metric_label(mk),
@@ -440,7 +448,11 @@ pub fn run(i: Input<'_>) -> Output {
             0.0
         };
         let mut imputed = false;
-        let score = if coverage >= min_cov && cov > 0.0 {
+        let score = if outside {
+            // Outside the score: what was measured is the grade, and a dimension that does
+            // not apply to the asset (no fees, no on-chain data) is left out, never imputed.
+            (cov > 0.0).then(|| acc / cov)
+        } else if coverage >= min_cov && cov > 0.0 {
             covered_w += dw.weight * coverage;
             Some(acc / cov)
         } else {
@@ -453,7 +465,7 @@ pub fn run(i: Input<'_>) -> Output {
             Some(med * m.missing.impute_factor)
         };
         // Contribuições (para os principais fatores), só das métricas medidas.
-        if !imputed && cov > 0.0 {
+        if !outside && !imputed && cov > 0.0 {
             for x in &ms {
                 if let Some(sc) = x.score {
                     let c = dw.weight / total_w * (x.weight / cov) * (sc - 50.0);
@@ -489,7 +501,7 @@ pub fn run(i: Input<'_>) -> Output {
         }
         (w > 0.0).then(|| a / w)
     };
-    let raw = weighted(&|_| true);
+    let raw = weighted(&|d| !p.outside_score(&d.key));
     let health_raw = weighted(&|d| !d.attractiveness);
     let attractiveness = weighted(&|d| d.attractiveness);
     let cap = i

@@ -6,11 +6,17 @@
 //! lastro, valor de mercado e preços diários em dólar), gravados em `fundamental` com o
 //! emissor `coingecko:<id>`; volatilidade e drawdown pelas cotações do app. Sem universo de
 //! pares: só âncoras absolutas.
+//!
+//! Attractiveness (price against the coin's own history, price against use, momentum) is a
+//! sub-score of its own, outside the score: a coin that lost 90% is not more robust for it.
+//! The market map (`universe`) scores the largest coins the same way as a registered asset.
 
 pub mod coingecko;
 pub mod defillama;
 pub mod onchain;
 pub mod sync;
+pub mod universe;
+pub mod usage;
 
 #[cfg(test)]
 mod tests;
@@ -70,6 +76,14 @@ pub mod keys {
     pub const NAKAMOTO: &str = "crypto_nakamoto_pools";
     /// Incidentes contra a rede na lista de ataques da DefiLlama.
     pub const INCIDENTS: &str = "crypto_chain_incidents";
+    /// Fees paid by the users of the coin's own network in 12 months (DefiLlama).
+    pub const CHAIN_FEES: &str = "crypto_chain_fees_1y_usd";
+    /// Revenue the coin's protocol kept in 12 months (DefiLlama).
+    pub const PROTOCOL_REVENUE: &str = "crypto_protocol_revenue_1y_usd";
+    /// Value locked in the coin's protocol, bridges left out (DefiLlama).
+    pub const PROTOCOL_TVL: &str = "crypto_protocol_tvl_usd";
+    /// Market value ÷ realized value (Coin Metrics).
+    pub const MVRV: &str = "crypto_mvrv";
 }
 
 pub fn issuer(id: &str) -> String {
@@ -85,6 +99,42 @@ pub struct CryptoConfig {
     pub known_ids: BTreeMap<String, String>,
     pub backing_scores: BTreeMap<String, f64>,
     pub depeg_threshold: f64,
+    pub universe: UniverseConfig,
+}
+
+/// The universe of the market map and the rules of the price-against-use metrics.
+#[derive(Debug, Clone, Deserialize)]
+pub struct UniverseConfig {
+    /// How many coins, by market value.
+    pub size: usize,
+    /// CoinGecko categories left out (stablecoins, tokenized assets).
+    pub exclude_categories: Vec<String>,
+    /// DefiLlama categories that are not a protocol of a token.
+    pub protocol_exclude_categories: Vec<String>,
+    /// DefiLlama categories whose value is in transit, not locked.
+    pub tvl_exclude_categories: Vec<String>,
+    /// Payment and store-of-value coins (CoinGecko ids): fees and value locked say nothing
+    /// about their price.
+    pub monetary: Vec<String>,
+}
+
+/// What a coin is, for the price-against-use metrics and for the label on the map.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CoinKind {
+    /// Smart-contract network: judged by the fees and the value locked on it.
+    Network,
+    /// Token of a protocol: judged by the protocol's revenue and value locked.
+    Protocol,
+    /// Payment or store-of-value coin.
+    Currency,
+    /// Anything else (no use data at DefiLlama).
+    Token,
+}
+
+/// The coin is in the methodology's list of payment and store-of-value coins.
+pub fn is_monetary(id: Option<&str>) -> bool {
+    id.is_some_and(|i| config().universe.monetary.iter().any(|m| m == i))
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -134,6 +184,9 @@ pub struct CoinMeta {
     pub stablecoin: bool,
     pub coingecko_at: Option<String>,
     pub llama_at: Option<String>,
+    /// Date of the first price DefiLlama has for the coin (the age, without a genesis date).
+    #[serde(default)]
+    pub first_price: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -153,8 +206,14 @@ pub struct CryptoRegistry {
     /// Ativos da Coin Metrics com endereços ativos na API Community, e quando foi lido.
     #[serde(default)]
     pub cm_assets: BTreeSet<String>,
+    /// Coin Metrics assets whose MVRV is open and still published.
+    #[serde(default)]
+    pub cm_mvrv: BTreeSet<String>,
     #[serde(default)]
     pub onchain_at: Option<String>,
+    /// When the fees, revenue and protocol lists of DefiLlama were last read.
+    #[serde(default)]
+    pub usage_at: Option<String>,
 }
 
 pub fn load(conn: &Connection) -> Result<CryptoRegistry> {
@@ -383,8 +442,34 @@ fn pct(x: f64) -> String {
     crate::ai::alerts::pct(crate::i18n::current(), x, 1)
 }
 
+/// Use data older than this is not the coin's use now (it left the DefiLlama lists).
+const USE_MAX_AGE_DAYS: i64 = 7;
+/// Closes of the moving average the price is compared with, and the longest stretch of
+/// calendar days they may cover (a series with holes is not a 200-day average).
+const MA_CLOSES: usize = 200;
+const MA_MAX_SPAN_DAYS: i64 = 260;
+/// How far from the date 12 months back the first close of the momentum may be.
+const MOMENTUM_SLACK_DAYS: i64 = 10;
+
+/// What the coin is, from the methodology's list and the use data in the vault.
+pub fn kind_of(id: Option<&str>, facts: &[Fact], today: NaiveDate) -> CoinKind {
+    let has =
+        |k: &str| latest(facts, k).is_some_and(|f| (today - f.end).num_days() <= USE_MAX_AGE_DAYS);
+    if is_monetary(id) {
+        CoinKind::Currency
+    } else if has(keys::TVL) || has(keys::CHAIN_FEES) {
+        CoinKind::Network
+    } else if has(keys::PROTOCOL_TVL) || has(keys::PROTOCOL_REVENUE) {
+        CoinKind::Protocol
+    } else {
+        CoinKind::Token
+    }
+}
+
 /// Entradas puras das métricas de um criptoativo.
 pub struct CryptoInput<'a> {
+    /// CoinGecko id (the methodology's lists are by id).
+    pub id: Option<&'a str>,
     pub facts: &'a [Fact],
     pub meta: Option<&'a CoinMeta>,
     pub stable: Option<&'a defillama::Stable>,
@@ -511,11 +596,23 @@ pub fn crypto_metrics(i: &CryptoInput<'_>) -> CryptoOutput {
         },
     );
     // Rede e adoção.
+    // The network's value locked; for the token of a protocol, the protocol's.
+    let fresh_use = |k: &str| cg(k).filter(|(_, d)| (i.today - *d).num_days() <= USE_MAX_AGE_DAYS);
+    let tvl = cg(keys::TVL)
+        .map(|x| (x, false))
+        .or_else(|| fresh_use(keys::PROTOCOL_TVL).map(|x| (x, true)));
     ms.insert(
         "crypto_tvl".into(),
-        match cg(keys::TVL) {
-            Some((v, d)) => match brl(v) {
-                Some(b) => ok(b, period(d), fx_src(src_ll)),
+        match tvl {
+            Some(((v, d), of_protocol)) => match brl(v) {
+                Some(b) => {
+                    let m = ok(b, period(d), fx_src(src_ll));
+                    if of_protocol {
+                        noted(m, crate::i18n::t("nucleo-score-cripto-nota-tvl-protocolo"))
+                    } else {
+                        m
+                    }
+                }
                 None => MetricValue::missing(crate::i18n::t("nucleo-score-cripto-sem-ptax")),
             },
             None => MetricValue::missing(crate::i18n::t("nucleo-score-cripto-sem-tvl")),
@@ -529,14 +626,18 @@ pub fn crypto_metrics(i: &CryptoInput<'_>) -> CryptoOutput {
         },
     );
     // Segurança: tempo de rede.
+    let meta_date = |pick: fn(&CoinMeta) -> Option<&str>| {
+        i.meta
+            .and_then(pick)
+            .and_then(|s| crate::time::parse_date(s).ok())
+    };
     ms.insert(
         "crypto_age_years".into(),
-        match i
-            .meta
-            .and_then(|m| m.genesis_date.as_deref())
-            .and_then(|s| crate::time::parse_date(s).ok())
-        {
-            Some(g) => ok(
+        match (
+            meta_date(|m| m.genesis_date.as_deref()),
+            meta_date(|m| m.first_price.as_deref()),
+        ) {
+            (Some(g), _) => ok(
                 (i.today - g).num_days() as f64 / 365.25,
                 crate::i18n::t_args(
                     "nucleo-score-cripto-periodo-genese",
@@ -544,7 +645,19 @@ pub fn crypto_metrics(i: &CryptoInput<'_>) -> CryptoOutput {
                 ),
                 src_cg,
             ),
-            None => MetricValue::missing(crate::i18n::t("nucleo-score-cripto-sem-genese")),
+            // No genesis date collected: the first price on record is the age on the market.
+            (None, Some(first)) => noted(
+                ok(
+                    (i.today - first).num_days() as f64 / 365.25,
+                    crate::i18n::t_args(
+                        "nucleo-score-cripto-periodo-primeira-cotacao",
+                        &crate::i18n::args(&[("data", br(first).into())]),
+                    ),
+                    src_ll,
+                ),
+                crate::i18n::t("nucleo-score-cripto-nota-primeira-cotacao"),
+            ),
+            (None, None) => MetricValue::missing(crate::i18n::t("nucleo-score-cripto-sem-genese")),
         },
     );
     // On-chain (Coin Metrics, mempool.space, DefiLlama).
@@ -656,14 +769,18 @@ pub fn crypto_metrics(i: &CryptoInput<'_>) -> CryptoOutput {
         }
     };
     let app = last_year(i.prices);
-    let (risk_pts, risk_src) = if app.len() >= MIN_CLOSES_12M {
-        (app, app_quotes(i.price_currency))
-    } else {
-        (
-            last_year(&usd_hist),
-            crate::i18n::t("nucleo-score-cripto-fonte-precos-dolar"),
-        )
-    };
+    // The whole series the risk comes from (the moving average and the momentum read more
+    // than the 12-month window).
+    let (risk_pts, risk_src, closes): (Vec<Point>, String, &[Point]) =
+        if app.len() >= MIN_CLOSES_12M {
+            (app, app_quotes(i.price_currency), i.prices)
+        } else {
+            (
+                last_year(&usd_hist),
+                crate::i18n::t("nucleo-score-cripto-fonte-precos-dolar"),
+                &usd_hist,
+            )
+        };
     let risk_period = match (risk_pts.first(), risk_pts.last()) {
         (Some(a), Some(b)) => crate::i18n::t_args(
             "nucleo-score-periodo-de-a",
@@ -698,11 +815,153 @@ pub fn crypto_metrics(i: &CryptoInput<'_>) -> CryptoOutput {
             None => MetricValue::missing(crate::i18n::t("nucleo-score-cripto-menos-12-meses")),
         },
     );
+    // Attractiveness, outside the score. Price against the coin's own history.
     ms.insert(
-        "crypto_ath_drawdown".into(),
+        "crypto_ath_discount".into(),
         match cg(keys::ATH_DRAWDOWN) {
             Some((v, d)) => ok(v, period(d), src_cg),
             None => no_cg("nucleo-score-cripto-dado-maxima"),
+        },
+    );
+    let few_closes = |n: usize| {
+        MetricValue::missing(crate::i18n::t_args(
+            "nucleo-score-cripto-poucas-cotacoes",
+            &crate::i18n::args(&[("n", (n as i64).into())]),
+        ))
+    };
+    ms.insert(
+        "crypto_price_to_ma200".into(),
+        match closes.len().checked_sub(MA_CLOSES).map(|k| &closes[k..]) {
+            Some(w) if (w[w.len() - 1].0 - w[0].0).num_days() <= MA_MAX_SPAN_DAYS => {
+                let mean = w.iter().map(|p| p.1).sum::<f64>() / w.len() as f64;
+                let last = w[w.len() - 1];
+                noted(
+                    ok(
+                        last.1 / mean,
+                        crate::i18n::t_args(
+                            "nucleo-score-periodo-de-a",
+                            &crate::i18n::args(&[
+                                ("de", br(w[0].0).into()),
+                                ("ate", br(last.0).into()),
+                            ]),
+                        ),
+                        &risk_src,
+                    ),
+                    crate::i18n::t("nucleo-score-cripto-nota-media-200"),
+                )
+            }
+            _ => few_closes(MA_CLOSES),
+        },
+    );
+    ms.insert(
+        "crypto_range_position".into(),
+        match (risk_pts.last(), enough) {
+            (Some(last), true) => {
+                let (lo, hi) = risk_pts
+                    .iter()
+                    .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), p| {
+                        (lo.min(p.1), hi.max(p.1))
+                    });
+                if hi > lo {
+                    ok((last.1 - lo) / (hi - lo), &risk_period, &risk_src)
+                } else {
+                    MetricValue::missing(crate::i18n::t("nucleo-score-cripto-faixa-sem-variacao"))
+                }
+            }
+            _ => MetricValue::missing(crate::i18n::t("nucleo-score-cripto-menos-12-meses")),
+        },
+    );
+    // Momentum: from 12 months back to 1 month back (the last month is left out).
+    ms.insert(
+        "crypto_momentum_12_1".into(),
+        match closes.last().and_then(|last| {
+            let (from, to) = (add_months(last.0, -12), add_months(last.0, -1));
+            let first = closes.first()?;
+            // The close 12 months back; a series that starts a few days later still counts.
+            let a = series::level_at(closes, from).or_else(|| {
+                (first.0 <= from + chrono::Duration::days(MOMENTUM_SLACK_DAYS)).then_some(first.1)
+            })?;
+            let b = series::level_at(closes, to)?;
+            (a > 0.0).then(|| (b / a - 1.0, first.0.max(from), to))
+        }) {
+            Some((r, from, to)) => ok(
+                r,
+                crate::i18n::t_args(
+                    "nucleo-score-periodo-de-a",
+                    &crate::i18n::args(&[("de", br(from).into()), ("ate", br(to).into())]),
+                ),
+                &risk_src,
+            ),
+            None => MetricValue::missing(crate::i18n::t("nucleo-score-cripto-menos-12-meses")),
+        },
+    );
+    // Price against use. A payment or store-of-value coin is not valued by fees or value
+    // locked; and a ratio past the end of the scale means the coin's value does not come
+    // from that use, so the metric says nothing about it (left out, not a zero).
+    let monetary = is_monetary(i.id);
+    let scale_end = |key: &str| {
+        super::methodology()
+            .metric(key)
+            .anchor
+            .last()
+            .map(|p| p.0)
+            .unwrap_or(f64::INFINITY)
+    };
+    let mut use_ratio = |key: &str, base: Option<(f64, NaiveDate)>, absent: &str| {
+        let v = if monetary {
+            MetricValue::missing(crate::i18n::t("nucleo-score-cripto-uso-moeda"))
+        } else {
+            match (mcap_usd, base) {
+                (Some(((m, _), _)), Some((b, d))) if b > 0.0 => {
+                    let ratio = m / b;
+                    if ratio > scale_end(key) {
+                        MetricValue::missing(crate::i18n::t_args(
+                            "nucleo-score-cripto-uso-fora-da-escala",
+                            &crate::i18n::args(&[(
+                                "vezes",
+                                engine::fmt_value(Unit::Multiple, ratio).into(),
+                            )]),
+                        ))
+                    } else {
+                        ok(ratio, period(d), src_ll)
+                    }
+                }
+                (None, Some(_)) => {
+                    MetricValue::missing(crate::i18n::t("nucleo-score-cripto-sem-valor-mercado"))
+                }
+                _ => MetricValue::missing(crate::i18n::t(absent)),
+            }
+        };
+        ms.insert(key.into(), v);
+    };
+    use_ratio(
+        "crypto_mcap_to_fees",
+        fresh_use(keys::CHAIN_FEES),
+        "nucleo-score-cripto-sem-taxas-rede",
+    );
+    use_ratio(
+        "crypto_mcap_to_tvl",
+        fresh_use(keys::TVL),
+        "nucleo-score-cripto-sem-tvl",
+    );
+    use_ratio(
+        "crypto_protocol_mcap_to_revenue",
+        fresh_use(keys::PROTOCOL_REVENUE),
+        "nucleo-score-cripto-sem-receita-protocolo",
+    );
+    use_ratio(
+        "crypto_protocol_mcap_to_tvl",
+        fresh_use(keys::PROTOCOL_TVL),
+        "nucleo-score-cripto-sem-tvl-protocolo",
+    );
+    ms.insert(
+        "crypto_mvrv".into(),
+        match fresh_use(keys::MVRV) {
+            Some((v, d)) => noted(
+                ok(v, period(d), "Coin Metrics (Community)"),
+                crate::i18n::t("nucleo-score-cripto-nota-coin-metrics"),
+            ),
+            None => MetricValue::missing(crate::i18n::t("nucleo-score-cripto-sem-mvrv")),
         },
     );
     // Stablecoin: lastro e paridade.
@@ -892,6 +1151,76 @@ pub fn crypto_flags(
     v
 }
 
+/// The engine's answer for one coin, from what is in the vault.
+pub(crate) struct Evaluated {
+    pub out: engine::Output,
+    pub data_date: Option<NaiveDate>,
+    pub notes: Vec<String>,
+    pub kind: CoinKind,
+}
+
+/// Scores one coin by its CoinGecko id: a registered asset (with the app's own quotes in
+/// `prices`) or a coin of the market map (no quotes: the daily dollar prices in the vault).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn evaluate_coin(
+    conn: &Connection,
+    m: &Methodology,
+    reg: &CryptoRegistry,
+    id: Option<&str>,
+    segment: &str,
+    segment_label: &str,
+    prices: &[Point],
+    price_currency: &str,
+    today: NaiveDate,
+) -> Result<Evaluated> {
+    let cs = &m.class_segments["crypto"];
+    let profile = &m.profiles[&cs.segments[segment].profile];
+    let facts = match id {
+        Some(i) => store::load_facts(conn, &issuer(i))?,
+        None => vec![],
+    };
+    let usd_brl =
+        crate::fx::rate(conn, "USD", "BRL", &fmt_date(today))?.map(|(r, rd, _, _)| (to_f64(r), rd));
+    let stable_info = id.and_then(|i| reg.stables.get(i));
+    let o = crypto_metrics(&CryptoInput {
+        id,
+        facts: &facts,
+        meta: id.and_then(|i| reg.coins.get(i)),
+        stable: stable_info,
+        prices,
+        price_currency,
+        usd_brl,
+        today,
+    });
+    let flags = crypto_flags(
+        m,
+        segment == "stablecoin",
+        stable_info.map(|x| x.mechanism.as_str()),
+        &o.metrics,
+    );
+    let out = engine::run(engine::Input {
+        m,
+        profile,
+        id: None,
+        sector: None,
+        sector_label: None,
+        segment,
+        segment_label,
+        metrics: &o.metrics,
+        peers: &[],
+        flags,
+        data_date: o.data_date,
+        today,
+        extra_confidence: vec![],
+    });
+    Ok(Evaluated {
+        out,
+        data_date: o.data_date,
+        notes: o.notes,
+        kind: kind_of(id, &facts, today),
+    })
+}
+
 pub fn assess(
     conn: &Connection,
     m: &Methodology,
@@ -941,10 +1270,6 @@ pub fn assess(
             &crate::i18n::t("nucleo-score-cripto-so-cadastrados"),
         ));
     };
-    let facts = match &id {
-        Some(i) => store::load_facts(conn, &issuer(i))?,
-        None => vec![],
-    };
     let prices: Vec<Point> = crate::research::data::price_series(
         conn,
         &a.id,
@@ -955,40 +1280,18 @@ pub fn assess(
     .map(|(dt, p)| (dt, to_f64(p)))
     .filter(|p| p.1 > 0.0)
     .collect();
-    let usd_brl =
-        crate::fx::rate(conn, "USD", "BRL", &fmt_date(today))?.map(|(r, rd, _, _)| (to_f64(r), rd));
-    let stable_info = id.as_ref().and_then(|i| reg.stables.get(i));
-    let o = crypto_metrics(&CryptoInput {
-        facts: &facts,
-        meta: id.as_ref().and_then(|i| reg.coins.get(i)),
-        stable: stable_info,
-        prices: &prices,
-        price_currency: &a.currency,
-        usd_brl,
-        today,
-    });
-    let flags = crypto_flags(
+    let e = evaluate_coin(
+        conn,
         m,
-        segment == "stablecoin",
-        stable_info.map(|x| x.mechanism.as_str()),
-        &o.metrics,
-    );
-    let out = engine::run(engine::Input {
-        m,
-        profile,
-        id: None,
-        sector: None,
-        sector_label: None,
-        segment: &segment,
-        segment_label: &s.segment_label.clone(),
-        metrics: &o.metrics,
-        peers: &[],
-        flags,
-        data_date: o.data_date,
+        &reg,
+        id.as_deref(),
+        &segment,
+        &s.segment_label.clone(),
+        &prices,
+        &a.currency,
         today,
-        extra_confidence: vec![],
-    });
-    super::assess::apply(&mut s, out, vec![], vec![], o.data_date);
+    )?;
+    super::assess::apply(&mut s, e.out, vec![], vec![], e.data_date);
     match &id {
         Some(i) => s.notes.push(crate::i18n::t_args(
             "nucleo-score-cripto-nota-id",
@@ -1011,7 +1314,11 @@ pub fn assess(
             &crate::i18n::args(&[("data", br_date(at).into())]),
         ));
     }
-    s.notes.extend(o.notes);
+    s.notes.extend(e.notes);
+    if segment != "stablecoin" {
+        s.notes
+            .push(crate::i18n::t("nucleo-score-cripto-nota-atratividade"));
+    }
     s.notes
         .push(crate::i18n::t("nucleo-score-cripto-nota-sem-pares"));
     Ok(s)

@@ -56,6 +56,9 @@ nucleo-metodologia-dimensao-crypto_mercado = Liquidez e mercado
 nucleo-metodologia-dimensao-crypto_seguranca = Segurança e descentralização
 nucleo-metodologia-dimensao-crypto_dev = Desenvolvimento
 nucleo-metodologia-dimensao-crypto_risco = Risco
+nucleo-metodologia-dimensao-crypto_preco_historico = Preço frente ao histórico
+nucleo-metodologia-dimensao-crypto_preco_uso = Preço frente ao uso
+nucleo-metodologia-dimensao-crypto_momentum = Momentum
 nucleo-metodologia-dimensao-stable_reservas = Reservas e transparência
 nucleo-metodologia-dimensao-stable_paridade = Histórico de paridade
 nucleo-metodologia-dimensao-stable_liquidez = Liquidez
@@ -86,7 +89,15 @@ nucleo-metodologia-metrica-crypto_commits_4w = Commits em 4 semanas
 nucleo-metodologia-metrica-crypto_github_stars = Estrelas no GitHub
 nucleo-metodologia-metrica-crypto_volatility = Volatilidade anual
 nucleo-metodologia-metrica-crypto_max_drawdown = Maior queda em 12 meses
-nucleo-metodologia-metrica-crypto_ath_drawdown = Distância da máxima histórica
+nucleo-metodologia-metrica-crypto_ath_discount = Desconto sobre a máxima histórica
+nucleo-metodologia-metrica-crypto_price_to_ma200 = Preço ÷ média de 200 dias
+nucleo-metodologia-metrica-crypto_range_position = Posição na faixa de 12 meses
+nucleo-metodologia-metrica-crypto_mcap_to_fees = Valor de mercado ÷ taxas anuais da rede
+nucleo-metodologia-metrica-crypto_mcap_to_tvl = Valor de mercado ÷ TVL da rede
+nucleo-metodologia-metrica-crypto_protocol_mcap_to_revenue = Valor de mercado ÷ receita anual do protocolo
+nucleo-metodologia-metrica-crypto_protocol_mcap_to_tvl = Valor de mercado ÷ TVL do protocolo
+nucleo-metodologia-metrica-crypto_mvrv = MVRV (valor de mercado ÷ valor realizado)
+nucleo-metodologia-metrica-crypto_momentum_12_1 = Momentum 12-1
 nucleo-metodologia-metrica-stable_backing = Tipo de lastro
 nucleo-metodologia-metrica-stable_attestation = Atestação e auditoria das reservas
 nucleo-metodologia-metrica-stable_max_deviation = Maior desvio da paridade (12 meses)
@@ -145,7 +156,7 @@ nucleo-metodologia-metrica-etf_max_drawdown = Maior queda (drawdown máximo)
 
 ## Fórmulas das métricas
 
-nucleo-metodologia-formula-crypto_tvl = TVL dos protocolos da rede (DefiLlama), em reais pela PTAX; só para redes (camada 1 e 2)
+nucleo-metodologia-formula-crypto_tvl = TVL dos protocolos da rede ou, para token de protocolo, do próprio protocolo (DefiLlama), em reais pela PTAX
 nucleo-metodologia-formula-crypto_watchlist_users = Usuários da CoinGecko com o ativo na watchlist ou carteira (proxy de adoção)
 nucleo-metodologia-formula-crypto_active_addresses = Média de endereços ativos por dia em 30 dias (Coin Metrics, API Community aberta, CC BY-NC 4.0); redes fora da API aberta ficam sem dado
 nucleo-metodologia-formula-crypto_fdv_to_mcap = Valor totalmente diluído ÷ valor de mercado (acima de 3 = muita oferta a liberar)
@@ -157,14 +168,22 @@ nucleo-metodologia-formula-crypto_market_cap = Oferta em circulação × preço 
 nucleo-metodologia-formula-crypto_rank = Ranking por valor de mercado na CoinGecko (top 20 = menor risco de desaparecer)
 nucleo-metodologia-formula-crypto_volume = Volume negociado nas últimas 24 horas (CoinGecko), em reais pela PTAX
 nucleo-metodologia-formula-crypto_turnover = Volume de 24 horas ÷ valor de mercado (muito baixo = ilíquido; muito alto = especulativo)
-nucleo-metodologia-formula-crypto_age_years = Anos desde o bloco gênese (CoinGecko); histórico sem falha é a medida de segurança disponível
+nucleo-metodologia-formula-crypto_age_years = Anos desde o bloco gênese (CoinGecko) ou, sem essa data, desde a primeira cotação registrada na DefiLlama; histórico sem falha é a medida de segurança disponível
 nucleo-metodologia-formula-crypto_hacks = 100 − 50 por ataque à própria rede (51%, prova forjada, chave de validador…) na lista de ataques da DefiLlama (`targetType` Chain, pelo nome da rede); ataques a protocolos da rede não contam
 nucleo-metodologia-formula-crypto_nakamoto = Menor número de validadores ou pools que controla mais de 1/3 (PoS) ou 1/2 (PoW) da rede; só bitcoin, pelos blocos da semana por pool de mineração (mempool.space); outras redes sem fonte gratuita
 nucleo-metodologia-formula-crypto_commits_4w = Commits no repositório principal nas últimas 4 semanas (CoinGecko, dados do GitHub)
 nucleo-metodologia-formula-crypto_github_stars = Estrelas do repositório principal (CoinGecko, dados do GitHub)
 nucleo-metodologia-formula-crypto_volatility = Desvio-padrão dos retornos diários de 12 meses × √(observações por ano) (cotações do app; sem elas, preços em dólar da DefiLlama)
 nucleo-metodologia-formula-crypto_max_drawdown = Maior queda em relação ao pico anterior nos últimos 12 meses
-nucleo-metodologia-formula-crypto_ath_drawdown = 1 − preço ÷ máxima histórica em dólar (CoinGecko)
+nucleo-metodologia-formula-crypto_ath_discount = 1 − preço ÷ máxima histórica em dólar (CoinGecko); mede o preço, não a robustez
+nucleo-metodologia-formula-crypto_price_to_ma200 = Último preço ÷ média dos últimos 200 fechamentos diários (o múltiplo de Mayer); abaixo de 1 o preço está sob a própria média
+nucleo-metodologia-formula-crypto_range_position = (preço − mínima) ÷ (máxima − mínima) dos fechamentos dos últimos 12 meses; 0% = na mínima
+nucleo-metodologia-formula-crypto_mcap_to_fees = Valor de mercado ÷ taxas pagas pelos usuários da rede em 12 meses (DefiLlama); só para redes de contratos, e só até o fim da escala (acima dela o valor da moeda não vem desse uso)
+nucleo-metodologia-formula-crypto_mcap_to_tvl = Valor de mercado ÷ valor travado nos protocolos da rede (DefiLlama); só para redes de contratos, e só até o fim da escala
+nucleo-metodologia-formula-crypto_protocol_mcap_to_revenue = Valor de mercado do token ÷ receita do protocolo em 12 meses, a parte das taxas que fica com o protocolo (DefiLlama); só para tokens de protocolos, e só até o fim da escala
+nucleo-metodologia-formula-crypto_protocol_mcap_to_tvl = Valor de mercado do token ÷ valor travado no protocolo, sem pontes (DefiLlama); só para tokens de protocolos, e só até o fim da escala
+nucleo-metodologia-formula-crypto_mvrv = Valor de mercado ÷ valor realizado, a soma das moedas pelo preço da última movimentação (Coin Metrics, API Community aberta, CC BY-NC 4.0); abaixo de 1 o mercado vale menos que o custo médio das moedas
+nucleo-metodologia-formula-crypto_momentum_12_1 = Retorno de 12 meses atrás até 1 mês atrás (sem o último mês), pelos fechamentos diários
 nucleo-metodologia-formula-stable_backing = Nota do mecanismo de lastro declarado (DefiLlama: moeda fiduciária, cripto, algorítmico); tabela em classes/crypto.json
 nucleo-metodologia-formula-stable_attestation = Frequência e qualidade das atestações (auditoria completa = melhor)
 nucleo-metodologia-formula-stable_max_deviation = Maior |preço ÷ paridade − 1| nos fechamentos diários em dólar dos últimos 12 meses

@@ -12072,6 +12072,7 @@ export interface Messages {
   'mercado-com-score': never;
   'mercado-cotacao-com': { atraso: string | number };
   'mercado-cotacao-com-estado': { atraso: string | number; estado: string | number };
+  'mercado-cripto': never;
   'mercado-dados': never;
   'mercado-dialogo-descricao': never;
   'mercado-dias-curtos': never;
@@ -12100,9 +12101,23 @@ export interface Messages {
   'mercado-mapa-aria': { n: string | number };
   'mercado-mapa-atratividade': never;
   'mercado-mapa-classe': never;
+  'mercado-mapa-cripto-antigos': never;
+  'mercado-mapa-cripto-antigos-texto': never;
+  'mercado-mapa-cripto-aria': { n: string | number };
+  'mercado-mapa-cripto-fontes': never;
+  'mercado-mapa-cripto-fontes-data': { data: string | number };
+  'mercado-mapa-cripto-fontes-texto': never;
+  'mercado-mapa-cripto-leitura': never;
+  'mercado-mapa-cripto-leitura-texto': never;
+  'mercado-mapa-cripto-parcial': never;
+  'mercado-mapa-cripto-parcial-texto': never;
+  'mercado-mapa-cripto-vazio': never;
+  'mercado-mapa-cripto-vazio-texto': never;
   'mercado-mapa-leitura': never;
   'mercado-mapa-leitura-texto': never;
   'mercado-mapa-saude': never;
+  'mercado-mapa-score-parcial': never;
+  'mercado-mapa-tipo': never;
   'mercado-mapa-titulo': never;
   'mercado-mapa-vazio': never;
   'mercado-mapa-vazio-texto': never;
@@ -15254,6 +15269,9 @@ export interface Messages {
   'nucleo-metodologia-dimensao-crescimento': never;
   'nucleo-metodologia-dimensao-crypto_dev': never;
   'nucleo-metodologia-dimensao-crypto_mercado': never;
+  'nucleo-metodologia-dimensao-crypto_momentum': never;
+  'nucleo-metodologia-dimensao-crypto_preco_historico': never;
+  'nucleo-metodologia-dimensao-crypto_preco_uso': never;
   'nucleo-metodologia-dimensao-crypto_rede': never;
   'nucleo-metodologia-dimensao-crypto_risco': never;
   'nucleo-metodologia-dimensao-crypto_seguranca': never;
@@ -15305,7 +15323,7 @@ export interface Messages {
   'nucleo-metodologia-formula-cash_to_st_debt': never;
   'nucleo-metodologia-formula-crypto_active_addresses': never;
   'nucleo-metodologia-formula-crypto_age_years': never;
-  'nucleo-metodologia-formula-crypto_ath_drawdown': never;
+  'nucleo-metodologia-formula-crypto_ath_discount': never;
   'nucleo-metodologia-formula-crypto_commits_4w': never;
   'nucleo-metodologia-formula-crypto_fdv_to_mcap': never;
   'nucleo-metodologia-formula-crypto_github_stars': never;
@@ -15313,7 +15331,15 @@ export interface Messages {
   'nucleo-metodologia-formula-crypto_holder_concentration': never;
   'nucleo-metodologia-formula-crypto_market_cap': never;
   'nucleo-metodologia-formula-crypto_max_drawdown': never;
+  'nucleo-metodologia-formula-crypto_mcap_to_fees': never;
+  'nucleo-metodologia-formula-crypto_mcap_to_tvl': never;
+  'nucleo-metodologia-formula-crypto_momentum_12_1': never;
+  'nucleo-metodologia-formula-crypto_mvrv': never;
   'nucleo-metodologia-formula-crypto_nakamoto': never;
+  'nucleo-metodologia-formula-crypto_price_to_ma200': never;
+  'nucleo-metodologia-formula-crypto_protocol_mcap_to_revenue': never;
+  'nucleo-metodologia-formula-crypto_protocol_mcap_to_tvl': never;
+  'nucleo-metodologia-formula-crypto_range_position': never;
   'nucleo-metodologia-formula-crypto_rank': never;
   'nucleo-metodologia-formula-crypto_supply_emitted': never;
   'nucleo-metodologia-formula-crypto_supply_inflation': never;
@@ -15385,7 +15411,7 @@ export interface Messages {
   'nucleo-metodologia-metrica-cash_to_st_debt': never;
   'nucleo-metodologia-metrica-crypto_active_addresses': never;
   'nucleo-metodologia-metrica-crypto_age_years': never;
-  'nucleo-metodologia-metrica-crypto_ath_drawdown': never;
+  'nucleo-metodologia-metrica-crypto_ath_discount': never;
   'nucleo-metodologia-metrica-crypto_commits_4w': never;
   'nucleo-metodologia-metrica-crypto_fdv_to_mcap': never;
   'nucleo-metodologia-metrica-crypto_github_stars': never;
@@ -15393,7 +15419,15 @@ export interface Messages {
   'nucleo-metodologia-metrica-crypto_holder_concentration': never;
   'nucleo-metodologia-metrica-crypto_market_cap': never;
   'nucleo-metodologia-metrica-crypto_max_drawdown': never;
+  'nucleo-metodologia-metrica-crypto_mcap_to_fees': never;
+  'nucleo-metodologia-metrica-crypto_mcap_to_tvl': never;
+  'nucleo-metodologia-metrica-crypto_momentum_12_1': never;
+  'nucleo-metodologia-metrica-crypto_mvrv': never;
   'nucleo-metodologia-metrica-crypto_nakamoto': never;
+  'nucleo-metodologia-metrica-crypto_price_to_ma200': never;
+  'nucleo-metodologia-metrica-crypto_protocol_mcap_to_revenue': never;
+  'nucleo-metodologia-metrica-crypto_protocol_mcap_to_tvl': never;
+  'nucleo-metodologia-metrica-crypto_range_position': never;
   'nucleo-metodologia-metrica-crypto_rank': never;
   'nucleo-metodologia-metrica-crypto_supply_emitted': never;
   'nucleo-metodologia-metrica-crypto_supply_inflation': never;
@@ -17298,6 +17332,7 @@ export interface Messages {
   'nucleo-score-cripto-dado-volume-valor': never;
   'nucleo-score-cripto-doc-coingecko': { data: string | number; id: string | number };
   'nucleo-score-cripto-doc-market-chart': never;
+  'nucleo-score-cripto-faixa-sem-variacao': never;
   'nucleo-score-cripto-flag-algoritmico': never;
   'nucleo-score-cripto-flag-desvio': { desvio: string | number };
   'nucleo-score-cripto-flag-fdv': { vezes: string | number };
@@ -17320,24 +17355,36 @@ export interface Messages {
   'nucleo-score-cripto-menos-12-meses': never;
   'nucleo-score-cripto-nao-comparavel': never;
   'nucleo-score-cripto-nota-ataques': { n: string | number };
+  'nucleo-score-cripto-nota-atratividade': never;
   'nucleo-score-cripto-nota-cambio': { moeda: string | number };
   'nucleo-score-cripto-nota-coin-metrics': never;
   'nucleo-score-cripto-nota-coingecko-antiga': { data: string | number };
   'nucleo-score-cripto-nota-id': { id: string | number };
+  'nucleo-score-cripto-nota-media-200': never;
   'nucleo-score-cripto-nota-nakamoto': never;
   'nucleo-score-cripto-nota-paridade': { moeda: string | number };
   'nucleo-score-cripto-nota-pow': never;
+  'nucleo-score-cripto-nota-primeira-cotacao': never;
   'nucleo-score-cripto-nota-sem-id': never;
   'nucleo-score-cripto-nota-sem-pares': never;
+  'nucleo-score-cripto-nota-tvl-protocolo': never;
   'nucleo-score-cripto-passo-ataques': never;
+  'nucleo-score-cripto-passo-categoria': { categoria: string | number };
   'nucleo-score-cripto-passo-enderecos': never;
   'nucleo-score-cripto-passo-historico': { id: string | number };
   'nucleo-score-cripto-passo-ids': never;
+  'nucleo-score-cripto-passo-mvrv': never;
   'nucleo-score-cripto-passo-pools': never;
   'nucleo-score-cripto-passo-precos': { id: string | number };
+  'nucleo-score-cripto-passo-precos-lote': { n: string | number };
+  'nucleo-score-cripto-passo-primeira-cotacao': never;
+  'nucleo-score-cripto-passo-protocolos': never;
+  'nucleo-score-cripto-passo-receita': never;
   'nucleo-score-cripto-passo-redes': never;
   'nucleo-score-cripto-passo-stablecoins': never;
+  'nucleo-score-cripto-passo-taxas': never;
   'nucleo-score-cripto-passo-tvl': never;
+  'nucleo-score-cripto-passo-universo': never;
   'nucleo-score-cripto-passo-valor-mercado': never;
   'nucleo-score-cripto-periodo-coleta': { data: string | number };
   'nucleo-score-cripto-periodo-dias': {
@@ -17347,6 +17394,7 @@ export interface Messages {
   };
   'nucleo-score-cripto-periodo-genese': { data: string | number };
   'nucleo-score-cripto-periodo-media-30d': { data: string | number };
+  'nucleo-score-cripto-periodo-primeira-cotacao': { data: string | number };
   'nucleo-score-cripto-periodo-regra': never;
   'nucleo-score-cripto-periodo-semana': { data: string | number };
   'nucleo-score-cripto-periodo-stablecoins': never;
@@ -17356,13 +17404,23 @@ export interface Messages {
   'nucleo-score-cripto-sem-coingecko': { dado: string | number };
   'nucleo-score-cripto-sem-desbloqueios': never;
   'nucleo-score-cripto-sem-genese': never;
+  'nucleo-score-cripto-sem-mvrv': never;
   'nucleo-score-cripto-sem-nakamoto': never;
   'nucleo-score-cripto-sem-oferta-maxima': never;
   'nucleo-score-cripto-sem-precos-paridade': { moeda: string | number };
   'nucleo-score-cripto-sem-ptax': never;
+  'nucleo-score-cripto-sem-receita-protocolo': never;
+  'nucleo-score-cripto-sem-taxas-rede': never;
   'nucleo-score-cripto-sem-tvl': never;
+  'nucleo-score-cripto-sem-tvl-protocolo': never;
   'nucleo-score-cripto-sem-valor-mercado': never;
   'nucleo-score-cripto-so-cadastrados': never;
+  'nucleo-score-cripto-tipo-moeda': never;
+  'nucleo-score-cripto-tipo-protocolo': never;
+  'nucleo-score-cripto-tipo-rede': never;
+  'nucleo-score-cripto-tipo-token': never;
+  'nucleo-score-cripto-uso-fora-da-escala': { vezes: string | number };
+  'nucleo-score-cripto-uso-moeda': never;
   'nucleo-score-dado-demonstracoes': never;
   'nucleo-score-dimensao-dados': never;
   'nucleo-score-erro-ataques': { erro: string | number };
@@ -17382,6 +17440,7 @@ export interface Messages {
   'nucleo-score-erro-defillama-sem-precos': never;
   'nucleo-score-erro-defillama-sem-redes': never;
   'nucleo-score-erro-defillama-sem-stablecoins': never;
+  'nucleo-score-erro-defillama-sem-taxas': never;
   'nucleo-score-erro-defillama-sem-valores': never;
   'nucleo-score-erro-evento-ativo': never;
   'nucleo-score-erro-evento-limites': never;
@@ -31113,6 +31172,7 @@ export const KEYS: readonly MessageKey[] = [
   'mercado-com-score',
   'mercado-cotacao-com',
   'mercado-cotacao-com-estado',
+  'mercado-cripto',
   'mercado-dados',
   'mercado-dialogo-descricao',
   'mercado-dias-curtos',
@@ -31141,9 +31201,23 @@ export const KEYS: readonly MessageKey[] = [
   'mercado-mapa-aria',
   'mercado-mapa-atratividade',
   'mercado-mapa-classe',
+  'mercado-mapa-cripto-antigos',
+  'mercado-mapa-cripto-antigos-texto',
+  'mercado-mapa-cripto-aria',
+  'mercado-mapa-cripto-fontes',
+  'mercado-mapa-cripto-fontes-data',
+  'mercado-mapa-cripto-fontes-texto',
+  'mercado-mapa-cripto-leitura',
+  'mercado-mapa-cripto-leitura-texto',
+  'mercado-mapa-cripto-parcial',
+  'mercado-mapa-cripto-parcial-texto',
+  'mercado-mapa-cripto-vazio',
+  'mercado-mapa-cripto-vazio-texto',
   'mercado-mapa-leitura',
   'mercado-mapa-leitura-texto',
   'mercado-mapa-saude',
+  'mercado-mapa-score-parcial',
+  'mercado-mapa-tipo',
   'mercado-mapa-titulo',
   'mercado-mapa-vazio',
   'mercado-mapa-vazio-texto',
@@ -33967,6 +34041,9 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-metodologia-dimensao-crescimento',
   'nucleo-metodologia-dimensao-crypto_dev',
   'nucleo-metodologia-dimensao-crypto_mercado',
+  'nucleo-metodologia-dimensao-crypto_momentum',
+  'nucleo-metodologia-dimensao-crypto_preco_historico',
+  'nucleo-metodologia-dimensao-crypto_preco_uso',
   'nucleo-metodologia-dimensao-crypto_rede',
   'nucleo-metodologia-dimensao-crypto_risco',
   'nucleo-metodologia-dimensao-crypto_seguranca',
@@ -34018,7 +34095,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-metodologia-formula-cash_to_st_debt',
   'nucleo-metodologia-formula-crypto_active_addresses',
   'nucleo-metodologia-formula-crypto_age_years',
-  'nucleo-metodologia-formula-crypto_ath_drawdown',
+  'nucleo-metodologia-formula-crypto_ath_discount',
   'nucleo-metodologia-formula-crypto_commits_4w',
   'nucleo-metodologia-formula-crypto_fdv_to_mcap',
   'nucleo-metodologia-formula-crypto_github_stars',
@@ -34026,7 +34103,15 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-metodologia-formula-crypto_holder_concentration',
   'nucleo-metodologia-formula-crypto_market_cap',
   'nucleo-metodologia-formula-crypto_max_drawdown',
+  'nucleo-metodologia-formula-crypto_mcap_to_fees',
+  'nucleo-metodologia-formula-crypto_mcap_to_tvl',
+  'nucleo-metodologia-formula-crypto_momentum_12_1',
+  'nucleo-metodologia-formula-crypto_mvrv',
   'nucleo-metodologia-formula-crypto_nakamoto',
+  'nucleo-metodologia-formula-crypto_price_to_ma200',
+  'nucleo-metodologia-formula-crypto_protocol_mcap_to_revenue',
+  'nucleo-metodologia-formula-crypto_protocol_mcap_to_tvl',
+  'nucleo-metodologia-formula-crypto_range_position',
   'nucleo-metodologia-formula-crypto_rank',
   'nucleo-metodologia-formula-crypto_supply_emitted',
   'nucleo-metodologia-formula-crypto_supply_inflation',
@@ -34098,7 +34183,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-metodologia-metrica-cash_to_st_debt',
   'nucleo-metodologia-metrica-crypto_active_addresses',
   'nucleo-metodologia-metrica-crypto_age_years',
-  'nucleo-metodologia-metrica-crypto_ath_drawdown',
+  'nucleo-metodologia-metrica-crypto_ath_discount',
   'nucleo-metodologia-metrica-crypto_commits_4w',
   'nucleo-metodologia-metrica-crypto_fdv_to_mcap',
   'nucleo-metodologia-metrica-crypto_github_stars',
@@ -34106,7 +34191,15 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-metodologia-metrica-crypto_holder_concentration',
   'nucleo-metodologia-metrica-crypto_market_cap',
   'nucleo-metodologia-metrica-crypto_max_drawdown',
+  'nucleo-metodologia-metrica-crypto_mcap_to_fees',
+  'nucleo-metodologia-metrica-crypto_mcap_to_tvl',
+  'nucleo-metodologia-metrica-crypto_momentum_12_1',
+  'nucleo-metodologia-metrica-crypto_mvrv',
   'nucleo-metodologia-metrica-crypto_nakamoto',
+  'nucleo-metodologia-metrica-crypto_price_to_ma200',
+  'nucleo-metodologia-metrica-crypto_protocol_mcap_to_revenue',
+  'nucleo-metodologia-metrica-crypto_protocol_mcap_to_tvl',
+  'nucleo-metodologia-metrica-crypto_range_position',
   'nucleo-metodologia-metrica-crypto_rank',
   'nucleo-metodologia-metrica-crypto_supply_emitted',
   'nucleo-metodologia-metrica-crypto_supply_inflation',
@@ -35687,6 +35780,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-score-cripto-dado-volume-valor',
   'nucleo-score-cripto-doc-coingecko',
   'nucleo-score-cripto-doc-market-chart',
+  'nucleo-score-cripto-faixa-sem-variacao',
   'nucleo-score-cripto-flag-algoritmico',
   'nucleo-score-cripto-flag-desvio',
   'nucleo-score-cripto-flag-fdv',
@@ -35705,29 +35799,42 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-score-cripto-menos-12-meses',
   'nucleo-score-cripto-nao-comparavel',
   'nucleo-score-cripto-nota-ataques',
+  'nucleo-score-cripto-nota-atratividade',
   'nucleo-score-cripto-nota-cambio',
   'nucleo-score-cripto-nota-coin-metrics',
   'nucleo-score-cripto-nota-coingecko-antiga',
   'nucleo-score-cripto-nota-id',
+  'nucleo-score-cripto-nota-media-200',
   'nucleo-score-cripto-nota-nakamoto',
   'nucleo-score-cripto-nota-paridade',
   'nucleo-score-cripto-nota-pow',
+  'nucleo-score-cripto-nota-primeira-cotacao',
   'nucleo-score-cripto-nota-sem-id',
   'nucleo-score-cripto-nota-sem-pares',
+  'nucleo-score-cripto-nota-tvl-protocolo',
   'nucleo-score-cripto-passo-ataques',
+  'nucleo-score-cripto-passo-categoria',
   'nucleo-score-cripto-passo-enderecos',
   'nucleo-score-cripto-passo-historico',
   'nucleo-score-cripto-passo-ids',
+  'nucleo-score-cripto-passo-mvrv',
   'nucleo-score-cripto-passo-pools',
   'nucleo-score-cripto-passo-precos',
+  'nucleo-score-cripto-passo-precos-lote',
+  'nucleo-score-cripto-passo-primeira-cotacao',
+  'nucleo-score-cripto-passo-protocolos',
+  'nucleo-score-cripto-passo-receita',
   'nucleo-score-cripto-passo-redes',
   'nucleo-score-cripto-passo-stablecoins',
+  'nucleo-score-cripto-passo-taxas',
   'nucleo-score-cripto-passo-tvl',
+  'nucleo-score-cripto-passo-universo',
   'nucleo-score-cripto-passo-valor-mercado',
   'nucleo-score-cripto-periodo-coleta',
   'nucleo-score-cripto-periodo-dias',
   'nucleo-score-cripto-periodo-genese',
   'nucleo-score-cripto-periodo-media-30d',
+  'nucleo-score-cripto-periodo-primeira-cotacao',
   'nucleo-score-cripto-periodo-regra',
   'nucleo-score-cripto-periodo-semana',
   'nucleo-score-cripto-periodo-stablecoins',
@@ -35737,13 +35844,23 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-score-cripto-sem-coingecko',
   'nucleo-score-cripto-sem-desbloqueios',
   'nucleo-score-cripto-sem-genese',
+  'nucleo-score-cripto-sem-mvrv',
   'nucleo-score-cripto-sem-nakamoto',
   'nucleo-score-cripto-sem-oferta-maxima',
   'nucleo-score-cripto-sem-precos-paridade',
   'nucleo-score-cripto-sem-ptax',
+  'nucleo-score-cripto-sem-receita-protocolo',
+  'nucleo-score-cripto-sem-taxas-rede',
   'nucleo-score-cripto-sem-tvl',
+  'nucleo-score-cripto-sem-tvl-protocolo',
   'nucleo-score-cripto-sem-valor-mercado',
   'nucleo-score-cripto-so-cadastrados',
+  'nucleo-score-cripto-tipo-moeda',
+  'nucleo-score-cripto-tipo-protocolo',
+  'nucleo-score-cripto-tipo-rede',
+  'nucleo-score-cripto-tipo-token',
+  'nucleo-score-cripto-uso-fora-da-escala',
+  'nucleo-score-cripto-uso-moeda',
   'nucleo-score-dado-demonstracoes',
   'nucleo-score-dimensao-dados',
   'nucleo-score-erro-ataques',
@@ -35763,6 +35880,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-score-erro-defillama-sem-precos',
   'nucleo-score-erro-defillama-sem-redes',
   'nucleo-score-erro-defillama-sem-stablecoins',
+  'nucleo-score-erro-defillama-sem-taxas',
   'nucleo-score-erro-defillama-sem-valores',
   'nucleo-score-erro-evento-ativo',
   'nucleo-score-erro-evento-limites',

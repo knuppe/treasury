@@ -644,3 +644,31 @@ nucleo-score-fii-nota-por-area = ponderada pela área: o informe trimestral não
 nucleo-score-fii-nota-walt-acima-36 = { $pct } da receita vence em mais de 36 meses, a última faixa do informe; conta como 5 anos (premissa). Com 3 anos nessa faixa, o mínimo possível, o prazo médio seria { $minimo } anos.
 nucleo-score-fii-nota-cobertura-vendas = { $pct } do resultado desses trimestres veio de venda de ativos; sem ela, a cobertura seria { $sem }.
 nucleo-score-confianca-dy-estimado = DY estimado pelos informes da CVM (sem os proventos pagos na B3)
+
+## Mercado › Mapa › Cripto: atratividade, uso e universo
+
+nucleo-score-cripto-nota-tvl-protocolo = valor travado no protocolo do token
+nucleo-score-cripto-periodo-primeira-cotacao = primeira cotação em { $data }
+nucleo-score-cripto-nota-primeira-cotacao = sem a data do bloco gênese: conta desde a primeira cotação registrada na DefiLlama
+nucleo-score-cripto-nota-media-200 = média dos últimos 200 fechamentos diários
+nucleo-score-cripto-faixa-sem-variacao = o preço não variou nos últimos 12 meses
+nucleo-score-cripto-uso-moeda = moeda de pagamento ou reserva de valor: o preço não se mede por taxas nem por valor travado
+nucleo-score-cripto-uso-fora-da-escala = { $vezes } está além do fim da escala: o valor desta moeda não vem desse uso
+nucleo-score-cripto-sem-taxas-rede = não é uma rede com taxas na DefiLlama (ou falta a coleta)
+nucleo-score-cripto-sem-receita-protocolo = não é o token de um protocolo com receita na DefiLlama (ou falta a coleta)
+nucleo-score-cripto-sem-tvl-protocolo = não é o token de um protocolo com valor travado na DefiLlama (ou falta a coleta)
+nucleo-score-cripto-sem-mvrv = a API aberta da Coin Metrics não publica o MVRV desta moeda (ou falta a coleta)
+nucleo-score-cripto-nota-atratividade = A atratividade (preço frente ao histórico, preço frente ao uso e momentum) não entra no score: mede o preço, não a robustez. Em cripto não há fluxo de caixa, então ela não é um preço justo.
+nucleo-score-erro-defillama-sem-taxas = resposta da DefiLlama sem a lista de taxas
+nucleo-score-cripto-passo-categoria = CoinGecko: moedas da categoria { $categoria }
+nucleo-score-cripto-passo-universo = CoinGecko: as maiores moedas por valor de mercado
+nucleo-score-cripto-passo-precos-lote = DefiLlama: preços dos últimos dias de { $n } moedas
+nucleo-score-cripto-passo-primeira-cotacao = DefiLlama: primeira cotação das moedas
+nucleo-score-cripto-passo-taxas = DefiLlama: taxas das redes e dos protocolos
+nucleo-score-cripto-passo-receita = DefiLlama: receita dos protocolos
+nucleo-score-cripto-passo-protocolos = DefiLlama: protocolos e valor travado
+nucleo-score-cripto-passo-mvrv = Coin Metrics: MVRV
+nucleo-score-cripto-tipo-rede = Rede
+nucleo-score-cripto-tipo-protocolo = Protocolo
+nucleo-score-cripto-tipo-moeda = Moeda
+nucleo-score-cripto-tipo-token = Token

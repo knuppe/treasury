@@ -27,6 +27,18 @@ pub fn markets_url(symbols: &[String]) -> String {
     )
 }
 
+/// The 250 largest coins by market value, in one request (the universe of the market map).
+pub fn top_markets_url() -> String {
+    format!("{BASE}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1")
+}
+
+/// The 250 largest coins of a CoinGecko category (only the ids are read).
+pub fn category_url(category: &str) -> String {
+    format!(
+        "{BASE}/coins/markets?vs_currency=usd&category={category}&order=market_cap_desc&per_page=250&page=1"
+    )
+}
+
 pub fn coin_url(id: &str) -> String {
     format!(
         "{BASE}/coins/{id}?localization=false&tickers=false&market_data=true&community_data=true&developer_data=true&sparkline=false"
@@ -135,6 +147,66 @@ pub fn parse_coin(bytes: &[u8]) -> Result<Coin, String> {
     })
 }
 
+/// A row of `/coins/markets` as a [`Coin`]: the market and supply data, without what only the
+/// coin's own page has (categories, genesis date, watchlist users, development).
+fn market_row(r: &serde_json::Value) -> Option<Coin> {
+    let id = r["id"].as_str().filter(|s| !s.is_empty())?;
+    Some(Coin {
+        id: id.to_string(),
+        name: r["name"].as_str().unwrap_or_default().to_string(),
+        symbol: r["symbol"].as_str().unwrap_or_default().to_uppercase(),
+        rank: pos(&r["market_cap_rank"]),
+        price_usd: pos(&r["current_price"]),
+        market_cap_usd: pos(&r["market_cap"]),
+        fdv_usd: pos(&r["fully_diluted_valuation"]),
+        volume_usd: pos(&r["total_volume"]),
+        ath_usd: pos(&r["ath"]),
+        ath_drawdown: r["ath_change_percentage"]
+            .as_f64()
+            .map(|x| (-x / 100.0).max(0.0)),
+        circulating: pos(&r["circulating_supply"]),
+        total_supply: pos(&r["total_supply"]),
+        max_supply: pos(&r["max_supply"]),
+        ..Default::default()
+    })
+}
+
+/// The list of `/coins/markets`, in the order of the file (largest market value first); rows
+/// without a market value are left out.
+pub fn parse_top_markets(bytes: &[u8]) -> Result<Vec<Coin>, String> {
+    let v: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| {
+        crate::i18n::t_args(
+            "nucleo-score-erro-coingecko",
+            &crate::i18n::args(&[("erro", e.to_string().into())]),
+        )
+    })?;
+    let rows = v
+        .as_array()
+        .ok_or_else(|| crate::i18n::t("nucleo-score-erro-coingecko-sem-moedas"))?;
+    Ok(rows
+        .iter()
+        .filter_map(market_row)
+        .filter(|c| c.market_cap_usd.is_some())
+        .collect())
+}
+
+/// Ids of a `/coins/markets` list (the members of a category).
+pub fn parse_market_ids(bytes: &[u8]) -> Result<std::collections::BTreeSet<String>, String> {
+    let v: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| {
+        crate::i18n::t_args(
+            "nucleo-score-erro-coingecko",
+            &crate::i18n::args(&[("erro", e.to_string().into())]),
+        )
+    })?;
+    let rows = v
+        .as_array()
+        .ok_or_else(|| crate::i18n::t("nucleo-score-erro-coingecko-sem-moedas"))?;
+    Ok(rows
+        .iter()
+        .filter_map(|r| r["id"].as_str().map(str::to_string))
+        .collect())
+}
+
 pub fn is_stablecoin(c: &Coin) -> bool {
     c.categories
         .iter()
@@ -221,6 +293,30 @@ pub(crate) mod tests {
         assert!((g - 0.02).abs() < 1e-12);
         assert_eq!(d, NaiveDate::from_ymd_opt(1971, 1, 1).unwrap());
         assert!(parse_coin(b"{}").is_err());
+    }
+
+    pub(crate) const TOP: &str = r#"[{"id":"bitcoin","symbol":"btc","name":"Bitcoin","current_price":60000.0,"market_cap":1.2e12,"market_cap_rank":1,"fully_diluted_valuation":1.26e12,"total_volume":3.0e10,"circulating_supply":19900000.0,"total_supply":19900000.0,"max_supply":21000000.0,"ath":126000.0,"ath_change_percentage":-52.4},{"id":"tether","symbol":"usdt","name":"Tether","current_price":1.0,"market_cap":1.8e11,"market_cap_rank":3,"fully_diluted_valuation":1.8e11,"total_volume":9.0e10,"circulating_supply":1.8e11,"total_supply":1.8e11,"max_supply":null,"ath":1.32,"ath_change_percentage":-24.4},{"id":"aave","symbol":"aave","name":"Aave","current_price":92.0,"market_cap":1.4e9,"market_cap_rank":34,"fully_diluted_valuation":1.47e9,"total_volume":2.0e8,"circulating_supply":15200000.0,"total_supply":16000000.0,"max_supply":16000000.0,"ath":661.0,"ath_change_percentage":-86.1},{"id":"no-cap","symbol":"x","name":"X","market_cap":null}]"#;
+
+    #[test]
+    fn parses_the_top_list_and_category_ids() {
+        let top = parse_top_markets(TOP.as_bytes()).unwrap();
+        // The row without a market value is left out; the order of the file is kept.
+        assert_eq!(
+            top.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(),
+            ["bitcoin", "tether", "aave"]
+        );
+        assert_eq!(top[0].symbol, "BTC");
+        assert_eq!(top[0].rank, Some(1.0));
+        assert_eq!(top[0].max_supply, Some(21_000_000.0));
+        assert!((top[0].ath_drawdown.unwrap() - 0.524).abs() < 1e-12);
+        assert_eq!(top[1].max_supply, None);
+        // What only the coin's own page has stays empty.
+        assert!(top[2].categories.is_empty() && top[2].commits_4w.is_none());
+        let ids = parse_market_ids(TOP.as_bytes()).unwrap();
+        assert!(ids.contains("tether") && ids.contains("no-cap"));
+        assert!(parse_top_markets(b"{}").is_err());
+        assert!(top_markets_url().contains("per_page=250"));
+        assert!(category_url("stablecoins").contains("category=stablecoins"));
     }
 
     #[test]

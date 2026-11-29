@@ -9,6 +9,20 @@ Weights, thresholds and formulas of the score do not change; some inputs do ([in
 - Cross-check with Fundamentus in its own convention: the confidence drops only when the data disagrees, no longer because of a formula difference (EBIT margin, net margin, EV/EBITDA).
 - FII largest tenant: a tenant row of the quarterly report can no longer weigh more than its own property in the fund's revenue (about one report in twenty put the property's share in the fund's column, which made the largest tenant exceed the largest property); without the fund's share, the row's share of the property times the property's weight. The WALT keeps the 5-year premise for leases above 36 months, and the metric now carries a note with the revenue share in that band and the WALT with 3 years, the least the report allows. The income coverage gets a note when sales of assets are more than 10% of the 4-quarter result.
 
+## Crypto attractiveness (2026-11-29, no change of methodology version)
+
+- Crypto gets an attractiveness sub-score, outside the score: price against the coin's own
+  history (discount from the all-time high, price ÷ 200-day average, position in the 12-month
+  range), price against use (market cap ÷ fees and ÷ value locked for networks, ÷ revenue and
+  ÷ value locked for protocol tokens, MVRV where Coin Metrics publishes it) and 12-1 momentum.
+  Weights 50, 35 and 15, with no backtest. It is the horizontal axis of the crypto tab of the
+  market map; it is not a fair price.
+- The crypto score changes a little: the distance from the all-time high left the Risk
+  dimension (it is a price, now the discount in the attractiveness); the value locked of a
+  protocol counts in the adoption of its token; without a genesis date, the age counts from
+  the first price on record.
+- Stablecoins do not change.
+
 ## 0.1.0 (2026-10-16)
 
 First version, from Knuppe's specification (weights and thresholds from the literature, no backtest yet).

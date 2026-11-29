@@ -4,4 +4,14 @@ import type { AssetClass } from "./AssetClass";
 /**
  * Um papel no mapa Saúde × Atratividade.
  */
-export type MarketMapPoint = { ticker: string, name: string, class: AssetClass, sector: string | null, asset_id: string | null, health: number, attractiveness: number, score: number | null, band: string | null, market_cap: number | null, held: boolean, watched: boolean, };
+export type MarketMapPoint = { ticker: string, name: string, class: AssetClass, sector: string | null, asset_id: string | null, health: number, attractiveness: number, score: number | null, band: string | null, market_cap: number | null, held: boolean, watched: boolean, 
+/**
+ * Partial score: more than 30% of the health was imputed (crypto without the data of
+ * the coin's own page). The band is the one the partial score falls in.
+ */
+partial: boolean, 
+/**
+ * Crypto: day of the market data behind the point, and whether it is past the 24 hours
+ * CoinGecko's terms give to renew stored data (the screen then says it is old).
+ */
+as_of: string | null, stale: boolean, };

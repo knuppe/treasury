@@ -1,6 +1,6 @@
 {
   "methodology_version": "0.1.0",
-  "_comment": "Criptoativos (classe crypto): o score mede a robustez dentro da classe e não se compara com o de ações. Mercado, oferta e desenvolvimento pela CoinGecko (API pública); TVL das redes, valor de mercado, preços em dólar e lastro das stablecoins pela DefiLlama; volatilidade pelas cotações do app. Sem universo de pares: só âncoras absolutas (valores em reais convertidos pela PTAX). Em `crypto` ficam as stablecoins conhecidas, os ids da CoinGecko dos símbolos mais comuns e a nota do tipo de lastro.",
+  "_comment": "Criptoativos (classe crypto): o score mede a robustez dentro da classe e não se compara com o de ações. Mercado, oferta e desenvolvimento pela CoinGecko (API pública); TVL das redes, valor de mercado, preços em dólar e lastro das stablecoins pela DefiLlama; volatilidade pelas cotações do app. Sem universo de pares: só âncoras absolutas (valores em reais convertidos pela PTAX). A atratividade (preço frente ao histórico, preço frente ao uso e momentum) fica fora do score: é um eixo à parte, o do mapa do mercado. Em `crypto` ficam as stablecoins conhecidas, os ids da CoinGecko dos símbolos mais comuns e a nota do tipo de lastro.",
   "dimensions": {
     "crypto_rede": "Rede e adoção",
     "crypto_tokenomics": "Tokenomics",
@@ -8,6 +8,9 @@
     "crypto_seguranca": "Segurança e descentralização",
     "crypto_dev": "Desenvolvimento",
     "crypto_risco": "Risco",
+    "crypto_preco_historico": "Preço frente ao histórico",
+    "crypto_preco_uso": "Preço frente ao uso",
+    "crypto_momentum": "Momentum",
     "stable_reservas": "Reservas e transparência",
     "stable_paridade": "Histórico de paridade",
     "stable_liquidez": "Liquidez",
@@ -88,7 +91,7 @@
       "label": "Valor travado na rede (TVL)",
       "unit": "money",
       "direction": "higher",
-      "formula": "TVL dos protocolos da rede (DefiLlama), em reais pela PTAX; só para redes (camada 1 e 2)",
+      "formula": "TVL dos protocolos da rede ou, para token de protocolo, do próprio protocolo (DefiLlama), em reais pela PTAX",
       "anchor": [[0, 0], [100000000, 25], [1000000000, 50], [10000000000, 80], [100000000000, 100]],
       "absolute_only": true
     },
@@ -111,7 +114,7 @@
       "label": "Tempo de rede",
       "unit": "years",
       "direction": "higher",
-      "formula": "Anos desde o bloco gênese (CoinGecko); histórico sem falha é a medida de segurança disponível",
+      "formula": "Anos desde o bloco gênese (CoinGecko) ou, sem essa data, desde a primeira cotação registrada na DefiLlama; histórico sem falha é a medida de segurança disponível",
       "anchor": [[0, 0], [1, 15], [3, 45], [5, 70], [10, 100]],
       "absolute_only": true
     },
@@ -161,12 +164,76 @@
       "anchor": [[0.2, 100], [0.35, 75], [0.5, 50], [0.7, 20], [0.9, 0]],
       "absolute_only": true
     },
-    "crypto_ath_drawdown": {
-      "label": "Distância da máxima histórica",
+    "crypto_ath_discount": {
+      "label": "Desconto sobre a máxima histórica",
+      "unit": "percent",
+      "direction": "higher",
+      "formula": "1 − preço ÷ máxima histórica em dólar (CoinGecko); mede o preço, não a robustez",
+      "anchor": [[0, 0], [0.2, 25], [0.4, 45], [0.6, 65], [0.8, 85], [0.95, 100]],
+      "absolute_only": true
+    },
+    "crypto_price_to_ma200": {
+      "label": "Preço ÷ média de 200 dias",
+      "unit": "multiple",
+      "direction": "lower",
+      "formula": "Último preço ÷ média dos últimos 200 fechamentos diários (o múltiplo de Mayer); abaixo de 1 o preço está sob a própria média",
+      "anchor": [[0.6, 100], [0.8, 80], [1, 55], [1.3, 35], [1.8, 15], [2.4, 0]],
+      "absolute_only": true
+    },
+    "crypto_range_position": {
+      "label": "Posição na faixa de 12 meses",
       "unit": "percent",
       "direction": "lower",
-      "formula": "1 − preço ÷ máxima histórica em dólar (CoinGecko)",
-      "anchor": [[0.1, 100], [0.3, 75], [0.5, 50], [0.8, 15], [0.95, 0]],
+      "formula": "(preço − mínima) ÷ (máxima − mínima) dos fechamentos dos últimos 12 meses; 0% = na mínima",
+      "anchor": [[0, 100], [0.25, 75], [0.5, 50], [0.75, 25], [1, 0]],
+      "absolute_only": true
+    },
+    "crypto_mcap_to_fees": {
+      "label": "Valor de mercado ÷ taxas anuais da rede",
+      "unit": "multiple",
+      "direction": "lower",
+      "formula": "Valor de mercado ÷ taxas pagas pelos usuários da rede em 12 meses (DefiLlama); só para redes de contratos, e só até o fim da escala (acima dela o valor da moeda não vem desse uso)",
+      "anchor": [[10, 100], [30, 85], [100, 65], [300, 45], [1000, 25], [5000, 5], [20000, 0]],
+      "absolute_only": true
+    },
+    "crypto_protocol_mcap_to_revenue": {
+      "label": "Valor de mercado ÷ receita anual do protocolo",
+      "unit": "multiple",
+      "direction": "lower",
+      "formula": "Valor de mercado do token ÷ receita do protocolo em 12 meses, a parte das taxas que fica com o protocolo (DefiLlama); só para tokens de protocolos, e só até o fim da escala",
+      "anchor": [[3, 100], [10, 80], [30, 55], [100, 30], [300, 10], [1000, 0]],
+      "absolute_only": true
+    },
+    "crypto_mcap_to_tvl": {
+      "label": "Valor de mercado ÷ TVL da rede",
+      "unit": "multiple",
+      "direction": "lower",
+      "formula": "Valor de mercado ÷ valor travado nos protocolos da rede (DefiLlama); só para redes de contratos, e só até o fim da escala",
+      "anchor": [[1, 100], [3, 80], [10, 50], [30, 25], [100, 10], [500, 0]],
+      "absolute_only": true
+    },
+    "crypto_protocol_mcap_to_tvl": {
+      "label": "Valor de mercado ÷ TVL do protocolo",
+      "unit": "multiple",
+      "direction": "lower",
+      "formula": "Valor de mercado do token ÷ valor travado no protocolo, sem pontes (DefiLlama); só para tokens de protocolos, e só até o fim da escala",
+      "anchor": [[0.05, 100], [0.2, 80], [0.5, 60], [1, 45], [3, 20], [10, 0]],
+      "absolute_only": true
+    },
+    "crypto_mvrv": {
+      "label": "MVRV (valor de mercado ÷ valor realizado)",
+      "unit": "multiple",
+      "direction": "lower",
+      "formula": "Valor de mercado ÷ valor realizado, a soma das moedas pelo preço da última movimentação (Coin Metrics, API Community aberta, CC BY-NC 4.0); abaixo de 1 o mercado vale menos que o custo médio das moedas",
+      "anchor": [[0.7, 100], [1, 80], [1.5, 55], [2, 40], [3, 15], [4, 0]],
+      "absolute_only": true
+    },
+    "crypto_momentum_12_1": {
+      "label": "Momentum 12-1",
+      "unit": "percent",
+      "direction": "higher",
+      "formula": "Retorno de 12 meses atrás até 1 mês atrás (sem o último mês), pelos fechamentos diários",
+      "anchor": [[-0.6, 0], [-0.3, 25], [0, 50], [0.5, 75], [1.5, 100]],
       "absolute_only": true
     },
     "stable_backing": {
@@ -221,6 +288,8 @@
   "profiles": {
     "crypto/default": {
       "label": "Criptoativo",
+      "attractiveness": ["crypto_preco_historico", "crypto_preco_uso", "crypto_momentum"],
+      "attractiveness_outside_score": true,
       "critical": ["crypto_market_cap", "crypto_volatility"],
       "dimensions": {
         "crypto_rede": {"weight": 25, "metrics": {"crypto_tvl": 2, "crypto_watchlist_users": 1.5, "crypto_active_addresses": 1.5}},
@@ -228,7 +297,10 @@
         "crypto_mercado": {"weight": 20, "metrics": {"crypto_market_cap": 2, "crypto_rank": 1, "crypto_volume": 1.5, "crypto_turnover": 1}},
         "crypto_seguranca": {"weight": 15, "metrics": {"crypto_age_years": 2, "crypto_hacks": 0.5, "crypto_nakamoto": 0.5}},
         "crypto_dev": {"weight": 10, "metrics": {"crypto_commits_4w": 2, "crypto_github_stars": 1}},
-        "crypto_risco": {"weight": 10, "metrics": {"crypto_volatility": 2, "crypto_max_drawdown": 1, "crypto_ath_drawdown": 1}}
+        "crypto_risco": {"weight": 10, "metrics": {"crypto_volatility": 2, "crypto_max_drawdown": 1}},
+        "crypto_preco_historico": {"weight": 50, "metrics": {"crypto_ath_discount": 2, "crypto_price_to_ma200": 2, "crypto_range_position": 1}},
+        "crypto_preco_uso": {"weight": 35, "metrics": {"crypto_mcap_to_fees": 2, "crypto_mcap_to_tvl": 2, "crypto_protocol_mcap_to_revenue": 2, "crypto_protocol_mcap_to_tvl": 2, "crypto_mvrv": 2}},
+        "crypto_momentum": {"weight": 15, "metrics": {"crypto_momentum_12_1": 1}}
       }
     },
     "crypto/stablecoin": {
@@ -272,6 +344,14 @@
       "BRZ": "brz", "NEAR": "near", "ARB": "arbitrum", "OP": "optimism", "AAVE": "aave", "SUI": "sui", "APT": "aptos"
     },
     "backing_scores": {"fiat-backed": 75, "crypto-backed": 55, "algorithmic": 10},
-    "depeg_threshold": 0.005
+    "depeg_threshold": 0.005,
+    "universe": {
+      "_comment": "Universo do mapa de cripto: as maiores por valor de mercado da lista da CoinGecko, sem stablecoins (lista da DefiLlama e categoria da CoinGecko) nem ativos tokenizados (categorias abaixo). Em `monetary` ficam as moedas de pagamento e reserva de valor: nelas o preço frente a taxas e a TVL não diz nada (o valor não vem do uso de contratos), então só o MVRV entra no preço frente ao uso. Os protocolos da DefiLlama das categorias de `protocol_exclude_categories` não contam como protocolo de um token (corretoras, redes, fundações), e o valor travado em pontes (`tvl_exclude_categories`) não entra na TVL de um protocolo.",
+      "size": 100,
+      "exclude_categories": ["stablecoins", "tokenized-products", "yield-bearing-tokens"],
+      "protocol_exclude_categories": ["CEX", "Chain", "Chain Bribes", "Canonical Bridge", "Foundation", "Treasury Manager"],
+      "tvl_exclude_categories": ["Bridge", "Cross Chain Bridge", "Bridge Aggregator", "Bridge Aggregators"],
+      "monetary": ["bitcoin", "litecoin", "bitcoin-cash", "bitcoin-cash-sv", "dogecoin", "monero", "zcash", "dash", "decred", "ripple", "stellar", "kaspa"]
+    }
   }
 }

@@ -12,6 +12,7 @@
 | Cooper, Gulen & Schill (2008) | High asset growth predicts lower returns | To be tested | Band metric |
 | Pontiff & Woodgate (2008) | Net issuance predicts lower returns | Yes | Dilution + flag > 5% |
 | Jegadeesh & Titman (1993) | 12-1 momentum | Yes | Low weight |
+| Liu, Tsyvinski & Wu (2022), JF | Size and momentum explain the cross-section of cryptocurrency returns | Not applicable (global market) | Momentum 12-1 in the crypto attractiveness, low weight |
 | Frazzini & Pedersen (2014) | Low volatility | Yes | Stability |
 | Basel III; Bacen (IF.data) | Minimum capital of 10.5% with conservation buffer | Brazilian rule | Anchor and flag (< 11.5% → cap of 40) |
 | CAMELS | Bank supervision framework | Yes | Bank dimensions |

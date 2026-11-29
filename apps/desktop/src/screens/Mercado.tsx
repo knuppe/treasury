@@ -6,7 +6,7 @@
  * continuam em Ativos, que valem também fora do Brasil.
  *
  * Estado na URL: `?aba=` (panorama | metodos | explorador | mapa | rankings), `?setor=` e
- * `?segmento=` (explorador).
+ * `?segmento=` (explorador), `?classe=` (mapa: acoes | fiis | cripto).
  *
  * Nada aqui é recomendação: mostra quem cumpre critérios públicos (CVM Res. 20/2021).
  */
@@ -15,7 +15,13 @@ import { useSearchParams } from 'react-router';
 
 import { screenMeta } from '@/app/screens';
 import { ScreenHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/design/components';
-import { MarketMapPanel, MarketOverviewPanel, NotAdvice } from '@/features/market/MarketPanels';
+import {
+  MarketMapPanel,
+  MarketOverviewPanel,
+  NotAdvice,
+  mapKindOf,
+  mapKindParam,
+} from '@/features/market/MarketPanels';
 import { MethodsPanel } from '@/features/market/MethodsPanel';
 import { usePageContext } from '@/features/companion/pageContext';
 import { Rankings } from '@/features/research/Rankings';
@@ -64,7 +70,7 @@ export default function Mercado() {
       <Tabs
         value={tab}
         onValueChange={(v) =>
-          update({ aba: v === 'panorama' ? null : v, setor: null, segmento: null })
+          update({ aba: v === 'panorama' ? null : v, setor: null, segmento: null, classe: null })
         }
       >
         <TabsList aria-label={t('mercado-secoes')}>
@@ -95,7 +101,10 @@ export default function Mercado() {
           </div>
         </TabsContent>
         <TabsContent value="mapa">
-          <MarketMapPanel />
+          <MarketMapPanel
+            kind={mapKindOf(params.get('classe'))}
+            onKind={(k) => update({ classe: mapKindParam(k) })}
+          />
         </TabsContent>
         <TabsContent value="rankings">
           <div className="flex flex-col gap-3">
