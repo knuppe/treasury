@@ -45,6 +45,8 @@ import type { SpendingArgs } from '@/api/generated/SpendingArgs';
 import type { SpendingSummary } from '@/api/generated/SpendingSummary';
 import type { SpendGroupsArgs } from '@/api/generated/SpendGroupsArgs';
 import type { SpendGroupsReport } from '@/api/generated/SpendGroupsReport';
+import type { SpendingShape } from '@/api/generated/SpendingShape';
+import type { SpendingShapeArgs } from '@/api/generated/SpendingShapeArgs';
 import type { UpcomingArgs } from '@/api/generated/UpcomingArgs';
 import type { UpcomingItem } from '@/api/generated/UpcomingItem';
 
@@ -81,6 +83,9 @@ export const useSankey = (args: SankeyArgs) => useCommand<SankeyData>('reports',
 /** Para onde vai a renda: os quatro grupos de gasto por mês e no período, com as metas. */
 export const useSpendGroups = (args: SpendGroupsArgs, enabled = true) =>
   useCommand<SpendGroupsReport>('reports', 'spend_groups', args, { enabled });
+/** Fixed, variable, can be cut: the month's expenses split three ways (dashboard card). */
+export const useSpendingShape = (args: SpendingShapeArgs, enabled = true) =>
+  useCommand<SpendingShape>('reports', 'spending_shape', args, { enabled });
 /** Lançamentos que compõem uma linha do fluxo nos dois períodos (`null` = fechado). */
 export const useSankeyItems = (args: SankeyItemsArgs | null) =>
   useCommand<SankeyItems>('reports', 'sankey_items', args ?? {}, {

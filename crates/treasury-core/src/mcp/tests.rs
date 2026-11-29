@@ -19,7 +19,7 @@ use crate::paths::TreasuryPaths;
 const PASSWORD: &str = "senha-mestra-forte";
 
 /// Query tools (what an external client gets by default).
-const EXPECTED_TOOLS: [(&str, &str); 166] = [
+const EXPECTED_TOOLS: [(&str, &str); 164] = [
     ("get_net_worth", "reports.net_worth"),
     ("list_accounts", "accounts.list"),
     ("get_account_balance", "accounts.get"),
@@ -49,6 +49,7 @@ const EXPECTED_TOOLS: [(&str, &str); 166] = [
     ("explain_value", "reports.explain"),
     ("get_monthly_flow", "reports.month_flow"),
     ("get_spend_groups", "reports.spend_groups"),
+    ("get_spending_shape", "reports.spending_shape"),
     ("list_categories", "categories.list"),
     ("list_members", "household.list_members"),
     ("get_household_settlement", "household.settlement"),
@@ -921,6 +922,7 @@ async fn errors_are_readable_tool_errors() {
             "get_spend_groups",
             json!({"from": "2026-01", "to": "2026-03"}),
         ),
+        ("get_spending_shape", json!({"month": "2026-10"})),
         ("list_categories", json!({"kind": "expense"})),
         ("list_members", json!({})),
         ("get_household_settlement", json!({"month": "2026-10"})),

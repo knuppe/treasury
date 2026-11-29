@@ -1,7 +1,7 @@
 /**
  * Painel simples (níveis Iniciante e Intermediário, docs/profile.md): quanto entrou, quanto
  * saiu e o que sobrou no mês, em frases do dia a dia; a meta de reserva com barra de
- * progresso; para onde foi o dinheiro; e a dica do dia. Nada de patrimônio, carteira ou
+ * progresso; para onde foi o dinheiro; fixo, variável e o que dá para cortar; e a dica do dia. Nada de patrimônio, carteira ou
  * percentuais avançados: isso fica em "Ver painel completo".
  */
 import { Link, useNavigate } from 'react-router';
@@ -13,6 +13,7 @@ import { useProfile } from '@/api/hooks/profile';
 import { tipOfTheDay } from '@/content/tips';
 import { Button, Icon, InstrumentCard, Money, Private } from '@/design/components';
 import { cx } from '@/design/cx';
+import { SpendingShapeCard } from '@/features/dashboard/SpendingShapeCard';
 import { tRich } from '@/features/settings/richText';
 import { t } from '@/i18n';
 import { formatMoney, formatMonthLong, minorUnits, todayIso } from '@/lib/format';
@@ -249,6 +250,7 @@ export function SimpleDashboard({
         <ReserveCard />
         <WhereCard dashboard={dashboard} />
       </div>
+      <SpendingShapeCard index="◐" month={dashboard.month} basis={dashboard.basis} />
       {tip ? (
         <aside
           aria-label={t('perfil-dica-do-dia')}

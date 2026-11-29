@@ -126,3 +126,34 @@ painel-abrir = Abrir
 painel-dispensar = Descartar
 painel-mostrar-menos = Mostrar menos
 painel-ver-todas = Ver las { $n }
+
+## Fijo, variable, se puede recortar (docs/spending-shape.md)
+
+painel-forma = Fijo, variable, se puede recortar
+    .simples = Tus gastos del mes en tres partes
+painel-forma-carregando = Calculando los gastos del mes…
+painel-forma-vazio = Ningún gasto este mes.
+    .simples = Todavía no anotaste gastos este mes.
+painel-forma-barra = Gastos del mes divididos en fijo, variable y se puede recortar
+    .simples = Tus gastos del mes divididos en cuentas fijas, día a día y lo que podrías recortar
+painel-forma-total = Gastos del mes
+    .simples = Cuánto salió
+painel-forma-fixo = Fijo
+    .simples = Cuentas fijas
+painel-forma-fixo-dica = Recurrencias, suscripciones y cuotas de préstamos pagadas en el mes.
+    .simples = Lo que pagas todos los meses: alquiler, suscripciones, cuotas.
+painel-forma-fixo-cortar = De los cuales se puede recortar (no esenciales)
+    .simples = Suscripciones que podrías cancelar
+painel-forma-variavel = Variable
+    .simples = Día a día
+painel-forma-variavel-dica = Gastos que cambian cada mes en las categorías esenciales, de deudas y de futuro, y los sin categoría.
+    .simples = Supermercado, cuentas de la casa y otros gastos que cambian cada mes.
+painel-forma-cortar = Se puede recortar
+painel-forma-cortar-dica = Gastos no recurrentes en las categorías del grupo No esencial.
+    .simples = Ocio, restaurantes y compras que no son necesarias.
+painel-forma-ver-cortar = Ver estos movimientos
+    .simples = Ver estos gastos
+painel-forma-ainda-vem = Todavía viene
+    .simples = Todavía por vencer
+painel-forma-ainda-vem-dica = Cuentas previstas y cuotas que vencen hasta fin de mes (fuera del total de arriba).
+    .simples = Cuentas que todavía llegarán este mes. No están sumadas arriba.

@@ -29,6 +29,7 @@ import { MonthCloseCard } from '@/features/attention/MonthCloseCard';
 import { NextStepCard } from '@/features/attention/NextStepCard';
 import { money, usePageContext } from '@/features/companion/pageContext';
 import { InsightsCard } from '@/features/dashboard/InsightsCard';
+import { SpendingShapeCard } from '@/features/dashboard/SpendingShapeCard';
 import { SupportCard } from '@/features/support/SupportCard';
 import { composeDashboard } from '@/features/dashboard/model';
 import { HealthCard } from '@/features/health/HealthCard';
@@ -207,6 +208,12 @@ export default function Painel() {
                 <TopCategoriesCard view={view} colors={colors} />
                 <UpcomingCard items={d.upcoming} today={today} />
                 <UncategorizedCard view={view} />
+                <SpendingShapeCard
+                  index="09"
+                  month={month}
+                  basis={basis}
+                  className="@min-[1040px]:col-span-8"
+                />
                 <HealthCard month={month} current={current} memberId={memberId} />
               </div>
               {reduced ? (

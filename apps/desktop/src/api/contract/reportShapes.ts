@@ -709,6 +709,21 @@ export const spendGroupsReport: Shape = {
   targets: groupTargets,
 };
 
+export const spendingShape: Shape = {
+  month: 'string',
+  basis,
+  currency: 'string',
+  expense: 'number',
+  fixed: 'number',
+  fixed_can_cut: 'number',
+  variable: 'number',
+  can_cut: 'number',
+  can_cut_category_ids: strings,
+  still_to_come: 'number|null',
+  missing_fx: strings,
+  estimated: 'boolean',
+};
+
 export const RESPONSES: { [cmd: string]: Shape } = {
   'reports.dashboard': dashboard,
   'reports.net_worth': netWorth,
@@ -725,6 +740,7 @@ export const RESPONSES: { [cmd: string]: Shape } = {
   'reports.explain': explanation,
   'reports.inflation': inflationReport,
   'reports.spend_groups': spendGroupsReport,
+  'reports.spending_shape': spendingShape,
   'budget.get': budgetStatus,
   'budget.set_lines': budgetStatus,
   'budget.copy': budgetStatus,

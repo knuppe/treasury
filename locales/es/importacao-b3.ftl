@@ -225,6 +225,11 @@ b3-pendencias-titulo = { $n ->
 }
 b3-pendencias-texto = La importación guardó las ventas como las informa B3. Quedan fuera del resultado hasta que registres la compra o las aceptes sin costo.
 b3-pendencias-link = Ver en Cartera › Ventas
+b3-corrigir-titulo = Posiciones que aún no coinciden con la B3
+b3-corrigir-linha = cartera { $carteira } · B3 { $b3 }
+b3-corrigir-ver-operacoes = Ver operaciones de este activo
+b3-corrigir-registrar = Registrar lo que falta
+    .simples = Anotar lo que falta
 b3-linha-erro = Fila { $n } de la vista previa: { $mensagem }
 b3-backup-antes = Copia de seguridad antes
 b3-backup-feito = hecha

@@ -27,6 +27,7 @@ pub const READ_ONLY: &[&str] = &[
     "insights",
     "inflation",
     "spend_groups",
+    "spending_shape",
 ];
 
 /// Recorte de um membro, se pedido.
@@ -162,6 +163,12 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
         "spend_groups" => to_value(super::spend_groups::spend_groups(
             conn,
             &parse_args::<super::spend_groups::SpendGroupsArgs>(args)?,
+        )?),
+        // Fixed, variable, can be cut: the month's expenses split three ways (dashboard card).
+        "spending_shape" => to_value(super::spending_shape::spending_shape(
+            conn,
+            &parse_args::<super::spending_shape::SpendingShapeArgs>(args)?,
+            crate::time::today_local(),
         )?),
         // Figura 07 · Inflação: gasto nominal × corrigido pelo índice do país.
         "inflation" => {
