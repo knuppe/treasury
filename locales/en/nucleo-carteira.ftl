@@ -47,6 +47,14 @@ nucleo-carteira-erro-cambio = the exchange rate must be positive
 nucleo-carteira-erro-venda-maior = sale of { $quantidade } is larger than the position of { $posicao } in this account on that date
 nucleo-carteira-erro-ajuste-com-caixa = a position adjustment does not move cash: remove the cash entry of the trade (cash_movement false)
 nucleo-carteira-erro-ajuste-importada = this trade came from the brokerage with its own identifier: it is a real trade, not a position adjustment
+nucleo-carteira-erro-operacao-ligada = this row is part of a crypto swap, transfer or received quantity: change the whole operation, or delete it and record it again
+nucleo-carteira-erro-cripto-so = swap, transfer between accounts and received quantity only apply to crypto assets
+nucleo-carteira-erro-troca-mesmo-ativo = a swap needs two different crypto assets
+nucleo-carteira-erro-transferencia-mesma-conta = a transfer needs two different accounts
+nucleo-carteira-erro-transferencia-recebida = the quantity received cannot be larger than the quantity sent
+nucleo-carteira-erro-valor-positivo = the market value must be positive
+nucleo-carteira-erro-valor-mercado = no quote for { $ativo } on { $data }: enter the market value of the operation
+nucleo-carteira-erro-tipo-recebimento = invalid kind of received quantity: use staking, airdrop, mining or reward
 nucleo-carteira-erro-desdobramento = a split needs a factor greater than 1 (e.g. 2 for 1→2)
 nucleo-carteira-erro-grupamento = a reverse split needs a factor between 0 and 1 (e.g. 0.1 for 10→1)
 nucleo-carteira-erro-bonificacao = a stock bonus needs the factor (new shares per share, e.g. 0.1 = 10%)
@@ -68,6 +76,9 @@ nucleo-carteira-erro-nada-selecionado = no record selected
 nucleo-carteira-nada-novo = Nothing new: everything was already registered or was skipped (see the report).
 nucleo-carteira-nenhuma-linha-pronta = No line ready: all already recorded or with errors (see the report).
 nucleo-carteira-motivo-operacao-registrada = Trade recorded
+nucleo-carteira-motivo-troca-registrada = Crypto swap recorded
+nucleo-carteira-motivo-transferencia-registrada = Crypto transfer between accounts recorded
+nucleo-carteira-motivo-recebimento-registrado = Crypto received recorded
 nucleo-carteira-motivo-operacao-alterada = Trade changed
 nucleo-carteira-motivo-operacoes-removidas = { $n ->
         [one] Trade removed
@@ -242,6 +253,14 @@ nucleo-carteira-extrato-entrada-sem-custo = Zero-cost entry (split or stock bonu
 nucleo-carteira-extrato-compra = Buy
 nucleo-carteira-extrato-venda = Sell
 nucleo-carteira-extrato-ajuste = Position adjustment
+nucleo-carteira-extrato-troca-saida = Swap (out)
+nucleo-carteira-extrato-troca-entrada = Swap (in)
+nucleo-carteira-extrato-transferencia-saida = Transfer to another account
+nucleo-carteira-extrato-transferencia-entrada = Transfer from another account
+nucleo-carteira-extrato-staking = Staking yield
+nucleo-carteira-extrato-airdrop = Airdrop
+nucleo-carteira-extrato-mineracao = Mining
+nucleo-carteira-extrato-recebimento = Received
 nucleo-carteira-extrato-come-cotas =
     { $cotas ->
         [one] Come-cotas: { $cotas } share redeemed for IR

@@ -100,6 +100,12 @@ export function YearReport({ data, memberId }: { data: TaxYear; memberId: string
             <IncomeDetail title={t('ir-jcp')} lines={data.jcp} />
           </div>
           <p className="text-[12px] text-dim">{t('ir-rendimentos-nota', { ano: String(y) })}</p>
+          {data.crypto_rewards.length > 0 ? (
+            <div className="flex flex-col gap-1.5">
+              <IncomeDetail title={t('ir-cripto-recebida')} lines={data.crypto_rewards} />
+              <p className="text-[12px] text-dim">{t('ir-cripto-recebida-nota')}</p>
+            </div>
+          ) : null}
           {data.dividends_over_limit.length > 0 ? (
             <Notice tone="warning" title={t('ir-dividendos-acima-titulo')}>
               <ul className="flex list-disc flex-col gap-0.5 pl-4">

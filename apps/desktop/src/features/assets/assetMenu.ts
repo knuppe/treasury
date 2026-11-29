@@ -49,6 +49,11 @@ export function assetMenuItems(
       icon: 'plus',
       onSelect: () => go(`/carteira?novo=evento&ativo=${q(a.id)}`),
     },
+    a.class === 'crypto' && {
+      label: t('ativos-menu-operacao-cripto'),
+      icon: 'plus',
+      onSelect: () => go(page('&dialogo=cripto')),
+    },
     { separator: true },
     {
       label: t('ativos-menu-ver-extrato'),

@@ -155,7 +155,7 @@ describe('09 · IR › where the crypto is held', () => {
     ).toBe('true');
     await user.click(within(group).getByRole('radio', { name: 'Carteira própria' }));
     await waitFor(() => expect(screen.queryByText('confirme')).toBeNull());
-    const custody = await mockCall<CryptoCustody[]>('tax.crypto_custody', {});
+    const custody = (await mockCall('tax.crypto_custody', {})) as CryptoCustody[];
     const binance = custody.find((c) => c.account_id === 'acc-binance');
     // An own wallet counts as Brazil for the tax.
     expect(binance).toMatchObject({ place: 'self_custody', abroad: false, chosen: true });

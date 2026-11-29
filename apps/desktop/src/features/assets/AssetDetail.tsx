@@ -66,6 +66,7 @@ import { QuoteCell } from '../portfolio/components/Quote';
 import { Segmented } from '../portfolio/components/Segmented';
 import { ConfirmButton, ErrorBlock, LoadingBlock, Notice } from '../portfolio/components/States';
 import { formatQuantity, formatUnitPrice } from '../portfolio/decimal';
+import { CryptoOpDialog } from '../portfolio/CryptoOpDialog';
 import { IncomeDialog } from '../portfolio/IncomeDialog';
 import { AssetIncome } from '../portfolio/IncomeLedger';
 import {
@@ -215,12 +216,13 @@ function TermsCard({ asset }: { asset: Asset }) {
   );
 }
 
-type AssetDialog = 'trade' | 'income' | 'action' | 'watch' | 'price' | 'edit';
+type AssetDialog = 'trade' | 'income' | 'action' | 'watch' | 'price' | 'edit' | 'crypto';
 
 const DIALOG_PARAM: Record<string, AssetDialog> = {
   acompanhar: 'watch',
   cotacao: 'price',
   editar: 'edit',
+  cripto: 'crypto',
 };
 
 export function AssetDetail({
@@ -366,6 +368,11 @@ export function AssetDetail({
             ) : null}
             {sections.income ? (
               <Button onClick={() => setDialog('income')}>{t('ativos-provento')}</Button>
+            ) : null}
+            {asset.class === 'crypto' ? (
+              <Button variant="ghost" onClick={() => setDialog('crypto')}>
+                {t('ativos-operacao-cripto')}
+              </Button>
             ) : null}
             <Button
               variant="primary"
@@ -877,6 +884,11 @@ export function AssetDetail({
       />
       <IncomeDialog
         open={dialog === 'income'}
+        onOpenChange={(o) => !o && setDialog(null)}
+        assetId={asset.id}
+      />
+      <CryptoOpDialog
+        open={dialog === 'crypto'}
         onOpenChange={(o) => !o && setDialog(null)}
         assetId={asset.id}
       />

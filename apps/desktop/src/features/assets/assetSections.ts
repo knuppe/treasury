@@ -7,7 +7,7 @@
  * | Fundos de investimento                          | sim       | sim (incorporação)   |
  * | Renda fixa e Tesouro Direto                     | sim (cupom, juros, amortização) | não |
  * | Previdência                                     | não (o rendimento fica na cota) | não |
- * | Cripto                                          | não       | não                  |
+ * | Cripto                                          | só com recebimentos (staking, airdrop) | não |
  * | Outro                                           | sim       | sim                  |
  *
  * Fundamentos seguem `hasFundamentals`/Fundamentus e a aba Previdência só aparece em

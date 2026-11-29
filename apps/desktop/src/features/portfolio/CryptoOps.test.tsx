@@ -1,0 +1,123 @@
+/**
+ * Crypto operations (docs/brazil/crypto.md) against the mock: the swap, transfer and received
+ * quantity commands write linked rows, the trade list names the operation, and the dialog on
+ * the asset page records a received quantity at the day's quote.
+ */
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { Asset } from '@/api/generated/Asset';
+import type { CryptoValue } from '@/api/generated/CryptoValue';
+import type { IncomeEvent } from '@/api/generated/IncomeEvent';
+import type { Trade } from '@/api/generated/Trade';
+import { mockCall } from '@/api/mock';
+import { renderApp } from '@/test/renderApp';
+
+import { PORTFOLIO_UI_DEFAULTS, usePortfolioUi } from './state';
+import { fixToday, quietCanvas } from './testing';
+
+beforeAll(quietCanvas);
+beforeEach(() => {
+  fixToday(); // 14/10/2026
+  usePortfolioUi.setState({ ...PORTFOLIO_UI_DEFAULTS });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const trades = async (assetId: string) =>
+  (await mockCall('portfolio.list_trades', { asset_id: assetId })) as Trade[];
+
+describe('crypto operations in the mock', () => {
+  it('a swap writes a sale and a purchase tied together, and deleting one takes the other', async () => {
+    renderApp('unlocked');
+    const eth = (await mockCall('assets.create', {
+      ticker: 'ETH',
+      name: 'Ethereum',
+      class: 'crypto',
+    })) as Asset;
+    const before = (await trades('ast-btc')).length;
+    const sell = (await mockCall('portfolio.swap', {
+      account_id: 'acc-binance',
+      date: '2026-10-01',
+      from_asset_id: 'ast-btc',
+      from_quantity: '0.01',
+      to_asset_id: eth.id,
+      to_quantity: '0.2',
+      value: 300_000,
+    })) as Trade;
+    expect(sell).toMatchObject({ side: 'sell', kind: 'swap', counterpart: 'ETH', cash_amount: 0 });
+    const [buy] = await trades(eth.id);
+    expect(buy).toMatchObject({ side: 'buy', kind: 'swap', counterpart: 'BTC' });
+    expect(buy?.link_id).toBe(sell.link_id);
+    // A leg is not edited alone.
+    await expect(
+      mockCall('portfolio.update_trade', { id: sell.id, quantity: '0.02' }),
+    ).rejects.toBeTruthy();
+    await mockCall('portfolio.delete_trade', { id: buy!.id });
+    expect(await trades(eth.id)).toHaveLength(0);
+    expect(await trades('ast-btc')).toHaveLength(before);
+  });
+
+  it('a transfer moves the quantity between accounts and is not a sale', async () => {
+    renderApp('unlocked');
+    const out = (await mockCall('portfolio.transfer', {
+      asset_id: 'ast-btc',
+      from_account_id: 'acc-binance',
+      to_account_id: 'acc-avenue',
+      date: '2026-10-01',
+      quantity: '0.01',
+      received_quantity: '0.0099',
+    })) as Trade;
+    expect(out).toMatchObject({ side: 'sell', kind: 'transfer', counterpart: 'Avenue (EUA)' });
+    const rows = (await trades('ast-btc')).filter((t) => t.link_id === out.link_id);
+    expect(rows.map((t) => [t.side, t.account_id, t.quantity]).sort()).toEqual([
+      ['buy', 'acc-avenue', '0.0099'],
+      ['sell', 'acc-binance', '0.01'],
+    ]);
+    await expect(
+      mockCall('portfolio.transfer', {
+        asset_id: 'ast-btc',
+        from_account_id: 'acc-binance',
+        to_account_id: 'acc-binance',
+        date: '2026-10-01',
+        quantity: '0.01',
+      }),
+    ).rejects.toMatchObject({ message: 'a transferência precisa de duas contas diferentes' });
+  });
+});
+
+describe('Assets › crypto operation dialog', () => {
+  it('records a staking yield at the quote of the day and lists it by its kind', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/ativos?ativo=ast-btc&dialogo=cripto');
+    const dialog = await screen.findByRole('dialog', { name: 'Operação de cripto' });
+    await user.click(within(dialog).getByRole('radio', { name: 'Recebimento' }));
+    await user.type(within(dialog).getByLabelText('Quantidade recebida'), '0,001');
+    // The hint shows the value the app will use when the field is left blank.
+    const quote = (await mockCall('portfolio.crypto_value', {
+      asset_id: 'ast-btc',
+      quantity: '0.001',
+      date: '2026-10-14',
+    })) as CryptoValue;
+    expect(quote.value).toBeGreaterThan(0);
+    expect(await within(dialog).findByText(/Em branco, vale a cotação de/)).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: 'Registrar recebimento' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Operação de cripto' })).toBeNull(),
+    );
+
+    const row = (await trades('ast-btc')).find((t) => t.kind === 'staking');
+    expect(row).toMatchObject({ side: 'buy', quantity: '0.001', account_id: 'acc-binance' });
+    const incomes = (await mockCall('portfolio.list_income', {
+      asset_id: 'ast-btc',
+    })) as IncomeEvent[];
+    expect(incomes).toHaveLength(1);
+    expect(incomes[0]).toMatchObject({ source: 'reward', id: row?.link_id });
+
+    await user.click(await screen.findByRole('tab', { name: 'Operações' }));
+    const grid = await screen.findByRole('grid', { name: 'Operações' });
+    expect(await within(grid).findByText('Staking')).toBeTruthy();
+  });
+});

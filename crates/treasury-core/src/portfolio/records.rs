@@ -132,6 +132,16 @@ pub fn set_adjustment(tx: &Transaction<'_>, id: &str, on: bool) -> Result<()> {
     if on == marked {
         return Ok(());
     }
+    let linked: bool = tx.query_row(
+        "SELECT kind <> 'trade' FROM trade WHERE id = ?1",
+        [id],
+        |r| r.get(0),
+    )?;
+    if on && linked {
+        return Err(Error::invalid(i18n::t(
+            "nucleo-carteira-erro-operacao-ligada",
+        )));
+    }
     let new = if on {
         if txn_id.is_some() {
             return Err(Error::invalid(i18n::t(
@@ -171,8 +181,9 @@ fn row_to_trade(r: &Row<'_>) -> rusqlite::Result<Trade> {
         TradeSide::Buy
     };
     let adjustment = is_position_adjustment(r.get::<_, Option<String>>("external_id")?.as_deref());
+    let kind = TradeKind::parse(&r.get::<_, String>("kind")?);
     let cash_amount = match side {
-        _ if adjustment => 0,
+        _ if adjustment || kind != TradeKind::Trade => 0,
         TradeSide::Buy => -(gross + fees + taxes),
         TradeSide::Sell => gross - fees - taxes,
     };
@@ -200,11 +211,19 @@ fn row_to_trade(r: &Row<'_>) -> rusqlite::Result<Trade> {
         notes: r.get("notes")?,
         import_id: r.get("import_id")?,
         adjustment: adjustment.then_some(true),
+        kind: (kind != TradeKind::Trade).then_some(kind),
+        link_id: r.get("link_id")?,
+        counterpart: r.get("counterpart")?,
     })
 }
 
+/// `counterpart`: the other leg of a swap (the other crypto) or of a transfer (the other
+/// account).
 const TRADE_SELECT: &str = "SELECT t.*, a.ticker, a.name AS asset_name, a.class AS asset_class,
-    ac.name AS account_name
+    ac.name AS account_name,
+    (SELECT CASE t.kind WHEN 'swap' THEN coalesce(oa.ticker, oa.name) ELSE oc.name END
+       FROM trade o JOIN asset oa ON oa.id = o.asset_id JOIN account oc ON oc.id = o.account_id
+      WHERE t.kind IN ('swap', 'transfer') AND o.link_id = t.link_id AND o.id <> t.id LIMIT 1) AS counterpart
     FROM trade t JOIN asset a ON a.id = t.asset_id JOIN account ac ON ac.id = t.account_id";
 
 pub fn get_trade(conn: &Connection, id: &str) -> Result<Trade> {
@@ -409,6 +428,13 @@ pub fn create_trade_with(tx: &Transaction<'_>, t: &TradeInput, allow_oversell: b
 
 pub fn update_trade(tx: &Transaction<'_>, p: &TradePatch) -> Result<()> {
     let cur = get_trade(tx, &p.id)?;
+    // A leg of a swap, of a transfer or of a received quantity is not edited alone: the
+    // operation is recorded again (`portfolio.swap`, `transfer`, `reward` with `replace_id`).
+    if cur.kind.is_some() {
+        return Err(Error::invalid(i18n::t(
+            "nucleo-carteira-erro-operacao-ligada",
+        )));
+    }
     let input = TradeInput {
         asset_id: cur.asset_id.clone(),
         account_id: cur.account_id.clone(),
@@ -444,16 +470,48 @@ pub fn update_trade(tx: &Transaction<'_>, p: &TradePatch) -> Result<()> {
     Ok(())
 }
 
+/// Deletes a trade with its cash entry. A leg of a swap or of a transfer takes the other leg
+/// with it, and a received quantity takes its income event: the operation goes as a whole.
 pub fn delete_trade(tx: &Transaction<'_>, id: &str) -> Result<()> {
-    let txn_id: Option<String> = tx
-        .query_row("SELECT txn_id FROM trade WHERE id = ?1", [id], |r| r.get(0))
+    let (txn_id, link_id): (Option<String>, Option<String>) = tx
+        .query_row(
+            "SELECT txn_id, link_id FROM trade WHERE id = ?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
         .optional()?
         .ok_or_else(|| Error::not_found(trade_ref(id)))?;
     tx.execute("DELETE FROM trade WHERE id = ?1", [id])?;
     if let Some(t) = txn_id {
         tx.execute("DELETE FROM txn WHERE id = ?1", [t])?;
     }
+    if let Some(link) = link_id {
+        tx.execute("DELETE FROM trade WHERE link_id = ?1", [&link])?;
+        tx.execute(
+            "DELETE FROM income_event WHERE id = ?1 AND source = ?2",
+            params![link, super::crypto_ops::REWARD_SOURCE],
+        )?;
+    }
     Ok(())
+}
+
+/// Of the trades to delete in one batch, drops the ones another id of the batch already takes
+/// with it (the other leg of the same swap or transfer).
+pub fn without_linked_repeats(conn: &Connection, ids: Vec<String>) -> Result<Vec<String>> {
+    let mut seen = std::collections::HashSet::new();
+    let mut out = vec![];
+    for id in ids {
+        let link: Option<String> = conn
+            .query_row("SELECT link_id FROM trade WHERE id = ?1", [&id], |r| {
+                r.get(0)
+            })
+            .optional()?
+            .flatten();
+        if link.is_none_or(|l| seen.insert(l)) {
+            out.push(id);
+        }
+    }
+    Ok(out)
 }
 
 // ---------------------------------------------------------------------------
@@ -938,6 +996,8 @@ pub fn delete_income(tx: &Transaction<'_>, id: &str) -> Result<()> {
         .optional()?
         .ok_or_else(|| Error::not_found(format!("provento {id}")))?;
     tx.execute("DELETE FROM income_event WHERE id = ?1", [id])?;
+    // The income of a received quantity (staking, airdrop…) goes with the quantity.
+    tx.execute("DELETE FROM trade WHERE link_id = ?1", [id])?;
     if let Some(t) = txn_id {
         tx.execute("DELETE FROM txn WHERE id = ?1", [t])?;
     }

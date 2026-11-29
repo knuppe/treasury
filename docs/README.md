@@ -185,6 +185,7 @@ Brazilian vaults ([countries.md](countries.md)).
 | Document | Contents |
 |---|---|
 | [income-tax-validation.md](brazil/income-tax-validation.md) | IR validation: rules, sources and official cases |
+| [crypto.md](brazil/crypto.md) | Crypto and stablecoins: custody, capital gain, Bens e Direitos, swap, transfer and received quantities |
 | [fgts.md](brazil/fgts.md) | FGTS accounts |
 | [iptu.md](brazil/iptu.md) | IPTU of the properties |
 | [floating-rate-loans.md](brazil/floating-rate-loans.md) | Floating-rate loans and loans indexed to an index (CDI, Selic, IPCA, TR) |

@@ -60,6 +60,7 @@ function year(months: TaxMonth[], over: Partial<TaxYear> = {}): TaxYear {
     total_darf: 0,
     exempt_stock_gains: 0,
     exempt_crypto_gains: 0,
+    crypto_rewards: [],
     dividends: [],
     dividends_over_limit: [],
     fii_income: [],

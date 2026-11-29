@@ -25,6 +25,7 @@ import type { ComeCotasRegime } from '../generated/ComeCotasRegime';
 import type { FeeCost } from '../generated/FeeCost';
 import type { ComeCotasRule } from '../generated/ComeCotasRule';
 import type { CorporateAction } from '../generated/CorporateAction';
+import type { CryptoValue } from '../generated/CryptoValue';
 import type { CorporateActionKind } from '../generated/CorporateActionKind';
 import type { Deflator } from '../generated/Deflator';
 import type { DividendCalendarItem } from '../generated/DividendCalendarItem';
@@ -57,6 +58,7 @@ import type { SalesReport } from '../generated/SalesReport';
 import type { SalesTotals } from '../generated/SalesTotals';
 import type { Target } from '../generated/Target';
 import type { Trade } from '../generated/Trade';
+import type { TradeKind } from '../generated/TradeKind';
 import type { TradeSideTotals } from '../generated/TradeSideTotals';
 import type { TradeSummary } from '../generated/TradeSummary';
 import type { TradeSide } from '../generated/TradeSide';
@@ -225,6 +227,10 @@ interface TradeRec {
   note_number: string | null;
   notes: string | null;
   seq: number;
+  /** Crypto operation that wrote the row (swap, transfer, received quantity). */
+  kind?: TradeKind;
+  /** Ties the rows of one operation. */
+  link_id?: string;
 }
 
 interface DividendRec {
@@ -897,7 +903,7 @@ function replay(
     }
     obs?.({
       date: t.date,
-      sell: t.side === 'sell' && soldQty > 0 ? t : null,
+      sell: t.side === 'sell' && soldQty > 0 && t.kind !== 'transfer' ? t : null,
       qtySold: soldQty,
       costBefore: before,
       costAfter: b.costBase,
@@ -2366,12 +2372,227 @@ function toTrade(t: TradeRec): Trade {
     fx_rate: t.fx_rate,
     day_trade: t.day_trade,
     gross,
-    cash_amount: t.side === 'buy' ? -(gross + t.fees + t.taxes) : gross - t.fees - t.taxes,
+    cash_amount: t.kind
+      ? 0
+      : t.side === 'buy'
+        ? -(gross + t.fees + t.taxes)
+        : gross - t.fees - t.taxes,
     txn_id: t.txn_id,
     note_number: t.note_number,
     notes: t.notes,
     import_id: null,
+    ...(t.kind ? { kind: t.kind } : {}),
+    ...(t.link_id ? { link_id: t.link_id } : {}),
+    ...counterpart(t),
   };
+}
+
+/** The other side of a swap (the other crypto) or of a transfer (the other account). */
+function counterpart(t: TradeRec): { counterpart?: string } {
+  if (!t.link_id || (t.kind !== 'swap' && t.kind !== 'transfer')) return {};
+  const other = state.trades.find((x) => x.link_id === t.link_id && x.id !== t.id);
+  if (!other) return {};
+  if (t.kind === 'transfer') return { counterpart: account(other.account_id).name };
+  const a = getAsset(other.asset_id);
+  return { counterpart: a.ticker ?? a.name };
+}
+
+// ── Crypto operations (`portfolio::crypto_ops`) ───────────────────
+// The mock writes the same linked rows as the core. Its replay treats them as plain trades,
+// which gives the same position: a transfer leg carries the average cost as its price.
+
+function cryptoAsset(id: unknown): Asset {
+  const a = getAsset(String(id));
+  if (a.class !== 'crypto')
+    mockFail(
+      'invalid',
+      'troca, transferência entre contas e recebimento só valem para criptoativos',
+    );
+  return a;
+}
+
+function cryptoFx(asset: Asset, d: string): number {
+  const fx = fxToBrl(asset.currency, d)?.rate;
+  if (!fx) mockFail('invalid', `sem câmbio de ${asset.currency} em ${d}`);
+  return fx;
+}
+
+/** As `crypto_ops::market_value`: by the mock's quote and exchange rate, in reais (cents). */
+function cryptoValue(a: Record<string, unknown>): CryptoValue {
+  const asset = getAsset(String(a.asset_id));
+  const d = date(a.date);
+  const qty = num(a.quantity, 'quantidade');
+  const quote = closeOn(asset.id, d);
+  const fx = fxToBrl(asset.currency, d)?.rate;
+  return {
+    value: quote && fx ? Math.round(qty * quote.close * fx * 100) : null,
+    currency: 'BRL',
+    price_date: quote?.price.date ?? null,
+    stale: quote?.price.stale ?? false,
+  };
+}
+
+/** The value given (cents, in reais) or the quote of the first asset that has one. */
+function valueOrQuote(given: unknown, d: string, candidates: [Asset, number][]): number {
+  if (typeof given === 'number') {
+    if (given <= 0) mockFail('invalid', 'o valor de mercado deve ser positivo');
+    return given / 100;
+  }
+  for (const [asset, qty] of candidates) {
+    const v = cryptoValue({ asset_id: asset.id, quantity: String(qty), date: d }).value;
+    if (v && v > 0) return v / 100;
+  }
+  const first = candidates[0]![0];
+  mockFail(
+    'invalid',
+    `sem cotação de ${first.ticker ?? first.name} em ${d}: informe o valor de mercado da operação`,
+  );
+}
+
+function markOp(id: string, kind: TradeKind, link: string) {
+  const row = findTrade(id);
+  row.kind = kind;
+  row.link_id = link;
+}
+
+/** Removes the operation a row belongs to (edit: `replace_id`). */
+function replaceOp(id: unknown) {
+  if (typeof id === 'string') deleteTradeRow(id);
+}
+
+/** As `records::delete_trade`: a leg takes the other leg, a received quantity its income. */
+function deleteTradeRow(id: string) {
+  const cur = findTrade(id);
+  state.trades = state.trades.filter((t) => t.id !== id);
+  if (cur.link_id) {
+    state.trades = state.trades.filter((t) => t.link_id !== cur.link_id);
+    state.incomes = state.incomes.filter((i) => !(i.id === cur.link_id && i.source === 'reward'));
+  }
+}
+
+function cryptoSwap(a: Record<string, unknown>): string {
+  const d = date(a.date);
+  const from = cryptoAsset(a.from_asset_id);
+  const to = cryptoAsset(a.to_asset_id);
+  if (from.id === to.id) mockFail('invalid', 'a troca precisa de dois criptoativos diferentes');
+  const qFrom = num(a.from_quantity, 'quantidade');
+  const qTo = num(a.to_quantity, 'quantidade');
+  replaceOp(a.replace_id);
+  const value = valueOrQuote(a.value, d, [
+    [from, qFrom],
+    [to, qTo],
+  ]);
+  const [fxFrom, fxTo] = [cryptoFx(from, d), cryptoFx(to, d)];
+  const leg = (asset: Asset, side: TradeSide, qty: number, fx: number, fees: number) =>
+    createTrade({
+      asset_id: asset.id,
+      account_id: a.account_id,
+      date: d,
+      side,
+      quantity: dec(qty),
+      price: dec(value / fx / qty),
+      fees,
+      fx_rate: asset.currency === 'BRL' ? null : dec(fx),
+      notes: a.notes,
+      cash_movement: false,
+    });
+  const fees = typeof a.fees === 'number' ? Math.round(a.fees / fxFrom) : 0;
+  const sell = leg(from, 'sell', qFrom, fxFrom, fees);
+  const buy = leg(to, 'buy', qTo, fxTo, 0);
+  const link = `link-${sell}`;
+  markOp(sell, 'swap', link);
+  markOp(buy, 'swap', link);
+  return sell;
+}
+
+function cryptoTransfer(a: Record<string, unknown>): string {
+  const d = date(a.date);
+  const asset = cryptoAsset(a.asset_id);
+  const fromAcc = account(String(a.from_account_id));
+  const toAcc = account(String(a.to_account_id));
+  if (fromAcc.id === toAcc.id)
+    mockFail('invalid', 'a transferência precisa de duas contas diferentes');
+  const sent = num(a.quantity, 'quantidade');
+  const received =
+    a.received_quantity == null || a.received_quantity === ''
+      ? sent
+      : num(a.received_quantity, 'quantidade');
+  if (received > sent)
+    mockFail('invalid', 'a quantidade recebida não pode ser maior que a enviada');
+  replaceOp(a.replace_id);
+  const held = replay(asset.id, [fromAcc.id], d);
+  if (sent > held.qty + 1e-12)
+    mockFail(
+      'invalid',
+      `venda de ${fmtQty(sent)} maior que a posição de ${fmtQty(held.qty)} nesta conta na data`,
+    );
+  // The cost that goes along: the origin account's average cost.
+  const cost = (held.cost * sent) / held.qty;
+  const costBase = (held.costBase * sent) / held.qty;
+  const fx = asset.currency === 'BRL' || cost <= 0 ? null : dec(costBase / cost);
+  const leg = (accountId: string, side: TradeSide, qty: number) =>
+    createTrade({
+      asset_id: asset.id,
+      account_id: accountId,
+      date: d,
+      side,
+      quantity: dec(qty),
+      price: dec(cost / qty),
+      fx_rate: fx,
+      notes: a.notes,
+      cash_movement: false,
+    });
+  const out = leg(fromAcc.id, 'sell', sent);
+  const into = leg(toAcc.id, 'buy', received);
+  const link = `link-${out}`;
+  markOp(out, 'transfer', link);
+  markOp(into, 'transfer', link);
+  return out;
+}
+
+const REWARD_KINDS: readonly TradeKind[] = ['staking', 'airdrop', 'mining', 'reward'];
+
+function cryptoReward(a: Record<string, unknown>): string {
+  const d = date(a.date);
+  const kind = REWARD_KINDS.find((k) => k === a.kind);
+  if (!kind)
+    mockFail('invalid', 'tipo de recebimento inválido: use staking, airdrop, mining ou reward');
+  const asset = cryptoAsset(a.asset_id);
+  const qty = num(a.quantity, 'quantidade');
+  replaceOp(a.replace_id);
+  const value = valueOrQuote(a.value, d, [[asset, qty]]);
+  const fx = cryptoFx(asset, d);
+  const fxText = asset.currency === 'BRL' ? null : dec(fx);
+  const id = createTrade({
+    asset_id: asset.id,
+    account_id: a.account_id,
+    date: d,
+    side: 'buy',
+    quantity: dec(qty),
+    price: dec(value / fx / qty),
+    fx_rate: fxText,
+    notes: a.notes,
+    cash_movement: false,
+  });
+  const gross = Math.round((value / fx) * minorFactor(asset.currency));
+  let link = `link-${id}`;
+  if (gross > 0) {
+    const income = createIncome({
+      asset_id: asset.id,
+      account_id: a.account_id,
+      kind: 'other',
+      pay_date: d,
+      quantity: dec(qty),
+      gross,
+      tax_withheld: 0,
+      fx_rate: fxText,
+      cash_movement: false,
+    });
+    income.source = 'reward';
+    link = income.id;
+  }
+  markOp(id, kind, link);
+  return id;
 }
 
 function createTrade(a: Record<string, unknown>, keepId?: string): string {
@@ -3427,6 +3648,11 @@ registerMockHandlers({
   'portfolio.update_trade': (p) => {
     requireUnlocked();
     const cur = findTrade(String(p.id));
+    if (cur.kind)
+      mockFail(
+        'invalid',
+        'esta linha faz parte de uma troca, de uma transferência ou de um recebimento de cripto: altere a operação inteira, ou apague e registre de novo',
+      );
     const before = [...state.trades];
     state.trades = state.trades.filter((t) => t.id !== cur.id);
     const has = (k: string) => k in p && p[k] !== undefined;
@@ -3458,16 +3684,33 @@ registerMockHandlers({
 
   'portfolio.delete_trade': (a) => {
     requireUnlocked();
-    findTrade(String(a.id));
-    state.trades = state.trades.filter((t) => t.id !== a.id);
+    deleteTradeRow(String(a.id));
     return null;
   },
 
   'portfolio.delete_trades': (a) => {
     requireUnlocked();
     const ids = batchIds(a, (id) => state.trades.some((t) => t.id === id), 'operação');
-    state.trades = state.trades.filter((t) => !ids.has(t.id));
+    // A leg already gone with its pair is skipped, as in the core.
+    for (const id of ids) if (state.trades.some((t) => t.id === id)) deleteTradeRow(id);
     return { updated: ids.size, change_set_id: null };
+  },
+
+  'portfolio.swap': (a) => {
+    requireUnlocked();
+    return toTrade(findTrade(cryptoSwap(a)));
+  },
+  'portfolio.transfer': (a) => {
+    requireUnlocked();
+    return toTrade(findTrade(cryptoTransfer(a)));
+  },
+  'portfolio.reward': (a) => {
+    requireUnlocked();
+    return toTrade(findTrade(cryptoReward(a)));
+  },
+  'portfolio.crypto_value': (a) => {
+    requireUnlocked();
+    return cryptoValue(a);
   },
 
   // Espelho simples de `portfolio.statement`: operações e eventos com a posição corrente.
@@ -3765,6 +4008,8 @@ registerMockHandlers({
     if (!state.incomes.some((x) => x.id === a.id))
       mockFail('not_found', `Não encontrado: provento ${String(a.id)}.`);
     state.incomes = state.incomes.filter((x) => x.id !== a.id);
+    // The income of a received quantity goes with the quantity.
+    state.trades = state.trades.filter((t) => t.link_id !== a.id);
     return null;
   },
 

@@ -48,6 +48,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { ErrorBlock, errorMessage, LoadingBlock } from './components/States';
 import { formatDecimal, formatQuantity, formatUnitPrice } from './decimal';
 import { ACTION_KIND_LABEL, assetLabel, INCOME_KIND_LABEL, safeDate, sourceName } from './labels';
+import { CryptoOpDialog, cryptoOpMode } from './CryptoOpDialog';
 import { TradeDialog } from './TradeDialog';
 
 /** Linhas listadas na confirmação de excluir (o resto vira "e mais N"). */
@@ -243,17 +244,39 @@ function SelectionLine({
   );
 }
 
-function SideBadge({ side, adjustment }: { side: Trade['side']; adjustment?: boolean }) {
-  // A position adjustment moved no money: it is not a purchase or a sale.
-  const tone = adjustment ? 'text-dim' : side === 'buy' ? 'text-positive' : 'text-negative';
+/** Name of the crypto operation a row belongs to (with the other crypto or account). */
+function kindLabel(tr: Trade): string | null {
+  const name =
+    tr.kind === 'swap'
+      ? t('carteira-cripto-tipo-troca')
+      : tr.kind === 'transfer'
+        ? t('carteira-cripto-tipo-transferencia')
+        : tr.kind === 'staking'
+          ? t('carteira-cripto-tipo-staking')
+          : tr.kind === 'airdrop'
+            ? t('carteira-cripto-tipo-airdrop')
+            : tr.kind === 'mining'
+              ? t('carteira-cripto-tipo-mineracao')
+              : tr.kind === 'reward'
+                ? t('carteira-cripto-tipo-recebimento')
+                : null;
+  if (!name) return null;
+  return tr.counterpart ? t('carteira-cripto-tipo-com', { tipo: name, com: tr.counterpart }) : name;
+}
+
+function SideBadge({ trade }: { trade: Trade }) {
+  const { side } = trade;
+  const adjustment = trade.adjustment === true;
+  const kind = kindLabel(trade);
+  // A position adjustment or a transfer moved no money: it is not a purchase or a sale.
+  const neutral = adjustment || trade.kind === 'transfer';
+  const tone = neutral ? 'text-dim' : side === 'buy' ? 'text-positive' : 'text-negative';
   return (
     <span className={cx('whitespace-nowrap', tone)}>
       <span aria-hidden>{side === 'buy' ? '▲ ' : '▼ '}</span>
       {adjustment
         ? t('carteira-ajuste-de-posicao')
-        : side === 'buy'
-          ? t('carteira-compra')
-          : t('carteira-venda')}
+        : (kind ?? (side === 'buy' ? t('carteira-compra') : t('carteira-venda')))}
     </span>
   );
 }
@@ -289,6 +312,7 @@ export function TradesTable({ assetId, compact = false }: { assetId?: string; co
   const accounts = useInvestmentAccounts();
   const assets = useAssets({ held_only: true, include_archived: true }, { enabled: !assetId });
   const [editing, setEditing] = useState<Trade | null>(null);
+  const editingOp = cryptoOpMode(editing?.kind) != null;
   const { ask: askDelete, dialog: deleteDialog } = useDeleteRecords<Trade>(useDeleteTrades(), {
     title: (n) => t('carteira-excluir-operacoes', { n }),
     item: tradeText,
@@ -328,7 +352,7 @@ export function TradesTable({ assetId, compact = false }: { assetId?: string; co
       {
         key: 'side',
         header: t('carteira-col-tipo'),
-        cell: (tr) => <SideBadge side={tr.side} adjustment={tr.adjustment === true} />,
+        cell: (tr) => <SideBadge trade={tr} />,
       },
       {
         key: 'qty',
@@ -471,7 +495,9 @@ export function TradesTable({ assetId, compact = false }: { assetId?: string; co
                   {
                     label: t('carteira-compras'),
                     value: total(
-                      rows.filter((tr) => tr.side === 'buy' && !tr.adjustment),
+                      rows.filter(
+                        (tr) => tr.side === 'buy' && !tr.adjustment && tr.kind !== 'transfer',
+                      ),
                       (tr) => tr.currency,
                       (tr) => tr.gross,
                     ),
@@ -479,7 +505,9 @@ export function TradesTable({ assetId, compact = false }: { assetId?: string; co
                   {
                     label: t('carteira-vendas'),
                     value: total(
-                      rows.filter((tr) => tr.side === 'sell' && !tr.adjustment),
+                      rows.filter(
+                        (tr) => tr.side === 'sell' && !tr.adjustment && tr.kind !== 'transfer',
+                      ),
                       (tr) => tr.currency,
                       (tr) => tr.gross,
                     ),
@@ -490,10 +518,16 @@ export function TradesTable({ assetId, compact = false }: { assetId?: string; co
           />
         </div>
       )}
+      {/* A row of a swap, of a transfer or of a received quantity is edited as the operation. */}
       <TradeDialog
-        open={editing != null}
+        open={editing != null && !editingOp}
         onOpenChange={(o) => !o && setEditing(null)}
-        trade={editing}
+        trade={editingOp ? null : editing}
+      />
+      <CryptoOpDialog
+        open={editing != null && editingOp}
+        onOpenChange={(o) => !o && setEditing(null)}
+        editing={editingOp ? editing : null}
       />
       {deleteDialog}
     </div>

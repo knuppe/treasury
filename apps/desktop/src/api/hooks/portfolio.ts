@@ -28,6 +28,8 @@ import type { ComeCotasRegime } from '@/api/generated/ComeCotasRegime';
 import type { ComeCotasRule } from '@/api/generated/ComeCotasRule';
 import type { CompareFixedIncomeArgs } from '@/api/generated/CompareFixedIncomeArgs';
 import type { CorporateAction } from '@/api/generated/CorporateAction';
+import type { CryptoValue } from '@/api/generated/CryptoValue';
+import type { CryptoValueArgs } from '@/api/generated/CryptoValueArgs';
 import type { CostMethodState } from '@/api/generated/CostMethodState';
 import type { SetCostMethodArgs } from '@/api/generated/SetCostMethodArgs';
 import type { FeeCost } from '@/api/generated/FeeCost';
@@ -57,7 +59,10 @@ import type { PassiveIncome } from '@/api/generated/PassiveIncome';
 import type { PassiveIncomeArgs } from '@/api/generated/PassiveIncomeArgs';
 import type { PendingIncome } from '@/api/generated/PendingIncome';
 import type { PendingIncomeArgs } from '@/api/generated/PendingIncomeArgs';
+import type { CryptoRewardInput } from '@/api/generated/CryptoRewardInput';
 import type { SalesArgs } from '@/api/generated/SalesArgs';
+import type { CryptoSwapInput } from '@/api/generated/CryptoSwapInput';
+import type { CryptoTransferInput } from '@/api/generated/CryptoTransferInput';
 import type { SalesReport } from '@/api/generated/SalesReport';
 import type { UncoveredSaleAcceptArgs } from '@/api/generated/UncoveredSaleAcceptArgs';
 import type { UncoveredSales } from '@/api/generated/UncoveredSales';
@@ -223,6 +228,22 @@ export function useSetCostMethod() {
 
 export function useTrades(filter: TradeFilter = {}) {
   return useQuery({ ...query<Trade[]>('list_trades', filter), placeholderData: keepPreviousData });
+}
+
+/** Trades of one day (to find the other leg of a swap or transfer being edited). */
+export function useLinkedTrades(date: string | null) {
+  return useQuery({
+    ...query<Trade[]>('list_trades', { date_from: date, date_to: date, limit: 5000 }),
+    enabled: date != null,
+  });
+}
+
+/** Market value of a quantity of an asset on a date, by the app's quote (swap and reward). */
+export function useCryptoValue(args: CryptoValueArgs | null) {
+  return useQuery({
+    ...query<CryptoValue>('crypto_value', args ?? {}),
+    enabled: Boolean(args?.asset_id && args.quantity && args.date),
+  });
 }
 
 /** Totals of an asset's trades (summary above the trade list). */
@@ -437,6 +458,11 @@ export const useSkipPlan = () =>
 export const useCreateTrade = () => useWrite<TradeInput, Trade>('portfolio.create_trade');
 export const useUpdateTrade = () => useWrite<TradePatch, Trade>('portfolio.update_trade');
 export const useDeleteTrade = () => useWrite<{ id: string }, null>('portfolio.delete_trade');
+
+/** Crypto operations (docs/brazil/crypto.md): each one writes its linked rows in one change. */
+export const useCryptoSwap = () => useWrite<CryptoSwapInput, Trade>('portfolio.swap');
+export const useCryptoTransfer = () => useWrite<CryptoTransferInput, Trade>('portfolio.transfer');
+export const useCryptoReward = () => useWrite<CryptoRewardInput, Trade>('portfolio.reward');
 
 export const useCreateAction = () =>
   useWrite<CorporateActionInput, CorporateAction | null>('portfolio.create_action');

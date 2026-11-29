@@ -24,6 +24,7 @@ computer, with the vault's data and the public sources listed in
 | Watchlist and alerts | Price, target price, ex-date, material fact, negative real result, rebalancing |
 | IR | Monthly calculation, DARF, assets and rights, exempt and taxable income ([taxes.md](taxes.md)) |
 | Sales | Sales ledger with nominal and real gain or loss and IRR per sale ([sales-real-return.md](sales-real-return.md), [cost-method.md](cost-method.md)) |
+| Crypto operations | A swap of one crypto for another, a transfer between accounts and a quantity received (staking, airdrop, mining), each recorded as linked trade rows with no cash; where the crypto is held and the Brazilian tax ([crypto.md](brazil/crypto.md)) |
 | Scheduled contributions and goals | [scheduled-contributions.md](scheduled-contributions.md) |
 | Health score per asset | [asset-score.md](asset-score.md) |
 

@@ -400,7 +400,8 @@ fn crypto_by_month(
         let book = load_book(conn, &id, accounts)?;
         let cur = book.asset.currency.clone();
         let mut trades = book.trades.clone();
-        // No mesmo dia, compras antes das vendas.
+        // No mesmo dia, compras antes das vendas (the sort is stable, so the legs of a
+        // transfer keep the order they were recorded in among the rows of their side).
         trades.sort_by_key(|t| (t.date, t.side == TradeSide::Sell));
         let (mut qty, mut cost) = (Decimal::ZERO, Decimal::ZERO);
         for t in &trades {
@@ -414,6 +415,39 @@ fn crypto_by_month(
                     .unwrap_or(Decimal::ZERO)
             };
             let in_brazil = brl.contains(&t.account_id);
+            if t.kind == crate::portfolio::TradeKind::Transfer {
+                // A transfer between accounts is never a sale. Between two accounts of the
+                // Brazil pool the cost stays whole and only the quantity moves (what arrives
+                // may be less than what left: the network fee); leaving the pool, the quantity
+                // goes out at the average cost with no gain; entering it, the quantity comes
+                // in at the cost recorded on the leg (the cost it left the other account with).
+                let pair_in_brazil = t.link_id.as_ref().is_some_and(|l| {
+                    book.trades.iter().any(|o| {
+                        o.id != t.id && o.link_id.as_ref() == Some(l) && brl.contains(&o.account_id)
+                    })
+                });
+                if in_brazil && pair_in_brazil {
+                    match t.side {
+                        TradeSide::Sell => qty -= t.qty,
+                        TradeSide::Buy => qty += t.qty,
+                    }
+                } else if in_brazil {
+                    match t.side {
+                        TradeSide::Sell => {
+                            let out = t.qty.min(qty);
+                            if out > Decimal::ZERO {
+                                cost -= cost * out / qty;
+                                qty -= out;
+                            }
+                        }
+                        TradeSide::Buy => {
+                            qty += t.qty;
+                            cost += (t.qty * t.price + t.costs) * fx;
+                        }
+                    }
+                }
+                continue;
+            }
             match t.side {
                 TradeSide::Buy if in_brazil => {
                     qty += t.qty;
@@ -1281,6 +1315,8 @@ pub fn year(conn: &Connection, member_id: Option<&str>, year: i32) -> Result<Tax
     let mut jcp: BTreeMap<String, IncomeLine> = BTreeMap::new();
     let (mut foreign_income, mut foreign_tax_paid, mut foreign_credit) = (0i64, 0i64, 0i64);
     let mut foreign_no_credit = 0i64;
+    let crypto_brazil = brl_accounts(conn)?;
+    let mut crypto_rewards: BTreeMap<String, IncomeLine> = BTreeMap::new();
     for (aid, ticker, name, class, kind, net, cur, fx, pay, acc, gross, withheld) in rows {
         if accounts.as_ref().is_some_and(|a| !a.contains(&acc)) {
             continue;
@@ -1300,6 +1336,26 @@ pub fn year(conn: &Connection, member_id: Option<&str>, year: i32) -> Result<Tax
         };
         let net_brl = to_brl(net);
         let class = AssetClass::parse(&class)?;
+        if class == AssetClass::Crypto {
+            // Quantities received in crypto (staking, "earn", airdrop, mining), at the market
+            // value of the day. Held abroad, they are income of a financial investment abroad
+            // (Lei 14.754/2023 art. 3º §1º; Perguntas e Respostas IRPF 2026, question 473):
+            // 15% in the yearly summary. Held in Brazil, the Q&A does not cover the case: they
+            // are only listed, with no tax computed.
+            let gross_brl = to_brl(gross);
+            if crypto_brazil.contains(&acc) {
+                let e = crypto_rewards.entry(aid.clone()).or_insert(IncomeLine {
+                    asset_id: aid,
+                    ticker,
+                    name,
+                    amount: 0,
+                });
+                e.amount += gross_brl;
+            } else {
+                foreign_income += gross_brl;
+            }
+            continue;
+        }
         if class.is_foreign_listed() {
             // Lei 14.754/2023 art. 2º §1º: 15% sobre o rendimento, sem dedução (o bruto); o
             // imposto pago lá fora vira crédito (art. 4º), limitado ao IR brasileiro daquele
@@ -1444,6 +1500,7 @@ pub fn year(conn: &Connection, member_id: Option<&str>, year: i32) -> Result<Tax
             .filter(|c| c.exempt)
             .map(|c| c.gain)
             .sum(),
+        crypto_rewards: crypto_rewards.into_values().collect(),
         dividends: div.into_values().collect(),
         dividends_over_limit: dividends_over_limit(conn, accounts.as_deref(), year)?,
         fii_income: fii.into_values().collect(),

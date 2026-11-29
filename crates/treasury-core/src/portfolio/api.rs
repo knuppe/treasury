@@ -38,6 +38,7 @@ pub const READ_ONLY: &[&str] = &[
     "cost_method",
     "plans",
     "plans_pending",
+    "crypto_value",
 ];
 
 #[derive(Deserialize)]
@@ -323,12 +324,50 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             )?;
             Ok(Value::Null)
         }
-        "delete_trades" => delete_many(
-            ctx,
-            args,
-            "nucleo-carteira-motivo-operacoes-removidas",
-            records::delete_trade,
-        ),
+        "delete_trades" => {
+            // The two legs of a swap or of a transfer go together: asking for both deletes the
+            // operation once.
+            let mut v = args;
+            if let Some(ids) = v.get("ids").and_then(|i| i.as_array()) {
+                let ids: Vec<String> = ids
+                    .iter()
+                    .filter_map(|i| i.as_str().map(String::from))
+                    .collect();
+                v["ids"] = serde_json::json!(records::without_linked_repeats(ctx.conn(), ids)?);
+            }
+            delete_many(
+                ctx,
+                v,
+                "nucleo-carteira-motivo-operacoes-removidas",
+                records::delete_trade,
+            )
+        }
+        "swap" => {
+            let a: crypto_ops::CryptoSwapInput = parse_args(args)?;
+            let r = ctx.write(&t("nucleo-carteira-motivo-troca-registrada"), |tx| {
+                crypto_ops::swap(tx, &a)
+            })?;
+            to_value(records::get_trade(ctx.conn(), &r.value)?)
+        }
+        "transfer" => {
+            let a: crypto_ops::CryptoTransferInput = parse_args(args)?;
+            let r = ctx.write(
+                &t("nucleo-carteira-motivo-transferencia-registrada"),
+                |tx| crypto_ops::transfer(tx, &a),
+            )?;
+            to_value(records::get_trade(ctx.conn(), &r.value)?)
+        }
+        "reward" => {
+            let a: crypto_ops::CryptoRewardInput = parse_args(args)?;
+            let r = ctx.write(&t("nucleo-carteira-motivo-recebimento-registrado"), |tx| {
+                crypto_ops::reward(tx, &a)
+            })?;
+            to_value(records::get_trade(ctx.conn(), &r.value)?)
+        }
+        "crypto_value" => {
+            let a: crypto_ops::CryptoValueArgs = parse_args(args)?;
+            to_value(crypto_ops::market_value(ctx.conn(), &a)?)
+        }
 
         "statement" => to_value(statement::statement(ctx.conn(), &parse_args(args)?)?),
         "list_actions" => to_value(records::list_actions(

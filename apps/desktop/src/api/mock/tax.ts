@@ -652,6 +652,12 @@ function yearReport(memberId: string | null, year: number): TaxYear {
   const div = new Map<string, IncomeLine>();
   const fii = new Map<string, IncomeLine>();
   const jcp = new Map<string, IncomeLine>();
+  const rewards = new Map<string, IncomeLine>();
+  const abroad = new Set(
+    cryptoCustody()
+      .filter((c) => c.abroad)
+      .map((c) => c.account_id),
+  );
   let foreignIncome = 0;
   let foreignTaxPaid = 0;
   let foreignCredit = 0;
@@ -659,6 +665,24 @@ function yearReport(memberId: string | null, year: number): TaxYear {
     const fx = i.currency === 'BRL' ? 1 : Number(i.fx_rate ?? NaN);
     const net = Number.isFinite(fx) ? roundAway(i.net * fx) : 0;
     const cls = classOf.get(i.asset_id) ?? 'other';
+    if (cls === 'crypto') {
+      // As the core: crypto received (staking, airdrop) held abroad is income abroad; held in
+      // Brazil it is only listed.
+      const gross = Number.isFinite(fx) ? roundAway(i.gross * fx) : 0;
+      if (abroad.has(i.account_id)) {
+        foreignIncome += gross;
+      } else {
+        const line = rewards.get(i.asset_id) ?? {
+          asset_id: i.asset_id,
+          ticker: i.ticker,
+          name: i.asset_name,
+          amount: 0,
+        };
+        line.amount += gross;
+        rewards.set(i.asset_id, line);
+      }
+      continue;
+    }
     if (FOREIGN.has(cls)) {
       // Como o núcleo (Lei 14.754/2023): bruto, e o imposto de lá como crédito até 15% dele.
       const gross = Number.isFinite(fx) ? roundAway(i.gross * fx) : 0;
@@ -750,6 +774,7 @@ function yearReport(memberId: string | null, year: number): TaxYear {
       .reduce((s, c) => s + c.exempt_gain, 0),
     // The mock does not compute the monthly crypto gain.
     exempt_crypto_gains: 0,
+    crypto_rewards: sortLines(rewards),
     dividends: sortLines(div),
     dividends_over_limit: [],
     fii_income: sortLines(fii),

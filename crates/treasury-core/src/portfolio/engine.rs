@@ -41,6 +41,11 @@ pub(crate) struct TradeRow {
     /// Position adjustment ([`super::records::is_position_adjustment`]): it moves the quantity
     /// and the cost like any trade, and stays out of the sales book.
     pub(crate) adjustment: bool,
+    /// The operation that wrote the row ([`TradeKind`]). A transfer leg moves the position
+    /// between accounts with its cost and realizes nothing.
+    pub(crate) kind: TradeKind,
+    /// Ties the two legs of a swap or of a transfer.
+    pub(crate) link_id: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -153,8 +158,9 @@ fn load_trades(
     before: Option<NaiveDate>,
 ) -> Result<Vec<TradeRow>> {
     let mut stmt = conn.prepare(
-        "SELECT account_id, date, side, quantity, price, fees, taxes, currency, fx_rate, id, external_id
-         FROM trade WHERE asset_id = ?1 ORDER BY date, created_at",
+        "SELECT account_id, date, side, quantity, price, fees, taxes, currency, fx_rate, id, external_id,
+                kind, link_id
+         FROM trade WHERE asset_id = ?1 ORDER BY date, created_at, rowid",
     )?;
     let mut rows = stmt.query([asset_id])?;
     let mut out = vec![];
@@ -187,6 +193,8 @@ fn load_trades(
             adjustment: super::records::is_position_adjustment(
                 r.get::<_, Option<String>>(10)?.as_deref(),
             ),
+            kind: TradeKind::parse(&r.get::<_, String>(11)?),
+            link_id: r.get(12)?,
         });
     }
     Ok(out)
@@ -458,6 +466,8 @@ pub(crate) fn replay_observed(
     };
     let curve = is_curve(&book.asset);
     let ccy = book.asset.currency.clone();
+    // Cost that left with the exit leg of a transfer, waiting for its entry leg.
+    let mut carried: HashMap<String, (Decimal, Decimal)> = HashMap::new();
     let (mut ti, mut ai) = (0, 0);
     // Posições herdadas entram no início do dia da mudança.
     let mut inh = book.inherited.iter().filter(|i| i.date <= until).peekable();
@@ -539,6 +549,50 @@ pub(crate) fn replay_observed(
         };
         let before = st.base.cost;
         let qty_before = st.native.qty;
+        if t.kind == TradeKind::Transfer {
+            // A transfer between accounts: the position leaves one account and enters the
+            // other with its cost, and nothing is realized. With both legs in the book, the
+            // cost that left is the cost that enters; with only the entry leg (the book of the
+            // receiving account), the cost recorded on the leg stands in for it.
+            match t.side {
+                TradeSide::Sell => {
+                    let qty = t.qty.min(st.native.qty);
+                    if qty > Decimal::ZERO {
+                        let share = qty / st.native.qty;
+                        let (out, out_base) = (st.native.cost * share, st.base.cost * share);
+                        st.native.qty -= qty;
+                        st.native.cost -= out;
+                        st.base.qty -= qty;
+                        st.base.cost -= out_base;
+                        if st.native.qty.is_zero() {
+                            st.native.cost = Decimal::ZERO;
+                            st.base.cost = Decimal::ZERO;
+                        }
+                        if let Some(link) = &t.link_id {
+                            carried.insert(link.clone(), (out, out_base));
+                        }
+                    }
+                }
+                TradeSide::Buy => {
+                    let recorded = t.qty * t.price + t.costs;
+                    let (cost, cost_base) = t
+                        .link_id
+                        .as_ref()
+                        .and_then(|l| carried.remove(l))
+                        .unwrap_or((recorded, recorded * fx));
+                    st.native.qty += t.qty;
+                    st.native.cost += cost;
+                    st.base.qty += t.qty;
+                    st.base.cost += cost_base;
+                }
+            }
+            obs(&Step {
+                qty_before,
+                qty_after: st.native.qty,
+                ..step(t.date, before, st.base.cost)
+            })?;
+            continue;
+        }
         match t.side {
             TradeSide::Buy => {
                 st.native.apply(&PositionEvent::Buy {

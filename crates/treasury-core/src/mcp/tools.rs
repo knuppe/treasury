@@ -1063,7 +1063,11 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             on the brokerage cash (`cash_amount`; `txn_id` is the cash entry, when there is one). \
             `adjustment`: the trade only aligned the quantity with a reported position \
             (`import_investments`, position on a date): no money moved, `cash_amount` is 0 and it \
-            is not a sale in `list_sales`.",
+            is not a sale in `list_sales`. `kind`: the row belongs to a crypto operation (`swap`: \
+            one crypto for another, the sell row is a real disposal; `transfer`: moved between \
+            two accounts with its cost, never a sale; `staking`, `airdrop`, `mining`, `reward`: \
+            quantity received at the day's market value), with `link_id` tying its rows and \
+            `counterpart` naming the other crypto or account.",
         command: "portfolio.list_trades",
         list_key: Some("trades"),
         schema: schema::<ListTradesInput>,
@@ -4259,6 +4263,50 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         list_key: None,
         schema: schema::<StartAssetStudyInput>,
         prepare: prepare::<StartAssetStudyInput>,
+        summarize: sum_write,
+    },
+    ToolSpec {
+        name: "record_crypto_swap",
+        title: "Propose crypto swap",
+        description: "Proposes recording one crypto exchanged directly for another in the same \
+            account: it writes the sale of the crypto given and the purchase of the one received \
+            at the same market value, with no cash. In Brazil the sale leg is a disposal for the \
+            income tax (it counts in the month's R$ 35,000 total). Quantities as decimal strings; \
+            `value` in cents of the base currency, or leave it out to use the app's quote. \
+            Sensitive write: the user approves one by one. Only record swaps the user said they \
+            made.",
+        command: "portfolio.swap",
+        list_key: None,
+        schema: schema::<RecordCryptoSwapInput>,
+        prepare: prepare::<RecordCryptoSwapInput>,
+        summarize: sum_write,
+    },
+    ToolSpec {
+        name: "record_crypto_transfer",
+        title: "Propose crypto transfer between accounts",
+        description: "Proposes recording a crypto moved between two of the family's accounts (an \
+            exchange and a wallet, two exchanges): the position leaves one account and enters the \
+            other with its cost, nothing is realized and it is never a sale. When the network fee \
+            came out of the crypto, pass `received_quantity` (smaller than `quantity`). Use this \
+            instead of a sale and a purchase. Sensitive write: the user approves one by one.",
+        command: "portfolio.transfer",
+        list_key: None,
+        schema: schema::<RecordCryptoTransferInput>,
+        prepare: prepare::<RecordCryptoTransferInput>,
+        summarize: sum_write,
+    },
+    ToolSpec {
+        name: "record_crypto_reward",
+        title: "Propose crypto received (staking, airdrop, mining)",
+        description: "Proposes recording a crypto quantity received without a purchase (staking \
+            or earn yield, airdrop, mining, another reward): it enters at the market value of the \
+            day, which becomes its cost, with an income of the same value and no cash. `value` in \
+            cents of the base currency, or leave it out to use the app's quote. Sensitive write: \
+            the user approves one by one.",
+        command: "portfolio.reward",
+        list_key: None,
+        schema: schema::<RecordCryptoRewardInput>,
+        prepare: prepare::<RecordCryptoRewardInput>,
         summarize: sum_write,
     },
     // --- Memória de procedimentos do agente: escrita direta, visível em Agente › Memória -

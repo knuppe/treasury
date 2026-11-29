@@ -30,6 +30,13 @@ exempt_stock_gains: number,
  */
 exempt_crypto_gains: number, 
 /**
+ * Crypto received without a purchase (staking, "earn", airdrop, mining) in accounts held
+ * in Brazil, at the market value of the day. Only listed: the Receita's Q&A does not say
+ * how it is taxed, so no tax is computed on it. What is received abroad is in
+ * `foreign.income`.
+ */
+crypto_rewards: Array<IncomeLine>, 
+/**
  * Dividendos recebidos (isentos).
  */
 dividends: Array<IncomeLine>, 

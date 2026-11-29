@@ -82,6 +82,10 @@ pub const AI_WRITES: &[(&str, Level)] = &[
     ("assets.study_request", Level::Sensitive),
     ("portfolio.watch", Level::Reversible),
     ("portfolio.create_trade", Level::Sensitive),
+    // Crypto operations: a swap, a transfer between accounts and a received quantity.
+    ("portfolio.swap", Level::Sensitive),
+    ("portfolio.transfer", Level::Sensitive),
+    ("portfolio.reward", Level::Sensitive),
     ("portfolio.create_income", Level::Sensitive),
     // Proventos pelo ticker: uma proposta só com o que foi deduzido de cada linha.
     ("portfolio.quick_income", Level::Sensitive),

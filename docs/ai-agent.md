@@ -100,7 +100,7 @@ The full catalog, with the descriptions that clients receive, comes from `crates
 - `create_transaction`, `update_transaction`, `split_transaction`, `categorize_transactions` (batch)
 - `create_rule` (categorization rule), `create_recurrence`
 - `set_budget`, `create_goal`
-- `record_trade` (with `adjustment: true` when it only aligns the quantity with the institution's balance, no money moved), `record_income_event`
+- `record_trade` (with `adjustment: true` when it only aligns the quantity with the institution's balance, no money moved), `record_crypto_swap`, `record_crypto_transfer` and `record_crypto_reward` (a swap, a transfer between accounts and a quantity received, [brazil/crypto.md](brazil/crypto.md)), `record_income_event`
 - **In bulk, a single proposal** (data read from pages, internet banking, aggregators or attachments):
   - `import_transactions` (`import.rows`): up to 500 transactions from a statement or card statement into one account, with the same deduplication and rules as the statement import; it becomes a batch in Imports (undoable) and the report says what was left out.
   - `import_investments` (`portfolio.bulk`): account by id or by name (reuses or creates it, with the institution by exact name), assets (reused by ticker), trades, **position on a date** (quantity and average price: it books only the difference from what is recorded, with no cash, as a position adjustment: the trade is marked `adjustment`, has no cash effect and is not a sale in the sales ledger; only a fixed-income cash box is ever reduced this way) and dividends. Nothing is duplicated; the report comes back together with the proposal (`report`).

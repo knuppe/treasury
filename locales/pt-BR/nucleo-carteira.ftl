@@ -45,6 +45,14 @@ nucleo-carteira-erro-cambio = o câmbio deve ser positivo
 nucleo-carteira-erro-venda-maior = venda de { $quantidade } maior que a posição de { $posicao } nesta conta na data
 nucleo-carteira-erro-ajuste-com-caixa = um ajuste de posição não movimenta o caixa: tire o lançamento de caixa da operação (cash_movement falso)
 nucleo-carteira-erro-ajuste-importada = esta operação veio da corretora com identificador próprio: é uma operação de verdade, não um ajuste de posição
+nucleo-carteira-erro-operacao-ligada = esta linha faz parte de uma troca, de uma transferência ou de um recebimento de cripto: altere a operação inteira, ou apague e registre de novo
+nucleo-carteira-erro-cripto-so = troca, transferência entre contas e recebimento só valem para criptoativos
+nucleo-carteira-erro-troca-mesmo-ativo = a troca precisa de dois criptoativos diferentes
+nucleo-carteira-erro-transferencia-mesma-conta = a transferência precisa de duas contas diferentes
+nucleo-carteira-erro-transferencia-recebida = a quantidade recebida não pode ser maior que a enviada
+nucleo-carteira-erro-valor-positivo = o valor de mercado deve ser positivo
+nucleo-carteira-erro-valor-mercado = sem cotação de { $ativo } em { $data }: informe o valor de mercado da operação
+nucleo-carteira-erro-tipo-recebimento = tipo de recebimento inválido: use staking, airdrop, mining ou reward
 nucleo-carteira-erro-desdobramento = desdobramento precisa de fator maior que 1 (ex.: 2 para 1→2)
 nucleo-carteira-erro-grupamento = grupamento precisa de fator entre 0 e 1 (ex.: 0,1 para 10→1)
 nucleo-carteira-erro-bonificacao = bonificação precisa do fator (ações novas por ação, ex.: 0,1 = 10%)
@@ -66,6 +74,9 @@ nucleo-carteira-erro-nada-selecionado = nenhum registro selecionado
 nucleo-carteira-nada-novo = Nada novo: tudo já estava cadastrado ou foi pulado (veja o relatório).
 nucleo-carteira-nenhuma-linha-pronta = Nenhuma linha pronta: todas já registradas ou com erro (veja o relatório).
 nucleo-carteira-motivo-operacao-registrada = Operação registrada
+nucleo-carteira-motivo-troca-registrada = Troca de criptoativos registrada
+nucleo-carteira-motivo-transferencia-registrada = Transferência de cripto entre contas registrada
+nucleo-carteira-motivo-recebimento-registrado = Recebimento de cripto registrado
 nucleo-carteira-motivo-operacao-alterada = Operação alterada
 nucleo-carteira-motivo-operacoes-removidas = { $n ->
         [1] Operação removida
@@ -242,6 +253,14 @@ nucleo-carteira-extrato-entrada-sem-custo = Entrada sem custo (desdobramento ou 
 nucleo-carteira-extrato-compra = Compra
 nucleo-carteira-extrato-venda = Venda
 nucleo-carteira-extrato-ajuste = Ajuste de posição
+nucleo-carteira-extrato-troca-saida = Troca (saída)
+nucleo-carteira-extrato-troca-entrada = Troca (entrada)
+nucleo-carteira-extrato-transferencia-saida = Transferência para outra conta
+nucleo-carteira-extrato-transferencia-entrada = Transferência de outra conta
+nucleo-carteira-extrato-staking = Rendimento de staking
+nucleo-carteira-extrato-airdrop = Airdrop
+nucleo-carteira-extrato-mineracao = Mineração
+nucleo-carteira-extrato-recebimento = Recebimento
 nucleo-carteira-extrato-come-cotas =
     { $cotas ->
         [one] Come-cotas: { $cotas } cota resgatada para o IR

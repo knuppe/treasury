@@ -12,7 +12,7 @@ use ts_rs::TS;
 
 use super::engine::{TradeRow, load_book};
 use super::records::to_minor;
-use super::{CorporateActionKind, TradeSide};
+use super::{CorporateActionKind, TradeKind, TradeSide};
 use crate::error::Result;
 use crate::ids::Id;
 
@@ -126,6 +126,10 @@ pub fn summary(conn: &Connection, args: &TradeSummaryArgs) -> Result<TradeSummar
     let (mut buys, mut sells) = (Acc::default(), Acc::default());
     let mut split_adjusted = false;
     for t in &book.trades {
+        // A transfer between accounts is neither bought nor sold.
+        if t.kind == TradeKind::Transfer {
+            continue;
+        }
         // Events of a date apply before the trades of that date (engine::replay).
         let factor: Decimal = splits
             .iter()

@@ -332,8 +332,11 @@ export interface Messages {
   'agente-comando-importar-lidos': never;
   'agente-comando-investimentos-lote': never;
   'agente-comando-proventos-ticker': never;
+  'agente-comando-recebimento-cripto': never;
   'agente-comando-registrar-operacao': never;
   'agente-comando-registrar-provento': never;
+  'agente-comando-transferencia-cripto': never;
+  'agente-comando-troca-cripto': never;
   'agente-computador': never;
   'agente-computador-bloqueado': never;
   'agente-computador-desligado': never;
@@ -2714,6 +2717,7 @@ export interface Messages {
   'ativos-menu-grafico': never;
   'ativos-menu-informar-cotacao': never;
   'ativos-menu-nova-operacao': never;
+  'ativos-menu-operacao-cripto': never;
   'ativos-menu-operacoes': never;
   'ativos-menu-proventos': never;
   'ativos-menu-registrar-provento': never;
@@ -2733,6 +2737,7 @@ export interface Messages {
   'ativos-nominal': never;
   'ativos-opcional': never;
   'ativos-opcional-ponto': never;
+  'ativos-operacao-cripto': never;
   'ativos-pagamento': never;
   'ativos-pelo-custo': never;
   'ativos-pendentes-ajuda': never;
@@ -3994,6 +3999,52 @@ export interface Messages {
   };
   'carteira-cotacao-ultimo-pregao': never;
   'carteira-cotas-data-com': never;
+  'carteira-cripto-airdrop': never;
+  'carteira-cripto-conta': never;
+  'carteira-cripto-conta-destino': never;
+  'carteira-cripto-conta-origem': never;
+  'carteira-cripto-descricao': never;
+  'carteira-cripto-entrega': never;
+  'carteira-cripto-erro-ativos': never;
+  'carteira-cripto-erro-contas': never;
+  'carteira-cripto-erro-recebida': never;
+  'carteira-cripto-erro-valor': never;
+  'carteira-cripto-mineracao': never;
+  'carteira-cripto-modo': never;
+  'carteira-cripto-nota-recebimento': never;
+  'carteira-cripto-nota-transferencia': never;
+  'carteira-cripto-nota-troca': never;
+  'carteira-cripto-nota-troca-br': never;
+  'carteira-cripto-origem': never;
+  'carteira-cripto-outro': never;
+  'carteira-cripto-qtd-chegou': never;
+  'carteira-cripto-qtd-chegou-dica': never;
+  'carteira-cripto-qtd-entregue': never;
+  'carteira-cripto-qtd-enviada': never;
+  'carteira-cripto-qtd-recebida': never;
+  'carteira-cripto-recebe': never;
+  'carteira-cripto-recebimento': never;
+  'carteira-cripto-registrada': never;
+  'carteira-cripto-registrar-recebimento': never;
+  'carteira-cripto-registrar-transferencia': never;
+  'carteira-cripto-registrar-troca': never;
+  'carteira-cripto-sem-ativos': never;
+  'carteira-cripto-staking': never;
+  'carteira-cripto-taxa': never;
+  'carteira-cripto-taxa-dica': never;
+  'carteira-cripto-tipo-airdrop': never;
+  'carteira-cripto-tipo-com': { com: string | number; tipo: string | number };
+  'carteira-cripto-tipo-mineracao': never;
+  'carteira-cripto-tipo-recebimento': never;
+  'carteira-cripto-tipo-staking': never;
+  'carteira-cripto-tipo-transferencia': never;
+  'carteira-cripto-tipo-troca': never;
+  'carteira-cripto-titulo': never;
+  'carteira-cripto-transferencia': never;
+  'carteira-cripto-troca': never;
+  'carteira-cripto-valor': never;
+  'carteira-cripto-valor-cotacao': { data: string | number; valor: string | number };
+  'carteira-cripto-valor-sem-cotacao': never;
   'carteira-curva-fonte': never;
   'carteira-curva-nota': never;
   'carteira-custo': never;
@@ -10187,6 +10238,8 @@ export interface Messages {
   'ir-cripto-isento': never;
   'ir-cripto-nota': never;
   'ir-cripto-perda': never;
+  'ir-cripto-recebida': never;
+  'ir-cripto-recebida-nota': never;
   'ir-cripto-situacao': never;
   'ir-cripto-titulo': never;
   'ir-cripto-tributado': never;
@@ -12673,6 +12726,7 @@ export interface Messages {
   'nucleo-carteira-erro-cambio': never;
   'nucleo-carteira-erro-campo-invalido': { campo: string | number; valor: string | number };
   'nucleo-carteira-erro-conta-cartao': never;
+  'nucleo-carteira-erro-cripto-so': never;
   'nucleo-carteira-erro-custos': never;
   'nucleo-carteira-erro-desdobramento': never;
   'nucleo-carteira-erro-devolucao': never;
@@ -12684,13 +12738,21 @@ export interface Messages {
   'nucleo-carteira-erro-lote-vazio': never;
   'nucleo-carteira-erro-moedas': { ativo: string | number; conta: string | number };
   'nucleo-carteira-erro-nada-selecionado': never;
+  'nucleo-carteira-erro-operacao-ligada': never;
   'nucleo-carteira-erro-periodo-longo': never;
   'nucleo-carteira-erro-ponte-periodo': never;
   'nucleo-carteira-erro-preco': never;
   'nucleo-carteira-erro-proventos-demais': never;
   'nucleo-carteira-erro-quantidade': never;
   'nucleo-carteira-erro-sem-proventos': never;
+  'nucleo-carteira-erro-tipo-recebimento': never;
+  'nucleo-carteira-erro-transferencia-mesma-conta': never;
+  'nucleo-carteira-erro-transferencia-recebida': never;
+  'nucleo-carteira-erro-troca-mesmo-ativo': never;
+  'nucleo-carteira-erro-valor-mercado': { ativo: string | number; data: string | number };
+  'nucleo-carteira-erro-valor-positivo': never;
   'nucleo-carteira-erro-venda-maior': { posicao: string | number; quantidade: string | number };
+  'nucleo-carteira-extrato-airdrop': never;
   'nucleo-carteira-extrato-ajuste': never;
   'nucleo-carteira-extrato-aviso-bonificacao-dupla': never;
   'nucleo-carteira-extrato-aviso-desdobramento-duplo': never;
@@ -12705,6 +12767,7 @@ export interface Messages {
   'nucleo-carteira-extrato-grupamento': { proporcao: string | number };
   'nucleo-carteira-extrato-herdada': never;
   'nucleo-carteira-extrato-incorporacao': never;
+  'nucleo-carteira-extrato-mineracao': never;
   'nucleo-carteira-extrato-origem-agente': never;
   'nucleo-carteira-extrato-origem-b3': never;
   'nucleo-carteira-extrato-origem-coleta': never;
@@ -12713,7 +12776,13 @@ export interface Messages {
   'nucleo-carteira-extrato-origem-nota': { numero: string | number };
   'nucleo-carteira-extrato-origem-sistema': never;
   'nucleo-carteira-extrato-origem-yahoo': never;
+  'nucleo-carteira-extrato-recebimento': never;
+  'nucleo-carteira-extrato-staking': never;
   'nucleo-carteira-extrato-subscricao': never;
+  'nucleo-carteira-extrato-transferencia-entrada': never;
+  'nucleo-carteira-extrato-transferencia-saida': never;
+  'nucleo-carteira-extrato-troca-entrada': never;
+  'nucleo-carteira-extrato-troca-saida': never;
   'nucleo-carteira-extrato-troca-ticker': never;
   'nucleo-carteira-extrato-venda': never;
   'nucleo-carteira-fipe-erro': { erro: string | number };
@@ -12780,6 +12849,9 @@ export interface Messages {
   'nucleo-carteira-motivo-provento-registrado': never;
   'nucleo-carteira-motivo-proventos-confirmados': { n: string | number };
   'nucleo-carteira-motivo-proventos-removidos': { n: string | number };
+  'nucleo-carteira-motivo-recebimento-registrado': never;
+  'nucleo-carteira-motivo-transferencia-registrada': never;
+  'nucleo-carteira-motivo-troca-registrada': never;
   'nucleo-carteira-motivo-venda-sem-compra': never;
   'nucleo-carteira-motivo-watchlist': never;
   'nucleo-carteira-motivo-watchlist-removido': never;
@@ -20014,8 +20086,11 @@ export const KEYS: readonly MessageKey[] = [
   'agente-comando-importar-lidos',
   'agente-comando-investimentos-lote',
   'agente-comando-proventos-ticker',
+  'agente-comando-recebimento-cripto',
   'agente-comando-registrar-operacao',
   'agente-comando-registrar-provento',
+  'agente-comando-transferencia-cripto',
+  'agente-comando-troca-cripto',
   'agente-computador',
   'agente-computador-bloqueado',
   'agente-computador-desligado',
@@ -22216,6 +22291,7 @@ export const KEYS: readonly MessageKey[] = [
   'ativos-menu-grafico',
   'ativos-menu-informar-cotacao',
   'ativos-menu-nova-operacao',
+  'ativos-menu-operacao-cripto',
   'ativos-menu-operacoes',
   'ativos-menu-proventos',
   'ativos-menu-registrar-provento',
@@ -22235,6 +22311,7 @@ export const KEYS: readonly MessageKey[] = [
   'ativos-nominal',
   'ativos-opcional',
   'ativos-opcional-ponto',
+  'ativos-operacao-cripto',
   'ativos-pagamento',
   'ativos-pelo-custo',
   'ativos-pendentes-ajuda',
@@ -23425,6 +23502,52 @@ export const KEYS: readonly MessageKey[] = [
   'carteira-cotacao-intradia',
   'carteira-cotacao-ultimo-pregao',
   'carteira-cotas-data-com',
+  'carteira-cripto-airdrop',
+  'carteira-cripto-conta',
+  'carteira-cripto-conta-destino',
+  'carteira-cripto-conta-origem',
+  'carteira-cripto-descricao',
+  'carteira-cripto-entrega',
+  'carteira-cripto-erro-ativos',
+  'carteira-cripto-erro-contas',
+  'carteira-cripto-erro-recebida',
+  'carteira-cripto-erro-valor',
+  'carteira-cripto-mineracao',
+  'carteira-cripto-modo',
+  'carteira-cripto-nota-recebimento',
+  'carteira-cripto-nota-transferencia',
+  'carteira-cripto-nota-troca',
+  'carteira-cripto-nota-troca-br',
+  'carteira-cripto-origem',
+  'carteira-cripto-outro',
+  'carteira-cripto-qtd-chegou',
+  'carteira-cripto-qtd-chegou-dica',
+  'carteira-cripto-qtd-entregue',
+  'carteira-cripto-qtd-enviada',
+  'carteira-cripto-qtd-recebida',
+  'carteira-cripto-recebe',
+  'carteira-cripto-recebimento',
+  'carteira-cripto-registrada',
+  'carteira-cripto-registrar-recebimento',
+  'carteira-cripto-registrar-transferencia',
+  'carteira-cripto-registrar-troca',
+  'carteira-cripto-sem-ativos',
+  'carteira-cripto-staking',
+  'carteira-cripto-taxa',
+  'carteira-cripto-taxa-dica',
+  'carteira-cripto-tipo-airdrop',
+  'carteira-cripto-tipo-com',
+  'carteira-cripto-tipo-mineracao',
+  'carteira-cripto-tipo-recebimento',
+  'carteira-cripto-tipo-staking',
+  'carteira-cripto-tipo-transferencia',
+  'carteira-cripto-tipo-troca',
+  'carteira-cripto-titulo',
+  'carteira-cripto-transferencia',
+  'carteira-cripto-troca',
+  'carteira-cripto-valor',
+  'carteira-cripto-valor-cotacao',
+  'carteira-cripto-valor-sem-cotacao',
   'carteira-curva-fonte',
   'carteira-curva-nota',
   'carteira-custo',
@@ -29326,6 +29449,8 @@ export const KEYS: readonly MessageKey[] = [
   'ir-cripto-isento',
   'ir-cripto-nota',
   'ir-cripto-perda',
+  'ir-cripto-recebida',
+  'ir-cripto-recebida-nota',
   'ir-cripto-situacao',
   'ir-cripto-titulo',
   'ir-cripto-tributado',
@@ -31339,6 +31464,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-carteira-erro-cambio',
   'nucleo-carteira-erro-campo-invalido',
   'nucleo-carteira-erro-conta-cartao',
+  'nucleo-carteira-erro-cripto-so',
   'nucleo-carteira-erro-custos',
   'nucleo-carteira-erro-desdobramento',
   'nucleo-carteira-erro-devolucao',
@@ -31350,13 +31476,21 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-carteira-erro-lote-vazio',
   'nucleo-carteira-erro-moedas',
   'nucleo-carteira-erro-nada-selecionado',
+  'nucleo-carteira-erro-operacao-ligada',
   'nucleo-carteira-erro-periodo-longo',
   'nucleo-carteira-erro-ponte-periodo',
   'nucleo-carteira-erro-preco',
   'nucleo-carteira-erro-proventos-demais',
   'nucleo-carteira-erro-quantidade',
   'nucleo-carteira-erro-sem-proventos',
+  'nucleo-carteira-erro-tipo-recebimento',
+  'nucleo-carteira-erro-transferencia-mesma-conta',
+  'nucleo-carteira-erro-transferencia-recebida',
+  'nucleo-carteira-erro-troca-mesmo-ativo',
+  'nucleo-carteira-erro-valor-mercado',
+  'nucleo-carteira-erro-valor-positivo',
   'nucleo-carteira-erro-venda-maior',
+  'nucleo-carteira-extrato-airdrop',
   'nucleo-carteira-extrato-ajuste',
   'nucleo-carteira-extrato-aviso-bonificacao-dupla',
   'nucleo-carteira-extrato-aviso-desdobramento-duplo',
@@ -31371,6 +31505,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-carteira-extrato-grupamento',
   'nucleo-carteira-extrato-herdada',
   'nucleo-carteira-extrato-incorporacao',
+  'nucleo-carteira-extrato-mineracao',
   'nucleo-carteira-extrato-origem-agente',
   'nucleo-carteira-extrato-origem-b3',
   'nucleo-carteira-extrato-origem-coleta',
@@ -31379,7 +31514,13 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-carteira-extrato-origem-nota',
   'nucleo-carteira-extrato-origem-sistema',
   'nucleo-carteira-extrato-origem-yahoo',
+  'nucleo-carteira-extrato-recebimento',
+  'nucleo-carteira-extrato-staking',
   'nucleo-carteira-extrato-subscricao',
+  'nucleo-carteira-extrato-transferencia-entrada',
+  'nucleo-carteira-extrato-transferencia-saida',
+  'nucleo-carteira-extrato-troca-entrada',
+  'nucleo-carteira-extrato-troca-saida',
   'nucleo-carteira-extrato-troca-ticker',
   'nucleo-carteira-extrato-venda',
   'nucleo-carteira-fipe-erro',
@@ -31434,6 +31575,9 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-carteira-motivo-provento-registrado',
   'nucleo-carteira-motivo-proventos-confirmados',
   'nucleo-carteira-motivo-proventos-removidos',
+  'nucleo-carteira-motivo-recebimento-registrado',
+  'nucleo-carteira-motivo-transferencia-registrada',
+  'nucleo-carteira-motivo-troca-registrada',
   'nucleo-carteira-motivo-venda-sem-compra',
   'nucleo-carteira-motivo-watchlist',
   'nucleo-carteira-motivo-watchlist-removido',

@@ -443,6 +443,12 @@ pub struct TaxYear {
     #[serde(default)]
     #[ts(type = "number")]
     pub exempt_crypto_gains: i64,
+    /// Crypto received without a purchase (staking, "earn", airdrop, mining) in accounts held
+    /// in Brazil, at the market value of the day. Only listed: the Receita's Q&A does not say
+    /// how it is taxed, so no tax is computed on it. What is received abroad is in
+    /// `foreign.income`.
+    #[serde(default)]
+    pub crypto_rewards: Vec<IncomeLine>,
     /// Dividendos recebidos (isentos).
     pub dividends: Vec<IncomeLine>,
     /// Meses em que uma mesma empresa pagou mais de R$ 50 mil em dividendos: retenção de 10%

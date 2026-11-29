@@ -535,6 +535,122 @@ impl ToolInput for RecordTradeInput {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RecordCryptoSwapInput {
+    /// Account (exchange or wallet) where the swap happened (see `list_accounts`).
+    pub account_id: String,
+    /// Date `YYYY-MM-DD`.
+    #[schemars(pattern(DATE_PATTERN))]
+    pub date: String,
+    /// The crypto given (see `list_assets`).
+    pub from_asset_id: String,
+    /// Quantity given, decimal as text.
+    pub from_quantity: String,
+    /// The crypto received.
+    pub to_asset_id: String,
+    /// Quantity received, decimal as text.
+    pub to_quantity: String,
+    /// Market value of what was exchanged on that day, in cents of the family's base currency.
+    /// Leave it out to use the app's quote of the crypto given at the day's exchange rate.
+    pub value: Option<i64>,
+    /// Fee paid in money, in cents of the base currency (a fee taken in crypto is already in
+    /// the quantities).
+    pub fees: Option<i64>,
+    /// Notes.
+    pub notes: Option<String>,
+}
+
+impl ToolInput for RecordCryptoSwapInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        check_non_empty("account_id", &self.account_id)?;
+        check_non_empty("from_asset_id", &self.from_asset_id)?;
+        check_non_empty("to_asset_id", &self.to_asset_id)?;
+        check_date("date", &Some(self.date.clone()))?;
+        check_decimal("from_quantity", &self.from_quantity)?;
+        check_decimal("to_quantity", &self.to_quantity)?;
+        to_object(self)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RecordCryptoTransferInput {
+    /// The crypto moved (see `list_assets`).
+    pub asset_id: String,
+    /// Account it leaves (see `list_accounts`).
+    pub from_account_id: String,
+    /// Account it enters.
+    pub to_account_id: String,
+    /// Date `YYYY-MM-DD`.
+    #[schemars(pattern(DATE_PATTERN))]
+    pub date: String,
+    /// Quantity that left, decimal as text.
+    pub quantity: String,
+    /// Quantity that arrived, when the network fee came out of it (default: the same).
+    pub received_quantity: Option<String>,
+    /// Notes.
+    pub notes: Option<String>,
+}
+
+impl ToolInput for RecordCryptoTransferInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        check_non_empty("asset_id", &self.asset_id)?;
+        check_non_empty("from_account_id", &self.from_account_id)?;
+        check_non_empty("to_account_id", &self.to_account_id)?;
+        check_date("date", &Some(self.date.clone()))?;
+        check_decimal("quantity", &self.quantity)?;
+        if let Some(q) = &self.received_quantity {
+            check_decimal("received_quantity", q)?;
+        }
+        to_object(self)
+    }
+}
+
+/// Where a received crypto quantity came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+pub enum CryptoRewardKind {
+    /// Staking or "earn" yield.
+    Staking,
+    Airdrop,
+    Mining,
+    /// Any other quantity received without a purchase.
+    Reward,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RecordCryptoRewardInput {
+    /// The crypto received (see `list_assets`).
+    pub asset_id: String,
+    /// Account that received it (see `list_accounts`).
+    pub account_id: String,
+    /// Date `YYYY-MM-DD`.
+    #[schemars(pattern(DATE_PATTERN))]
+    pub date: String,
+    /// Quantity received, decimal as text.
+    pub quantity: String,
+    /// Where it came from.
+    pub kind: CryptoRewardKind,
+    /// Market value of the quantity on that day, in cents of the family's base currency. Leave
+    /// it out to use the app's quote at the day's exchange rate.
+    pub value: Option<i64>,
+    /// Notes.
+    pub notes: Option<String>,
+}
+
+impl ToolInput for RecordCryptoRewardInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        check_non_empty("asset_id", &self.asset_id)?;
+        check_non_empty("account_id", &self.account_id)?;
+        check_date("date", &Some(self.date.clone()))?;
+        check_decimal("quantity", &self.quantity)?;
+        to_object(self)
+    }
+}
+
 /// Income distribution type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]

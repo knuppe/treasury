@@ -11,6 +11,7 @@ pub mod compare;
 pub mod concentration;
 pub mod contrib;
 pub mod cost_method;
+pub mod crypto_ops;
 pub mod engine;
 pub mod fee_cost;
 pub mod income_ledger;
@@ -26,6 +27,8 @@ pub mod uncovered;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_crypto_ops;
 #[cfg(test)]
 mod tests_income_ledger;
 
@@ -43,6 +46,62 @@ use crate::market::PriceOn;
 pub enum TradeSide {
     Buy,
     Sell,
+}
+
+/// What a trade row is (`trade.kind`). Every row is still a buy or a sell for the position; the
+/// kind says which operation wrote it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum TradeKind {
+    /// A market purchase or sale.
+    Trade,
+    /// One crypto exchanged directly for another: a sell leg and a buy leg at the same market
+    /// value, with no cash. The sell leg is a disposal like any sale.
+    Swap,
+    /// The position moved between two accounts (an exchange and a wallet): a sell leg and a
+    /// buy leg that carry the cost and realize no result. Never a sale.
+    Transfer,
+    /// Quantity received as a staking or "earn" yield.
+    Staking,
+    Airdrop,
+    Mining,
+    /// Any other quantity received without a purchase.
+    Reward,
+}
+
+impl TradeKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            TradeKind::Trade => "trade",
+            TradeKind::Swap => "swap",
+            TradeKind::Transfer => "transfer",
+            TradeKind::Staking => "staking",
+            TradeKind::Airdrop => "airdrop",
+            TradeKind::Mining => "mining",
+            TradeKind::Reward => "reward",
+        }
+    }
+
+    pub fn parse(s: &str) -> Self {
+        match s {
+            "swap" => TradeKind::Swap,
+            "transfer" => TradeKind::Transfer,
+            "staking" => TradeKind::Staking,
+            "airdrop" => TradeKind::Airdrop,
+            "mining" => TradeKind::Mining,
+            "reward" => TradeKind::Reward,
+            _ => TradeKind::Trade,
+        }
+    }
+
+    /// A quantity received without a purchase (staking, airdrop, mining, other reward).
+    pub fn is_reward(self) -> bool {
+        matches!(
+            self,
+            TradeKind::Staking | TradeKind::Airdrop | TradeKind::Mining | TradeKind::Reward
+        )
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -85,6 +144,22 @@ pub struct Trade {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub adjustment: Option<bool>,
+    /// The operation that wrote the row, when it is not a plain trade: a swap, a transfer
+    /// between accounts or a received quantity (staking, airdrop, mining, reward). Such a row
+    /// moved no cash (`cash_amount` is 0).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub kind: Option<TradeKind>,
+    /// Ties the rows of one operation (the two legs of a swap or of a transfer; the income
+    /// event of a received quantity).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub link_id: Option<Id>,
+    /// The other side of the operation, for lists: the other crypto of a swap (its ticker) or
+    /// the other account of a transfer (its name).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub counterpart: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]

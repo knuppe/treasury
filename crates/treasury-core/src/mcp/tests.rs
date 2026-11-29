@@ -203,7 +203,7 @@ const EXPECTED_TOOLS: [(&str, &str); 168] = [
 ];
 
 /// Writes (always proposals): the app's agent, or external clients with `mcp.allow_writes`.
-const WRITE_TOOLS: [(&str, &str); 72] = [
+const WRITE_TOOLS: [(&str, &str); 75] = [
     ("create_transaction", "transactions.create"),
     ("update_transaction", "transactions.update"),
     ("categorize_transactions", "transactions.set_category"),
@@ -282,6 +282,9 @@ const WRITE_TOOLS: [(&str, &str); 72] = [
         "portfolio.set_concentration_limit",
     ),
     ("start_asset_study", "assets.study_request"),
+    ("record_crypto_swap", "portfolio.swap"),
+    ("record_crypto_transfer", "portfolio.transfer"),
+    ("record_crypto_reward", "portfolio.reward"),
 ];
 /// Context and procedure memory of the agent (conversation history and attachments, notes): only
 /// for the app's agent.

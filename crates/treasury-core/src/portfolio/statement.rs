@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::engine::{load_book, replay};
-use super::{CorporateActionKind, TradeFilter, TradeSide};
+use super::{CorporateActionKind, TradeFilter, TradeKind, TradeSide};
 use crate::error::Result;
 use crate::i18n::{self, t_args};
 use crate::ids::Id;
@@ -270,6 +270,22 @@ pub fn statement(conn: &Connection, args: &StatementArgs) -> Result<Vec<Statemen
                 .into();
                 l.label = i18n::t(match (tr.side, tr.price.is_zero()) {
                     _ if tr.adjustment => "nucleo-carteira-extrato-ajuste",
+                    (TradeSide::Sell, _) if tr.kind == TradeKind::Swap => {
+                        "nucleo-carteira-extrato-troca-saida"
+                    }
+                    (TradeSide::Buy, _) if tr.kind == TradeKind::Swap => {
+                        "nucleo-carteira-extrato-troca-entrada"
+                    }
+                    (TradeSide::Sell, _) if tr.kind == TradeKind::Transfer => {
+                        "nucleo-carteira-extrato-transferencia-saida"
+                    }
+                    (TradeSide::Buy, _) if tr.kind == TradeKind::Transfer => {
+                        "nucleo-carteira-extrato-transferencia-entrada"
+                    }
+                    _ if tr.kind == TradeKind::Staking => "nucleo-carteira-extrato-staking",
+                    _ if tr.kind == TradeKind::Airdrop => "nucleo-carteira-extrato-airdrop",
+                    _ if tr.kind == TradeKind::Mining => "nucleo-carteira-extrato-mineracao",
+                    _ if tr.kind == TradeKind::Reward => "nucleo-carteira-extrato-recebimento",
                     (TradeSide::Buy, true) => "nucleo-carteira-extrato-entrada-sem-custo",
                     (TradeSide::Buy, false) => "nucleo-carteira-extrato-compra",
                     (TradeSide::Sell, _) => "nucleo-carteira-extrato-venda",
