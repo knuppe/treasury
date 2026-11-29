@@ -18,6 +18,7 @@ pub mod pdf_report;
 pub(crate) mod pdf_writer;
 mod sankey;
 pub mod spend_groups;
+pub mod spending_shape;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
@@ -26,6 +27,8 @@ mod tests_pdf;
 mod tests_sankey_items;
 #[cfg(test)]
 mod tests_spend_groups;
+#[cfg(test)]
+mod tests_spending_shape;
 
 use std::collections::{BTreeMap, HashMap};
 

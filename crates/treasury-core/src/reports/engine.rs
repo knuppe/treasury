@@ -472,6 +472,8 @@ pub(crate) enum Key {
     Month,
     /// Data efetiva.
     Day,
+    /// O lançamento (as partes de uma divisão ficam juntas).
+    Txn,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -628,6 +630,7 @@ impl<'a> FlowQuery<'a> {
             Key::Account => "t.account_id".into(),
             Key::Month => format!("substr({}, 1, 7)", self.eff_expr()),
             Key::Day => self.eff_expr().into(),
+            Key::Txn => "t.id".into(),
         }
     }
 

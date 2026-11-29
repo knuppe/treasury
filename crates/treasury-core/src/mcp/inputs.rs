@@ -1014,6 +1014,25 @@ impl ToolInput for DashboardInput {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct SpendingShapeInput {
+    /// Month `YYYY-MM` (default: current month).
+    #[schemars(pattern(MONTH_PATTERN))]
+    pub month: Option<String>,
+    /// Date basis (default: the budget setting, as the dashboard).
+    pub basis: Option<Basis>,
+    /// Only what belongs to one family member (id from `list_members`). Default: the family.
+    pub member_id: Option<String>,
+}
+
+impl ToolInput for SpendingShapeInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        check_month("month", &self.month)?;
+        to_object(self)
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct FinancialHealthInput {
     /// Month assessed `YYYY-MM` (default: the current one, with the window ending the previous
     /// month).

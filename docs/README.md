@@ -99,6 +99,7 @@ A few more rules:
 | [import-matching.md](import-matching.md) | Duplicate detection in the import: bank id, already noted, planned, possible duplicate |
 | [subscriptions.md](subscriptions.md) | Subscriptions and recurring charges |
 | [forecast.md](forecast.md) | Balance forecast and how much to spend today |
+| [spending-shape.md](spending-shape.md) | Dashboard card: fixed, variable, can be cut |
 | [notifications.md](notifications.md) | Reminders and system notifications |
 | [to-resolve.md](to-resolve.md) | To resolve, next step and closing the month |
 | [insights.md](insights.md) | What the app notices without AI |

@@ -162,7 +162,7 @@ const GOAL_ACCOUNTS: &str = "(SELECT ga.account_id FROM goal_account ga \
      JOIN goal g ON g.id = ga.goal_id WHERE g.archived = 0)";
 
 /// Grupo de uma categoria (a de receita, ou sem grupo, cai em "não essencial").
-fn group_of(tree: &CategoryTree, id: &str) -> SpendGroup {
+pub(super) fn group_of(tree: &CategoryTree, id: &str) -> SpendGroup {
     match tree.get(id) {
         Some(c) if c.kind == CategoryKind::Expense => c.spend_group.unwrap_or(if c.is_essential {
             SpendGroup::Essential

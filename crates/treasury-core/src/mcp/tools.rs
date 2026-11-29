@@ -881,6 +881,26 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         summarize: sum_spend_groups,
     },
     ToolSpec {
+        name: "get_spending_shape",
+        title: "Fixed, variable, can be cut",
+        description: "The month's expenses (`expense`, the same as `get_dashboard`'s \
+            `flow.expense`) split into three parts that add up to it: `fixed` (transactions tied \
+            to a recurrence, detected subscription or fixed-bill charges, paid contract \
+            installments), with `fixed_can_cut` (the part of `fixed` in the non-essential \
+            spending group: subscriptions one could cancel); `can_cut` (the other expenses in \
+            non-essential categories, listed in `can_cut_category_ids`); `variable` (everything \
+            else: essential, debt and future categories, uncategorized). `still_to_come` is \
+            what fixed bills are still due this month (planned expenses and contract \
+            installments; only for the current month and the family, null otherwise), not part \
+            of `expense`. Investment contributions are not expenses here. Amounts in cents in \
+            the base currency, positive.",
+        command: "reports.spending_shape",
+        list_key: None,
+        schema: schema::<SpendingShapeInput>,
+        prepare: prepare::<SpendingShapeInput>,
+        summarize: sum_spending_shape,
+    },
+    ToolSpec {
         name: "list_categories",
         title: "Categories",
         description: "Income and expense categories (flattened tree): id, name, full path \
@@ -6385,6 +6405,29 @@ fn sum_spend_groups(v: &Value) -> String {
             ("grupos", txt(groups)),
         ],
     )
+}
+
+fn sum_spending_shape(v: &Value) -> String {
+    let cur = currency(v);
+    match (
+        money(v, "fixed", &cur),
+        money(v, "variable", &cur),
+        money(v, "can_cut", &cur),
+    ) {
+        (Some(fixed), Some(variable), Some(can_cut)) => tx_args(
+            "mcp-resumo-forma-gasto",
+            &[
+                (
+                    "mes",
+                    txt(v.get("month").and_then(Value::as_str).unwrap_or_default()),
+                ),
+                ("fixo", txt(fixed)),
+                ("variavel", txt(variable)),
+                ("cortar", txt(can_cut)),
+            ],
+        ),
+        _ => tx("mcp-resumo-forma-gasto-calculado"),
+    }
 }
 
 fn sum_dashboard(v: &Value) -> String {
