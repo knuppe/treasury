@@ -3018,6 +3018,10 @@ export interface Messages {
   'b3-contas-texto': never;
   'b3-corrigido': never;
   'b3-corrigir-ativo': never;
+  'b3-corrigir-linha': { b3: string | number; carteira: string | number };
+  'b3-corrigir-registrar': never;
+  'b3-corrigir-titulo': never;
+  'b3-corrigir-ver-operacoes': never;
   'b3-criar-conta': never;
   'b3-custo': never;
   'b3-custo-acao': never;
@@ -22173,6 +22177,10 @@ export const KEYS: readonly MessageKey[] = [
   'b3-contas-texto',
   'b3-corrigido',
   'b3-corrigir-ativo',
+  'b3-corrigir-linha',
+  'b3-corrigir-registrar',
+  'b3-corrigir-titulo',
+  'b3-corrigir-ver-operacoes',
   'b3-criar-conta',
   'b3-custo',
   'b3-custo-acao',

@@ -222,6 +222,11 @@ b3-pendencias-titulo = { $n ->
 }
 b3-pendencias-texto = The import recorded the sales as B3 reports them. They stay out of the result until you record the purchase or accept them without a cost.
 b3-pendencias-link = See them in Portfolio › Sales
+b3-corrigir-titulo = Positions that still do not match the B3
+b3-corrigir-linha = portfolio { $carteira } · B3 { $b3 }
+b3-corrigir-ver-operacoes = See this asset's trades
+b3-corrigir-registrar = Record what is missing
+    .simples = Note what is missing
 b3-linha-erro = Preview row { $n }: { $mensagem }
 b3-backup-antes = Backup first
 b3-backup-feito = done

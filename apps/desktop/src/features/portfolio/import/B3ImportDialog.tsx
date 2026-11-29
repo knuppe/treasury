@@ -10,6 +10,10 @@ import { supportEvent } from '@/api/hooks/support';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
+import type { B3PositionCheck } from '@/api/generated/B3PositionCheck';
+import type { B3PositionLine } from '@/api/generated/B3PositionLine';
+import { TradeDialog } from '../TradeDialog';
+
 import type { AssetClass } from '@/api/generated/AssetClass';
 import type { B3CommitResult } from '@/api/generated/B3CommitResult';
 import type { B3DetectResult } from '@/api/generated/B3DetectResult';
@@ -1355,10 +1359,83 @@ export function B3ImportDialog({
               { label: t('b3-desfazer-rotulo'), value: t('b3-desfazer-como') },
             ]}
           />
+          {preview?.position_check ? (
+            <PositionFixes check={preview.position_check} onLeave={() => onOpenChange(false)} />
+          ) : null}
         </div>
       ) : null}
 
       <InlineError error={error} />
     </Dialog>
+  );
+}
+
+/**
+ * After the import is saved: each position line that still does not match the B3 (with an asset
+ * and an account) offers the asset's trades and "record what is missing", the trade dialog filled
+ * with the asset, the account, the B3 date and the missing quantity (a purchase when the
+ * portfolio has less, a sale when it has more). It comes after the commit, not in the preview:
+ * leaving for the asset page would drop the preview, and a trade saved mid-preview would leave the
+ * check out of date.
+ */
+function PositionFixes({ check, onLeave }: { check: B3PositionCheck; onLeave: () => void }) {
+  const [fixing, setFixing] = useState<B3PositionLine | null>(null);
+  const lines = check.lines.filter(
+    (l) =>
+      (l.status === 'divergent' || l.status === 'missing_in_b3') &&
+      l.asset_id &&
+      l.account_id &&
+      l.difference &&
+      Number(l.difference) !== 0,
+  );
+  if (lines.length === 0) return null;
+  const missing = (l: B3PositionLine) => (l.difference ?? '').replace(/^-/, '');
+  return (
+    <section aria-label={t('b3-corrigir-titulo')} className="flex flex-col gap-1.5">
+      <h3 className="text-[13px] text-fg">{t('b3-corrigir-titulo')}</h3>
+      <ul className="flex flex-col gap-1.5 text-[12.5px]">
+        {lines.map((l) => (
+          <li
+            key={`${l.asset_key}-${l.account_id}`}
+            className="flex flex-wrap items-center gap-x-3 gap-y-1"
+          >
+            <span className="font-medium text-fg">{l.ticker ?? l.name}</span>
+            <span className="text-dim">
+              <Private>
+                {t('b3-corrigir-linha', {
+                  carteira: formatQuantity(l.computed_quantity ?? '0'),
+                  b3: formatQuantity(l.b3_quantity ?? '0'),
+                })}
+              </Private>
+            </span>
+            <Link
+              className="text-accent underline-offset-2 hover:underline"
+              to={`/ativo/${encodeURIComponent(l.asset_id!)}?secao=operacoes`}
+              onClick={onLeave}
+            >
+              {t('b3-corrigir-ver-operacoes')}
+            </Link>
+            <Button size="sm" variant="secondary" onClick={() => setFixing(l)}>
+              {t('b3-corrigir-registrar')}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      <TradeDialog
+        open={fixing != null}
+        onOpenChange={(o) => !o && setFixing(null)}
+        {...(fixing
+          ? {
+              assetId: fixing.asset_id!,
+              side: (fixing.difference ?? '').startsWith('-') ? 'buy' : 'sell',
+              preset: {
+                accountId: fixing.account_id!,
+                date: check.date,
+                quantity: missing(fixing),
+              },
+            }
+          : {})}
+      />
+    </section>
   );
 }
