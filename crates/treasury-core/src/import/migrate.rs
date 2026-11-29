@@ -1604,6 +1604,7 @@ fn create_categories(
                                 color: None,
                                 is_essential: None,
                                 spend_group: None,
+                                shared: None,
                             },
                         )?;
                         cats.push((c.id.clone(), None, c.name.clone(), *kind));
@@ -1634,6 +1635,7 @@ fn create_categories(
                         color: None,
                         is_essential: None,
                         spend_group: None,
+                        shared: None,
                     },
                 )?;
                 cats.push((c.id.clone(), parent_id, c.name.clone(), *kind));

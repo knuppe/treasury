@@ -19,7 +19,7 @@ use crate::paths::TreasuryPaths;
 const PASSWORD: &str = "senha-mestra-forte";
 
 /// Query tools (what an external client gets by default).
-const EXPECTED_TOOLS: [(&str, &str); 164] = [
+const EXPECTED_TOOLS: [(&str, &str); 168] = [
     ("get_net_worth", "reports.net_worth"),
     ("list_accounts", "accounts.list"),
     ("get_account_balance", "accounts.get"),
@@ -2580,6 +2580,7 @@ fn every_read_shown_by_the_interface_has_a_tool() {
         ("food.merge_suggestions", "revisão de cadastro"),
         ("fx.exchange_quote", "opções de formulário"),
         ("household.banks", "opções de formulário"),
+        ("household.settlement_setup", "ajuste"),
         ("import.list_presets", "opções de formulário"),
         ("market.exchanges", "opções de formulário"),
         ("market.data_sources", "ajuste"),
