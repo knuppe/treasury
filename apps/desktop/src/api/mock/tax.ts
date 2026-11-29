@@ -33,6 +33,7 @@ import type { TaxYear } from '@/api/generated/TaxYear';
 import type { Trade } from '@/api/generated/Trade';
 
 import { extraMockHandler, onMockReset, registerMockHandlers } from '../mockRegistry';
+import { decriptoMonth, decriptoMonthsOf, decriptoSummary, setDecriptoFiled } from './decripto';
 import { guarded } from './ledger/boot';
 import { addMonths, isIsoDate, monthEnd, today } from './ledger/dates';
 import { currencyAndKind, insertTxn } from './ledger/domain';
@@ -456,6 +457,8 @@ function computeMonths(memberId: string | null, last: string, t: string): TaxMon
       notes,
       // O mock não apura cripto no Brasil (ganho de capital mensal, DARF 4600).
       crypto: null,
+      // Only `tax.month` and the year report fill it (`decripto.ts`).
+      decripto: null,
       // The mock's months come from a fixture where every sale has its purchase.
       incomplete: false,
     });
@@ -470,6 +473,11 @@ function monthArg(a: Record<string, unknown>): string {
 }
 
 function taxMonth(memberId: string | null, month: string): TaxMonth {
+  return { ...monthTax(memberId, month), decripto: decriptoSummary(memberId, month, darfDueDate) };
+}
+
+/** The month's tax, without the DeCripto summary. */
+function monthTax(memberId: string | null, month: string): TaxMonth {
   st();
   const found = computeMonths(memberId, month, today()).find((m) => m.month === month);
   return (
@@ -497,9 +505,26 @@ function taxMonth(memberId: string | null, month: string): TaxMonth {
       realized: [],
       notes: [],
       crypto: null,
+      decripto: null,
       incomplete: false,
     }
   );
+}
+
+/**
+ * As `tax::decripto::fill_year`: the summary in the months of the year, plus the months that
+ * only have operations to report, in month order.
+ */
+function withDecripto(memberId: string | null, year: number, months: TaxMonth[]): TaxMonth[] {
+  const out = [...months];
+  for (const key of decriptoMonthsOf(year)) {
+    const summary = decriptoSummary(memberId, key, darfDueDate);
+    if (!summary) continue;
+    const i = out.findIndex((m) => m.month === key);
+    if (i >= 0) out[i] = { ...out[i]!, decripto: summary };
+    else out.push({ ...monthTax(memberId, key), decripto: summary });
+  }
+  return out.sort((a, b) => a.month.localeCompare(b.month));
 }
 
 // ── Relatório anual ──────────────────────────────────────────────
@@ -638,7 +663,11 @@ function yearReport(memberId: string | null, year: number): TaxYear {
   st();
   const t = today();
   const all = computeMonths(memberId, `${year}-12`, t).filter((m) => m.month <= t.slice(0, 7));
-  const months = all.filter((m) => m.month.startsWith(`${year}-`));
+  const months = withDecripto(
+    memberId,
+    year,
+    all.filter((m) => m.month.startsWith(`${year}-`)),
+  );
   const last = all.at(-1);
   const pool = (p: LossPool) => last?.pools.find((x) => x.pool === p)?.loss_after ?? 0;
 
@@ -831,6 +860,15 @@ registerMockHandlers(
       if (next) st().custody[id] = next;
       else delete st().custody[id];
       return cryptoCustody();
+    },
+    'tax.decripto': (a) => decriptoMonth(memberArg(a), monthArg(a), darfDueDate),
+    'tax.set_decripto_filed': (a) => {
+      const month = monthArg(a);
+      const day = typeof a.filed_at === 'string' ? a.filed_at : today();
+      if (a.filed === true && day < `${month}-01`)
+        invalid('a data da entrega não pode ser anterior ao mês das operações');
+      setDecriptoFiled(memberArg(a), month, a.filed === true ? day : null);
+      return decriptoMonth(memberArg(a), month, darfDueDate);
     },
     'tax.generate_darf': (a) => {
       // Sem apuração de cripto no mock: não há DARF 4600 a gerar.

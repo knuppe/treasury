@@ -717,6 +717,68 @@ fn insight_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionIte
         .collect())
 }
 
+/// DeCripto (Brazil): the closed months whose crypto operations outside a Brazilian provider
+/// went over the limit and are not marked as filed ([`crate::tax::decripto::pending`]).
+fn decripto_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionItem>> {
+    let l = i18n::current();
+    let names = i18n::month_names(l, false);
+    Ok(crate::tax::decripto::pending(conn, today)?
+        .into_iter()
+        .map(|p| {
+            let (year, month) = p.month.split_once('-').unwrap_or((p.month.as_str(), ""));
+            let name = month
+                .parse::<usize>()
+                .ok()
+                .and_then(|m| names.get(m.wrapping_sub(1)).cloned())
+                .unwrap_or_else(|| month.to_string());
+            let mut a = vec![
+                ("mes", name.into()),
+                ("ano", year.to_string().into()),
+                ("total", i18n::money(l, p.total, "BRL").into()),
+                ("limite", i18n::money(l, p.limit, "BRL").into()),
+                ("prazo", i18n::date(l, p.due_date).into()),
+            ];
+            let title = match &p.member {
+                Some(member) => {
+                    a.push(("membro", member.clone().into()));
+                    "atencao-decripto-titulo-membro"
+                }
+                None => "atencao-decripto-titulo",
+            };
+            let overdue = p.due_date < today;
+            let a = args(&a);
+            let mut route = format!("/relatorios?v=ir&ano={year}&mes={}", p.month);
+            let mut id = format!("todo:decripto:{}", p.month);
+            if let Some(member) = &p.member_id {
+                route.push_str(&format!("&titular={member}"));
+                id.push_str(&format!(":{member}"));
+            }
+            AttentionItem {
+                recurrence_id: None,
+                id,
+                source: AttentionSource::Todo,
+                kind: "decripto".into(),
+                severity: AttentionSeverity::Warning,
+                title: t_args(title, &a),
+                body: t_args(
+                    if overdue {
+                        "atencao-decripto-corpo-vencida"
+                    } else {
+                        "atencao-decripto-corpo"
+                    },
+                    &a,
+                ),
+                action: Some(i18n::t("atencao-decripto-acao")),
+                route: Some(route),
+                target: None,
+                alert_id: None,
+                count: 1,
+                date: Some(fmt_date(p.due_date)),
+            }
+        })
+        .collect())
+}
+
 /// A lista na data `today`: o que não foi dispensado, do mais grave para o menos grave e, na
 /// mesma gravidade, vencimentos, alertas, dados, tarefas e percepções.
 pub fn list(conn: &Connection, today: NaiveDate) -> Result<Attention> {
@@ -731,6 +793,7 @@ pub fn list(conn: &Connection, today: NaiveDate) -> Result<Attention> {
     items.extend(alert_items(conn, today)?);
     items.extend(data_items(conn, &stale, today)?);
     items.extend(todo_items(conn, today)?);
+    items.extend(decripto_items(conn, today)?);
     items.extend(insight_items(conn, today)?);
 
     let today_s = fmt_date(today);

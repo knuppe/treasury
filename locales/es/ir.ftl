@@ -120,6 +120,44 @@ ir-quantidade = Cantidad
 ir-venda = Venta
 ir-custo-medio = Costo promedio
 
+## DeCripto: operaciones con cripto fuera de un bróker brasileño (tarjeta del mes)
+
+ir-decripto-titulo = DeCripto: cripto fuera de un bróker brasileño
+ir-decripto-de = Operaciones de la DeCripto de { $mes }
+ir-decripto-carregando = Armando la lista de operaciones
+ir-decripto-total = Suma de las operaciones del mes
+ir-decripto-limite = Límite del mes
+ir-decripto-regra-in1888 = IN RFB 1.888/2019
+ir-decripto-regra-in2291 = IN RFB 2.291/2025
+ir-decripto-situacao = Situación
+ir-decripto-obrigatoria = Presentación obligatoria: la suma pasó el límite
+ir-decripto-dispensada = No hace falta presentarla: la suma está dentro del límite
+ir-decripto-sem-regra = Sin obligación: mes anterior a la norma
+ir-decripto-prazo = Plazo de presentación
+ir-decripto-entregue-em = Marcada como presentada el
+ir-decripto-selo-entregar = Por presentar
+ir-decripto-selo-entregue = Presentada
+ir-decripto-selo-dispensada = No obligatoria
+ir-decripto-marcar = Marcar como presentada
+ir-decripto-desmarcar = Deshacer la presentación
+ir-decripto-copiar-tabela = Copiar tabla
+ir-decripto-tabela-copiada = Tabla copiada
+ir-decripto-tabela-copiada-texto = { $n ->
+    [one] 1 operación, con encabezado, lista para pegar en una hoja de cálculo.
+   *[other] { $n } operaciones, con encabezado, listas para pegar en una hoja de cálculo.
+}
+ir-decripto-col-tipo = Tipo
+ir-decripto-col-conta = Cuenta
+ir-decripto-col-cripto = Criptoactivo
+ir-decripto-col-recebido = Recibido en la permuta
+ir-decripto-col-valor = Valor (R$)
+ir-decripto-col-taxas = Comisiones (R$)
+ir-decripto-sem-valor = sin tipo de cambio
+ir-decripto-incompleta-titulo = Suma incompleta
+ir-decripto-incompleta = Alguna operación no tiene tipo de cambio o cotización en su fecha, y su valor quedó fuera. La suma puede ser menor que la real.
+ir-decripto-confirmar-contas = El lugar de la cripto de estas cuentas todavía es una suposición de la app: { $contas }. Confírmalo en "Dónde está custodiada la cripto".
+ir-decripto-nota = Operaciones con cripto en un bróker en el exterior, en una plataforma descentralizada o en billetera propia. Cuando la suma del mes pasa el límite, quien hizo las operaciones las declara a la Receita Federal en el sistema Coleta Nacional, en e-CAC, hasta el último día hábil del mes siguiente. Treasury solo prepara la lista: no se envía nada. La suma considera todas las operaciones listadas, la lectura más cautelosa de la norma, y el límite es por persona: usa el filtro de miembro.
+
 ## DARF
 
 ir-darfs-venceram = { $n ->

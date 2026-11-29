@@ -35,6 +35,11 @@ an account or card with two or more holders or none. A "Family" chosen by hand i
 does not count. The link opens Transactions at `?ownerless=1` (a filter chip, not a control in the
 filter bar), where the bulk member action answers them ([members.md](members.md)).
 
+In Brazil, a closed month whose crypto operations outside a Brazilian provider went over the
+DeCripto limit and is not marked as filed also enters as `todo` (`decripto`), for the last
+twelve months; the link opens the month in Reports › IR
+([brazil/crypto.md](brazil/crypto.md)).
+
 ### Dismiss
 
 - An **alert** becomes solved in the alerts inbox (the button says "Mark as solved").

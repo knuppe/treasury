@@ -22,6 +22,12 @@ atencao-repetidos-titulo = { $n ->
    *[other] { $n } lançamentos repetidos para revisar
 }
 atencao-repetidos-corpo = O mesmo gasto aparece duas vezes: anotado à mão e importado do extrato, ou gravado em duas contas. Conta em dobro no fluxo até você revisar.
+# DeCripto (Brasil): mês fechado acima do limite e ainda não marcado como entregue.
+atencao-decripto-titulo = DeCripto de { $mes } de { $ano } a entregar
+atencao-decripto-titulo-membro = DeCripto de { $mes } de { $ano } a entregar ({ $membro })
+atencao-decripto-corpo = As operações com cripto fora de corretora brasileira somaram { $total } no mês, acima do limite de { $limite }. A declaração é feita no e-CAC até { $prazo }.
+atencao-decripto-corpo-vencida = As operações com cripto fora de corretora brasileira somaram { $total } no mês, acima do limite de { $limite }. O prazo para declarar no e-CAC era { $prazo }.
+atencao-decripto-acao = Veja a lista do mês em Relatórios › IR e marque como entregue depois de declarar.
 
 
 ## Núcleo: tabelas anuais embutidas

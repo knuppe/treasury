@@ -2421,6 +2421,23 @@ export interface Messages {
   'atencao-cobertura-parcial': { contas: string | number; n: string | number };
   'atencao-compras-corpo': never;
   'atencao-compras-titulo': { n: string | number };
+  'atencao-decripto-acao': never;
+  'atencao-decripto-corpo': {
+    limite: string | number;
+    prazo: string | number;
+    total: string | number;
+  };
+  'atencao-decripto-corpo-vencida': {
+    limite: string | number;
+    prazo: string | number;
+    total: string | number;
+  };
+  'atencao-decripto-titulo': { ano: string | number; mes: string | number };
+  'atencao-decripto-titulo-membro': {
+    ano: string | number;
+    membro: string | number;
+    mes: string | number;
+  };
   'atencao-dispensar-dica': never;
   'atencao-erro-item': never;
   'atencao-erro-so-interface': never;
@@ -10286,6 +10303,38 @@ export interface Messages {
   'ir-darfs-vencidos': { n: string | number };
   'ir-data': never;
   'ir-data-pagamento': never;
+  'ir-decripto-carregando': never;
+  'ir-decripto-col-conta': never;
+  'ir-decripto-col-cripto': never;
+  'ir-decripto-col-recebido': never;
+  'ir-decripto-col-taxas': never;
+  'ir-decripto-col-tipo': never;
+  'ir-decripto-col-valor': never;
+  'ir-decripto-confirmar-contas': { contas: string | number };
+  'ir-decripto-copiar-tabela': never;
+  'ir-decripto-de': { mes: string | number };
+  'ir-decripto-desmarcar': never;
+  'ir-decripto-dispensada': never;
+  'ir-decripto-entregue-em': never;
+  'ir-decripto-incompleta': never;
+  'ir-decripto-incompleta-titulo': never;
+  'ir-decripto-limite': never;
+  'ir-decripto-marcar': never;
+  'ir-decripto-nota': never;
+  'ir-decripto-obrigatoria': never;
+  'ir-decripto-prazo': never;
+  'ir-decripto-regra-in1888': never;
+  'ir-decripto-regra-in2291': never;
+  'ir-decripto-selo-dispensada': never;
+  'ir-decripto-selo-entregar': never;
+  'ir-decripto-selo-entregue': never;
+  'ir-decripto-sem-regra': never;
+  'ir-decripto-sem-valor': never;
+  'ir-decripto-situacao': never;
+  'ir-decripto-tabela-copiada': never;
+  'ir-decripto-tabela-copiada-texto': { n: string | number };
+  'ir-decripto-titulo': never;
+  'ir-decripto-total': never;
   'ir-descricao': never;
   'ir-despesa-lancada': never;
   'ir-devido-mes': never;
@@ -11303,6 +11352,27 @@ export interface Messages {
     total: string | number;
   };
   'mcp-resumo-darfs': { aberto: string | number; n: string | number };
+  'mcp-resumo-decripto-dispensada': {
+    limite: string | number;
+    mes: string | number;
+    n: string | number;
+    total: string | number;
+  };
+  'mcp-resumo-decripto-entregue': {
+    entregue: string | number;
+    limite: string | number;
+    mes: string | number;
+    n: string | number;
+    total: string | number;
+  };
+  'mcp-resumo-decripto-obrigatoria': {
+    limite: string | number;
+    mes: string | number;
+    n: string | number;
+    prazo: string | number;
+    total: string | number;
+  };
+  'mcp-resumo-decripto-vazia': { mes: string | number };
   'mcp-resumo-dividas-total': {
     juros: string | number;
     mensal: string | number;
@@ -14417,6 +14487,21 @@ export interface Messages {
   'nucleo-impostos-dados-us-metodo-1': never;
   'nucleo-impostos-dados-us-metodo-2': never;
   'nucleo-impostos-dados-us-nome': never;
+  'nucleo-impostos-decripto-erro-data': never;
+  'nucleo-impostos-decripto-motivo-entregue': { mes: string | number };
+  'nucleo-impostos-decripto-motivo-nao-entregue': { mes: string | number };
+  'nucleo-impostos-decripto-tipo-airdrop': never;
+  'nucleo-impostos-decripto-tipo-compra': never;
+  'nucleo-impostos-decripto-tipo-de-prestadora': never;
+  'nucleo-impostos-decripto-tipo-enviada': never;
+  'nucleo-impostos-decripto-tipo-mineracao': never;
+  'nucleo-impostos-decripto-tipo-para-carteira': never;
+  'nucleo-impostos-decripto-tipo-para-prestadora': never;
+  'nucleo-impostos-decripto-tipo-permuta': never;
+  'nucleo-impostos-decripto-tipo-recebida': never;
+  'nucleo-impostos-decripto-tipo-recebimento': never;
+  'nucleo-impostos-decripto-tipo-staking': never;
+  'nucleo-impostos-decripto-tipo-venda': never;
   'nucleo-impostos-erro-ajustes-interface': never;
   'nucleo-impostos-erro-aliquota': never;
   'nucleo-impostos-erro-ano-futuro': never;
@@ -22014,6 +22099,11 @@ export const KEYS: readonly MessageKey[] = [
   'atencao-cobertura-parcial',
   'atencao-compras-corpo',
   'atencao-compras-titulo',
+  'atencao-decripto-acao',
+  'atencao-decripto-corpo',
+  'atencao-decripto-corpo-vencida',
+  'atencao-decripto-titulo',
+  'atencao-decripto-titulo-membro',
   'atencao-dispensar-dica',
   'atencao-erro-item',
   'atencao-erro-so-interface',
@@ -29506,6 +29596,38 @@ export const KEYS: readonly MessageKey[] = [
   'ir-darfs-vencidos',
   'ir-data',
   'ir-data-pagamento',
+  'ir-decripto-carregando',
+  'ir-decripto-col-conta',
+  'ir-decripto-col-cripto',
+  'ir-decripto-col-recebido',
+  'ir-decripto-col-taxas',
+  'ir-decripto-col-tipo',
+  'ir-decripto-col-valor',
+  'ir-decripto-confirmar-contas',
+  'ir-decripto-copiar-tabela',
+  'ir-decripto-de',
+  'ir-decripto-desmarcar',
+  'ir-decripto-dispensada',
+  'ir-decripto-entregue-em',
+  'ir-decripto-incompleta',
+  'ir-decripto-incompleta-titulo',
+  'ir-decripto-limite',
+  'ir-decripto-marcar',
+  'ir-decripto-nota',
+  'ir-decripto-obrigatoria',
+  'ir-decripto-prazo',
+  'ir-decripto-regra-in1888',
+  'ir-decripto-regra-in2291',
+  'ir-decripto-selo-dispensada',
+  'ir-decripto-selo-entregar',
+  'ir-decripto-selo-entregue',
+  'ir-decripto-sem-regra',
+  'ir-decripto-sem-valor',
+  'ir-decripto-situacao',
+  'ir-decripto-tabela-copiada',
+  'ir-decripto-tabela-copiada-texto',
+  'ir-decripto-titulo',
+  'ir-decripto-total',
   'ir-descricao',
   'ir-despesa-lancada',
   'ir-devido-mes',
@@ -30340,6 +30462,10 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-resumo-dados-ativos',
   'mcp-resumo-darf-encargos',
   'mcp-resumo-darfs',
+  'mcp-resumo-decripto-dispensada',
+  'mcp-resumo-decripto-entregue',
+  'mcp-resumo-decripto-obrigatoria',
+  'mcp-resumo-decripto-vazia',
   'mcp-resumo-dividas-total',
   'mcp-resumo-documento',
   'mcp-resumo-documento-texto',
@@ -32992,6 +33118,21 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-impostos-dados-us-metodo-1',
   'nucleo-impostos-dados-us-metodo-2',
   'nucleo-impostos-dados-us-nome',
+  'nucleo-impostos-decripto-erro-data',
+  'nucleo-impostos-decripto-motivo-entregue',
+  'nucleo-impostos-decripto-motivo-nao-entregue',
+  'nucleo-impostos-decripto-tipo-airdrop',
+  'nucleo-impostos-decripto-tipo-compra',
+  'nucleo-impostos-decripto-tipo-de-prestadora',
+  'nucleo-impostos-decripto-tipo-enviada',
+  'nucleo-impostos-decripto-tipo-mineracao',
+  'nucleo-impostos-decripto-tipo-para-carteira',
+  'nucleo-impostos-decripto-tipo-para-prestadora',
+  'nucleo-impostos-decripto-tipo-permuta',
+  'nucleo-impostos-decripto-tipo-recebida',
+  'nucleo-impostos-decripto-tipo-recebimento',
+  'nucleo-impostos-decripto-tipo-staking',
+  'nucleo-impostos-decripto-tipo-venda',
   'nucleo-impostos-erro-ajustes-interface',
   'nucleo-impostos-erro-aliquota',
   'nucleo-impostos-erro-ano-futuro',

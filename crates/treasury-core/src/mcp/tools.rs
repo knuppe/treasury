@@ -3032,6 +3032,24 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         summarize: sum_crypto_custody,
     },
     ToolSpec {
+        name: "get_decripto_month",
+        title: "DeCripto: crypto operations to report in a month",
+        description: "Brazil: the month's crypto operations in accounts held abroad or in the \
+            person's own wallet (outside a Brazilian provider), which the person reports to the \
+            Receita Federal in the DeCripto statement when the month's total is above the limit \
+            (R$ 35,000 from July 2026, IN RFB 2.291/2025; R$ 30,000 before, IN RFB 1.888/2019). \
+            Each operation has its type (purchase, sale, swap, airdrop, staking, mining, \
+            transfers), quantity, value and fees in BRL cents; plus the total, the limit, \
+            `required`, the due date (last business day of the following month) and `filed_at` \
+            when the family marked the month as filed. The app sends nothing: it prepares what \
+            the person types into e-CAC.",
+        command: "tax.decripto",
+        list_key: None,
+        schema: schema::<TaxMonthInput>,
+        prepare: prepare::<TaxMonthInput>,
+        summarize: sum_decripto,
+    },
+    ToolSpec {
         name: "get_physical_asset_gain",
         title: "Capital gain on selling a good",
         description: "Brazil: capital gain tax (GCAP) on selling a physical asset (property, \
@@ -5919,6 +5937,35 @@ fn sum_crypto_custody(v: &Value) -> String {
             ("exterior", abroad.into()),
         ],
     )
+}
+
+fn sum_decripto(v: &Value) -> String {
+    let n = v["operations"].as_array().map_or(0, Vec::len) as i64;
+    let month = v["month"].as_str().unwrap_or_default().to_string();
+    if n == 0 {
+        return tx_args("mcp-resumo-decripto-vazia", &[("mes", txt(month))]);
+    }
+    let mut args = vec![
+        ("mes", txt(month)),
+        ("n", n.into()),
+        ("total", txt(fmt_money(int(v, "total"), "BRL"))),
+        ("limite", txt(fmt_money(int(v, "limit"), "BRL"))),
+    ];
+    let key = match (v["required"].as_bool(), v["filed_at"].as_str()) {
+        (Some(true), Some(filed)) => {
+            args.push(("entregue", txt(filed.to_string())));
+            "mcp-resumo-decripto-entregue"
+        }
+        (Some(true), None) => {
+            args.push((
+                "prazo",
+                txt(v["due_date"].as_str().unwrap_or_default().to_string()),
+            ));
+            "mcp-resumo-decripto-obrigatoria"
+        }
+        _ => "mcp-resumo-decripto-dispensada",
+    };
+    tx_args(key, &args)
 }
 
 fn sum_physical_gain(v: &Value) -> String {

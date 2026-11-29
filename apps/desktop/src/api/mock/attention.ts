@@ -11,12 +11,14 @@ import type { Attention } from '@/api/generated/Attention';
 import type { AttentionItem } from '@/api/generated/AttentionItem';
 import type { CloseStep } from '@/api/generated/CloseStep';
 import type { DataCoverage } from '@/api/generated/DataCoverage';
+import type { DecriptoMonth } from '@/api/generated/DecriptoMonth';
 import type { Insights } from '@/api/generated/Insights';
 import type { MonthClose } from '@/api/generated/MonthClose';
 import type { NextStep } from '@/api/generated/NextStep';
 import type { Suggestion } from '@/api/generated/Suggestion';
 
 import { extraMockHandler, mockFail, onMockReset, registerMockHandlers } from '../mockRegistry';
+import { decriptoMonthsOf } from './decripto';
 import { guarded } from './ledger/boot';
 import { today } from './ledger/dates';
 import { rows } from './ledger/store';
@@ -205,6 +207,41 @@ function list(): Attention {
       count: ownerless,
     });
   }
+  // DeCripto: the closed months of the last year over the limit and not marked as filed. The
+  // core checks each member alone; the mock looks at the family's total.
+  const window = lastMonths(12);
+  const traded = new Set(
+    [...new Set(window.map((m) => Number(m.slice(0, 4))))].flatMap((y) => decriptoMonthsOf(y)),
+  );
+  for (const month of window.filter((m) => traded.has(m))) {
+    const d = invoke<DecriptoMonth>('tax.decripto', { month });
+    if (!d.required || d.filed_at) continue;
+    const brl = (c: number) =>
+      (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const [y, m] = month.split('-') as [string, string];
+    const name = new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('pt-BR', {
+      month: 'long',
+    });
+    const due = d.due_date.split('-').reverse().join('/');
+    items.push({
+      ...item({
+        id: `todo:decripto:${month}`,
+        source: 'todo',
+        kind: 'decripto',
+        severity: 'warning',
+        title: `DeCripto de ${name} de ${y} a entregar`,
+        body:
+          `As operações com cripto fora de corretora brasileira somaram ${brl(d.total)} no mês, ` +
+          `acima do limite de ${brl(d.limit)}. ` +
+          (d.due_date < today()
+            ? `O prazo para declarar no e-CAC era ${due}.`
+            : `A declaração é feita no e-CAC até ${due}.`),
+      }),
+      action: 'Veja a lista do mês em Relatórios › IR e marque como entregue depois de declarar.',
+      route: `/relatorios?v=ir&ano=${y}&mes=${month}`,
+      date: d.due_date,
+    });
+  }
   for (const i of invoke<Insights>('reports.insights').items) {
     if (i.tone !== 'warning' || i.kind === 'personal_inflation') continue;
     items.push({
@@ -238,6 +275,15 @@ function list(): Attention {
     },
     coverage: cov,
   };
+}
+
+/** The `n` months before the current one (`YYYY-MM`), oldest first. */
+function lastMonths(n: number): string[] {
+  const [y, m] = today().split('-').map(Number) as [number, number];
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 1 - (n - i), 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  });
 }
 
 /** O mês que terminou por último (`YYYY-MM`), pelo "hoje" do mock. */

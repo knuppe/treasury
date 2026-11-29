@@ -860,6 +860,10 @@ mcp-resumo-cripto-custodia = { $n ->
        *[other] { $n } cuentas
     } con cripto; { $exterior } cuentan como custodia en el exterior.
 mcp-resumo-ganho-bem = Ganancia gravable { $ganho }; impuesto { $imposto } (simulación).
+mcp-resumo-decripto-vazia = Sin operaciones con cripto fuera de un bróker brasileño en { $mes }: nada que declarar en la DeCripto.
+mcp-resumo-decripto-dispensada = DeCripto de { $mes }: { $n } operaciones fuera de un bróker brasileño, total { $total }, dentro del límite de { $limite }. No hace falta presentarla.
+mcp-resumo-decripto-obrigatoria = DeCripto de { $mes }: { $n } operaciones fuera de un bróker brasileño, total { $total }, por encima del límite de { $limite }. Se presenta en e-CAC hasta el { $prazo }.
+mcp-resumo-decripto-entregue = DeCripto de { $mes }: { $n } operaciones, total { $total }, por encima del límite de { $limite }. Marcada como presentada el { $entregue }.
 mcp-resumo-informes = { $n ->
         [one] { $n } certificado de ingresos
        *[other] { $n } certificados de ingresos

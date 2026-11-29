@@ -22,6 +22,12 @@ atencao-repetidos-titulo = { $n ->
    *[other] { $n } movimientos repetidos para revisar
 }
 atencao-repetidos-corpo = El mismo gasto aparece dos veces: anotado a mano e importado del extracto, o registrado en dos cuentas. Cuenta doble en el flujo hasta que lo revises.
+# DeCripto (Brasil): mes cerrado por encima del límite y aún no marcado como presentado.
+atencao-decripto-titulo = DeCripto de { $mes } de { $ano } por presentar
+atencao-decripto-titulo-membro = DeCripto de { $mes } de { $ano } por presentar ({ $membro })
+atencao-decripto-corpo = Las operaciones con cripto fuera de un bróker brasileño sumaron { $total } en el mes, por encima del límite de { $limite }. La declaración se presenta en e-CAC hasta el { $prazo }.
+atencao-decripto-corpo-vencida = Las operaciones con cripto fuera de un bróker brasileño sumaron { $total } en el mes, por encima del límite de { $limite }. El plazo para presentarla en e-CAC era el { $prazo }.
+atencao-decripto-acao = Mira la lista del mes en Informes › IR y márcala como presentada después de declarar.
 
 
 ## Núcleo: tablas anuales incluidas

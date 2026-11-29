@@ -31,10 +31,14 @@ export function poolResult(m: TaxMonth, pool: LossPool): number {
   return m.pools.find((p) => p.pool === pool)?.result ?? 0;
 }
 
-/** Meses com alguma coisa a mostrar (vendas, imposto ou valor acumulado). */
+/**
+ * Meses com alguma coisa a mostrar (vendas, imposto ou valor acumulado), and the months with
+ * crypto operations to report in the DeCripto statement.
+ */
 export function activeMonths(year: TaxYear): TaxMonth[] {
   return year.months.filter(
-    (m) => m.status !== 'no_activity' || m.carried_in > 0 || m.darf_id != null,
+    (m) =>
+      m.status !== 'no_activity' || m.carried_in > 0 || m.darf_id != null || m.decripto != null,
   );
 }
 

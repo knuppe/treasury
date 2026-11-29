@@ -9,6 +9,7 @@
 pub mod annual;
 pub mod annual_draft;
 pub mod api;
+pub mod decripto;
 pub mod engine;
 pub mod exclusive;
 pub mod gcap;
@@ -188,6 +189,10 @@ pub struct TaxMonth {
     /// Criptoativos em corretora no Brasil (ganho de capital, DARF próprio). `None` sem vendas
     /// de cripto no mês.
     pub crypto: Option<CryptoMonth>,
+    /// DeCripto: the month's crypto operations outside a Brazilian provider, which the person
+    /// reports to the Receita above a monthly limit ([`decripto`]). `None` without operations.
+    /// Filled by `tax.month` and in the months of `tax.year`.
+    pub decripto: Option<decripto::DecriptoSummary>,
     /// A sale of the month is larger than the recorded position (`notes` says which): its
     /// value counts in what was sold, and the result of the part without a purchase is left
     /// out until the purchase is recorded. The month's tax may be short.

@@ -120,6 +120,44 @@ ir-quantidade = Quantity
 ir-venda = Sale
 ir-custo-medio = Average cost
 
+## DeCripto: crypto operations outside a Brazilian exchange (card of the month)
+
+ir-decripto-titulo = DeCripto: crypto outside a Brazilian exchange
+ir-decripto-de = DeCripto operations of { $mes }
+ir-decripto-carregando = Building the list of operations
+ir-decripto-total = Total of the month's operations
+ir-decripto-limite = Limit of the month
+ir-decripto-regra-in1888 = IN RFB 1.888/2019
+ir-decripto-regra-in2291 = IN RFB 2.291/2025
+ir-decripto-situacao = Status
+ir-decripto-obrigatoria = Filing required: the total went over the limit
+ir-decripto-dispensada = No filing needed: the total is within the limit
+ir-decripto-sem-regra = No obligation: month before the rule
+ir-decripto-prazo = Filing deadline
+ir-decripto-entregue-em = Marked as filed on
+ir-decripto-selo-entregar = To file
+ir-decripto-selo-entregue = Filed
+ir-decripto-selo-dispensada = Not required
+ir-decripto-marcar = Mark as filed
+ir-decripto-desmarcar = Undo the filing
+ir-decripto-copiar-tabela = Copy table
+ir-decripto-tabela-copiada = Table copied
+ir-decripto-tabela-copiada-texto = { $n ->
+    [one] 1 operation, with a header, ready to paste into a spreadsheet.
+   *[other] { $n } operations, with a header, ready to paste into a spreadsheet.
+}
+ir-decripto-col-tipo = Type
+ir-decripto-col-conta = Account
+ir-decripto-col-cripto = Crypto asset
+ir-decripto-col-recebido = Received in the swap
+ir-decripto-col-valor = Value (R$)
+ir-decripto-col-taxas = Fees (R$)
+ir-decripto-sem-valor = no exchange rate
+ir-decripto-incompleta-titulo = Incomplete total
+ir-decripto-incompleta = Some operation has no exchange rate or no quote on its date, and its value was left out. The total may be lower than the real one.
+ir-decripto-confirmar-contas = Where the crypto of these accounts is held is still the app's guess: { $contas }. Confirm it under "Where the crypto is held".
+ir-decripto-nota = Crypto operations at an exchange abroad, on a decentralized platform or in your own wallet. When the month's total goes over the limit, whoever made the operations reports them to the Receita Federal in the Coleta Nacional system, in e-CAC, by the last business day of the following month. Treasury only prepares the list: nothing is sent. The total counts every operation listed, the most cautious reading of the rule, and the limit is per person: use the member filter.
+
 ## DARFs
 
 ir-darfs-venceram = { $n ->

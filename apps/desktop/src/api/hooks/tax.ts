@@ -12,10 +12,13 @@ import type { CarneLeao } from '../generated/CarneLeao';
 import type { CarneLeaoArgs } from '../generated/CarneLeaoArgs';
 import type { CryptoCustody } from '../generated/CryptoCustody';
 import type { Darf } from '../generated/Darf';
+import type { DecriptoArgs } from '../generated/DecriptoArgs';
+import type { DecriptoMonth } from '../generated/DecriptoMonth';
 import type { LateCharges } from '../generated/LateCharges';
 import type { MarkDarfPaidArgs } from '../generated/MarkDarfPaidArgs';
 import type { PhysicalGainArgs } from '../generated/PhysicalGainArgs';
 import type { SetCryptoCustodyArgs } from '../generated/SetCryptoCustodyArgs';
+import type { SetDecriptoFiledArgs } from '../generated/SetDecriptoFiledArgs';
 import type { TaxMonth } from '../generated/TaxMonth';
 import type { TaxMonthArgs } from '../generated/TaxMonthArgs';
 import type { TaxYear } from '../generated/TaxYear';
@@ -53,6 +56,18 @@ export const useCancelDarf = () =>
 export const useCryptoCustody = () => useCore<CryptoCustody[]>('tax', 'crypto_custody', {});
 export const useSetCryptoCustody = () =>
   useCoreMutation<SetCryptoCustodyArgs, CryptoCustody[]>('tax.set_crypto_custody', AFFECTS);
+
+/**
+ * DeCripto: the month's crypto operations outside a Brazilian provider, the limit and whether
+ * the statement has to be filed (`tax.decripto`), and the mark of a filed month.
+ */
+export const useDecriptoMonth = (args: DecriptoArgs | null) =>
+  useCore<DecriptoMonth>('tax', 'decripto', args ? clean(args) : {}, {
+    enabled: Boolean(args?.month),
+    placeholderData: keepPreviousData,
+  });
+export const useSetDecriptoFiled = () =>
+  useCoreMutation<SetDecriptoFiledArgs, DecriptoMonth>('tax.set_decripto_filed', AFFECTS);
 
 /** Prévia da declaração de ajuste anual (ano-calendário) montada a partir do cofre. */
 export const useAnnualDraft = (args: { year: number; member_id?: string }) =>

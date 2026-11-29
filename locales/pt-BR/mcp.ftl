@@ -769,6 +769,10 @@ mcp-resumo-cripto-custodia =
        *[other] { $n } contas com cripto; { $exterior } contam como custódia no exterior.
     }
 mcp-resumo-ganho-bem = Ganho tributável { $ganho }; imposto { $imposto } (simulação).
+mcp-resumo-decripto-vazia = Sem operações com cripto fora de corretora brasileira em { $mes }: nada a declarar na DeCripto.
+mcp-resumo-decripto-dispensada = DeCripto de { $mes }: { $n } operações fora de corretora brasileira, total { $total }, dentro do limite de { $limite }. Entrega dispensada.
+mcp-resumo-decripto-obrigatoria = DeCripto de { $mes }: { $n } operações fora de corretora brasileira, total { $total }, acima do limite de { $limite }. Entrega no e-CAC até { $prazo }.
+mcp-resumo-decripto-entregue = DeCripto de { $mes }: { $n } operações, total { $total }, acima do limite de { $limite }. Marcada como entregue em { $entregue }.
 mcp-resumo-informes =
     { $n ->
         [one] { $n } informe de rendimentos; rendimento bruto { $bruto }.

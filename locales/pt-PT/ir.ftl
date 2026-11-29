@@ -11,6 +11,14 @@ ir-copiar-a-mao = Selecione o valor e copie-o manualmente.
 ir-meses-vazio = Nenhuma venda em bolsa neste ano.
 ir-apuracao-de = Apuramento de { $mes }
 ir-darf-gerado-texto = Código { $codigo }, vence a { $vencimento }. Emita a guia no Sicalc com estes valores.
+ir-decripto-titulo = DeCripto: cripto fora de corretora brasileira
+ir-decripto-carregando = A montar a lista de operações
+ir-decripto-tabela-copiada-texto = { $n ->
+    [one] 1 operação, com cabeçalho, pronta para colar numa folha de cálculo.
+   *[other] { $n } operações, com cabeçalho, prontas para colar numa folha de cálculo.
+}
+ir-decripto-confirmar-contas = O lugar da cripto destas contas ainda é uma suposição da app: { $contas }. Confirme em "Onde a cripto está custodiada".
+ir-decripto-nota = Operações com cripto em corretora no estrangeiro, em plataforma descentralizada ou em carteira própria. Quando a soma do mês passa o limite, quem fez as operações declara à Receita Federal no sistema Coleta Nacional, no e-CAC, até ao último dia útil do mês seguinte. O Treasury só prepara a lista: nada é enviado. A soma considera todas as operações listadas, a leitura mais cautelosa da regra, e o limite é por pessoa: use o filtro de membro.
 ir-notas-apuracao = Notas do apuramento
 ir-periodo-apuracao = Período de apuramento
 ir-vendas-apuracao = Vendas que entraram no apuramento

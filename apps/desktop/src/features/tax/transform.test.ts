@@ -41,6 +41,7 @@ function month(m: string, over: Partial<TaxMonth> = {}): TaxMonth {
     realized: [],
     notes: [],
     crypto: null,
+    decripto: null,
     incomplete: false,
     ...over,
   };
@@ -109,6 +110,24 @@ describe('IR transformations', () => {
     expect(defaultMonth(y)).toBe('2026-04');
     expect(defaultMonth(year([month('2026-01', { status: 'no_tax' })]))).toBe('2026-01');
     expect(defaultMonth(year([]))).toBeNull();
+  });
+
+  it('a month with only DeCripto operations is active', () => {
+    const y = year([
+      month('2026-07'),
+      month('2026-08', {
+        decripto: {
+          rule: 'in2291',
+          limit: 3_500_000,
+          total: 5_000_000,
+          required: true,
+          due_date: '2026-09-30',
+          filed_at: null,
+          operations: 1,
+        },
+      }),
+    ]);
+    expect(activeMonths(y).map((m) => m.month)).toEqual(['2026-08']);
   });
 
   it('result by group and losses on 12/31', () => {

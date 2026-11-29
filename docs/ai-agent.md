@@ -131,6 +131,7 @@ Every write tool produces a **proposal** inside a change set (`change_set`); the
 ### Asset analysis and IR
 - `get_fundamentals`, `run_screen`, `rank_assets`, `compare_assets`, `fair_price` (Graham/Bazin with assumptions), `dividend_calendar`, `list_corporate_documents`
 - `tax_month_summary`, `annual_tax_report`
+- `get_decripto_month`: Brazil, the month's crypto operations outside a Brazilian provider, the limit and whether the DeCripto statement has to be filed ([brazil/crypto.md](brazil/crypto.md))
 
 ### MCP resources and prompts
 - Resources (`mcp/resources.rs`): `treasury://summary/monthly/{yyyy-mm}` (the month's dashboard) and `treasury://budget/{yyyy-mm}` (the month's budget), in JSON.

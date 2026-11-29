@@ -14,6 +14,7 @@ pub const READ_ONLY: &[&str] = &[
     "year",
     "list_darfs",
     "crypto_custody",
+    "decripto",
     "annual_draft",
     "annual_compute",
     "darf_charges",
@@ -129,6 +130,32 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
                 engine::set_crypto_custody(tx, &a.account_id, place)
             })?;
             to_value(engine::crypto_custody(ctx.conn())?)
+        }
+        "decripto" => {
+            let a: super::decripto::DecriptoArgs = parse_args(args)?;
+            to_value(super::decripto::month(
+                ctx.conn(),
+                a.member_id.as_deref(),
+                &a.month,
+            )?)
+        }
+        "set_decripto_filed" => {
+            let a: super::decripto::SetDecriptoFiledArgs = parse_args(args)?;
+            let day = super::decripto::filed_day(&a)?;
+            let reason = if day.is_some() {
+                "nucleo-impostos-decripto-motivo-entregue"
+            } else {
+                "nucleo-impostos-decripto-motivo-nao-entregue"
+            };
+            ctx.write(
+                &t_args(reason, &i18n::args(&[("mes", a.month.clone().into())])),
+                |tx| super::decripto::set_filed(tx, a.member_id.as_deref(), &a.month, day),
+            )?;
+            to_value(super::decripto::month(
+                ctx.conn(),
+                a.member_id.as_deref(),
+                &a.month,
+            )?)
         }
         "list_darfs" => {
             let a: ListArgs = parse_args(args)?;

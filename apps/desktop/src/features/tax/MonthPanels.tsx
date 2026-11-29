@@ -24,6 +24,7 @@ import { useUndoToast } from '@/api/hooks/undoToast';
 import { CopyButton } from './CopyValue';
 import { CarneLeaoCard } from './CarneLeaoCard';
 import { CryptoMonthCard } from './CryptoMonthCard';
+import { DecriptoCard } from './DecriptoCard';
 import {
   MONTH_STATUS_HINT,
   MONTH_STATUS_LABEL,
@@ -420,6 +421,8 @@ export function MonthDetail({
       </div>
 
       {m.crypto ? <CryptoMonthCard month={m} memberId={memberId} /> : null}
+
+      {m.decripto ? <DecriptoCard month={m} memberId={memberId} /> : null}
 
       <CarneLeaoCard month={m.month} />
 

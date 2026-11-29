@@ -101,6 +101,93 @@ A row of an operation is not edited alone: the trade list opens the operation, a
 records it again in place of the old one. Deleting one row deletes the whole operation (the
 other leg, or the income of a received quantity).
 
+## DeCripto
+
+DeCripto is the monthly statement of crypto operations the Receita Federal asks from the
+person who operates outside a Brazilian service provider. The app builds the list of the
+month, compares its total with the limit and reminds the person to file. It appears in
+Reports › IR, in the month's detail, as the card "DeCripto: crypto outside a Brazilian
+exchange". Nothing is sent anywhere: the person types the statement into the Coleta Nacional
+system in e-CAC.
+
+### The rule
+
+- **From July 2026**: Instrução Normativa RFB 2.291/2025. A person resident in Brazil reports
+  the operations made through a provider abroad, through a decentralized platform or with no
+  provider at all (art. 5, II), whenever the month's operations are above R$ 35,000 (art. 5,
+  §3).
+- **From August 2019 to June 2026**: Instrução Normativa RFB 1.888/2019, the same obligation
+  with a R$ 30,000 limit. The app picks the rule by the month.
+- **Deadline**: the last business day of the month after the operations (art. 12, I). The app
+  reuses the DARF due-date calculation.
+- **What is reported** (art. 9): the type of each operation, the quantity up to ten decimal
+  places, the value in reais without the fees, and the fees.
+- **Operations at a Brazilian provider are the provider's to report**, so the app leaves them
+  out.
+
+Sources read: the text of IN RFB 2.291/2025 (published in the Diário Oficial on 2025-11-17) and
+the Receita's Perguntas e Respostas IRPF 2026, question 473, which describes the obligation
+under IN RFB 1.888/2019 and announces the new rule. The Receita's layout manual for the
+statement file was not read; the app does not produce that file.
+
+### Which operations enter the list
+
+The list has the crypto trades of the month in the accounts whose crypto is held **abroad** or
+in the person's **own wallet**. The place of each account is the one chosen for the income tax
+(Reports › IR, "Where the crypto is held"); while the person has not chosen, the app guesses by
+the account's currency and the card names the accounts still to confirm.
+
+Each trade row becomes one line, typed by art. 6 of the rule:
+
+- A purchase or a sale: purchase, sale (I).
+- A swap of one crypto for another: swap (II). The two rows of the swap are one operation, and
+  its value counts once. The line shows the crypto given and the crypto received.
+- A quantity received without a purchase: airdrop (III, a), staking yield (III, b), mining
+  (III, c) or other receipt (III, h), by the kind recorded on the row.
+- A transfer between two accounts, typed by where the other side is held:
+  - sent to an account at an institution: transfer to a provider (IV, a);
+  - sent to the person's own wallet: transfer to own wallet (VI);
+  - received from an account at an institution that is not on the list (a Brazilian exchange):
+    transfer received from a provider (III, e);
+  - with no other side recorded: transfer sent (IV, e) or transfer received (III, h).
+
+  When both accounts of a transfer are on the list, the movement is one line, from the side
+  that sent.
+- A position adjustment (a quantity aligned with a reported position, with no money moved) is
+  not an operation and stays out.
+
+### Values
+
+- A purchase, a sale, a swap or a receipt is worth quantity × price of the row, converted to
+  reais by the exchange rate recorded on the trade or, without one, by the rate of the day (the
+  PTAX sell rate when the app has it), the same conversion the monthly crypto tax uses.
+- A transfer is worth the market value of the day: the asset's closing price on the date (or
+  the last one before it) × the day's exchange rate. The rows of a transfer carry the cost, not
+  the price. Without a quote, the row's own value is used.
+- Fees are converted the same way and shown apart. They do not count in the total.
+- An operation with no exchange rate for its date is listed with no value; the card warns that
+  the total may be short.
+
+### The total and the limit
+
+The total is the sum of the value of every line. The rule only says "valor mensal das
+operações, isolado ou conjuntamente" (art. 5, §3), without saying which operations count, so
+adding up everything listed is the app's conservative reading: it may ask for a statement the
+Receita would not require, never the other way around.
+
+The limit is per person. With the member filter of Reports › IR, the list has only the
+accounts of that member, and the mark of a filed month is kept per member (or for the whole
+family, without the filter).
+
+### Reminder
+
+A closed month that is above the limit and not marked as filed appears in "To resolve", with
+the total, the limit and the deadline, for the last twelve months. When the accounts with
+operations say whose they are, each member is checked alone; when none does, the family's
+total is. Marking the month as filed in the card removes the reminder; a mark for the whole
+family covers every member. The month still open is not reminded: it can only be filed after
+it ends.
+
 ## In the code
 
 - `tax/engine.rs`: `crypto_custody`, `set_crypto_custody` (settings `tax.crypto_custody`, and
@@ -115,6 +202,16 @@ other leg, or the income of a received quantity).
 - Migration `V8__crypto_operations.sql`: `trade.kind`, `trade.link_id`, `asset.crypto_kind`.
 - Interface: `features/tax/CryptoCustodyPicker.tsx`, `features/tax/CryptoMonthCard.tsx`,
   `features/portfolio/CryptoOpDialog.tsx`.
+- `crates/treasury-core/src/tax/decripto.rs`: the list, the rule by month, the filed mark
+  (setting `tax.decripto_filed`) and the months to remind. The trade rows are read with SQL
+  (`trade.kind`, `trade.link_id`).
+- Commands: `tax.decripto` (read) and `tax.set_decripto_filed`. `tax.month` and the months of
+  `tax.year` carry a summary (`TaxMonth.decripto`); the year lists the months that only have
+  operations to report.
+- `attention`: the `decripto` item.
+- MCP: `get_decripto_month` (read).
+- Interface: `features/tax/DecriptoCard.tsx`, with the table, the "Copy table" action
+  (tab-separated, with a header) and the filed mark.
 
 ## Limitations
 
@@ -127,3 +224,12 @@ other leg, or the income of a received quantity).
 - IOF on stablecoins: no rule in force was confirmed in an official text, so nothing is
   computed.
 - Outside Brazil the operations work the same way, but there is no crypto tax computation.
+- The app does not produce the file of the Receita's layout nor fills the form in e-CAC.
+- Loans taken or paid, collateral, purchases of goods and services with crypto and involuntary
+  losses (art. 6, III, d and g; IV, b to d; V and VII) have no operation of their own in the
+  app; when recorded as a purchase, a sale or a transfer, they are listed as such.
+- The identification of the provider abroad or of the decentralized platform (art. 9) is not
+  recorded by the app: the line shows the account's name.
+- A decentralized platform is not a place of its own: operations there belong in an account
+  marked as own wallet.
+- Outside Brazil the list is still available through the command, but nothing is reminded.

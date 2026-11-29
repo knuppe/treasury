@@ -36,6 +36,25 @@ nucleo-impostos-ir-motivo-custodia-cripto = Onde fica a cripto da conta (imposto
 # Descrição do lançamento do pagamento.
 nucleo-impostos-ir-lancamento-darf = DARF { $codigo } — IR renda variável { $mes }
 
+## IR: DeCripto (`tax::decripto`), a declaração mensal de operações com criptoativos fora de
+## prestadora brasileira (IN RFB 2.291/2025). Os tipos seguem o art. 6º.
+
+nucleo-impostos-decripto-motivo-entregue = DeCripto de { $mes } marcada como entregue
+nucleo-impostos-decripto-motivo-nao-entregue = DeCripto de { $mes } voltou a não entregue
+nucleo-impostos-decripto-erro-data = a data da entrega não pode ser anterior ao mês das operações
+nucleo-impostos-decripto-tipo-compra = Compra
+nucleo-impostos-decripto-tipo-venda = Venda
+nucleo-impostos-decripto-tipo-permuta = Permuta
+nucleo-impostos-decripto-tipo-airdrop = Airdrop
+nucleo-impostos-decripto-tipo-staking = Rendimento de staking
+nucleo-impostos-decripto-tipo-mineracao = Mineração
+nucleo-impostos-decripto-tipo-recebimento = Outro recebimento
+nucleo-impostos-decripto-tipo-de-prestadora = Transferência recebida de prestadora
+nucleo-impostos-decripto-tipo-recebida = Transferência recebida
+nucleo-impostos-decripto-tipo-para-prestadora = Transferência para prestadora
+nucleo-impostos-decripto-tipo-para-carteira = Transferência para carteira própria
+nucleo-impostos-decripto-tipo-enviada = Transferência enviada
+
 ## Impostos pagos: ajustes, categorias e informes de rendimentos (`tax_burden`)
 
 nucleo-impostos-erro-ajustes-interface = país e estado da estimativa só pela interface do app

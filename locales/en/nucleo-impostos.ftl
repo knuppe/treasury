@@ -38,6 +38,25 @@ nucleo-impostos-ir-motivo-custodia-cripto = Where the account's crypto is held (
 # Description of the payment transaction.
 nucleo-impostos-ir-lancamento-darf = DARF { $codigo } — IR on stock-market gains { $mes }
 
+## IR: DeCripto (`tax::decripto`), the monthly statement of crypto operations outside a
+## Brazilian provider (IN RFB 2.291/2025). The types follow art. 6.
+
+nucleo-impostos-decripto-motivo-entregue = DeCripto for { $mes } marked as filed
+nucleo-impostos-decripto-motivo-nao-entregue = DeCripto for { $mes } back to not filed
+nucleo-impostos-decripto-erro-data = the filing date cannot be before the month of the operations
+nucleo-impostos-decripto-tipo-compra = Purchase
+nucleo-impostos-decripto-tipo-venda = Sale
+nucleo-impostos-decripto-tipo-permuta = Swap
+nucleo-impostos-decripto-tipo-airdrop = Airdrop
+nucleo-impostos-decripto-tipo-staking = Staking yield
+nucleo-impostos-decripto-tipo-mineracao = Mining
+nucleo-impostos-decripto-tipo-recebimento = Other receipt
+nucleo-impostos-decripto-tipo-de-prestadora = Transfer received from a provider
+nucleo-impostos-decripto-tipo-recebida = Transfer received
+nucleo-impostos-decripto-tipo-para-prestadora = Transfer to a provider
+nucleo-impostos-decripto-tipo-para-carteira = Transfer to own wallet
+nucleo-impostos-decripto-tipo-enviada = Transfer sent
+
 ## Taxes paid: settings, categories and income statements (`tax_burden`)
 
 nucleo-impostos-erro-ajustes-interface = country and state of the estimate only from the app's interface

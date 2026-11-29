@@ -22,6 +22,12 @@ atencao-repetidos-titulo = { $n ->
    *[other] { $n } repeated transactions to review
 }
 atencao-repetidos-corpo = The same expense shows up twice: noted by hand and imported from the statement, or recorded in two accounts. It counts twice in the cash flow until you review it.
+# DeCripto (Brazil): a closed month above the limit and not yet marked as filed.
+atencao-decripto-titulo = DeCripto for { $mes } { $ano } to file
+atencao-decripto-titulo-membro = DeCripto for { $mes } { $ano } to file ({ $membro })
+atencao-decripto-corpo = The crypto operations outside a Brazilian exchange added up to { $total } in the month, above the { $limite } limit. The statement is filed in e-CAC by { $prazo }.
+atencao-decripto-corpo-vencida = The crypto operations outside a Brazilian exchange added up to { $total } in the month, above the { $limite } limit. The deadline to file in e-CAC was { $prazo }.
+atencao-decripto-acao = See the month's list in Reports › IR and mark it as filed after you file.
 
 
 ## Core: embedded yearly tables

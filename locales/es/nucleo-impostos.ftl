@@ -38,6 +38,25 @@ nucleo-impostos-ir-motivo-custodia-cripto = Dónde está la cripto de la cuenta 
 # Descripción del movimiento del pago.
 nucleo-impostos-ir-lancamento-darf = DARF { $codigo } — IR renta variable { $mes }
 
+## IR: DeCripto (`tax::decripto`), la declaración mensual de operaciones con criptoactivos
+## fuera de un proveedor brasileño (IN RFB 2.291/2025). Los tipos siguen el art. 6.
+
+nucleo-impostos-decripto-motivo-entregue = DeCripto de { $mes } marcada como presentada
+nucleo-impostos-decripto-motivo-nao-entregue = DeCripto de { $mes } volvió a no presentada
+nucleo-impostos-decripto-erro-data = la fecha de presentación no puede ser anterior al mes de las operaciones
+nucleo-impostos-decripto-tipo-compra = Compra
+nucleo-impostos-decripto-tipo-venda = Venta
+nucleo-impostos-decripto-tipo-permuta = Permuta
+nucleo-impostos-decripto-tipo-airdrop = Airdrop
+nucleo-impostos-decripto-tipo-staking = Rendimiento de staking
+nucleo-impostos-decripto-tipo-mineracao = Minería
+nucleo-impostos-decripto-tipo-recebimento = Otro ingreso
+nucleo-impostos-decripto-tipo-de-prestadora = Transferencia recibida de un proveedor
+nucleo-impostos-decripto-tipo-recebida = Transferencia recibida
+nucleo-impostos-decripto-tipo-para-prestadora = Transferencia a un proveedor
+nucleo-impostos-decripto-tipo-para-carteira = Transferencia a billetera propia
+nucleo-impostos-decripto-tipo-enviada = Transferencia enviada
+
 ## Impuestos pagados: ajustes, categorías y constancias de ingresos (`tax_burden`)
 
 nucleo-impostos-erro-ajustes-interface = país y estado de la estimación solo desde la interfaz de la app

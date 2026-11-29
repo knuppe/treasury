@@ -119,6 +119,44 @@ ir-quantidade = Quantidade
 ir-venda = Venda
 ir-custo-medio = Custo médio
 
+## DeCripto: operações com cripto fora de corretora brasileira (cartão do mês)
+
+ir-decripto-titulo = DeCripto: cripto fora de corretora brasileira
+ir-decripto-de = Operações da DeCripto de { $mes }
+ir-decripto-carregando = Montando a lista de operações
+ir-decripto-total = Soma das operações do mês
+ir-decripto-limite = Limite do mês
+ir-decripto-regra-in1888 = IN RFB 1.888/2019
+ir-decripto-regra-in2291 = IN RFB 2.291/2025
+ir-decripto-situacao = Situação
+ir-decripto-obrigatoria = Entrega obrigatória: a soma passou do limite
+ir-decripto-dispensada = Entrega dispensada: a soma está dentro do limite
+ir-decripto-sem-regra = Sem obrigação: mês anterior à regra
+ir-decripto-prazo = Prazo de entrega
+ir-decripto-entregue-em = Marcada como entregue em
+ir-decripto-selo-entregar = A entregar
+ir-decripto-selo-entregue = Entregue
+ir-decripto-selo-dispensada = Dispensada
+ir-decripto-marcar = Marcar como entregue
+ir-decripto-desmarcar = Desfazer a entrega
+ir-decripto-copiar-tabela = Copiar tabela
+ir-decripto-tabela-copiada = Tabela copiada
+ir-decripto-tabela-copiada-texto = { $n ->
+    [one] 1 operação, com cabeçalho, pronta para colar numa planilha.
+   *[other] { $n } operações, com cabeçalho, prontas para colar numa planilha.
+}
+ir-decripto-col-tipo = Tipo
+ir-decripto-col-conta = Conta
+ir-decripto-col-cripto = Criptoativo
+ir-decripto-col-recebido = Recebido na permuta
+ir-decripto-col-valor = Valor (R$)
+ir-decripto-col-taxas = Taxas (R$)
+ir-decripto-sem-valor = sem câmbio
+ir-decripto-incompleta-titulo = Soma incompleta
+ir-decripto-incompleta = Alguma operação está sem câmbio ou sem cotação na data, e o valor dela ficou de fora. A soma pode estar menor que a real.
+ir-decripto-confirmar-contas = O lugar da cripto destas contas ainda é uma suposição do app: { $contas }. Confirme em "Onde a cripto está custodiada".
+ir-decripto-nota = Operações com cripto em corretora no exterior, em plataforma descentralizada ou em carteira própria. Quando a soma do mês passa do limite, quem fez as operações declara à Receita Federal no sistema Coleta Nacional, no e-CAC, até o último dia útil do mês seguinte. O Treasury só prepara a lista: nada é enviado. A soma considera todas as operações listadas, a leitura mais cautelosa da regra, e o limite é por pessoa: use o filtro de membro.
+
 ## DARFs
 
 ir-darfs-venceram = { $n ->

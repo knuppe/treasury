@@ -780,6 +780,7 @@ pub fn compute_months(
             realized: a.realized,
             notes,
             crypto: crypto_month,
+            decripto: None,
             incomplete,
         });
         cur = add_months(cur, 1);
@@ -788,6 +789,17 @@ pub fn compute_months(
 }
 
 pub fn month(conn: &Connection, member_id: Option<&str>, month: &str) -> Result<TaxMonth> {
+    let mut m = month_tax(conn, member_id, month)?;
+    m.decripto = super::decripto::summary(conn, member_id, month)?;
+    Ok(m)
+}
+
+/// The month's tax, without the DeCripto summary.
+pub(crate) fn month_tax(
+    conn: &Connection,
+    member_id: Option<&str>,
+    month: &str,
+) -> Result<TaxMonth> {
     parse_month(month)?;
     let months = compute_months(conn, member_id, month)?;
     Ok(months
@@ -817,6 +829,7 @@ pub fn month(conn: &Connection, member_id: Option<&str>, month: &str) -> Result<
             realized: vec![],
             notes: vec![],
             crypto: None,
+            decripto: None,
             incomplete: false,
         }))
 }
@@ -1258,11 +1271,12 @@ pub fn year(conn: &Connection, member_id: Option<&str>, year: i32) -> Result<Tax
         return Err(Error::invalid(t("nucleo-impostos-ir-erro-ano")));
     }
     let all = compute_months(conn, member_id, &crate::time::fmt_month(year, 12))?;
-    let months: Vec<TaxMonth> = all
+    let mut months: Vec<TaxMonth> = all
         .iter()
         .filter(|m| m.month.starts_with(&format!("{year}-")))
         .cloned()
         .collect();
+    super::decripto::fill_year(conn, member_id, year, &mut months)?;
     let last = all.last();
     let pool = |p: LossPool| {
         last.and_then(|m| m.pools.iter().find(|x| x.pool == p))

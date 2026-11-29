@@ -805,6 +805,10 @@ mcp-resumo-cripto-custodia = { $n ->
        *[other] { $n } accounts
     } with crypto; { $exterior } count as custody abroad.
 mcp-resumo-ganho-bem = Taxable gain { $ganho }; tax { $imposto } (simulation).
+mcp-resumo-decripto-vazia = No crypto operations outside a Brazilian exchange in { $mes }: nothing to report in DeCripto.
+mcp-resumo-decripto-dispensada = DeCripto for { $mes }: { $n } operations outside a Brazilian exchange, total { $total }, within the { $limite } limit. No filing needed.
+mcp-resumo-decripto-obrigatoria = DeCripto for { $mes }: { $n } operations outside a Brazilian exchange, total { $total }, above the { $limite } limit. To be filed in e-CAC by { $prazo }.
+mcp-resumo-decripto-entregue = DeCripto for { $mes }: { $n } operations, total { $total }, above the { $limite } limit. Marked as filed on { $entregue }.
 mcp-resumo-informes = { $n ->
         [one] { $n } income report
        *[other] { $n } income reports
