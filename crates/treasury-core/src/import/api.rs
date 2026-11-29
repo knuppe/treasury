@@ -73,8 +73,10 @@ fn commit_preview(
         .rows
         .iter()
         .filter(|r| {
-            !matches!(r.status, super::RowStatus::New)
-                && !(include && r.status == super::RowStatus::PossibleDuplicate)
+            !matches!(
+                r.status,
+                super::RowStatus::New | super::RowStatus::AlreadyNoted
+            ) && !(include && r.status == super::RowStatus::PossibleDuplicate)
         })
         .take(40)
         .map(|r| {
@@ -86,12 +88,36 @@ fn commit_preview(
             })
         })
         .collect();
+    // Hand-noted transactions: the same amount is adopted; a close amount is only a possible
+    // match, imported as new, that the agent should tell the person about.
+    let noted = |possible: bool| -> Vec<Value> {
+        prev.rows
+            .iter()
+            .filter(|r| {
+                r.manual_id.is_some()
+                    && r.manual_possible == possible
+                    && (possible || r.status == super::RowStatus::AlreadyNoted)
+            })
+            .take(40)
+            .map(|r| {
+                serde_json::json!({
+                    "line": r.line,
+                    "description": r.description,
+                    "noted_id": r.manual_id,
+                    "note": r.note,
+                })
+            })
+            .collect()
+    };
     let report = serde_json::json!({
         "counts": prev.counts,
         "warnings": prev.warnings,
         "not_imported": skipped,
+        "already_noted": noted(false),
+        "possible_noted": noted(true),
     });
     let new = prev.counts.new
+        + prev.counts.already_noted
         + if include {
             prev.counts.possible_duplicate
         } else {

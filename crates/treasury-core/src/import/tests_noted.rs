@@ -228,3 +228,271 @@ fn a_single_leg_transfer_is_a_candidate_and_imported_or_planned_ones_are_not() {
     assert_eq!(p.rows[2].manual_id, None);
     assert_eq!(p.rows[2].planned_id.as_deref(), Some(planned.as_str()));
 }
+
+fn commit_with(env: &mut TestEnv, p: &ImportPreview, overrides: Vec<RowOverride>) -> ImportResult {
+    commit(
+        &mut env.ctx(),
+        &ImportCommitArgs {
+            token: p.token.clone(),
+            skip_indexes: None,
+            include_possible_duplicates: None,
+            overrides: Some(overrides),
+            learn: None,
+        },
+    )
+    .unwrap()
+}
+
+fn same_as_noted(index: u32, same: bool) -> RowOverride {
+    RowOverride {
+        index,
+        category_id: None,
+        member_id: None,
+        description: None,
+        kind: None,
+        tags: None,
+        same_as_noted: Some(same),
+    }
+}
+
+/// Every column of the transaction, to compare before and after.
+fn snapshot(env: &TestEnv, id: &str) -> String {
+    env.db
+        .conn()
+        .query_row(
+            "SELECT json_object('date', date, 'amount', amount, 'description', description,
+                    'notes', notes, 'category', category_id, 'member', member_id,
+                    'origin', member_origin, 'statement', statement_id, 'import', import_id,
+                    'ext', external_id, 'fp', fingerprint, 'kind', kind, 'status', status)
+               FROM txn WHERE id = ?1",
+            [id],
+            |r| r.get(0),
+        )
+        .unwrap()
+}
+
+#[test]
+fn the_statement_adopts_the_noted_transaction_and_undo_restores_it() {
+    let mut env = TestEnv::new();
+    let conta = env.add_account("Banco Exemplo", "checking");
+    let food = env.category("Alimentação");
+    let bruno = env.member("Bruno");
+    let noted = env.txn(&conta, "2026-10-05", -1_250, "Padaria", Some(&food));
+    changes::record(
+        env.db.conn_mut(),
+        &changes::Author::user(),
+        "membro",
+        |tx| {
+            crate::transactions::set_member(tx, std::slice::from_ref(&noted), Some(&bruno))?;
+            crate::transactions::replace_tags(tx, &noted, &["café".to_string()])
+        },
+    )
+    .unwrap();
+    let before = snapshot(&env, &noted);
+    let txns = env.count("SELECT count(*) FROM txn");
+    let p = preview_of(
+        &mut env,
+        &conta,
+        vec![
+            row("2026-10-06", -1_250, "PAG*PADARIA SAO JOAO", Some("fit-1")),
+            row("2026-10-07", -4_000, "LIVRARIA DO CAIS", Some("fit-2")),
+        ],
+    );
+    let r = commit_with(&mut env, &p, vec![]);
+    assert_eq!((r.inserted, r.manual_matched, r.skipped), (1, 1, 0));
+    assert_eq!(env.count("SELECT count(*) FROM txn"), txns + 1);
+    let after: serde_json::Value = serde_json::from_str(&snapshot(&env, &noted)).unwrap();
+    assert_eq!(after["date"], "2026-10-06");
+    assert_eq!(after["description"], "Padaria");
+    assert_eq!(after["category"], food.as_str());
+    assert_eq!(after["member"], bruno.as_str());
+    assert_eq!(after["ext"], "fit-1");
+    assert_eq!(after["import"], r.batch_id.as_str());
+    assert!(
+        after["notes"]
+            .as_str()
+            .unwrap()
+            .contains("PAG*PADARIA SAO JOAO")
+    );
+    assert_eq!(env.count("SELECT count(*) FROM txn_tag"), 1);
+
+    // Importing the same file again: the bank id says it is the same.
+    let again = preview_of(
+        &mut env,
+        &conta,
+        vec![row(
+            "2026-10-06",
+            -1_250,
+            "PAG*PADARIA SAO JOAO",
+            Some("fit-1"),
+        )],
+    );
+    assert_eq!(again.rows[0].status, RowStatus::Duplicate);
+
+    changes::undo(env.db.conn_mut(), r.change_set_id.as_deref().unwrap()).unwrap();
+    assert_eq!(snapshot(&env, &noted), before);
+    assert_eq!(env.count("SELECT count(*) FROM txn"), txns);
+}
+
+#[test]
+fn reimporting_a_file_without_bank_ids_after_editing_the_noted_transaction() {
+    let mut env = TestEnv::new();
+    let conta = env.add_account("Banco Exemplo", "checking");
+    let fun = env.category("Lazer");
+    let noted = env.txn(&conta, "2026-10-05", -6_000, "Cinema", None);
+    let file = || vec![row("2026-10-06", -6_000, "CINEMA LUMIERE SALA 3", None)];
+    let p = preview_of(&mut env, &conta, file());
+    commit_with(&mut env, &p, vec![]);
+    // The person edits it afterwards (description and category): the fingerprint column now
+    // follows the new description.
+    changes::record(
+        env.db.conn_mut(),
+        &changes::Author::user(),
+        "edição",
+        |tx| {
+            crate::transactions::update(
+                tx,
+                &serde_json::from_value(serde_json::json!({
+                    "id": noted, "description": "Cinema com a Rita", "category_id": fun
+                }))
+                .unwrap(),
+                crate::time::today_local(),
+            )
+        },
+    )
+    .unwrap();
+    let p = preview_of(&mut env, &conta, file());
+    assert_eq!(
+        p.rows[0].status,
+        RowStatus::PossibleDuplicate,
+        "{:?}",
+        p.rows[0]
+    );
+    assert_eq!(p.rows[0].duplicate_of.as_deref(), Some(noted.as_str()));
+    assert_eq!(p.counts.new, 0);
+}
+
+#[test]
+fn not_the_same_imports_as_new_and_a_possible_match_can_be_turned_on() {
+    let mut env = TestEnv::new();
+    let conta = env.add_account("Banco Exemplo", "checking");
+    let a = env.txn(&conta, "2026-10-05", -1_250, "Padaria", None);
+    let b = env.txn(&conta, "2026-10-05", -10_000, "Farmacia", None);
+    let p = preview_of(
+        &mut env,
+        &conta,
+        vec![
+            row("2026-10-06", -1_250, "PADARIA SOL", None),
+            row("2026-10-06", -10_300, "FARMACIA NUVEM", None),
+        ],
+    );
+    assert!(p.rows[1].manual_possible);
+    let r = commit_with(
+        &mut env,
+        &p,
+        vec![same_as_noted(0, false), same_as_noted(1, true)],
+    );
+    assert_eq!((r.inserted, r.manual_matched), (1, 1));
+    // "Not the same": the noted one stays as it was and the bank row is a new transaction.
+    assert_eq!(
+        env.count(
+            "SELECT count(*) FROM txn WHERE description = 'PADARIA SOL' AND import_id IS NOT NULL"
+        ),
+        1
+    );
+    let a_import: Option<String> = env
+        .db
+        .conn()
+        .query_row("SELECT import_id FROM txn WHERE id = ?1", [&a], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert_eq!(a_import, None);
+    // The possible match, turned on, takes the bank's amount.
+    let amount: i64 = env
+        .db
+        .conn()
+        .query_row("SELECT amount FROM txn WHERE id = ?1", [&b], |r| r.get(0))
+        .unwrap();
+    assert_eq!(amount, -10_300);
+}
+
+#[test]
+fn a_possible_match_left_off_is_imported_as_new() {
+    let mut env = TestEnv::new();
+    let conta = env.add_account("Banco Exemplo", "checking");
+    let b = env.txn(&conta, "2026-10-05", -10_000, "Farmacia", None);
+    let p = preview_of(
+        &mut env,
+        &conta,
+        vec![row("2026-10-06", -10_300, "FARMACIA NUVEM", None)],
+    );
+    let r = commit_with(&mut env, &p, vec![]);
+    assert_eq!((r.inserted, r.manual_matched), (1, 0));
+    let import: Option<String> = env
+        .db
+        .conn()
+        .query_row("SELECT import_id FROM txn WHERE id = ?1", [&b], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert_eq!(import, None);
+}
+
+#[test]
+fn on_a_card_the_adopted_purchase_moves_to_the_statement_of_the_bank_date() {
+    let mut env = TestEnv::new();
+    let card = env.add_card("Cartão Exemplo", 5, 12);
+    // Noted on the closing day (statement of October), the bank posts it the day after.
+    let noted = env.txn(&card, "2026-10-05", -8_000, "Mercado", None);
+    let statement = |env: &TestEnv| -> Option<String> {
+        env.db
+            .conn()
+            .query_row(
+                "SELECT statement_id FROM txn WHERE id = ?1",
+                [&noted],
+                |r| r.get(0),
+            )
+            .unwrap()
+    };
+    let before = statement(&env);
+    let p = preview_of(
+        &mut env,
+        &card,
+        vec![row("2026-10-07", -8_000, "MERCADO AURORA", None)],
+    );
+    assert_eq!(p.rows[0].status, RowStatus::AlreadyNoted);
+    let r = commit_with(&mut env, &p, vec![]);
+    let after = statement(&env);
+    assert_ne!(after, before);
+    let expected = crate::cards::statement_for(env.db.conn(), &card, "2026-10-07").unwrap();
+    assert_eq!(after, expected);
+    changes::undo(env.db.conn_mut(), r.change_set_id.as_deref().unwrap()).unwrap();
+    assert_eq!(statement(&env), before);
+}
+
+#[test]
+fn the_agent_rows_import_adopts_equal_amounts_and_reports_possible_ones() {
+    let mut env = TestEnv::new();
+    let conta = env.add_account("Banco Exemplo", "checking");
+    let a = env.txn(&conta, "2026-10-05", -1_250, "Padaria", None);
+    env.txn(&conta, "2026-10-05", -10_000, "Farmacia", None);
+    let v = crate::import::api::handle(
+        &mut env.ctx(),
+        "rows",
+        serde_json::json!({
+            "account_id": conta,
+            "source": "extrato de teste",
+            "rows": [
+                {"date": "2026-10-06", "amount": -1250, "description": "PADARIA SOL"},
+                {"date": "2026-10-06", "amount": -10300, "description": "FARMACIA NUVEM"},
+            ],
+        }),
+    )
+    .unwrap();
+    assert_eq!(v["status"], "applied", "{v}");
+    assert_eq!(v["result"]["manual_matched"], 1);
+    assert_eq!(v["result"]["inserted"], 1);
+    assert_eq!(v["report"]["already_noted"][0]["noted_id"], a.as_str());
+    assert_eq!(v["report"]["possible_noted"].as_array().unwrap().len(), 1);
+}

@@ -1847,6 +1847,8 @@ struct ToInsert {
     planned_id: Option<Id>,
     /// "Family" chosen in the preview: stored as chosen by hand, never inherited later.
     family_chosen: bool,
+    /// The hand-noted transaction the statement adopts instead of inserting this one.
+    adopt: Option<Id>,
 }
 
 /// `import.commit`: grava a prévia num único conjunto de alterações.
@@ -1907,7 +1909,17 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
             }),
             _ => {}
         }
-        let insertable = r.status == RowStatus::New
+        let o = overrides.get(&r.index);
+        // Already noted: adopted unless the person said "not the same" (then it is new); a
+        // possible match only when the person turned it on.
+        let same = o.and_then(|o| o.same_as_noted);
+        let adopt = match r.status {
+            RowStatus::AlreadyNoted => same != Some(false),
+            RowStatus::New => r.manual_possible && same == Some(true),
+            _ => false,
+        };
+        let adopt = adopt.then(|| r.manual_id.clone()).flatten();
+        let insertable = matches!(r.status, RowStatus::New | RowStatus::AlreadyNoted)
             || (r.status == RowStatus::PossibleDuplicate && include_possible);
         if !insertable || skip.contains(&r.index) {
             continue;
@@ -1915,7 +1927,6 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         let (Some(date), Some(amount), Some(kind)) = (r.date.as_deref(), r.amount, r.kind) else {
             continue;
         };
-        let o = overrides.get(&r.index);
         let kind = o.and_then(|o| o.kind).unwrap_or(kind);
         let mut t = NewTxn::new(
             &preview.account_id,
@@ -2005,15 +2016,20 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
             tags: o
                 .and_then(|o| o.tags.clone())
                 .unwrap_or_else(|| r.suggested_tags.clone()),
-            rules: if o.is_some_and(|o| o.category_id.is_some()) {
+            // An adopted row keeps the person's choices: the rules do not count it.
+            rules: if adopt.is_some() || o.is_some_and(|o| o.category_id.is_some()) {
                 vec![]
             } else {
                 p.applied_rules.clone()
             },
             statement_month: p.statement_month.clone(),
             // Efetiva o previsto só quando a linha entra como prevista na prévia (nova).
-            planned_id: r.planned_id.clone().filter(|_| r.status == RowStatus::New),
+            planned_id: r
+                .planned_id
+                .clone()
+                .filter(|_| r.status == RowStatus::New && adopt.is_none()),
             family_chosen,
+            adopt,
         });
     }
 
@@ -2080,6 +2096,8 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         let mut ids: Vec<Id> = Vec::new();
         let mut by_month: HashMap<String, Id> = HashMap::new();
         let mut settled = 0u32;
+        let mut adopted = 0u32;
+        let today = crate::time::today_local();
         for item in &to_insert {
             let mut t = item.txn.clone();
             if let Some(ext) = &t.external_id {
@@ -2108,6 +2126,14 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
                 t.statement_id = Some(sid);
             } else if let Some(sid) = &statement_id {
                 t.statement_id = Some(sid.clone());
+            }
+            // Adopted by the statement: the noted transaction takes the bank's data, nothing is
+            // inserted. If it changed since the preview (deleted, imported), the row is new.
+            if let Some(manual) = &item.adopt
+                && adopt_manual(tx, manual, &t, &item.original_description, today)?
+            {
+                adopted += 1;
+                continue;
             }
             let id = transactions::insert(tx, &t)?;
             if item.family_chosen {
@@ -2165,7 +2191,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
             &ids,
             crate::time::today_local(),
         )?;
-        Ok((inserted, paid, linked, settled, created))
+        Ok((inserted, paid, linked, settled, created, adopted))
     });
     // A conta escolhida para o OFX fica lembrada também quando a importação vira proposta
     // da IA (a aprovação é genérica e não passa por aqui).
@@ -2177,20 +2203,141 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         .get_mut::<ImportScratch>(SCRATCH_KEY)
         .previews
         .retain(|p| p.token != args.token);
-    let (inserted, installments_paid, transfers_linked, planned_settled, rules_created) = rec.value;
+    let (inserted, installments_paid, transfers_linked, planned_settled, rules_created, adopted) =
+        rec.value;
     Ok(ImportResult {
         batch_id,
         inserted,
         installments_paid,
         transfers_linked,
         planned_settled,
-        manual_matched: 0,
-        skipped: total_rows as u32 - inserted,
+        manual_matched: adopted,
+        skipped: total_rows as u32 - inserted - adopted,
         change_set_id: rec.change_set_id,
         backup_id,
         rules_created,
         rule_conflicts,
     })
+}
+
+/// The fields of a hand-noted transaction that adoption reads.
+struct NotedRow {
+    account_id: String,
+    date: String,
+    amount: i64,
+    kind: String,
+    statement_id: Option<Id>,
+    category_id: Option<Id>,
+    notes: Option<String>,
+    description: String,
+    split: bool,
+}
+
+/// The statement adopts a hand-noted transaction (docs/import-matching.md): it stays the same
+/// transaction (id, category, splits, attachments, tags, member, project, links and the
+/// description the person wrote) and takes the bank's date, amount, external id and import
+/// batch. Without a bank id, the external id keeps the bank's fingerprint, so importing the
+/// same file again still finds it after the person edits it. The bank's description goes into
+/// the notes. The previous values stay in the import's change set: undoing the import puts the
+/// transaction back as it was. `false` when the noted transaction is gone or no longer
+/// hand-noted (the caller inserts the row instead).
+fn adopt_manual(
+    tx: &Transaction<'_>,
+    manual_id: &str,
+    bank: &NewTxn,
+    bank_description: &str,
+    today: chrono::NaiveDate,
+) -> Result<bool> {
+    let Some(cur) = tx
+        .query_row(
+            "SELECT account_id, date, amount, kind, statement_id, category_id, notes, description,
+                    EXISTS (SELECT 1 FROM txn_split s WHERE s.txn_id = txn.id)
+               FROM txn
+              WHERE id = ?1 AND import_id IS NULL AND external_id IS NULL AND status <> 'planned'",
+            [manual_id],
+            |r| {
+                Ok(NotedRow {
+                    account_id: r.get(0)?,
+                    date: r.get(1)?,
+                    amount: r.get(2)?,
+                    kind: r.get(3)?,
+                    statement_id: r.get(4)?,
+                    category_id: r.get(5)?,
+                    notes: r.get(6)?,
+                    description: r.get(7)?,
+                    split: r.get(8)?,
+                })
+            },
+        )
+        .optional()?
+    else {
+        return Ok(false);
+    };
+    let NotedRow {
+        account_id,
+        date,
+        amount,
+        kind,
+        statement_id: old_statement,
+        category_id: category,
+        notes,
+        description,
+        split,
+    } = cur;
+    if account_id != bank.account_id {
+        return Ok(false);
+    }
+    let kind = TxnKind::parse(&kind)?;
+    // Split parts must keep adding up: a split transaction keeps its amount.
+    let new_amount = if split { amount } else { bank.amount };
+    if bank.date != date {
+        crate::accounts::closing::check_open_on(tx, &account_id, &bank.date)?;
+    }
+    let statement = match &bank.statement_id {
+        Some(s) => Some(s.clone()),
+        None if bank.date != date && kind != TxnKind::CardPayment => {
+            crate::cards::statement_for(tx, &account_id, &bank.date)?
+        }
+        None => old_statement.clone(),
+    };
+    let bank_fp = transactions::fingerprint(&bank.date, new_amount, bank_description);
+    let external = bank
+        .external_id
+        .clone()
+        .unwrap_or_else(|| adopted_external_id(&account_id, &bank_fp));
+    let mut all_notes: Vec<String> = notes.into_iter().filter(|n| !n.is_empty()).collect();
+    if fold(bank_description) != fold(&description) {
+        all_notes.push(t_args(
+            "nucleo-importacao-nota-descricao-original",
+            &crate::i18n::args(&[("descricao", bank_description.to_string().into())]),
+        ));
+    }
+    // The person's category wins; without one, the bank row's suggestion (rule or history).
+    let category = category.or_else(|| {
+        bank.category_id
+            .clone()
+            .filter(|_| matches!(kind, TxnKind::Income | TxnKind::Expense))
+    });
+    tx.execute(
+        "UPDATE txn SET date = ?2, amount = ?3, import_id = ?4, external_id = ?5, fingerprint = ?6,
+                        notes = ?7, statement_id = ?8, category_id = ?9, updated_at = ?10
+          WHERE id = ?1",
+        params![
+            manual_id,
+            bank.date,
+            new_amount,
+            bank.import_id,
+            external,
+            bank_fp,
+            (!all_notes.is_empty()).then(|| all_notes.join(" · ")),
+            statement,
+            category,
+            now_utc()
+        ],
+    )?;
+    let touched: Vec<Id> = old_statement.into_iter().chain(statement).collect();
+    crate::cards::sync_statuses(tx, &touched, today)?;
+    Ok(true)
 }
 
 /// A rule to create from a `learn` entry of `import.commit`.

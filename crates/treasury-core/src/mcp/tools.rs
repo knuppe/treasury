@@ -3772,8 +3772,11 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             `{index, category_id}`, index = position in `rows`) turns the category the user \
             gave a merchant into a rule in the same proposal (\"remember always\"); the result \
             lists `rules_created` and, when an active rule already covers the merchant, \
-            `rule_conflicts`. Read the `bank_statement` or `card_bill` guide (get_playbook) \
-            first.",
+            `rule_conflicts`. A row with the same amount as a transaction the user noted by \
+            hand (same account, date up to 3 days before or 5 after) is that transaction: it \
+            is adopted (bank date and id, nothing new written; `report.already_noted`); a close \
+            amount is only listed in `report.possible_noted` and imported as new: tell the \
+            user. Read the `bank_statement` or `card_bill` guide (get_playbook) first.",
         command: "import.rows",
         list_key: None,
         schema: schema::<ImportTransactionsInput>,

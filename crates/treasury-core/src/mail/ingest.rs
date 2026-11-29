@@ -760,8 +760,9 @@ pub fn apply_part(
             )?;
             let counts = &prev["counts"];
             let n = |k: &str| counts[k].as_u64().unwrap_or(0);
-            if prev["already_imported"].as_bool() == Some(true) || n("new") == 0 && n("error") == 0
-            {
+            // Rows already noted by hand count: committing adopts them.
+            let fresh = n("new") + n("already_noted");
+            if prev["already_imported"].as_bool() == Some(true) || fresh == 0 && n("error") == 0 {
                 return Ok(Applied::Duplicate);
             }
             let warnings = prev["warnings"].as_array().map_or(0, Vec::len);
@@ -775,7 +776,7 @@ pub fn apply_part(
                     ]),
                 )));
             }
-            if n("new") == 0 {
+            if fresh == 0 {
                 return Ok(Applied::Review(i18n::t("nucleo-email-revisao-nada-novo")));
             }
             let res = api.call_as(&actor, "import.commit", json!({ "token": prev["token"] }))?;
