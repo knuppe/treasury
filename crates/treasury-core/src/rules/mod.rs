@@ -1156,6 +1156,14 @@ pub(crate) fn significant(w: &str) -> bool {
     w.len() >= 3 && !w.chars().all(|c| c.is_ascii_digit()) && !NOISE.contains(&w)
 }
 
+/// Whether the description names anything beyond payment words, prepositions and digits
+/// ("PIX ENVIADO" does not): learned rules need a merchant to group by.
+pub(crate) fn has_significant_word(description: &str) -> bool {
+    crate::transactions::normalize_description(description)
+        .split(' ')
+        .any(significant)
+}
+
 /// Trecho mais significativo de uma descrição: a primeira sequência de até 3 palavras
 /// relevantes (ver [`NOISE`]).
 pub fn significant_run(description: &str) -> Vec<String> {

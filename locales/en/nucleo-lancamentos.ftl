@@ -331,6 +331,7 @@ nucleo-lancamentos-historico-regras-prontas-encargos = Built-in rules: card inte
 nucleo-lancamentos-autor-regras-prontas = built-in rules
 # Name of the rule suggested from a transaction (becomes the rule's name if saved).
 nucleo-lancamentos-regra-nome-sugerido = Description contains “{ $trecho }”
+nucleo-lancamentos-regra-nome-valor = Description contains “{ $trecho }” and amount { $valor }
 nucleo-lancamentos-regra-erro-texto = the condition needs a text
 nucleo-lancamentos-regra-erro-centavos = the condition amount must be a whole number, in cents (e.g. -5000 = { $exemplo })
 nucleo-lancamentos-regra-erro-numero = the amount condition needs a number

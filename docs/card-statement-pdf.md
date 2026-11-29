@@ -21,6 +21,16 @@ All transactions go to the **card statement of the printed due month**, includin
 
 The batch gets the `pdf` format (migration V114). Reimporting the same file warns that it was already imported; another card statement with the same purchases falls into deduplication.
 
+## Payee on every card import
+
+Every import into a credit-card account (this PDF, OFX, CSV, the agent's rows, the e-mail) fills
+the payee of a purchase or refund that brings none with the card descriptor cleaned
+(`csv_file::card_payee`, applied in `build_rows`): without the prefix of a known acquirer or
+payment app (`IFD*`, `MP*`, `PAG*`, `CAPPTA *`, `ZP*`…) and the country at the end (`BRA`).
+`IFD*PIZZARIA LUA BRA` gets the payee `PIZZARIA LUA`. A payee that came from the file is never
+replaced; a descriptor with nothing to clean (`UBER *TRIP`: the merchant itself comes before the
+asterisk) gets no payee, as the OFX reader does when the payee would repeat the description.
+
 ## In the code
 
 - Commands: `import.detect`, `import.preview` (format `pdf`, with `password`), `import.commit` and `import.card_pdf_preview` (read-only).

@@ -37,6 +37,7 @@ import {
   write,
 } from './ledger/store';
 import { fold, foldAccent, normalizeDescription } from './ledger/text';
+import { formatMoney } from '@/lib/format';
 
 export interface Subject {
   description: string;
@@ -462,6 +463,12 @@ function offerForTxn(ids: string[]): LearnedRule | null {
   for (const id of ids) {
     const me = window.find((w) => w.t.id === id);
     if (!me?.t.category_id) continue;
+    // Only payment words ("PIX ENVIADO"): no merchant to learn; maybe the amount.
+    if (!normalizeDescription(me.t.description).split(' ').some(significant)) {
+      const offer = amountOffer(me.t, window, active);
+      if (offer && (!best || offer.uncategorized > best.uncategorized)) best = offer;
+      continue;
+    }
     const { key } = me;
     if (key.length < 4 || learnedIgnored.has(key) || seen.has(key)) continue;
     seen.add(key);
@@ -491,6 +498,74 @@ function offerForTxn(ids: string[]): LearnedRule | null {
     if (!best || offer.uncategorized > best.uncategorized) best = offer;
   }
   return best;
+}
+
+/** Mirror of `amount_text`: the first run of words without digits of the folded description. */
+function amountText(description: string): string {
+  const words = fold(description).split(' ');
+  const out: string[] = [];
+  let started = false;
+  for (const w of words) {
+    const digits = /\d/.test(w);
+    if (!started && digits) continue;
+    if (!w || digits) break;
+    started = true;
+    out.push(w);
+  }
+  return out.join(' ').slice(0, 60).trim();
+}
+
+/** Mirror of `rules::learned::amount_offer`: at least two other transactions of the account
+ * with the same amount and text have the same category, none another one. */
+function amountOffer(
+  me: TxnRow,
+  window: { t: TxnRow; key: string }[],
+  active: ReturnType<typeof loadRules>,
+): LearnedRule | null {
+  const text = amountText(me.description);
+  if (text.length < 3 || !fold(me.description).includes(text) || !me.amount) return null;
+  const key = `amount:${me.account_id}:${me.amount}:${text}`;
+  if (learnedIgnored.has(key)) return null;
+  let same = 0;
+  let uncategorized = 0;
+  for (const { t } of window) {
+    if (t.id === me.id || t.account_id !== me.account_id || t.amount !== me.amount) continue;
+    if (!fold(t.description).includes(text)) continue;
+    if (!t.category_id) uncategorized++;
+    else if (t.category_id === me.category_id) same++;
+    else return null;
+  }
+  if (same < 2 || evaluate(active, subject(me)).category_id) return null;
+  const currency = find('account', me.account_id)?.currency ?? 'BRL';
+  const first = text.split(' ')[0] ?? '';
+  return {
+    key,
+    category_id: me.category_id!,
+    category_path: categoryPaths().get(me.category_id!) ?? '',
+    count: same + 1,
+    uncategorized,
+    sample_txn_id: me.id,
+    sample_description: me.description,
+    rule: {
+      name: `Descrição contém “${text.toUpperCase()}” e valor ${formatMoney(Math.abs(me.amount), currency)}`,
+      priority: 100,
+      active: true,
+      match_all: true,
+      conditions: [
+        { field: 'description', op: 'contains', value: text },
+        { field: 'amount', op: 'equals', value: me.amount },
+        { field: 'account_id', op: 'equals', value: me.account_id },
+      ],
+      actions: { category_id: me.category_id! },
+    },
+    by_amount: {
+      account_id: me.account_id,
+      amount: me.amount,
+      currency,
+      text,
+      method: first === 'pix' ? 'Pix' : first.toUpperCase(),
+    },
+  };
 }
 
 function invoke<T>(cmd: string, args: Record<string, unknown> = {}): T {

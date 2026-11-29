@@ -11378,6 +11378,8 @@ export interface Messages {
   'mcp-resumo-renda-passiva-calculada': never;
   'mcp-resumo-rentabilidade': { acumulado: string | number; meses: string | number };
   'mcp-resumo-rentabilidade-calculada': never;
+  'mcp-resumo-repetidos': { n: string | number };
+  'mcp-resumo-repetidos-nenhum': never;
   'mcp-resumo-rescisao': {
     fgts: string | number;
     liquido: string | number;
@@ -14444,6 +14446,7 @@ export interface Messages {
   'nucleo-lancamentos-regra-erro-texto': never;
   'nucleo-lancamentos-regra-erro-texto-vazio': never;
   'nucleo-lancamentos-regra-nome-sugerido': { trecho: string | number };
+  'nucleo-lancamentos-regra-nome-valor': { trecho: string | number; valor: string | number };
   'nucleo-lancamentos-repetido-erro-mudou': never;
   'nucleo-lancamentos-repetido-nota-descricao': { descricao: string | number };
   'nucleo-lancamentos-rrule-anual': { n: string | number };
@@ -18574,6 +18577,11 @@ export interface Messages {
   'regras-nova': never;
   'regras-oferta-resolve': { n: string | number };
   'regras-oferta-titulo': { categoria: string | number; trecho: string | number };
+  'regras-oferta-valor-titulo': {
+    categoria: string | number;
+    meio: string | number;
+    valor: string | number;
+  };
   'regras-operacao-condicao': { n: string | number };
   'regras-ou': never;
   'regras-prioridade': never;
@@ -29864,6 +29872,8 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-resumo-renda-passiva-calculada',
   'mcp-resumo-rentabilidade',
   'mcp-resumo-rentabilidade-calculada',
+  'mcp-resumo-repetidos',
+  'mcp-resumo-repetidos-nenhum',
   'mcp-resumo-rescisao',
   'mcp-resumo-rescisao-seguro',
   'mcp-resumo-rescisao-sem-seguro',
@@ -32604,6 +32614,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-lancamentos-regra-erro-texto',
   'nucleo-lancamentos-regra-erro-texto-vazio',
   'nucleo-lancamentos-regra-nome-sugerido',
+  'nucleo-lancamentos-regra-nome-valor',
   'nucleo-lancamentos-repetido-erro-mudou',
   'nucleo-lancamentos-repetido-nota-descricao',
   'nucleo-lancamentos-rrule-anual',
@@ -36179,6 +36190,7 @@ export const KEYS: readonly MessageKey[] = [
   'regras-nova',
   'regras-oferta-resolve',
   'regras-oferta-titulo',
+  'regras-oferta-valor-titulo',
   'regras-operacao-condicao',
   'regras-ou',
   'regras-prioridade',

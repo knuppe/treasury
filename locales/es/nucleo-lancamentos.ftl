@@ -336,6 +336,7 @@ nucleo-lancamentos-historico-regras-prontas-encargos = Reglas predefinidas: inte
 nucleo-lancamentos-autor-regras-prontas = reglas predefinidas
 # Nombre de la regla sugerida a partir de un movimiento (se vuelve el nombre de la regla, si se guarda).
 nucleo-lancamentos-regra-nome-sugerido = La descripción contiene “{ $trecho }”
+nucleo-lancamentos-regra-nome-valor = La descripción contiene “{ $trecho }” y monto { $valor }
 nucleo-lancamentos-regra-erro-texto = la condición necesita un texto
 nucleo-lancamentos-regra-erro-centavos = el importe de la condición debe ser entero, en centavos (p. ej.: -5000 = { $exemplo })
 nucleo-lancamentos-regra-erro-numero = la condición de importe necesita un número

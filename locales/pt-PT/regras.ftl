@@ -31,6 +31,8 @@ regras-teste-n =
 regras-teste-50 = 50 ou mais lançamento(s) correspondem a esta regra
 
 regras-oferta-titulo = Usar { $categoria } sempre para “{ $trecho }”?
+regras-oferta-valor-titulo = { $meio } de { $valor } nesta conta = { $categoria }?
+    .simples = Todo o { $meio } de { $valor } desta conta é { $categoria }?
 regras-oferta-resolve = { $n ->
     [one] Resolve mais 1 sem categoria
    *[other] Resolve mais { $n } sem categoria

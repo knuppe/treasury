@@ -345,6 +345,7 @@ nucleo-lancamentos-historico-regras-prontas-encargos = Regras prontas: juros e e
 nucleo-lancamentos-autor-regras-prontas = regras prontas
 # Nome da regra sugerida a partir de um lançamento (vira o nome da regra, se gravada).
 nucleo-lancamentos-regra-nome-sugerido = Descrição contém “{ $trecho }”
+nucleo-lancamentos-regra-nome-valor = Descrição contém “{ $trecho }” e valor { $valor }
 nucleo-lancamentos-regra-erro-texto = a condição precisa de um texto
 nucleo-lancamentos-regra-erro-centavos = valor da condição deve ser inteiro, em centavos (ex.: -5000 = { $exemplo })
 nucleo-lancamentos-regra-erro-numero = a condição de valor precisa de um número

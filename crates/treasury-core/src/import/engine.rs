@@ -1220,6 +1220,24 @@ fn resolve_plastics(
     Ok(())
 }
 
+/// The row's payee: the file's, when it brings one (never overwritten). On a credit card, a
+/// purchase or refund without one takes the card descriptor cleaned of the acquirer prefix and
+/// the country suffix (`IFD*LOJA CIDADE BRA` → `LOJA CIDADE`, `csv_file::card_payee`), whatever
+/// the way in: OFX, card PDF, CSV, the agent's rows or the e-mail.
+fn row_payee(r: &RawRow, account_kind: AccountKind, kind: Option<TxnKind>) -> Option<String> {
+    if r.payee.as_deref().is_some_and(|p| !p.trim().is_empty()) {
+        return r.payee.clone();
+    }
+    if account_kind != AccountKind::CreditCard
+        || !kind.is_some_and(|k| matches!(k, TxnKind::Expense | TxnKind::Income))
+    {
+        return None;
+    }
+    // Nothing to clean: the payee would only repeat the description (as in the OFX reader).
+    Some(csv_file::card_payee(&r.description))
+        .filter(|p| !p.trim().is_empty() && p.as_str() != r.description.trim())
+}
+
 fn build_rows(
     conn: &Connection,
     account_id: &str,
@@ -1252,7 +1270,7 @@ fn build_rows(
             date: r.date.clone(),
             amount: r.amount,
             description: r.description.clone(),
-            payee: r.payee.clone(),
+            payee: row_payee(r, account_kind, c.kind),
             external_id: r.external_id.clone(),
             status: if c.ignored.is_some() {
                 RowStatus::Ignored

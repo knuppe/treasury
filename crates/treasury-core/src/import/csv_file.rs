@@ -310,6 +310,29 @@ fn joined(cells: &[String], cols: &[usize]) -> String {
         .join(" - ")
 }
 
+/// Acquirers and payment apps that prefix the card descriptor (`IFD*`, `MP*`, `PAG*`…).
+const ACQUIRER_PREFIXES: &[&str] = &[
+    "cappta",
+    "dl",
+    "ebanx",
+    "ec",
+    "ifd",
+    "iz",
+    "mp",
+    "mercpago",
+    "pag",
+    "pagseguro",
+    "pg",
+    "picpay",
+    "pp",
+    "paypal",
+    "ps",
+    "sq",
+    "stone",
+    "sumup",
+    "zp",
+];
+
 /// Favorecido a partir do descritor da maquininha: sem o prefixo do adquirente ou do app
 /// (`IFD*`, `MP*`, `ZP*`, `CAPPTA *`, `PAG*`…) e sem o país no fim (`BRA`). Créditos sem
 /// estabelecimento ("Depósito transferido") ficam sem favorecido.
@@ -318,11 +341,11 @@ pub fn card_payee(descriptor: &str) -> String {
     if fold(s).starts_with("deposito") {
         return String::new();
     }
+    // Only a known acquirer or payment app: in "UBER *TRIP" or "AMAZON *MARKETPLACE" the part
+    // before the asterisk is the merchant itself.
     if let Some(i) = s.find('*')
         && i <= 10
-        && s[..i]
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == ' ')
+        && ACQUIRER_PREFIXES.contains(&fold(&s[..i]).replace(' ', "").as_str())
     {
         s = s[i + 1..].trim_start();
     }
@@ -893,6 +916,16 @@ pub fn guess_mapping(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn card_payee_strips_only_known_acquirers() {
+        assert_eq!(card_payee("IFD*LOJA CIDADE BRA"), "LOJA CIDADE");
+        assert_eq!(card_payee("PAG*PADARIA VILA"), "PADARIA VILA");
+        assert_eq!(card_payee("CAPPTA *RESTAURANTE MAR BR"), "RESTAURANTE MAR");
+        // The merchant itself before the asterisk.
+        assert_eq!(card_payee("UBER *TRIP"), "UBER *TRIP");
+        assert_eq!(card_payee("Depósito transferido"), "");
+    }
 
     #[test]
     fn detects_delimiters() {

@@ -26,6 +26,8 @@ pub mod text;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+mod tests_card_payee;
+#[cfg(test)]
 mod tests_learn;
 #[cfg(test)]
 mod tests_member;
