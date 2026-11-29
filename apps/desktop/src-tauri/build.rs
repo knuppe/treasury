@@ -30,6 +30,7 @@ fn main() {
             "update_install",
             "translation_status",
             "translate_text",
+            "show_main_window",
         ]),
     ))
     .expect("tauri-build");

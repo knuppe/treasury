@@ -628,3 +628,26 @@ lancamentos-cartao-nao-informado = Não informado
 lancamentos-campo-moeda-origem = Moeda da compra
 lancamentos-moeda-origem-dica = Compra no exterior: a moeda e o valor que o estabelecimento cobrou.
 lancamentos-campo-valor-origem = Valor na moeda da compra
+
+## Janela rápida (anotar gasto pela barra de menus, docs/quick-entry.md)
+
+lancamentos-rapido-titulo = Anotar gasto
+lancamentos-rapido-abrindo = Abrindo…
+lancamentos-rapido-sem-cofre = Crie o cofre no Treasury para anotar gastos por aqui.
+lancamentos-rapido-abrir-app = Abrir o Treasury
+lancamentos-rapido-pode-gastar = Pode gastar hoje: { $valor }
+lancamentos-rapido-valor = Valor
+lancamentos-rapido-descricao = Descrição
+lancamentos-rapido-descricao-dica = Ex.: mercado, farmácia
+lancamentos-rapido-conta = Conta
+lancamentos-rapido-categoria = Categoria
+lancamentos-rapido-sem-categoria = Completa pela descrição
+lancamentos-rapido-tirar-categoria = Tirar a categoria
+lancamentos-rapido-salvar = Salvar
+lancamentos-rapido-dica = Enter salva o lançamento · Esc fecha
+    .simples = Enter guarda o gasto · Esc fecha
+lancamentos-rapido-salvo = Lançamento anotado: { $descricao }, { $valor }
+    .simples = Gasto anotado: { $descricao }, { $valor }
+lancamentos-rapido-erro-valor = Digite o valor do gasto.
+lancamentos-rapido-erro-descricao = Escreva com o que foi o gasto.
+lancamentos-rapido-erro-conta = Crie uma conta no Treasury primeiro.

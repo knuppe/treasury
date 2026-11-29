@@ -511,6 +511,18 @@ pub(super) fn handle_unlocked(
                 &a,
             )?)
         }),
+        // Menu bar icon and open at login (docs/quick-entry.md): per installation, read by the
+        // shell with the vault locked.
+        ("system", "shell_settings") => {
+            to_value(crate::config::shell_settings(&api.paths().config_path))
+        }
+        ("system", "set_shell_settings") => user_only(&|| {
+            let a: crate::config::ShellSettings = parse_ref_args(args)?;
+            to_value(crate::config::set_shell_settings(
+                &api.paths().config_path,
+                &a,
+            )?)
+        }),
         // Termos de uso (docs/terms.md): antes de existir cofre, por instalação.
         ("terms", "status") => to_value(crate::terms::status(&api.paths().root)),
         ("terms", "accept") => user_only(&|| {
@@ -1405,7 +1417,9 @@ pub struct AppSettings {
     /// nas categorias das compras.
     #[serde(default = "cash")]
     pub flow_basis: crate::budget::Basis,
-    /// Manter rotinas no menu bar/bandeja ao fechar a janela.
+    /// Old switch that nothing ever read, kept so saved settings still parse. Its place is
+    /// `keep_running` in `config.toml` (`system.shell_settings`, docs/quick-entry.md), which the
+    /// shell can read with the vault locked.
     pub close_to_tray: bool,
     pub locale: String,
     /// Opções de desenvolvedor (modo desenvolvedor): o feedback do agente ao desenvolvedor

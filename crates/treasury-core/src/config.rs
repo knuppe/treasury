@@ -46,6 +46,15 @@ pub struct Config {
     pub auto_update: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub update_mode: Option<UpdateMode>,
+    /// Keep running in the menu bar (macOS) or tray (Windows) when the window is closed
+    /// (docs/quick-entry.md). Here, outside the vault, because the shell reads it with the
+    /// vault locked. Absent: off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keep_running: Option<bool>,
+    /// Open at login (docs/quick-entry.md): the shell writes the system entry to match. Absent:
+    /// off.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub open_at_login: Option<bool>,
 }
 
 /// O que o app faz sozinho com uma versão nova. Instalar sempre espera a pessoa.
@@ -92,6 +101,41 @@ pub fn set_update_settings(config_path: &Path, a: &UpdateSettings) -> Result<Upd
     c.auto_update = None;
     c.save(config_path)?;
     Ok(update_settings(config_path))
+}
+
+/// How the app shell behaves outside its window (Settings › Preferences, docs/quick-entry.md).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ShellSettings {
+    /// Closing the window keeps the app running, reachable from the menu bar or tray icon.
+    pub keep_running: bool,
+    /// The app opens when the person logs in to the computer.
+    pub open_at_login: bool,
+    /// This system has the menu bar or tray icon (macOS and Windows; Linux has none, there the
+    /// quick window opens with `treasury --quick`). Ignored when saving.
+    #[serde(default)]
+    pub tray: bool,
+}
+
+/// Reads the shell settings from `config.toml`.
+pub fn shell_settings(config_path: &Path) -> ShellSettings {
+    let c = Config::load(config_path).unwrap_or_default();
+    let tray = cfg!(any(target_os = "macos", target_os = "windows"));
+    ShellSettings {
+        // Without the icon there is nothing left on screen to reopen the window from.
+        keep_running: tray && c.keep_running.unwrap_or(false),
+        open_at_login: c.open_at_login.unwrap_or(false),
+        tray,
+    }
+}
+
+/// Saves the shell settings in `config.toml` (off is stored as absent).
+pub fn set_shell_settings(config_path: &Path, a: &ShellSettings) -> Result<ShellSettings> {
+    let mut c = Config::load(config_path)?;
+    c.keep_running = a.keep_running.then_some(true);
+    c.open_at_login = a.open_at_login.then_some(true);
+    c.save(config_path)?;
+    Ok(shell_settings(config_path))
 }
 
 /// Um cofre: um arquivo .db cifrado, com senha, desbloqueio rápido e backups próprios.

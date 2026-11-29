@@ -96,10 +96,17 @@ pub async fn unlock_biometric(app: AppHandle) -> Result<Value, ApiError> {
         .map_err(|e| err("internal", e.to_string()))?
         .map_err(|m| err("auth_failed", m))?;
         let api = app.state::<AppState>().api.clone();
-        tauri::async_runtime::spawn_blocking(move || api.call("vault.unlock_keychain", Value::Null))
-            .await
-            .map_err(|e| err("internal", e.to_string()))?
-            .map_err(ApiError::from)
+        let out = tauri::async_runtime::spawn_blocking(move || {
+            api.call("vault.unlock_keychain", Value::Null)
+        })
+        .await
+        .map_err(|e| err("internal", e.to_string()))?
+        .map_err(ApiError::from);
+        // The menu bar item shows today's allowance again (docs/quick-entry.md).
+        if out.is_ok() {
+            crate::quick::refresh_tray(&app);
+        }
+        out
     }
     #[cfg(not(target_os = "macos"))]
     {

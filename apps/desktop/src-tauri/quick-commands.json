@@ -1,0 +1,16 @@
+[
+  "accounts.list",
+  "changes.list",
+  "changes.undo",
+  "forecast.daily_allowance",
+  "household.list_members",
+  "profile.get",
+  "system.locale",
+  "transactions.create",
+  "transactions.suggest",
+  "vault.lock",
+  "vault.status",
+  "vault.touch",
+  "vault.unlock",
+  "vault.unlock_pin"
+]

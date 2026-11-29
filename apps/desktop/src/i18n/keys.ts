@@ -1609,8 +1609,8 @@ export interface Messages {
   'ajustes-pin-ligar-dica': never;
   'ajustes-pin-ligar-titulo': never;
   'ajustes-pin-sem-keychain': never;
-  'ajustes-pref-bandeja': never;
-  'ajustes-pref-bandeja-dica': never;
+  'ajustes-pref-atalho-rapido': never;
+  'ajustes-pref-atalho-rapido-linux': never;
   'ajustes-pref-base': never;
   'ajustes-pref-base-caixa': never;
   'ajustes-pref-base-competencia': never;
@@ -1629,6 +1629,8 @@ export interface Messages {
   'ajustes-pref-caixa-pasta-salvar': never;
   'ajustes-pref-carteira': never;
   'ajustes-pref-competencia': never;
+  'ajustes-pref-continuar': never;
+  'ajustes-pref-continuar-dica': never;
   'ajustes-pref-dev': never;
   'ajustes-pref-dev-desligado': never;
   'ajustes-pref-dev-ligado': never;
@@ -1647,6 +1649,9 @@ export interface Messages {
   'ajustes-pref-downloads-privacidade': never;
   'ajustes-pref-exibicao': never;
   'ajustes-pref-formatos': never;
+  'ajustes-pref-login': never;
+  'ajustes-pref-login-dica': never;
+  'ajustes-pref-menu': never;
   'ajustes-pref-orcamento': never;
   'ajustes-pref-privacidade': never;
   'ajustes-pref-privacidade-abrir': never;
@@ -4838,6 +4843,12 @@ export interface Messages {
   'casca-autobloqueio-continuar': never;
   'casca-autobloqueio-em': never;
   'casca-autobloqueio-menos-minuto': never;
+  'casca-bandeja-abrir': never;
+  'casca-bandeja-anotar': never;
+  'casca-bandeja-desbloquear': never;
+  'casca-bandeja-pode-gastar': { valor: string | number };
+  'casca-bandeja-sair': never;
+  'casca-bandeja-sem-receita': never;
   'casca-bloqueado-inatividade': never;
   'casca-bloqueado-inatividade-dica': never;
   'casca-bloquear-cofre': never;
@@ -5374,6 +5385,7 @@ export interface Messages {
   'categorias-vestuario': never;
   'categorias-veterinario': never;
   'categorias-viagens': never;
+  'cofre-abrir-app-principal': never;
   'cofre-abrir-existente': never;
   'cofre-acao-abrir': never;
   'cofre-acao-copiar': never;
@@ -10716,6 +10728,24 @@ export interface Messages {
   'lancamentos-projetos': never;
   'lancamentos-proxima': never;
   'lancamentos-quita-fatura': { data: string | number };
+  'lancamentos-rapido-abrindo': never;
+  'lancamentos-rapido-abrir-app': never;
+  'lancamentos-rapido-categoria': never;
+  'lancamentos-rapido-conta': never;
+  'lancamentos-rapido-descricao': never;
+  'lancamentos-rapido-descricao-dica': never;
+  'lancamentos-rapido-dica': never;
+  'lancamentos-rapido-erro-conta': never;
+  'lancamentos-rapido-erro-descricao': never;
+  'lancamentos-rapido-erro-valor': never;
+  'lancamentos-rapido-pode-gastar': { valor: string | number };
+  'lancamentos-rapido-salvar': never;
+  'lancamentos-rapido-salvo': { descricao: string | number; valor: string | number };
+  'lancamentos-rapido-sem-categoria': never;
+  'lancamentos-rapido-sem-cofre': never;
+  'lancamentos-rapido-tirar-categoria': never;
+  'lancamentos-rapido-titulo': never;
+  'lancamentos-rapido-valor': never;
   'lancamentos-recorrencia-apagada': never;
   'lancamentos-recorrencia-atualizada': never;
   'lancamentos-recorrencia-atualizada-descricao': never;
@@ -21199,8 +21229,8 @@ export const KEYS: readonly MessageKey[] = [
   'ajustes-pin-ligar-dica',
   'ajustes-pin-ligar-titulo',
   'ajustes-pin-sem-keychain',
-  'ajustes-pref-bandeja',
-  'ajustes-pref-bandeja-dica',
+  'ajustes-pref-atalho-rapido',
+  'ajustes-pref-atalho-rapido-linux',
   'ajustes-pref-base',
   'ajustes-pref-base-caixa',
   'ajustes-pref-base-competencia',
@@ -21219,6 +21249,8 @@ export const KEYS: readonly MessageKey[] = [
   'ajustes-pref-caixa-pasta-salvar',
   'ajustes-pref-carteira',
   'ajustes-pref-competencia',
+  'ajustes-pref-continuar',
+  'ajustes-pref-continuar-dica',
   'ajustes-pref-dev',
   'ajustes-pref-dev-desligado',
   'ajustes-pref-dev-ligado',
@@ -21237,6 +21269,9 @@ export const KEYS: readonly MessageKey[] = [
   'ajustes-pref-downloads-privacidade',
   'ajustes-pref-exibicao',
   'ajustes-pref-formatos',
+  'ajustes-pref-login',
+  'ajustes-pref-login-dica',
+  'ajustes-pref-menu',
   'ajustes-pref-orcamento',
   'ajustes-pref-privacidade',
   'ajustes-pref-privacidade-abrir',
@@ -24195,6 +24230,12 @@ export const KEYS: readonly MessageKey[] = [
   'casca-autobloqueio-continuar',
   'casca-autobloqueio-em',
   'casca-autobloqueio-menos-minuto',
+  'casca-bandeja-abrir',
+  'casca-bandeja-anotar',
+  'casca-bandeja-desbloquear',
+  'casca-bandeja-pode-gastar',
+  'casca-bandeja-sair',
+  'casca-bandeja-sem-receita',
   'casca-bloqueado-inatividade',
   'casca-bloqueado-inatividade-dica',
   'casca-bloquear-cofre',
@@ -24731,6 +24772,7 @@ export const KEYS: readonly MessageKey[] = [
   'categorias-vestuario',
   'categorias-veterinario',
   'categorias-viagens',
+  'cofre-abrir-app-principal',
   'cofre-abrir-existente',
   'cofre-acao-abrir',
   'cofre-acao-copiar',
@@ -29763,6 +29805,24 @@ export const KEYS: readonly MessageKey[] = [
   'lancamentos-projetos',
   'lancamentos-proxima',
   'lancamentos-quita-fatura',
+  'lancamentos-rapido-abrindo',
+  'lancamentos-rapido-abrir-app',
+  'lancamentos-rapido-categoria',
+  'lancamentos-rapido-conta',
+  'lancamentos-rapido-descricao',
+  'lancamentos-rapido-descricao-dica',
+  'lancamentos-rapido-dica',
+  'lancamentos-rapido-erro-conta',
+  'lancamentos-rapido-erro-descricao',
+  'lancamentos-rapido-erro-valor',
+  'lancamentos-rapido-pode-gastar',
+  'lancamentos-rapido-salvar',
+  'lancamentos-rapido-salvo',
+  'lancamentos-rapido-sem-categoria',
+  'lancamentos-rapido-sem-cofre',
+  'lancamentos-rapido-tirar-categoria',
+  'lancamentos-rapido-titulo',
+  'lancamentos-rapido-valor',
   'lancamentos-recorrencia-apagada',
   'lancamentos-recorrencia-atualizada',
   'lancamentos-recorrencia-atualizada-descricao',

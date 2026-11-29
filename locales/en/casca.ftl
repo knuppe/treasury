@@ -329,3 +329,12 @@ casca-phosphor-processando = Processing
 casca-phosphor-tarefas = { $n } tasks
 casca-phosphor-falha = Failed
 casca-phosphor-agente = > agent connected... analyzing data
+
+## Menu bar icon (macOS) and tray icon (Windows), docs/quick-entry.md
+
+casca-bandeja-anotar = Note an expense
+casca-bandeja-pode-gastar = You can spend today: { $valor }
+casca-bandeja-sem-receita = You can spend today: no income this month
+casca-bandeja-desbloquear = Unlock to see
+casca-bandeja-abrir = Open Treasury
+casca-bandeja-sair = Quit Treasury

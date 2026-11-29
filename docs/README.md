@@ -100,6 +100,7 @@ A few more rules:
 | [import-matching.md](import-matching.md) | Duplicate detection in the import: bank id, already noted, planned, possible duplicate |
 | [migration-from-another-app.md](migration-from-another-app.md) | Bringing the history from another app: accounts, categories and transactions from a CSV or spreadsheet |
 | [subscriptions.md](subscriptions.md) | Subscriptions and recurring charges |
+| [quick-entry.md](quick-entry.md) | Noting an expense from the menu bar, the tray or `treasury --quick` |
 | [forecast.md](forecast.md) | Balance forecast and how much to spend today |
 | [spending-shape.md](spending-shape.md) | Dashboard card: fixed, variable, can be cut |
 | [notifications.md](notifications.md) | Reminders and system notifications |

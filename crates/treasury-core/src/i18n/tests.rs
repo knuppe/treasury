@@ -132,6 +132,11 @@ fn numbers_money_and_dates_follow_the_locale() {
     assert_eq!(money(Locale::En, -500, "USD"), "\u{2212}$5.00");
     assert_eq!(money(Locale::PtBr, 123_456, "USD"), "USD 1.234,56");
     assert_eq!(money(Locale::PtPt, 123_456, "EUR"), "1234,56 €");
+    // Whole units, toward zero (the menu bar item).
+    assert_eq!(money_whole(Locale::PtBr, 8_499, "BRL"), "R$ 84");
+    assert_eq!(money_whole(Locale::En, 12_345_678, "USD"), "$123,456");
+    assert_eq!(money_whole(Locale::PtBr, -150, "BRL"), "\u{2212}R$ 1");
+    assert_eq!(money_whole(Locale::PtBr, 0, "BRL"), "R$ 0");
     let d = NaiveDate::from_ymd_opt(2026, 10, 14).unwrap();
     assert_eq!(date(Locale::PtBr, d), "14/10/2026");
     assert_eq!(date(Locale::En, d), "Oct 14, 2026");

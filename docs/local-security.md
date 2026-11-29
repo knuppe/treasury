@@ -37,6 +37,7 @@ The realistic goal is different, in three layers:
 | On lock: agent jobs canceled, session closed, the interface's query cache and mutations erased, agent state zeroed | `api/system.rs:1047` (`lock`), `apps/desktop/src/api/vaultQueries.ts:76` (`clearSensitiveCache`) |
 | Automatic lock on inactivity (default 15 min) | `api/mod.rs:212` |
 | WebView: restricted CSP, no `remote`, ACL per command, `acl_tests` test; DevTools not enabled in the release build (no `devtools` feature in `Cargo.toml`) | `tauri.conf.json`, `capabilities/default.json`, `src-tauri/Cargo.toml` |
+| Quick window and menu bar / tray icon: a capability of their own and, inside `api_call`, only the core commands of `quick-commands.json`; the allowance in the menu only with the vault unlocked, in memory; "keep running" and "open at login" off by default, and the vault still locks on schedule with the window closed ([quick-entry.md](quick-entry.md)) | `src-tauri/src/quick.rs`, `capabilities/quick.json`, `acl_tests.rs` |
 | `localStorage` only with interface preferences (table width, recent commands, dismissed insights); never financial data | `state/ui.ts`, `state/agentSession.ts` |
 | `journal_mode = DELETE` and VACUUM with `temp_store = MEMORY` | `storage.rs:141`, `ai/history.rs:136` |
 | Touch ID before using the Keychain key; the interface does not call `vault.unlock_keychain` directly | `src-tauri/src/biometric.rs` |
