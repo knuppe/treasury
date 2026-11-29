@@ -27,7 +27,7 @@ import type { TxnKind } from '@/api/generated/TxnKind';
 import { onMockReset, registerMockHandlers } from '../mockRegistry';
 import { linkCategoryPayments } from './debt';
 import { guarded } from './ledger/boot';
-import { brDate, isIsoDate } from './ledger/dates';
+import { addDays, brDate, isIsoDate, today as mockToday } from './ledger/dates';
 import {
   currencyAndKind,
   deleteRows,
@@ -55,6 +55,7 @@ import {
   loadRules,
   merchantKey,
   recordHits,
+  significantRun,
   suggestFor,
   type CompiledRule,
 } from './rules';
@@ -681,6 +682,9 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       orig_currency: null,
       planned_id: null,
       merchant_key: merchantKey(r.description),
+      category_source: null,
+      history_count: 0,
+      history_hint_category_id: null,
     };
   });
 
@@ -759,7 +763,7 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
   }
   // Regras.
   const set = loadRules();
-  return rowsOut.map((row, i) => {
+  const pending = rowsOut.map((row, i) => {
     const p: Pending = { row, notes: raw[i]!.notes, applied: [] };
     const eligible =
       (row.status === 'new' || row.status === 'possible_duplicate') &&
@@ -781,9 +785,57 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       row.suggested_description = out.rename_to ?? null;
       row.rule_id = out.applied[0] ?? out.matched[0] ?? null;
       p.applied = out.applied;
+      if (row.suggested_category_id) row.category_source = 'rule';
     }
     return p;
   });
+  suggestFromHistory(pending);
+  return pending;
+}
+
+/** Mirror of `suggest_from_history` (import/engine.rs): the merchant's categories in the last
+ * 12 months, when no rule gave the row one. */
+function suggestFromHistory(list: Pending[]) {
+  const slot = (r: PreviewRow) =>
+    (r.status === 'new' || r.status === 'possible_duplicate') &&
+    (r.kind === 'income' || r.kind === 'expense') &&
+    !r.suggested_category_id &&
+    r.merchant_key &&
+    r.merchant_key.length >= 4
+      ? `${r.merchant_key}|${r.kind}`
+      : null;
+  if (!list.some((p) => slot(p.row))) return;
+  const today = mockToday();
+  const since = addDays(today, -365);
+  const splits = new Set(rows('txn_split').map((s) => s.txn_id));
+  const index = new Map<string, Map<string, number>>();
+  for (const t of rows('txn')) {
+    if (
+      (t.kind !== 'income' && t.kind !== 'expense') ||
+      t.status === 'planned' ||
+      !t.category_id ||
+      t.transfer_id ||
+      splits.has(t.id) ||
+      t.date < since ||
+      t.date > today
+    )
+      continue;
+    const k = `${significantRun(t.description).join(' ')}|${t.kind}`;
+    const by = index.get(k) ?? new Map<string, number>();
+    by.set(t.category_id, (by.get(t.category_id) ?? 0) + 1);
+    index.set(k, by);
+  }
+  for (const { row } of list) {
+    const k = slot(row);
+    const by = k ? index.get(k) : undefined;
+    if (!by || by.size !== 1) continue;
+    const [category, n] = [...by][0]!;
+    row.history_count = n;
+    if (n >= 2) {
+      row.suggested_category_id = category;
+      row.category_source = 'history';
+    } else row.history_hint_category_id = category;
+  }
 }
 
 function counts(list: Pending[]): PreviewCounts {

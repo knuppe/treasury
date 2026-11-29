@@ -1131,6 +1131,9 @@ fn build_rows(
             orig_currency: r.orig.as_ref().map(|o| o.1.clone()),
             planned_id: None,
             merchant_key: crate::rules::merchant_key(&r.description),
+            category_source: None,
+            history_count: 0,
+            history_hint_category_id: None,
         })
         .collect();
     resolve_plastics(
@@ -1174,10 +1177,70 @@ fn build_rows(
             p.row.suggested_description = outcome.rename_to.clone();
             p.row.rule_id = outcome.first_rule().cloned();
             p.applied_rules = outcome.applied;
+            if p.row.suggested_category_id.is_some() {
+                p.row.category_source = Some(super::CategorySource::Rule);
+            }
         }
         out.push(p);
     }
+    suggest_from_history(conn, &mut out)?;
     Ok(out)
+}
+
+/// Category from the merchant's history when no rule gave one (docs/learned-rules.md): the
+/// income or expense transactions of the last 12 months with the same `merchant_key` and kind
+/// (not forecast, not transfers, not split). Two or more, all with the same category: the row
+/// takes it. Exactly one: only a hint. Different categories: nothing.
+fn suggest_from_history(conn: &Connection, rows: &mut [PendingRow]) -> Result<()> {
+    let wanted: HashSet<(&str, TxnKind)> =
+        rows.iter().filter_map(|p| history_slot(&p.row)).collect();
+    if wanted.is_empty() {
+        return Ok(());
+    }
+    // One pass over the window: (key, kind) → category → count.
+    let mut index: HashMap<(String, TxnKind), HashMap<Id, u32>> = HashMap::new();
+    for (key, kind, category) in crate::rules::learned::history(conn, crate::time::today_local())? {
+        if wanted.contains(&(key.as_str(), kind)) {
+            *index
+                .entry((key, kind))
+                .or_default()
+                .entry(category)
+                .or_default() += 1;
+        }
+    }
+    for p in rows.iter_mut() {
+        let Some((key, kind)) = history_slot(&p.row) else {
+            continue;
+        };
+        let Some(by_category) = index.get(&(key.to_string(), kind)) else {
+            continue;
+        };
+        if by_category.len() != 1 {
+            continue;
+        }
+        let Some((category, n)) = by_category.iter().next() else {
+            continue;
+        };
+        p.row.history_count = *n;
+        if *n >= 2 {
+            p.row.suggested_category_id = Some(category.clone());
+            p.row.category_source = Some(super::CategorySource::History);
+        } else {
+            p.row.history_hint_category_id = Some(category.clone());
+        }
+    }
+    Ok(())
+}
+
+/// The merchant and kind a row looks up in the history: an importable income or expense
+/// without a category from a rule, with a merchant key long enough to mean one merchant.
+fn history_slot(r: &PreviewRow) -> Option<(&str, TxnKind)> {
+    let importable = matches!(r.status, RowStatus::New | RowStatus::PossibleDuplicate);
+    let kind = r
+        .kind
+        .filter(|k| matches!(k, TxnKind::Income | TxnKind::Expense))?;
+    let key = r.merchant_key.as_deref().filter(|k| k.len() >= 4)?;
+    (importable && r.suggested_category_id.is_none()).then_some((key, kind))
 }
 
 fn counts(rows: &[PendingRow]) -> PreviewCounts {

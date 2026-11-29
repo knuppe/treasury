@@ -23,6 +23,7 @@ use super::{RuleInput, RuleSet, facts_for, significant_run, suggest_from_txn};
 use crate::error::{Error, Result};
 use crate::ids::Id;
 use crate::time::fmt_date;
+use crate::transactions::TxnKind;
 
 /// Lançamentos com a mesma categoria para o app oferecer a regra.
 pub const MIN_SAME: i64 = 3;
@@ -195,6 +196,35 @@ fn window_rows(conn: &Connection, today: NaiveDate) -> Result<Vec<(Id, String, O
         })?
         .collect::<rusqlite::Result<_>>()?;
     Ok(rows)
+}
+
+/// Categorized transactions of the window, as (merchant key, kind, category): the history the
+/// import preview suggests categories from.
+pub(crate) fn history(conn: &Connection, today: NaiveDate) -> Result<Vec<(String, TxnKind, Id)>> {
+    let since = fmt_date(today - Duration::days(WINDOW_DAYS));
+    let mut stmt = conn.prepare_cached(
+        "SELECT t.description, t.kind, t.category_id FROM txn t
+          WHERE t.kind IN ('income', 'expense') AND t.status != 'planned'
+            AND t.category_id IS NOT NULL
+            AND t.date BETWEEN ?1 AND ?2 AND t.transfer_id IS NULL
+            AND NOT EXISTS (SELECT 1 FROM txn_split s WHERE s.txn_id = t.id)",
+    )?;
+    let rows = stmt
+        .query_map([&since, &fmt_date(today)], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, Id>(2)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(d, k, c)| {
+            let kind = TxnKind::parse(&k).ok()?;
+            Some((significant_run(&d).join(" "), kind, c))
+        })
+        .collect())
 }
 
 /// The rule to offer right after the person changed the category of `txn_ids` (dialog, inline

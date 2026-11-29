@@ -2,9 +2,12 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import type { AccountView } from '@/api/generated/AccountView';
+import type { Category } from '@/api/generated/Category';
 import type { Rule } from '@/api/generated/Rule';
 import type { TxnPage } from '@/api/generated/TxnPage';
 import { mockCall } from '@/api/mock';
+import { todayIso } from '@/lib/format';
 import { renderApp } from '@/test/renderApp';
 
 /** Statement with three purchases at the same invented merchant and one elsewhere. */
@@ -33,10 +36,11 @@ function ofx(): File {
   return new File([body], 'extrato-emporio.ofx', { type: 'application/x-ofx' });
 }
 
-async function openPreview() {
+async function openPreview(before?: () => Promise<void>) {
   const user = userEvent.setup();
   renderApp('unlocked', {}, '#/lancamentos');
   await screen.findByRole('grid', { name: 'Lançamentos' });
+  await before?.();
   await user.keyboard('i');
   const dialog = await screen.findByRole('dialog', { name: 'Importar extrato' });
   await user.upload(within(dialog).getByLabelText('Arquivo do banco'), ofx());
@@ -116,5 +120,44 @@ describe('learning categories in the import preview', () => {
     expect(await rulesFor('emporio')).toHaveLength(0);
     const page = (await mockCall('transactions.query', { text: 'emporio luz azul' })) as TxnPage;
     expect(page.items.map((t) => t.category_path)).toEqual(Array(3).fill('Alimentação › Padaria'));
+  });
+
+  it('marks the rows categorized from history and accepts the single hints', async () => {
+    const seedHistory = async () => {
+      const accounts = (await mockCall('accounts.list', {})) as AccountView[];
+      const account = accounts.find((a) => a.kind === 'checking')!;
+      const cats = (await mockCall('categories.list', {})) as Category[];
+      const id = (path: string) => cats.find((c) => c.path === path)!.id;
+      const add = (description: string, category: string) =>
+        mockCall('transactions.create', {
+          account_id: account.id,
+          date: todayIso(),
+          amount: -1_000,
+          description,
+          category_id: id(category),
+        });
+      // Twice the same category: the rows come with it.
+      await add('EMPORIO LUZ AZUL 77', 'Alimentação › Padaria');
+      await add('EMPORIO LUZ AZUL 78', 'Alimentação › Padaria');
+      // Once: only a hint.
+      await add('SAPATARIA ORVALHO 9', 'Alimentação › Mercado');
+    };
+    const { user, dialog, table } = await openPreview(seedHistory);
+    for (const n of [1, 2, 3])
+      expect(
+        within(table).getByRole('button', {
+          name: new RegExp(`Categoria da linha ${n}: Alimentação › Padaria`),
+        }),
+      ).toBeTruthy();
+    expect(within(table).getAllByText('pelo histórico')).toHaveLength(3);
+    expect(within(table).getByText('sugestão pelo histórico: Alimentação › Mercado')).toBeTruthy();
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Aceitar 1 sugestão pelo histórico' }),
+    );
+    expect(
+      within(table).getByRole('button', { name: /Categoria da linha 4: Alimentação › Mercado/ }),
+    ).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: /sugestão pelo histórico/ })).toBeNull();
+    expect(within(table).queryByText(/sugestão pelo histórico/)).toBeNull();
   });
 });

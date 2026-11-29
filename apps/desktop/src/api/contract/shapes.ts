@@ -590,6 +590,9 @@ export const PreviewRowShape = shape<PreviewRow>('PreviewRow', {
   orig_currency: 'string|null',
   planned_id: 'string|null',
   merchant_key: 'string|null',
+  category_source: 'string|null',
+  history_count: 'number',
+  history_hint_category_id: 'string|null',
 });
 
 export const PreviewCountsShape = shape<PreviewCounts>('PreviewCounts', {

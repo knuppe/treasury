@@ -301,3 +301,127 @@ fn the_agent_rows_import_learns_by_row_position() {
         Some(food.as_str())
     );
 }
+
+#[test]
+fn history_suggests_a_category_when_no_rule_does() {
+    let mut env = TestEnv::new();
+    let conta = env.add_account("Banco Exemplo", "checking");
+    let food = env.category("Alimentação");
+    let fun = env.category("Lazer");
+    // Two with the same category: the row takes it.
+    env.txn(
+        &conta,
+        "2026-09-03",
+        -1_000,
+        "PADARIA ESTRELA 11",
+        Some(&food),
+    );
+    env.txn(
+        &conta,
+        "2026-10-03",
+        -1_100,
+        "Padaria Estrela 12",
+        Some(&food),
+    );
+    // Exactly one: a hint only.
+    env.txn(&conta, "2026-10-04", -2_000, "LIVRARIA DO CAIS", Some(&fun));
+    // Different categories: nothing.
+    env.txn(
+        &conta,
+        "2026-09-05",
+        -3_000,
+        "LOJA MISTA CENTRO",
+        Some(&food),
+    );
+    env.txn(
+        &conta,
+        "2026-10-05",
+        -3_000,
+        "LOJA MISTA CENTRO",
+        Some(&fun),
+    );
+    // Older than 12 months: does not count.
+    env.txn(&conta, "2025-06-06", -500, "QUITANDA SOL 1", Some(&food));
+    env.txn(&conta, "2025-07-06", -500, "QUITANDA SOL 2", Some(&food));
+    // An uncategorized one does not count either.
+    env.txn(&conta, "2026-10-07", -500, "ARMAZEM RIO", None);
+    // A rule wins over history.
+    let input = RuleInput {
+        name: "Cinema".into(),
+        priority: None,
+        active: None,
+        match_all: None,
+        conditions: vec![RuleCondition {
+            field: RuleField::Description,
+            op: RuleOp::Contains,
+            value: json!("cinema lumiere"),
+            value2: None,
+        }],
+        actions: RuleActions {
+            category_id: Some(fun.clone()),
+            ..Default::default()
+        },
+    };
+    let rule = changes::record(env.db.conn_mut(), &changes::Author::user(), "regra", |tx| {
+        crate::rules::create(tx, &input)
+    })
+    .unwrap()
+    .value;
+    env.txn(&conta, "2026-09-08", -2_500, "CINEMA LUMIERE", Some(&food));
+    env.txn(&conta, "2026-10-08", -2_500, "CINEMA LUMIERE", Some(&food));
+
+    let p = preview_of(
+        &mut env,
+        &conta,
+        vec![
+            row("2026-11-03", -1_250, "PADARIA ESTRELA 0123"),
+            row("2026-11-04", -4_000, "LIVRARIA DO CAIS"),
+            row("2026-11-05", -3_000, "LOJA MISTA CENTRO"),
+            row("2026-11-06", -500, "QUITANDA SOL 3"),
+            row("2026-11-07", -500, "ARMAZEM RIO"),
+            row("2026-11-08", -2_500, "CINEMA LUMIERE"),
+            // Same merchant, other direction: an income has no expense history.
+            row("2026-11-09", 1_250, "PADARIA ESTRELA 0999"),
+        ],
+    );
+    let r = &p.rows;
+    assert_eq!(r[0].suggested_category_id.as_deref(), Some(food.as_str()));
+    assert_eq!(r[0].category_source, Some(CategorySource::History));
+    assert_eq!(
+        (r[0].history_count, r[0].history_hint_category_id.as_deref()),
+        (2, None)
+    );
+
+    assert_eq!(r[1].suggested_category_id, None);
+    assert_eq!(r[1].category_source, None);
+    assert_eq!(r[1].history_hint_category_id.as_deref(), Some(fun.as_str()));
+    assert_eq!(r[1].history_count, 1);
+
+    for i in [2, 3, 4, 6] {
+        assert_eq!(r[i].suggested_category_id, None, "row {i}");
+        assert_eq!(r[i].history_hint_category_id, None, "row {i}");
+        assert_eq!(r[i].history_count, 0, "row {i}");
+    }
+
+    assert_eq!(r[5].suggested_category_id.as_deref(), Some(fun.as_str()));
+    assert_eq!(r[5].category_source, Some(CategorySource::Rule));
+    assert_eq!(r[5].rule_id.as_deref(), Some(rule.as_str()));
+    assert_eq!(r[5].history_count, 0);
+
+    // On commit, the history category is written like a rule's; the hint is not.
+    commit_learning(&mut env, &p, vec![], vec![]);
+    assert_eq!(
+        category_of(&env, "PADARIA ESTRELA 0123").as_deref(),
+        Some(food.as_str())
+    );
+    let hinted: Option<String> = env
+        .db
+        .conn()
+        .query_row(
+            "SELECT category_id FROM txn WHERE description = 'LIVRARIA DO CAIS' AND amount = -4000",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(hinted, None);
+}

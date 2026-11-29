@@ -1,7 +1,8 @@
 # Learned rules and annual expenses in the forecast
 
-Two ways to reduce manual work without AI: category rules offered from what the person has
-already categorized, and last year's annual expenses estimated again in the balance forecast.
+Ways to reduce manual work without AI: category rules offered from what the person has already
+categorized (in the list, right after a correction and in the import preview), categories
+suggested from history, and last year's annual expenses estimated again in the balance forecast.
 
 ## Learned category rules
 
@@ -84,6 +85,32 @@ rows by it; it never recomputes it.
 - **MCP.** `import_transactions` takes the same `learn` (index = position in `rows`); the rule
   goes in the import's proposal and the result lists `rules_created` and `rule_conflicts`.
   `import_statement_file` does not: the agent does not see the file's rows by position.
+
+## Category from history, without a rule
+
+When no rule gives a preview row a category, the preview looks at the merchant's history
+(`suggest_from_history` in `import/engine.rs`): the income and expense transactions of the last
+12 months with the same `merchant_key` and the same kind (not forecast, not transfers, not
+split; the index is built once per preview).
+
+- **Two or more, all with the same category:** the row comes with that category
+  (`suggested_category_id`, `category_source = history`, `history_count`) and a small "from
+  history" mark next to it. It is written like a rule's category, and the person can change it
+  (a pick on another row of the merchant replaces it too).
+- **Exactly one:** the row is not prefilled. The category comes as `history_hint_category_id`
+  and shows greyed under the picker; a button above the table, "Accept N suggestions from
+  history", turns all the hints into the person's picks.
+- **Different categories in history:** nothing.
+- **A rule always wins:** history is only looked at when no rule set the category
+  (`category_source = rule` otherwise). Only income and expense rows, with a merchant key of 4
+  characters or more, as in the learned rules.
+
+At the Basic level the mark and the button use plain wording ("like the other times", "Use last
+time's category on N rows"); nothing adds a column or a filter. The wizard's status chips filter by
+row status only, so there is no "from history" chip.
+
+Cost: a preview of 500 rows against the demo vault (793 transactions, debug build) went from
+40.3 ms to 45.2 ms (median of 5).
 
 ## Annual expenses in the balance forecast
 

@@ -296,6 +296,28 @@ pub struct PreviewRow {
     /// key are the same merchant: the interface groups them by it.
     #[serde(default)]
     pub merchant_key: Option<String>,
+    /// Where `suggested_category_id` came from: a rule, or the merchant's history (two or more
+    /// transactions of the last 12 months, all with that category). `null` = no category.
+    #[serde(default)]
+    pub category_source: Option<CategorySource>,
+    /// Transactions of the last 12 months of the merchant with the category of the history
+    /// (the suggested one or the hint); 0 when history says nothing.
+    #[serde(default)]
+    #[ts(type = "number")]
+    pub history_count: u32,
+    /// Exactly one transaction of the merchant in the last 12 months, with this category: a
+    /// suggestion only (the row is not prefilled).
+    #[serde(default)]
+    pub history_hint_category_id: Option<Id>,
+}
+
+/// Where a preview row's category came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum CategorySource {
+    Rule,
+    History,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, TS)]

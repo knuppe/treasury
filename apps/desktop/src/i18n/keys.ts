@@ -8945,6 +8945,7 @@ export interface Messages {
   'idioma-categorias-pergunta': never;
   'idioma-categorias-traduzidas': { n: string | number };
   'idioma-categorias-traduzir': never;
+  'importacao-aceitar-historico': { n: string | number };
   'importacao-agente-analisar': { n: string | number; nomes: string | number };
   'importacao-agente-comprovantes': { n: string | number };
   'importacao-amostra': never;
@@ -9044,6 +9045,7 @@ export interface Messages {
   'importacao-gerar-previa': never;
   'importacao-gravar-ref': { conta: string | number };
   'importacao-gravar-ref-dica': never;
+  'importacao-historico-sugestao': { categoria: string | number };
   'importacao-imagem-nao-lida': never;
   'importacao-importacoes': never;
   'importacao-importar': never;
@@ -9141,6 +9143,7 @@ export interface Messages {
   'importacao-pdf-senha': never;
   'importacao-pdf-senha-dica': never;
   'importacao-pdf-titulo': never;
+  'importacao-pelo-historico': never;
   'importacao-previa': never;
   'importacao-previdencia-dica': never;
   'importacao-ref-gravada': never;
@@ -27852,6 +27855,7 @@ export const KEYS: readonly MessageKey[] = [
   'idioma-categorias-pergunta',
   'idioma-categorias-traduzidas',
   'idioma-categorias-traduzir',
+  'importacao-aceitar-historico',
   'importacao-agente-analisar',
   'importacao-agente-comprovantes',
   'importacao-amostra',
@@ -27951,6 +27955,7 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-gerar-previa',
   'importacao-gravar-ref',
   'importacao-gravar-ref-dica',
+  'importacao-historico-sugestao',
   'importacao-imagem-nao-lida',
   'importacao-importacoes',
   'importacao-importar',
@@ -28048,6 +28053,7 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-pdf-senha',
   'importacao-pdf-senha-dica',
   'importacao-pdf-titulo',
+  'importacao-pelo-historico',
   'importacao-previa',
   'importacao-previdencia-dica',
   'importacao-ref-gravada',

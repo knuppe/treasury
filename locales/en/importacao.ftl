@@ -248,6 +248,18 @@ importacao-aprendido-so-esta = Category chosen for “{ $trecho }”
 importacao-aprendido-desfazer = Undo
 importacao-aprendido-desfazer-de = Undo the rows of “{ $trecho }”
 importacao-aprendido-lembrar = Always remember
+importacao-pelo-historico = from history
+    .simples = like the other times
+importacao-historico-sugestao = suggested from history: { $categoria }
+    .simples = last time: { $categoria }
+importacao-aceitar-historico = { $n ->
+        [one] Accept 1 suggestion from history
+       *[other] Accept { $n } suggestions from history
+    }
+    .simples = { $n ->
+        [one] Use last time's category on 1 row
+       *[other] Use last time's category on { $n } rows
+    }
 importacao-resultado-regra-item = “{ $trecho }” → { $categoria }
 importacao-resultado-regras = { $n ->
         [one] Rule created: { $lista }.

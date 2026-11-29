@@ -38,9 +38,27 @@ export const categoryKind = (r: PreviewRow) =>
 export const rowCategory = (r: PreviewRow, o: RowOverride | undefined) =>
   o?.category_id ?? r.suggested_category_id ?? null;
 
-/** A row without a category yet (no rule, no pick of the person). */
+/** A category the person can still replace without losing a choice: none, or one that only
+ * came from history (a rule's or the person's own pick stays). */
 const open = (r: PreviewRow, o: RowOverride | undefined) =>
-  !o?.category_id && r.suggested_category_id == null;
+  !o?.category_id && (r.suggested_category_id == null || r.category_source === 'history');
+
+/** Rows with a single history hint and no category yet: "Accept N suggestions". */
+export const hintRows = (preview: ImportPreview, overrides: Overrides) =>
+  preview.rows.filter(
+    (r) =>
+      takesCategory(r) &&
+      r.history_hint_category_id != null &&
+      rowCategory(r, overrides.get(r.index)) == null,
+  );
+
+/** Turns the history hints into overrides. */
+export function acceptHints(preview: ImportPreview, overrides: Overrides): Overrides {
+  const next = new Map(overrides);
+  for (const r of hintRows(preview, overrides))
+    setCategory(next, r.index, r.history_hint_category_id ?? undefined);
+  return next;
+}
 
 function setCategory(next: Overrides, index: number, categoryId: string | undefined) {
   const cur: RowOverride = { ...(next.get(index) ?? { index }) };

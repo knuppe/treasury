@@ -248,6 +248,18 @@ importacao-aprendido-so-esta = Categoría elegida para “{ $trecho }”
 importacao-aprendido-desfazer = Deshacer
 importacao-aprendido-desfazer-de = Deshacer las filas de “{ $trecho }”
 importacao-aprendido-lembrar = Recordar siempre
+importacao-pelo-historico = por el historial
+    .simples = como las otras veces
+importacao-historico-sugestao = sugerida por el historial: { $categoria }
+    .simples = la otra vez: { $categoria }
+importacao-aceitar-historico = { $n ->
+        [one] Aceptar 1 sugerencia del historial
+       *[other] Aceptar { $n } sugerencias del historial
+    }
+    .simples = { $n ->
+        [one] Usar la categoría de la otra vez en 1 fila
+       *[other] Usar la categoría de la otra vez en { $n } filas
+    }
 importacao-resultado-regra-item = “{ $trecho }” → { $categoria }
 importacao-resultado-regras = { $n ->
         [one] Regla creada: { $lista }.

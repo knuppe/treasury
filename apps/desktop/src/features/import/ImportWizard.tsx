@@ -40,7 +40,7 @@ import { fileToBase64, formatBytes } from '@/features/transactions/ui/hooks';
 import { ROW_STATUS, TXN_KIND } from '@/features/transactions/ui/labels';
 import { t } from '@/i18n';
 
-import { learnEntries, pickCategory, undoStrip, type Strips } from './learn';
+import { acceptHints, hintRows, learnEntries, pickCategory, undoStrip, type Strips } from './learn';
 
 type Step = 'file' | 'mapping' | 'preview';
 
@@ -477,6 +477,7 @@ export function ImportWizard({
     setOverrides(next);
   };
 
+  const hints = preview ? hintRows(preview, overrides).filter(willImport) : [];
   const pick = (index: number, categoryId: string | null) => {
     if (!preview) return;
     const next = pickCategory(preview, overrides, strips, index, categoryId);
@@ -1100,6 +1101,17 @@ export function ImportWizard({
               description={t('importacao-incluir-possiveis-dica')}
             />
           ) : null}
+          {hints.length > 0 ? (
+            <div>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setOverrides(acceptHints(preview, overrides))}
+              >
+                {t('importacao-aceitar-historico', { n: hints.length })}
+              </Button>
+            </div>
+          ) : null}
           {strips.size > 0 ? (
             <ul className="flex flex-col gap-1" aria-label={t('importacao-aprendido-faixa')}>
               {[...strips.values()].map((s) => (
@@ -1260,6 +1272,22 @@ export function ImportWizard({
                                       : (suggested?.path ?? '—')}
                                   </span>
                                 )}
+                                {importable && !o?.category_id ? (
+                                  r.category_source === 'history' ? (
+                                    <span className="block px-1 text-[11px] text-dim">
+                                      {t('importacao-pelo-historico')}
+                                    </span>
+                                  ) : r.history_hint_category_id && !r.suggested_category_id ? (
+                                    <span className="block px-1 text-[11px] text-dim italic">
+                                      {t('importacao-historico-sugestao', {
+                                        categoria:
+                                          categories.find(
+                                            (c) => c.id === r.history_hint_category_id,
+                                          )?.path ?? '—',
+                                      })}
+                                    </span>
+                                  ) : null
+                                ) : null}
                               </td>
                             );
                           case 'amount':
