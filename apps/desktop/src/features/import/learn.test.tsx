@@ -181,26 +181,8 @@ describe('learning categories in the import preview', () => {
           description,
           category_id: padaria,
         });
-      // Settings › Profile: the Basic level, the way a person picks it.
-      const user = userEvent.setup();
-      window.location.hash = '#/ajustes?secao=perfil';
-      const levels = await screen.findByRole(
-        'radiogroup',
-        { name: 'Nível de experiência' },
-        { timeout: 15_000 },
-      );
-      await user.click(within(levels).getByRole('radio', { name: /Básico/ }));
-      await waitFor(
-        () =>
-          expect(
-            within(screen.getByRole('radiogroup', { name: 'Nível de experiência' }))
-              .getByRole('radio', { name: /Básico/ })
-              .getAttribute('aria-checked'),
-          ).toBe('true'),
-        { timeout: 15_000 },
-      );
-      window.location.hash = '#/lancamentos';
-      await screen.findByRole('grid', { name: 'Lançamentos' }, { timeout: 15_000 });
+      // The Basic level, with its plain wording (what Settings › Profile saves).
+      await mockCall('profile.set', { level: 'iniciante', tone: 'simples' });
     };
     const { user, dialog, table } = await openPreview(seedHistory);
     // The history mark in everyday words.

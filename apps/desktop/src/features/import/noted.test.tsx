@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
@@ -37,7 +37,7 @@ function ofx(): File {
 
 async function openPreview(before?: () => Promise<void>) {
   const user = userEvent.setup();
-  renderApp('unlocked', {}, '#/lancamentos');
+  const { queryClient } = renderApp('unlocked', {}, '#/lancamentos');
   await screen.findByRole('grid', { name: 'Lançamentos' }, { timeout: 15_000 });
   const accounts = (await mockCall('accounts.list', {})) as AccountView[];
   const account = accounts.find((a) => a.name === 'Itaú Conta Corrente')!;
@@ -53,6 +53,9 @@ async function openPreview(before?: () => Promise<void>) {
       description,
     });
   await before?.();
+  await act(async () => {
+    await queryClient.invalidateQueries();
+  });
   await user.keyboard('i');
   const dialog = await screen.findByRole('dialog', { name: 'Importar extrato' });
   await user.upload(within(dialog).getByLabelText('Arquivo do banco'), ofx());
@@ -111,25 +114,8 @@ describe('a hand-noted transaction when the statement arrives', () => {
 
   it('at the Basic level: plain wording, and only the status chip it already has', async () => {
     const toBasic = async () => {
-      const user = userEvent.setup();
-      window.location.hash = '#/ajustes?secao=perfil';
-      const levels = await screen.findByRole(
-        'radiogroup',
-        { name: 'Nível de experiência' },
-        { timeout: 15_000 },
-      );
-      await user.click(within(levels).getByRole('radio', { name: /Básico/ }));
-      await waitFor(
-        () =>
-          expect(
-            within(screen.getByRole('radiogroup', { name: 'Nível de experiência' }))
-              .getByRole('radio', { name: /Básico/ })
-              .getAttribute('aria-checked'),
-          ).toBe('true'),
-        { timeout: 15_000 },
-      );
-      window.location.hash = '#/lancamentos';
-      await screen.findByRole('grid', { name: 'Lançamentos' }, { timeout: 15_000 });
+      // The Basic level, with its plain wording (what Settings › Profile saves).
+      await mockCall('profile.set', { level: 'iniciante', tone: 'simples' });
     };
     const { user, dialog, table } = await openPreview(toBasic);
     expect(within(dialog).getByRole('button', { name: /Você já anotou 1/ })).toBeTruthy();
