@@ -863,8 +863,15 @@ fn dedupe(
         ));
     }
 
-    // 3. Possíveis duplicados: impressão digital ou data+valor+descrição parecida.
-    let mut consumed: HashSet<Id> = HashSet::new();
+    Ok(())
+}
+
+/// Possible duplicates (step 3 of the deduplication, after the hand-noted and planned matches):
+/// same fingerprint, or same date and amount with a very similar description, or the cash entry
+/// of a portfolio operation. A row whose hand-noted match was adopted keeps that match: the
+/// noted transaction is not offered again as a duplicate of another row.
+fn dedupe_possible(conn: &Connection, account_id: &str, rows: &mut [PreviewRow]) -> Result<()> {
+    let mut consumed: HashSet<Id> = rows.iter().filter_map(|r| r.manual_id.clone()).collect();
     let mut by_fp = conn.prepare_cached(
         "SELECT id FROM txn WHERE account_id = ?1 AND fingerprint = ?2 AND status <> 'planned'
           ORDER BY created_at, id",
@@ -884,14 +891,28 @@ fn dedupe(
               OR EXISTS (SELECT 1 FROM income_event ie WHERE ie.txn_id = t.id))
           ORDER BY t.created_at, t.id",
     )?;
+    // A hand-noted transaction adopted by an earlier import of a file without bank ids keeps
+    // the bank's fingerprint in its external id (`adopted_external_id`), which edits never touch.
+    let mut by_adopted =
+        conn.prepare_cached("SELECT id FROM txn WHERE account_id = ?1 AND external_id = ?2")?;
     for r in rows.iter_mut().filter(|r| r.status == RowStatus::New) {
         let (Some(date), Some(amount)) = (r.date.as_deref(), r.amount) else {
             continue;
         };
         let fp = transactions::fingerprint(date, amount, &r.description);
-        let ids: Vec<Id> = by_fp
+        let mut ids: Vec<Id> = by_fp
             .query_map(params![account_id, fp], |x| x.get(0))?
             .collect::<rusqlite::Result<_>>()?;
+        if r.external_id.is_none() {
+            ids.extend(
+                by_adopted
+                    .query_map(
+                        params![account_id, adopted_external_id(account_id, &fp)],
+                        |x| x.get(0),
+                    )?
+                    .collect::<rusqlite::Result<Vec<Id>>>()?,
+            );
+        }
         let mut hit = ids.into_iter().find(|id| !consumed.contains(id));
         if hit.is_none() {
             let same_day: Vec<(Id, String)> = by_day
@@ -990,6 +1011,131 @@ fn mark_planned(conn: &Connection, account_id: &str, rows: &mut [PreviewRow]) ->
             });
             r.planned_id = Some(id);
         }
+    }
+    Ok(())
+}
+
+/// External id given to a hand-noted transaction adopted from a row without a bank id: the
+/// account and the bank's fingerprint, so a later import of the same file still recognises it
+/// after the person edits the description (the `fingerprint` column follows the visible one).
+pub(crate) fn adopted_external_id(account_id: &str, fingerprint: &str) -> String {
+    format!("noted:{account_id}:{fingerprint}")
+}
+
+/// A hand-noted transaction a bank row may be (docs/import-matching.md).
+pub(crate) struct ManualCandidate {
+    pub id: Id,
+    pub description: String,
+    pub date: String,
+    pub amount: i64,
+    pub has_splits: bool,
+}
+
+/// Hand-noted transactions a bank row may be: same account and sign, income or expense (or a
+/// single-leg transfer), written by hand (no import batch, no bank id, not forecast, not an
+/// installment, not the cash entry of a portfolio operation, which has its own match), with the
+/// bank date from 3 days before to 5 days after the noted one and an amount up to 5% away
+/// (minimum 1.00). Best first: the same amount, then the nearest date, then the most similar
+/// description; `taken` are those already matched to other rows.
+pub(crate) fn manual_match(
+    conn: &Connection,
+    account_id: &str,
+    date: &str,
+    amount: i64,
+    description: &str,
+    taken: &HashSet<Id>,
+) -> Result<Option<ManualCandidate>> {
+    if amount == 0 {
+        return Ok(None);
+    }
+    let mut stmt = conn.prepare_cached(
+        "SELECT t.id, t.description, t.date, t.amount,
+                EXISTS (SELECT 1 FROM txn_split s WHERE s.txn_id = t.id),
+                abs(julianday(?3) - julianday(t.date))
+           FROM txn t
+          WHERE t.account_id = ?1 AND t.status <> 'planned'
+            AND t.import_id IS NULL AND t.external_id IS NULL AND t.installment_plan_id IS NULL
+            AND (t.kind IN ('expense', 'income') OR (t.kind = 'transfer' AND t.transfer_id IS NULL))
+            AND (t.amount < 0) = (?2 < 0)
+            AND abs(t.amount - ?2) <= max(100, abs(?2) * 5 / 100)
+            AND julianday(?3) - julianday(t.date) BETWEEN -3 AND 5
+            AND NOT EXISTS (SELECT 1 FROM trade tr WHERE tr.txn_id = t.id)
+            AND NOT EXISTS (SELECT 1 FROM income_event ie WHERE ie.txn_id = t.id)",
+    )?;
+    let mut found: Vec<(ManualCandidate, f64)> = stmt
+        .query_map(params![account_id, amount, date], |r| {
+            Ok((
+                ManualCandidate {
+                    id: r.get(0)?,
+                    description: r.get(1)?,
+                    date: r.get(2)?,
+                    amount: r.get(3)?,
+                    has_splits: r.get(4)?,
+                },
+                r.get::<_, f64>(5)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?
+        .into_iter()
+        .filter(|(c, _)| !taken.contains(&c.id))
+        .collect();
+    found.sort_by(|(a, da), (b, db)| {
+        (a.amount != amount)
+            .cmp(&(b.amount != amount))
+            .then(da.total_cmp(db))
+            .then(
+                text::similarity(&b.description, description)
+                    .total_cmp(&text::similarity(&a.description, description)),
+            )
+            .then(a.id.cmp(&b.id))
+    });
+    Ok(found.into_iter().next().map(|(c, _)| c))
+}
+
+/// In the preview: bank rows that are a transaction the person noted by hand. The same amount
+/// is `already_noted` (adopted on commit); an amount up to 5% away is only a possible match,
+/// off by default, unless the noted transaction is split (the parts would stop adding up).
+fn mark_manual(
+    conn: &Connection,
+    account_id: &str,
+    currency: &str,
+    rows: &mut [PreviewRow],
+) -> Result<()> {
+    let mut taken: HashSet<Id> = HashSet::new();
+    for r in rows.iter_mut().filter(|r| r.status == RowStatus::New) {
+        let (Some(date), Some(amount)) = (r.date.clone(), r.amount) else {
+            continue;
+        };
+        if !r
+            .kind
+            .is_some_and(|k| matches!(k, TxnKind::Expense | TxnKind::Income))
+        {
+            continue;
+        }
+        let Some(c) = manual_match(conn, account_id, &date, amount, &r.description, &taken)? else {
+            continue;
+        };
+        taken.insert(c.id.clone());
+        let what = args(&[
+            ("descricao", c.description.clone().into()),
+            ("data", transactions::util::date_text(&c.date).into()),
+            ("valor", money_text(c.amount, currency).into()),
+        ]);
+        let note = if c.amount == amount {
+            r.status = RowStatus::AlreadyNoted;
+            r.manual_id = Some(c.id);
+            t_args("nucleo-importacao-nota-ja-anotado", &what)
+        } else if c.has_splits {
+            t_args("nucleo-importacao-nota-anotado-dividido", &what)
+        } else {
+            r.manual_id = Some(c.id);
+            r.manual_possible = true;
+            t_args("nucleo-importacao-nota-pode-ser-anotado", &what)
+        };
+        r.note = Some(match r.note.take() {
+            Some(n) => format!("{n} · {note}"),
+            None => note,
+        });
     }
     Ok(())
 }
@@ -1138,6 +1284,8 @@ fn build_rows(
             history_count: 0,
             history_hint_category_id: None,
             inherited_member_id: None,
+            manual_id: None,
+            manual_possible: false,
         })
         .collect();
     resolve_plastics(
@@ -1148,12 +1296,22 @@ fn build_rows(
         &mut rows,
         &mut parsed.warnings,
     )?;
+    // The member each row inherits (docs/members.md): the card's plastic, else the account's
+    // single holder, looked up once for the whole preview.
+    let sole = transactions::sole_owner(conn, account_id)?;
     for r in rows.iter_mut() {
-        r.inherited_member_id =
-            transactions::inherited_member(conn, account_id, r.card_plastic_id.as_deref())?;
+        r.inherited_member_id = match &r.card_plastic_id {
+            Some(p) => crate::cards::plastics::member_of(conn, p)?.or_else(|| sole.clone()),
+            None => sole.clone(),
+        };
     }
+    // Order (docs/import-matching.md): duplicate by bank id → already noted → planned →
+    // possible duplicate.
     dedupe(conn, account_id, &mut rows, &mut parsed.warnings)?;
+    let currency = crate::accounts::currency_and_kind(conn, account_id)?.0;
+    mark_manual(conn, account_id, &currency, &mut rows)?;
     mark_planned(conn, account_id, &mut rows)?;
+    dedupe_possible(conn, account_id, &mut rows)?;
 
     let set = RuleSet::load_active(conn)?;
     let mut out = Vec::with_capacity(rows.len());
@@ -1164,8 +1322,10 @@ fn build_rows(
             applied_rules: vec![],
             statement_month: None,
         };
-        let eligible = matches!(p.row.status, RowStatus::New | RowStatus::PossibleDuplicate)
-            && p.row.kind.is_some_and(|k| k != TxnKind::CardPayment);
+        let eligible = matches!(
+            p.row.status,
+            RowStatus::New | RowStatus::PossibleDuplicate | RowStatus::AlreadyNoted
+        ) && p.row.kind.is_some_and(|k| k != TxnKind::CardPayment);
         if eligible && !set.is_empty() {
             let mut t = NewTxn::new(
                 account_id,
@@ -1243,7 +1403,10 @@ fn suggest_from_history(conn: &Connection, rows: &mut [PendingRow]) -> Result<()
 /// The merchant and kind a row looks up in the history: an importable income or expense
 /// without a category from a rule, with a merchant key long enough to mean one merchant.
 fn history_slot(r: &PreviewRow) -> Option<(&str, TxnKind)> {
-    let importable = matches!(r.status, RowStatus::New | RowStatus::PossibleDuplicate);
+    let importable = matches!(
+        r.status,
+        RowStatus::New | RowStatus::PossibleDuplicate | RowStatus::AlreadyNoted
+    );
     let kind = r
         .kind
         .filter(|k| matches!(k, TxnKind::Income | TxnKind::Expense))?;
@@ -1258,6 +1421,7 @@ fn counts(rows: &[PendingRow]) -> PreviewCounts {
             RowStatus::New => c.new += 1,
             RowStatus::Duplicate => c.duplicate += 1,
             RowStatus::PossibleDuplicate => c.possible_duplicate += 1,
+            RowStatus::AlreadyNoted => c.already_noted += 1,
             RowStatus::Error => c.error += 1,
             RowStatus::Ignored => c.ignored += 1,
         }
@@ -2020,6 +2184,7 @@ pub fn commit(ctx: &mut Ctx<'_>, args: &ImportCommitArgs) -> Result<ImportResult
         installments_paid,
         transfers_linked,
         planned_settled,
+        manual_matched: 0,
         skipped: total_rows as u32 - inserted,
         change_set_id: rec.change_set_id,
         backup_id,

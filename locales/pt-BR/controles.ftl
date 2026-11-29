@@ -92,6 +92,8 @@ controles-linha-duplicada = Duplicada
 controles-linha-possivel-duplicada = Possível duplicada
 controles-linha-erro = Com erro
 controles-linha-ignorada = Ignorada
+controles-linha-ja-anotada = Já anotado
+    .simples = Você já anotou
 
 ## Tipos de backup
 

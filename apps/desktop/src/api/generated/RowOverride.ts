@@ -10,4 +10,9 @@ member_id?: string | null, description?: string, kind?: TxnKind,
 /**
  * Substitui as tags sugeridas.
  */
-tags?: Array<string>, };
+tags?: Array<string>, 
+/**
+ * The hand-noted match: `false` = "not the same" (the row is imported as new), `true` =
+ * adopt a possible match. Absent = what the preview decided.
+ */
+same_as_noted?: boolean, };

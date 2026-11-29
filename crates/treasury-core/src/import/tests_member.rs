@@ -46,6 +46,7 @@ fn member_override(index: u32, member: Option<&str>) -> RowOverride {
         description: None,
         kind: None,
         tags: None,
+        same_as_noted: None,
     }
 }
 

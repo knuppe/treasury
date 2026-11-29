@@ -40,6 +40,9 @@ nucleo-importacao-nota-fitid-colisao = el banco repitió el FITID { $fitid } en 
 nucleo-importacao-nota-ja-importado = ya importado (mismo identificador)
 nucleo-importacao-nota-em-outra-conta = ya está en { $conta } (mismo identificador del banco)
 nucleo-importacao-nota-efetiva-previsto = cumple el previsto “{ $descricao }” del { $data }
+nucleo-importacao-nota-ja-anotado = es el “{ $descricao }” que anotaste el { $data }
+nucleo-importacao-nota-pode-ser-anotado = puede ser el “{ $descricao }” del { $data } ({ $valor })
+nucleo-importacao-nota-anotado-dividido = parece el “{ $descricao }” del { $data } ({ $valor }), pero está dividido y el monto es otro: entra como nuevo
 nucleo-importacao-nota-possivel-duplicado = misma fecha e importe que un movimiento existente, con descripción igual o parecida
 nucleo-importacao-nota-caixa-de-operacao = misma fecha e importe que el movimiento de caja que la cartera ya registró en esta cuenta ({ $descricao }): parece el mismo dinero
 # Notas guardadas en el movimiento.

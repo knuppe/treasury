@@ -152,6 +152,7 @@ const STATUS_TONE: Record<PreviewRow['status'], string> = {
   possible_duplicate: 'border-warning/60 text-warning',
   error: 'border-negative/60 text-negative',
   ignored: 'border-line text-dim',
+  already_noted: 'border-accent/50 text-accent',
 };
 
 /**

@@ -93,6 +93,8 @@ controles-linha-duplicada = Duplicada
 controles-linha-possivel-duplicada = Posible duplicada
 controles-linha-erro = Con error
 controles-linha-ignorada = Ignorada
+controles-linha-ja-anotada = Ya anotado
+    .simples = Ya lo anotaste
 
 ## Tipos de copia de seguridad
 

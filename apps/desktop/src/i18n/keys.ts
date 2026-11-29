@@ -6369,6 +6369,7 @@ export interface Messages {
   'controles-linha-duplicada': never;
   'controles-linha-erro': never;
   'controles-linha-ignorada': never;
+  'controles-linha-ja-anotada': never;
   'controles-linha-nova': never;
   'controles-linha-possivel-duplicada': never;
   'controles-n-anexo': { n: string | number };
@@ -13894,6 +13895,11 @@ export interface Messages {
   'nucleo-importacao-n43-tarjeta': never;
   'nucleo-importacao-n43-transferencia': never;
   'nucleo-importacao-nada-novo': never;
+  'nucleo-importacao-nota-anotado-dividido': {
+    data: string | number;
+    descricao: string | number;
+    valor: string | number;
+  };
   'nucleo-importacao-nota-caixa-de-operacao': { descricao: string | number };
   'nucleo-importacao-nota-descricao-original': { descricao: string | number };
   'nucleo-importacao-nota-documento': { numero: string | number };
@@ -13901,8 +13907,14 @@ export interface Messages {
   'nucleo-importacao-nota-em-outra-conta': { conta: string | number };
   'nucleo-importacao-nota-fitid-colisao': { fitid: string | number; novo: string | number };
   'nucleo-importacao-nota-fitid-repetido': { fitid: string | number };
+  'nucleo-importacao-nota-ja-anotado': { data: string | number; descricao: string | number };
   'nucleo-importacao-nota-ja-importado': never;
   'nucleo-importacao-nota-pagamento-sinal': never;
+  'nucleo-importacao-nota-pode-ser-anotado': {
+    data: string | number;
+    descricao: string | number;
+    valor: string | number;
+  };
   'nucleo-importacao-nota-possivel-duplicado': never;
   'nucleo-importacao-ofx-erro-sem-bloco': never;
   'nucleo-importacao-ofx-erro-sem-extrato': never;
@@ -25380,6 +25392,7 @@ export const KEYS: readonly MessageKey[] = [
   'controles-linha-duplicada',
   'controles-linha-erro',
   'controles-linha-ignorada',
+  'controles-linha-ja-anotada',
   'controles-linha-nova',
   'controles-linha-possivel-duplicada',
   'controles-n-anexo',
@@ -32084,6 +32097,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-importacao-n43-tarjeta',
   'nucleo-importacao-n43-transferencia',
   'nucleo-importacao-nada-novo',
+  'nucleo-importacao-nota-anotado-dividido',
   'nucleo-importacao-nota-caixa-de-operacao',
   'nucleo-importacao-nota-descricao-original',
   'nucleo-importacao-nota-documento',
@@ -32091,8 +32105,10 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-importacao-nota-em-outra-conta',
   'nucleo-importacao-nota-fitid-colisao',
   'nucleo-importacao-nota-fitid-repetido',
+  'nucleo-importacao-nota-ja-anotado',
   'nucleo-importacao-nota-ja-importado',
   'nucleo-importacao-nota-pagamento-sinal',
+  'nucleo-importacao-nota-pode-ser-anotado',
   'nucleo-importacao-nota-possivel-duplicado',
   'nucleo-importacao-ofx-erro-sem-bloco',
   'nucleo-importacao-ofx-erro-sem-extrato',

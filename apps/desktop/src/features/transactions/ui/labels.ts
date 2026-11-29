@@ -111,6 +111,7 @@ export const ROW_STATUS: Record<RowStatus, string> = labels({
   possible_duplicate: 'controles-linha-possivel-duplicada',
   error: 'controles-linha-erro',
   ignored: 'controles-linha-ignorada',
+  already_noted: 'controles-linha-ja-anotada',
 });
 
 export const BACKUP_KIND: Record<BackupKind, string> = labels({

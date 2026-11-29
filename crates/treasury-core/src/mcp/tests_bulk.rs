@@ -175,14 +175,9 @@ fn transactions_from_a_page_are_deduplicated_like_a_statement() {
     ]);
     let args = json!({"account_id": acc, "source": "extrato Itaú set/2026", "rows": rows});
     let (p, summary) = run(&api, "import_transactions", args.clone());
-    assert!(
-        summary.contains("2 novo(s)") && summary.contains("1 possível"),
-        "{summary}"
-    );
-    assert_eq!(
-        p["report"]["not_imported"][0]["status"],
-        "possible_duplicate"
-    );
+    // The bakery was noted by hand: the statement row is that one, not a new one.
+    assert!(summary.contains("2 novo(s)"), "{summary}");
+    assert_eq!(p["report"]["not_imported"][0]["status"], "already_noted");
     approve(&api, &p);
     assert_eq!(count(&api, "SELECT count(*) FROM txn"), 3);
     // Repeat: nothing new (same identifier and same fingerprint).

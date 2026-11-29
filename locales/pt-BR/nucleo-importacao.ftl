@@ -39,6 +39,9 @@ nucleo-importacao-nota-fitid-colisao = o banco repetiu o FITID { $fitid } em lan
 nucleo-importacao-nota-ja-importado = já importado (mesmo identificador)
 nucleo-importacao-nota-em-outra-conta = já está em { $conta } (mesmo identificador do banco)
 nucleo-importacao-nota-efetiva-previsto = efetiva o previsto “{ $descricao }” de { $data }
+nucleo-importacao-nota-ja-anotado = é o “{ $descricao }” que você anotou em { $data }
+nucleo-importacao-nota-pode-ser-anotado = pode ser o “{ $descricao }” de { $data } ({ $valor })
+nucleo-importacao-nota-anotado-dividido = parece o “{ $descricao }” de { $data } ({ $valor }), mas ele está dividido e o valor é outro: entra como novo
 nucleo-importacao-nota-possivel-duplicado = mesma data e valor de um lançamento existente, com descrição igual ou parecida
 nucleo-importacao-nota-caixa-de-operacao = mesma data e valor do caixa que a carteira já lançou nesta conta ({ $descricao }): parece o mesmo dinheiro
 # Notas gravadas no lançamento.

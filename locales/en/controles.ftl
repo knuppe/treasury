@@ -93,6 +93,8 @@ controles-linha-duplicada = Duplicate
 controles-linha-possivel-duplicada = Possible duplicate
 controles-linha-erro = Has errors
 controles-linha-ignorada = Ignored
+controles-linha-ja-anotada = Already noted
+    .simples = You noted it
 
 ## Backup types
 

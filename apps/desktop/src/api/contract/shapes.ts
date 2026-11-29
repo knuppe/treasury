@@ -595,6 +595,8 @@ export const PreviewRowShape = shape<PreviewRow>('PreviewRow', {
   history_count: 'number',
   history_hint_category_id: 'string|null',
   inherited_member_id: 'string|null',
+  manual_id: 'string|null',
+  manual_possible: 'boolean',
 });
 
 export const PreviewCountsShape = shape<PreviewCounts>('PreviewCounts', {
@@ -603,6 +605,7 @@ export const PreviewCountsShape = shape<PreviewCounts>('PreviewCounts', {
   possible_duplicate: 'number',
   error: 'number',
   ignored: 'number',
+  already_noted: 'number',
 });
 
 export const ImportPreviewShape = shape<ImportPreview>('ImportPreview', {
@@ -631,6 +634,7 @@ export const ImportResultShape = shape<ImportResult>('ImportResult', {
   installments_paid: 'number',
   transfers_linked: 'number',
   planned_settled: 'number',
+  manual_matched: 'number',
   change_set_id: 'string|null',
   backup_id: 'string|null',
   rules_created: ['any'],

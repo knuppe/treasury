@@ -66,6 +66,7 @@ fn category_override(index: u32, category: &str) -> RowOverride {
         description: None,
         kind: None,
         tags: None,
+        same_as_noted: None,
     }
 }
 

@@ -24,6 +24,8 @@ import type { PreviewRow } from '@/api/generated/PreviewRow';
 import type { RowOverride } from '@/api/generated/RowOverride';
 import type { TxnKind } from '@/api/generated/TxnKind';
 
+import { formatMoney } from '@/lib/format';
+
 import { onMockReset, registerMockHandlers } from '../mockRegistry';
 import { linkCategoryPayments } from './debt';
 import { guarded } from './ledger/boot';
@@ -48,7 +50,7 @@ import {
   rows,
   write,
 } from './ledger/store';
-import { fingerprint, fold, hashHex, verySimilar } from './ledger/text';
+import { fingerprint, fold, hashHex, similarity, verySimilar } from './ledger/text';
 import {
   categoryRule,
   compileRule,
@@ -687,6 +689,8 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       history_count: 0,
       history_hint_category_id: null,
       inherited_member_id: null,
+      manual_id: null,
+      manual_possible: false,
     };
   });
 
@@ -728,8 +732,22 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       row.note = 'já importado (mesmo identificador)';
     }
   }
-  // 3. Possíveis duplicados.
-  const consumed = new Set<string>();
+  // 3. Already noted by hand (mirror of `mark_manual` in import/engine.rs).
+  markManual(accountId, rowsOut);
+  // 4. Previsto que a linha efetiva (mesmas regras de `import::engine::planned_match`).
+  const taken = new Set<string>();
+  for (const row of rowsOut) {
+    if (row.status !== 'new' || !row.date || row.amount == null) continue;
+    if (row.kind !== 'expense' && row.kind !== 'income') continue;
+    const hit = plannedMatch(accountId, row.date, row.amount, taken);
+    if (!hit) continue;
+    taken.add(hit.id);
+    const note = `efetiva o previsto “${hit.description}” de ${brDate(hit.date)}`;
+    row.note = row.note ? `${row.note} · ${note}` : note;
+    row.planned_id = hit.id;
+  }
+  // 5. Possíveis duplicados (after the noted and planned matches).
+  const consumed = new Set<string>(rowsOut.flatMap((r) => (r.manual_id ? [r.manual_id] : [])));
   for (const row of rowsOut) {
     if (row.status !== 'new' || !row.date || row.amount == null) continue;
     const fp = fingerprint(row.date, row.amount, row.description);
@@ -737,6 +755,12 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       .filter((t) => t.fingerprint === fp)
       .sort((a, b) => a.created_at.localeCompare(b.created_at))
       .find((t) => !consumed.has(t.id));
+    // Adopted from a file without bank ids: the bank fingerprint lives in the external id.
+    hit ??= row.external_id
+      ? undefined
+      : existing.find(
+          (t) => !consumed.has(t.id) && t.external_id === adoptedExternalId(accountId, fp),
+        );
     hit ??= existing.find(
       (t) =>
         !consumed.has(t.id) &&
@@ -751,18 +775,6 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
       row.note = 'mesma data e valor de um lançamento existente, com descrição igual ou parecida';
     }
   }
-  // 4. Previsto que a linha efetiva (mesmas regras de `import::engine::planned_match`).
-  const taken = new Set<string>();
-  for (const row of rowsOut) {
-    if (row.status !== 'new' || !row.date || row.amount == null) continue;
-    if (row.kind !== 'expense' && row.kind !== 'income') continue;
-    const hit = plannedMatch(accountId, row.date, row.amount, taken);
-    if (!hit) continue;
-    taken.add(hit.id);
-    const note = `efetiva o previsto “${hit.description}” de ${brDate(hit.date)}`;
-    row.note = row.note ? `${row.note} · ${note}` : note;
-    row.planned_id = hit.id;
-  }
   for (const row of rowsOut)
     row.inherited_member_id = inheritedMember(accountId, row.card_plastic_id);
   // Regras.
@@ -770,7 +782,9 @@ function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: st
   const pending = rowsOut.map((row, i) => {
     const p: Pending = { row, notes: raw[i]!.notes, applied: [] };
     const eligible =
-      (row.status === 'new' || row.status === 'possible_duplicate') &&
+      (row.status === 'new' ||
+        row.status === 'possible_duplicate' ||
+        row.status === 'already_noted') &&
       row.kind &&
       row.kind !== 'card_payment';
     if (eligible && set.length) {
@@ -842,8 +856,74 @@ function suggestFromHistory(list: Pending[]) {
   }
 }
 
+/** Mirror of `adopted_external_id` (import/engine.rs). */
+export const adoptedExternalId = (accountId: string, fp: string) => `noted:${accountId}:${fp}`;
+
+/** Mirror of `manual_match` and `mark_manual` (import/engine.rs): a bank row that is a
+ * transaction noted by hand. The mock has no portfolio cash entries to leave out. */
+function markManual(accountId: string, list: PreviewRow[]) {
+  const currency = currencyAndKind(accountId).currency;
+  const splits = new Set(rows('txn_split').map((s) => s.txn_id));
+  const days = (a: string, b: string) => (Date.parse(a) - Date.parse(b)) / 86_400_000;
+  const taken = new Set<string>();
+  for (const r of list) {
+    if (r.status !== 'new' || !r.date || r.amount == null || !r.amount) continue;
+    if (r.kind !== 'expense' && r.kind !== 'income') continue;
+    const amount = r.amount;
+    const date = r.date;
+    const found = rows('txn')
+      .filter(
+        (t) =>
+          t.account_id === accountId &&
+          t.status !== 'planned' &&
+          !t.import_id &&
+          !t.external_id &&
+          !t.installment_plan_id &&
+          (t.kind === 'expense' ||
+            t.kind === 'income' ||
+            (t.kind === 'transfer' && !t.transfer_id)) &&
+          t.amount < 0 === amount < 0 &&
+          Math.abs(t.amount - amount) <= Math.max(100, Math.trunc((Math.abs(amount) * 5) / 100)) &&
+          days(date, t.date) >= -3 &&
+          days(date, t.date) <= 5 &&
+          !taken.has(t.id),
+      )
+      .sort(
+        (a, b) =>
+          Number(a.amount !== amount) - Number(b.amount !== amount) ||
+          Math.abs(days(date, a.date)) - Math.abs(days(date, b.date)) ||
+          similarity(b.description, r.description) - similarity(a.description, r.description) ||
+          a.id.localeCompare(b.id),
+      );
+    const c = found[0];
+    if (!c) continue;
+    taken.add(c.id);
+    const what = `“${c.description}” de ${brDate(c.date).slice(0, 5)}`;
+    let note: string;
+    if (c.amount === amount) {
+      r.status = 'already_noted';
+      r.manual_id = c.id;
+      note = `é o “${c.description}” que você anotou em ${brDate(c.date).slice(0, 5)}`;
+    } else if (splits.has(c.id)) {
+      note = `parece o ${what} (${formatMoney(c.amount, currency)}), mas ele está dividido e o valor é outro: entra como novo`;
+    } else {
+      r.manual_id = c.id;
+      r.manual_possible = true;
+      note = `pode ser o ${what} (${formatMoney(c.amount, currency)})`;
+    }
+    r.note = r.note ? `${r.note} · ${note}` : note;
+  }
+}
+
 function counts(list: Pending[]): PreviewCounts {
-  const c: PreviewCounts = { new: 0, duplicate: 0, possible_duplicate: 0, error: 0, ignored: 0 };
+  const c: PreviewCounts = {
+    new: 0,
+    duplicate: 0,
+    possible_duplicate: 0,
+    error: 0,
+    ignored: 0,
+    already_noted: 0,
+  };
   for (const p of list) c[p.row.status]++;
   return c;
 }
@@ -1222,6 +1302,7 @@ function commit(args: Record<string, unknown>): ImportResult {
     installments_paid: rec.value.paid,
     transfers_linked: 0,
     planned_settled: rec.value.settled,
+    manual_matched: 0,
     skipped: stored.rows.length - rec.value.inserted,
     change_set_id: rec.changeSetId,
     backup_id: toInsert.length > 200 ? newId() : null,

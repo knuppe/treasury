@@ -85,3 +85,5 @@ controles-n-tela-screener = { $n ->
         [1] { $n } ecrã do screener
        *[other] { $n } ecrãs do screener
     }
+controles-linha-ja-anotada = Já anotado
+    .simples = Já o anotou

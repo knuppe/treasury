@@ -15,6 +15,10 @@ transfers_linked: number,
  */
 planned_settled: number, 
 /**
+ * Hand-noted transactions adopted by the statement (nothing new written for them).
+ */
+manual_matched: number, 
+/**
  * Desfazer a importação = `changes.undo` deste conjunto.
  */
 change_set_id: string | null, 

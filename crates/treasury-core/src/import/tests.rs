@@ -392,8 +392,26 @@ fn possible_duplicates_by_fingerprint_and_similarity() {
     );
     let b = env.txn(&conta, "2026-10-05", -3990, "Netflix.com assinatura", None);
     env.txn(&conta, "2026-10-08", -120000, "Aluguel", None);
+    // Noted by hand, they are the statement's own rows (docs/import-matching.md).
     let p = prev(&mut env, &conta, "nu.ofx", NUBANK_OFX);
     use RowStatus::*;
+    assert_eq!(
+        statuses(&p),
+        vec![New, AlreadyNoted, AlreadyNoted, New, New]
+    );
+    assert_eq!(p.rows[1].manual_id.as_ref(), Some(&a));
+    assert_eq!(p.rows[2].manual_id.as_ref(), Some(&b));
+    // Recorded by another path, with an id of their own: possible duplicates, as always.
+    for (id, ext) in [(&a, "outro-1"), (&b, "outro-2")] {
+        env.db
+            .conn()
+            .execute(
+                "UPDATE txn SET external_id = ?2 WHERE id = ?1",
+                rusqlite::params![id, ext],
+            )
+            .unwrap();
+    }
+    let p = prev(&mut env, &conta, "nu.ofx", NUBANK_OFX);
     assert_eq!(
         statuses(&p),
         vec![New, PossibleDuplicate, PossibleDuplicate, New, New]
@@ -591,6 +609,7 @@ fn overrides_and_skips() {
                 description: Some("Pix do Fulano".into()),
                 kind: None,
                 tags: Some(vec!["família".into()]),
+                same_as_noted: None,
             }]),
             learn: None,
         },
@@ -626,6 +645,7 @@ fn overrides_and_skips() {
                 description: None,
                 kind: None,
                 tags: None,
+                same_as_noted: None,
             }]),
             learn: None,
         },

@@ -65,4 +65,14 @@ history_hint_category_id: string | null,
  * The member the row gets if nothing else chooses one (docs/members.md): the member of the
  * additional or virtual card, else the account's single holder; `null` = the family.
  */
-inherited_member_id: string | null, };
+inherited_member_id: string | null, 
+/**
+ * The hand-noted transaction this row matches (docs/import-matching.md): the one adopted
+ * on commit (`already_noted`), or a possible match (`manual_possible`).
+ */
+manual_id: string | null, 
+/**
+ * The amount differs a little (up to 5%): only a possible match, off by default; the
+ * person turns it on with `RowOverride.same_as_noted`.
+ */
+manual_possible: boolean, };

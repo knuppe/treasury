@@ -30,6 +30,8 @@ mod tests_learn;
 #[cfg(test)]
 mod tests_member;
 #[cfg(test)]
+mod tests_noted;
+#[cfg(test)]
 pub(crate) mod testutil;
 
 use serde::{Deserialize, Serialize};
@@ -245,6 +247,9 @@ pub enum RowStatus {
     Duplicate,
     /// Mesma data, valor e descrição de um lançamento existente: revisar.
     PossibleDuplicate,
+    /// The person already noted this transaction by hand (`manual_id`): on commit the noted
+    /// transaction is adopted by the statement instead of a new one being written.
+    AlreadyNoted,
     Error,
     /// Não é lançamento (linha de saldo, valor zero): não é gravada.
     Ignored,
@@ -315,6 +320,14 @@ pub struct PreviewRow {
     /// additional or virtual card, else the account's single holder; `null` = the family.
     #[serde(default)]
     pub inherited_member_id: Option<Id>,
+    /// The hand-noted transaction this row matches (docs/import-matching.md): the one adopted
+    /// on commit (`already_noted`), or a possible match (`manual_possible`).
+    #[serde(default)]
+    pub manual_id: Option<Id>,
+    /// The amount differs a little (up to 5%): only a possible match, off by default; the
+    /// person turns it on with `RowOverride.same_as_noted`.
+    #[serde(default)]
+    pub manual_possible: bool,
 }
 
 /// Where a preview row's category came from.
@@ -339,6 +352,9 @@ pub struct PreviewCounts {
     pub error: u32,
     #[ts(type = "number")]
     pub ignored: u32,
+    #[serde(default)]
+    #[ts(type = "number")]
+    pub already_noted: u32,
 }
 
 /// Dados da conta lidos do OFX, para conferir com a conta escolhida.
@@ -471,6 +487,11 @@ pub struct RowOverride {
     /// Substitui as tags sugeridas.
     #[ts(optional)]
     pub tags: Option<Vec<String>>,
+    /// The hand-noted match: `false` = "not the same" (the row is imported as new), `true` =
+    /// adopt a possible match. Absent = what the preview decided.
+    #[serde(default)]
+    #[ts(optional)]
+    pub same_as_noted: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -534,6 +555,10 @@ pub struct ImportResult {
     #[serde(default)]
     #[ts(type = "number")]
     pub planned_settled: u32,
+    /// Hand-noted transactions adopted by the statement (nothing new written for them).
+    #[serde(default)]
+    #[ts(type = "number")]
+    pub manual_matched: u32,
     /// Desfazer a importação = `changes.undo` deste conjunto.
     pub change_set_id: Option<Id>,
     /// Backup feito antes de uma importação grande.
