@@ -184,3 +184,27 @@ fn the_quick_window_reaches_only_what_it_needs() {
     // A remote page in the quick webview gains nothing.
     assert!(get_ipc_response(&quick, request("api_call", "https://golpe.com/")).is_err());
 }
+
+/// The note kept outside the vault while it is locked (`quick.note`, `quick.waiting`): Tauri's
+/// ACL lets the main and quick windows call `api_call`, and inside it the shell keeps these
+/// commands for the quick window alone (docs/quick-entry.md).
+#[test]
+fn only_the_quick_window_notes_with_the_vault_locked() {
+    for cmd in ["quick.note", "quick.waiting"] {
+        assert!(crate::quick::webview_may_call("quick", cmd), "{cmd}");
+        for label in ["main", "outra"] {
+            assert!(
+                !crate::quick::webview_may_call(label, cmd),
+                "{cmd} in {label}"
+            );
+        }
+    }
+    // Reading the notes back is not in the quick window's list.
+    for cmd in [
+        "import.inbox_list",
+        "import.inbox_file",
+        "import.note_preview",
+    ] {
+        assert!(!crate::quick::webview_may_call("quick", cmd), "{cmd}");
+    }
+}

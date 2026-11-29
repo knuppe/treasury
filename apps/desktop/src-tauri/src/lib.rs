@@ -129,10 +129,11 @@ async fn api_call(
     args: Option<Value>,
 ) -> Result<Value, ApiError> {
     // The quick window (docs/quick-entry.md) reaches only what noting an expense needs.
-    if webview.label() == quick::LABEL && !quick::allows(&cmd) {
+    // The notes kept outside the vault while it is locked are the quick window's alone.
+    if !quick::webview_may_call(webview.label(), &cmd) {
         return Err(ApiError {
             code: "forbidden".into(),
-            message: format!("{cmd}: not available in the quick window"),
+            message: format!("{cmd}: not available in this window"),
             details: None,
         });
     }

@@ -24,7 +24,9 @@ pub fn spawn(app: AppHandle) {
                 if !api.is_unlocked() {
                     continue;
                 }
-                match api.with_session(|s, _| treasury_core::import::inbox::scan(s.db.conn())) {
+                match api.with_session(|s, paths| {
+                    treasury_core::import::inbox::scan_all(s.db.conn(), paths)
+                }) {
                     Ok(r) => {
                         warned = false;
                         for item in r.added {

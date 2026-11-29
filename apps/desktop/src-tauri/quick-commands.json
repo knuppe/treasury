@@ -5,6 +5,8 @@
   "forecast.daily_allowance",
   "household.list_members",
   "profile.get",
+  "quick.note",
+  "quick.waiting",
   "system.locale",
   "transactions.create",
   "transactions.suggest",

@@ -30,6 +30,17 @@ pub fn allows(cmd: &str) -> bool {
     COMMANDS.iter().any(|c| c == cmd)
 }
 
+/// Whether a webview may call this core command: the quick window only its list; the others
+/// everything but the `quick.*` commands (the note kept outside the vault while it is locked),
+/// which only the quick window needs.
+pub fn webview_may_call(label: &str, cmd: &str) -> bool {
+    if label == LABEL {
+        allows(cmd)
+    } else {
+        !cmd.starts_with("quick.")
+    }
+}
+
 /// Whether the arguments of a launch ask for the quick window.
 pub fn wants_quick<S: AsRef<str>>(args: &[S]) -> bool {
     args.iter().any(|a| a.as_ref() == FLAG)
@@ -302,9 +313,22 @@ mod tests {
             "mcp.create_key",
             "system.set_shell_settings",
             "settings.set",
+            "import.inbox_list",
+            "import.note_preview",
         ] {
             assert!(!allows(cmd), "{cmd}");
         }
+    }
+
+    #[test]
+    fn only_the_quick_window_notes_with_the_vault_locked() {
+        for cmd in ["quick.note", "quick.waiting"] {
+            assert!(allows(cmd), "{cmd}");
+            assert!(webview_may_call(LABEL, cmd), "{cmd}");
+            assert!(!webview_may_call("main", cmd), "{cmd} in the main window");
+        }
+        assert!(webview_may_call("main", "transactions.create"));
+        assert!(!webview_may_call(LABEL, "import.inbox_list"));
     }
 
     #[test]
