@@ -97,6 +97,7 @@ A few more rules:
 | [design/loan-cet.md](design/loan-cet.md) | Total effective cost (CET, APR, TAEG) of loans: study and plan |
 | [learned-rules.md](learned-rules.md) | Learned rules and annual expenses in the forecast |
 | [import-matching.md](import-matching.md) | Duplicate detection in the import: bank id, already noted, planned, possible duplicate |
+| [migration-from-another-app.md](migration-from-another-app.md) | Bringing the history from another app: accounts, categories and transactions from a CSV or spreadsheet |
 | [subscriptions.md](subscriptions.md) | Subscriptions and recurring charges |
 | [forecast.md](forecast.md) | Balance forecast and how much to spend today |
 | [notifications.md](notifications.md) | Reminders and system notifications |
