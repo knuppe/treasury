@@ -256,14 +256,14 @@ export function SalesPanel() {
       {
         key: 'date',
         header: t('carteira-col-data'),
-        width: '9%',
+        width: '10%',
         cell: (x) => <span className="num">{formatDate(x.date)}</span>,
         sortValue: (x) => x.date,
       },
       {
         key: 'asset',
         header: t('carteira-col-ativo'),
-        width: '17%',
+        width: '12%',
         cell: (x) => (
           <span className="flex min-w-0 flex-col">
             <span className="num truncate text-fg">{x.ticker ?? x.name}</span>
@@ -277,7 +277,9 @@ export function SalesPanel() {
       {
         key: 'qty',
         header: t('carteira-col-qtd'),
-        width: '7%',
+        // Room for a date and for a crypto quantity with its decimals; the asset column gives
+        // it up and cuts its lines instead.
+        width: '10%',
         numeric: true,
         cell: (x) => (isValueOnly(x.class) ? '—' : <Private>{formatQuantity(x.quantity)}</Private>),
         sortValue: (x) => (isValueOnly(x.class) ? -1 : Number(x.quantity)),
@@ -331,7 +333,7 @@ export function SalesPanel() {
       {
         key: 'income',
         header: t('carteira-vendas-col-proventos'),
-        width: '10%',
+        width: '11%',
         numeric: true,
         cell: (x) =>
           x.income ? <Money cents={x.income} signed /> : <span className="text-dim">—</span>,
@@ -348,7 +350,7 @@ export function SalesPanel() {
       {
         key: 'real',
         header: t('carteira-vendas-col-real', { indice: index }),
-        width: '13%',
+        width: '12%',
         numeric: true,
         cell: (x) => (
           <span className="flex flex-col items-end">
@@ -533,7 +535,9 @@ export function SalesPanel() {
             </InstrumentCard>
           ) : null}
           <TechTable
-            className="[&_table]:table-fixed"
+            // Twelve columns in a fixed layout: the headers wrap instead of running over the
+            // next column (and, in the last one, past the table).
+            className="[&_table]:table-fixed [&_th]:h-auto [&_th]:py-1.5 [&_th]:align-bottom [&_th]:whitespace-normal"
             minWidth="1000px"
             label={t('carteira-vendas-tabela')}
             prefsId="carteira-vendas"

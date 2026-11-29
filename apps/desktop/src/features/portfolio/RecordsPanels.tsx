@@ -245,41 +245,57 @@ function SelectionLine({
   );
 }
 
-/** Name of the crypto operation a row belongs to (with the other crypto or account). */
-function kindLabel(tr: Trade): string | null {
-  const name =
-    tr.kind === 'swap'
-      ? t('carteira-cripto-tipo-troca')
-      : tr.kind === 'transfer'
-        ? t('carteira-cripto-tipo-transferencia')
-        : tr.kind === 'staking'
-          ? t('carteira-cripto-tipo-staking')
-          : tr.kind === 'airdrop'
-            ? t('carteira-cripto-tipo-airdrop')
-            : tr.kind === 'mining'
-              ? t('carteira-cripto-tipo-mineracao')
-              : tr.kind === 'reward'
-                ? t('carteira-cripto-tipo-recebimento')
-                : null;
-  if (!name) return null;
-  return tr.counterpart ? t('carteira-cripto-tipo-com', { tipo: name, com: tr.counterpart }) : name;
+/** Name of the crypto operation a row belongs to. */
+function kindName(tr: Trade): string | null {
+  return tr.kind === 'swap'
+    ? t('carteira-cripto-tipo-troca')
+    : tr.kind === 'transfer'
+      ? t('carteira-cripto-tipo-transferencia')
+      : tr.kind === 'staking'
+        ? t('carteira-cripto-tipo-staking')
+        : tr.kind === 'airdrop'
+          ? t('carteira-cripto-tipo-airdrop')
+          : tr.kind === 'mining'
+            ? t('carteira-cripto-tipo-mineracao')
+            : tr.kind === 'reward'
+              ? t('carteira-cripto-tipo-recebimento')
+              : null;
 }
 
 function SideBadge({ trade }: { trade: Trade }) {
   const { side } = trade;
   const adjustment = trade.adjustment === true;
-  const kind = kindLabel(trade);
+  const kind = kindName(trade);
+  // The other crypto of a swap or the other account of a transfer goes on a second line, cut
+  // to the column: on one line it made the table wider than the window.
+  const other = kind ? trade.counterpart : null;
   // A position adjustment or a transfer moved no money: it is not a purchase or a sale.
   const neutral = adjustment || trade.kind === 'transfer';
   const tone = neutral ? 'text-dim' : side === 'buy' ? 'text-positive' : 'text-negative';
   return (
-    <span className={cx('whitespace-nowrap', tone)}>
-      <span aria-hidden>{side === 'buy' ? '▲ ' : '▼ '}</span>
-      {adjustment
-        ? t('carteira-ajuste-de-posicao')
-        : (kind ?? (side === 'buy' ? t('carteira-compra') : t('carteira-venda')))}
+    <span
+      className={cx('inline-flex max-w-[8rem] flex-col align-top', tone)}
+      title={kind && other ? t('carteira-cripto-tipo-com', { tipo: kind, com: other }) : undefined}
+    >
+      <span className="whitespace-nowrap">
+        <span aria-hidden>{side === 'buy' ? '▲ ' : '▼ '}</span>
+        {adjustment
+          ? t('carteira-ajuste-de-posicao')
+          : (kind ?? (side === 'buy' ? t('carteira-compra') : t('carteira-venda')))}
+      </span>
+      {other ? <span className="truncate font-sans text-[11.5px] text-dim">{other}</span> : null}
     </span>
   );
+}
+
+/**
+ * Decimals of the unit price in the list. A swap, a transfer or a received quantity has no
+ * quoted price: the row keeps value ÷ quantity, with a long tail that says nothing, so it is
+ * shown short. Below one unit the tail is the price itself and stays.
+ */
+function priceDecimals(tr: Trade): number {
+  const derived = tr.kind != null && tr.kind !== 'trade';
+  return derived && Math.abs(Number(tr.price)) >= 1 ? 2 : 8;
 }
 
 const ALL = '__all__';
@@ -366,7 +382,13 @@ export function TradesTable({ assetId, compact = false }: { assetId?: string; co
         header: t('carteira-col-preco'),
         numeric: true,
         cell: (tr) =>
-          tr.by_value ? '—' : <Private>{formatUnitPrice(tr.price, tr.currency)}</Private>,
+          tr.by_value ? (
+            '—'
+          ) : (
+            <Private>
+              {formatUnitPrice(tr.price, tr.currency, { maxDecimals: priceDecimals(tr) })}
+            </Private>
+          ),
       },
       {
         key: 'costs',
