@@ -7,6 +7,7 @@
 import { Link, useNavigate } from 'react-router';
 
 import type { Dashboard } from '@/api/generated/Dashboard';
+import { useNextStep } from '@/api/hooks/attention';
 import { useEmergencyReserve } from '@/api/hooks/goals';
 import { useProfile } from '@/api/hooks/profile';
 import { tipOfTheDay } from '@/content/tips';
@@ -15,6 +16,8 @@ import { cx } from '@/design/cx';
 import { tRich } from '@/features/settings/richText';
 import { t } from '@/i18n';
 import { formatMoney, formatMonthLong, minorUnits, todayIso } from '@/lib/format';
+
+import { useImportHub } from '@/features/import/importHub';
 
 import { Explain } from './Explain';
 
@@ -208,6 +211,9 @@ export function SimpleDashboard({
   const navigate = useNavigate();
   const profile = useProfile().data;
   const tip = profile ? tipOfTheDay(profile, todayIso()) : null;
+  // First use (little history yet): bringing it from another app is the second way in.
+  const firstUse = Boolean(useNextStep().data?.alt_route);
+  const openMigration = useImportHub((s) => s.setMigrateOpen);
   return (
     <div className="flex flex-col gap-5">
       <p className="text-[15px] text-fg">
@@ -222,6 +228,15 @@ export function SimpleDashboard({
         >
           {t('perfil-anotar-gasto')}
         </Button>
+        {firstUse ? (
+          <Button
+            variant="secondary"
+            icon={<Icon name="clip" size={14} />}
+            onClick={() => openMigration(true)}
+          >
+            {t('importacao-migrar-entrada')}
+          </Button>
+        ) : null}
         <Button
           variant="secondary"
           icon={<Icon name="plus" size={14} />}

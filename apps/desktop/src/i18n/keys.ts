@@ -6734,6 +6734,7 @@ export interface Messages {
   'degraus-know-categorias-acao': { n: string | number };
   'degraus-know-meses': { alvo: string | number; n: string | number };
   'degraus-know-meses-acao': never;
+  'degraus-know-migrar-acao': never;
   'degraus-know-sem-contas': never;
   'degraus-know-sem-contas-acao': never;
   'degraus-know-titulo': never;
@@ -9080,6 +9081,95 @@ export interface Messages {
   'importacao-membro-linha': { n: string | number };
   'importacao-membro-marcadas': never;
   'importacao-membro-marcadas-escolher': never;
+  'importacao-migrar-a-criar': { categorias: string | number; contas: string | number };
+  'importacao-migrar-amostra': never;
+  'importacao-migrar-arquivo': never;
+  'importacao-migrar-arquivo-dica': never;
+  'importacao-migrar-backup': never;
+  'importacao-migrar-categoria-de': { nome: string | number };
+  'importacao-migrar-categorias-dica': never;
+  'importacao-migrar-col-categoria': never;
+  'importacao-migrar-col-conta': never;
+  'importacao-migrar-col-entrada': never;
+  'importacao-migrar-col-membro': never;
+  'importacao-migrar-col-notas': never;
+  'importacao-migrar-col-saida': never;
+  'importacao-migrar-col-subcategoria': never;
+  'importacao-migrar-col-tags': never;
+  'importacao-migrar-col-tipo': never;
+  'importacao-migrar-colunas-nao-reconhecidas': never;
+  'importacao-migrar-colunas-reconhecidas': { n: string | number };
+  'importacao-migrar-com-erro': never;
+  'importacao-migrar-concluida': { n: string | number };
+  'importacao-migrar-concluida-dica': never;
+  'importacao-migrar-concluir': never;
+  'importacao-migrar-conferir': never;
+  'importacao-migrar-confira-saldos': never;
+  'importacao-migrar-confira-saldos-dica': never;
+  'importacao-migrar-conta': never;
+  'importacao-migrar-conta-nova-nome': never;
+  'importacao-migrar-contas-dica': {
+    fim: string | number;
+    inicio: string | number;
+    n: string | number;
+  };
+  'importacao-migrar-continuar': never;
+  'importacao-migrar-criar-categoria': never;
+  'importacao-migrar-criar-conta': never;
+  'importacao-migrar-deixar-fora': never;
+  'importacao-migrar-descricao': never;
+  'importacao-migrar-encontrada': never;
+  'importacao-migrar-entrada': never;
+  'importacao-migrar-entrada-dica': never;
+  'importacao-migrar-entrada-saida': never;
+  'importacao-migrar-erro-linha': {
+    conta: string | number;
+    erro: string | number;
+    linha: string | number;
+  };
+  'importacao-migrar-erros': { n: string | number };
+  'importacao-migrar-etapa-arquivo': never;
+  'importacao-migrar-etapa-categorias': never;
+  'importacao-migrar-etapa-colunas': never;
+  'importacao-migrar-etapa-contas': never;
+  'importacao-migrar-etapa-previa': never;
+  'importacao-migrar-etapa-saldos': never;
+  'importacao-migrar-explicacao': never;
+  'importacao-migrar-fechamento': never;
+  'importacao-migrar-incluir-possiveis': { n: string | number };
+  'importacao-migrar-ja-existem': never;
+  'importacao-migrar-membros-desconhecidos': { nomes: string | number };
+  'importacao-migrar-moeda': never;
+  'importacao-migrar-n-lancamentos': { n: string | number };
+  'importacao-migrar-nome-conta': never;
+  'importacao-migrar-nova': never;
+  'importacao-migrar-novos': never;
+  'importacao-migrar-par': {
+    data: string | number;
+    de: string | number;
+    para: string | number;
+    valor: string | number;
+  };
+  'importacao-migrar-por-conta': never;
+  'importacao-migrar-resumo': {
+    anotados: string | number;
+    erros: string | number;
+    existentes: string | number;
+    novos: string | number;
+  };
+  'importacao-migrar-saldo-ajustado': never;
+  'importacao-migrar-saldo-bate': never;
+  'importacao-migrar-saldo-calculado': never;
+  'importacao-migrar-saldo-hoje': never;
+  'importacao-migrar-sem-categoria': never;
+  'importacao-migrar-sem-conta': never;
+  'importacao-migrar-titulo': never;
+  'importacao-migrar-transferencias': never;
+  'importacao-migrar-transferencias-dica': never;
+  'importacao-migrar-trazer': { n: string | number };
+  'importacao-migrar-trazidos': { n: string | number; transferencias: string | number };
+  'importacao-migrar-usar-conta': never;
+  'importacao-migrar-vencimento': never;
   'importacao-motor-analisar': never;
   'importacao-motor-imagens': never;
   'importacao-n-importados': { n: string | number };
@@ -13894,6 +13984,13 @@ export interface Messages {
   'nucleo-importacao-linhas-erro-vazio': never;
   'nucleo-importacao-linhas-erro-vencimento': { valor: string | number };
   'nucleo-importacao-linhas-erro-vencimento-cartao': never;
+  'nucleo-importacao-migracao-aviso-membros': { nomes: string | number };
+  'nucleo-importacao-migracao-aviso-repetido': never;
+  'nucleo-importacao-migracao-erro-cartao': { nome: string | number };
+  'nucleo-importacao-migracao-erro-conta': { nome: string | number };
+  'nucleo-importacao-migracao-erro-nome': never;
+  'nucleo-importacao-migracao-historico': { arquivo: string | number };
+  'nucleo-importacao-migracao-ref-previa': never;
   'nucleo-importacao-n43-abonare': never;
   'nucleo-importacao-n43-comision': never;
   'nucleo-importacao-n43-nomina': never;
@@ -25737,6 +25834,7 @@ export const KEYS: readonly MessageKey[] = [
   'degraus-know-categorias-acao',
   'degraus-know-meses',
   'degraus-know-meses-acao',
+  'degraus-know-migrar-acao',
   'degraus-know-sem-contas',
   'degraus-know-sem-contas-acao',
   'degraus-know-titulo',
@@ -28020,6 +28118,77 @@ export const KEYS: readonly MessageKey[] = [
   'importacao-membro-linha',
   'importacao-membro-marcadas',
   'importacao-membro-marcadas-escolher',
+  'importacao-migrar-a-criar',
+  'importacao-migrar-amostra',
+  'importacao-migrar-arquivo',
+  'importacao-migrar-arquivo-dica',
+  'importacao-migrar-backup',
+  'importacao-migrar-categoria-de',
+  'importacao-migrar-categorias-dica',
+  'importacao-migrar-col-categoria',
+  'importacao-migrar-col-conta',
+  'importacao-migrar-col-entrada',
+  'importacao-migrar-col-membro',
+  'importacao-migrar-col-notas',
+  'importacao-migrar-col-saida',
+  'importacao-migrar-col-subcategoria',
+  'importacao-migrar-col-tags',
+  'importacao-migrar-col-tipo',
+  'importacao-migrar-colunas-nao-reconhecidas',
+  'importacao-migrar-colunas-reconhecidas',
+  'importacao-migrar-com-erro',
+  'importacao-migrar-concluida',
+  'importacao-migrar-concluida-dica',
+  'importacao-migrar-concluir',
+  'importacao-migrar-conferir',
+  'importacao-migrar-confira-saldos',
+  'importacao-migrar-confira-saldos-dica',
+  'importacao-migrar-conta',
+  'importacao-migrar-conta-nova-nome',
+  'importacao-migrar-contas-dica',
+  'importacao-migrar-continuar',
+  'importacao-migrar-criar-categoria',
+  'importacao-migrar-criar-conta',
+  'importacao-migrar-deixar-fora',
+  'importacao-migrar-descricao',
+  'importacao-migrar-encontrada',
+  'importacao-migrar-entrada',
+  'importacao-migrar-entrada-dica',
+  'importacao-migrar-entrada-saida',
+  'importacao-migrar-erro-linha',
+  'importacao-migrar-erros',
+  'importacao-migrar-etapa-arquivo',
+  'importacao-migrar-etapa-categorias',
+  'importacao-migrar-etapa-colunas',
+  'importacao-migrar-etapa-contas',
+  'importacao-migrar-etapa-previa',
+  'importacao-migrar-etapa-saldos',
+  'importacao-migrar-explicacao',
+  'importacao-migrar-fechamento',
+  'importacao-migrar-incluir-possiveis',
+  'importacao-migrar-ja-existem',
+  'importacao-migrar-membros-desconhecidos',
+  'importacao-migrar-moeda',
+  'importacao-migrar-n-lancamentos',
+  'importacao-migrar-nome-conta',
+  'importacao-migrar-nova',
+  'importacao-migrar-novos',
+  'importacao-migrar-par',
+  'importacao-migrar-por-conta',
+  'importacao-migrar-resumo',
+  'importacao-migrar-saldo-ajustado',
+  'importacao-migrar-saldo-bate',
+  'importacao-migrar-saldo-calculado',
+  'importacao-migrar-saldo-hoje',
+  'importacao-migrar-sem-categoria',
+  'importacao-migrar-sem-conta',
+  'importacao-migrar-titulo',
+  'importacao-migrar-transferencias',
+  'importacao-migrar-transferencias-dica',
+  'importacao-migrar-trazer',
+  'importacao-migrar-trazidos',
+  'importacao-migrar-usar-conta',
+  'importacao-migrar-vencimento',
   'importacao-motor-analisar',
   'importacao-motor-imagens',
   'importacao-n-importados',
@@ -32103,6 +32272,13 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-importacao-linhas-erro-vazio',
   'nucleo-importacao-linhas-erro-vencimento',
   'nucleo-importacao-linhas-erro-vencimento-cartao',
+  'nucleo-importacao-migracao-aviso-membros',
+  'nucleo-importacao-migracao-aviso-repetido',
+  'nucleo-importacao-migracao-erro-cartao',
+  'nucleo-importacao-migracao-erro-conta',
+  'nucleo-importacao-migracao-erro-nome',
+  'nucleo-importacao-migracao-historico',
+  'nucleo-importacao-migracao-ref-previa',
   'nucleo-importacao-n43-abonare',
   'nucleo-importacao-n43-comision',
   'nucleo-importacao-n43-nomina',

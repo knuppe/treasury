@@ -419,3 +419,94 @@ documento-texto-paginas-corridas = Pages as plain text (the check did not match)
 documento-texto-conteudo = Document content
 documento-texto-copiar = Copy
 documento-texto-copiado = Text copied
+
+## Bring from another app (docs/migration-from-another-app.md)
+
+importacao-migrar-entrada = Bring from another app
+importacao-migrar-entrada-dica = A spreadsheet or CSV from another app, with several accounts and categories.
+importacao-migrar-titulo = Bring the history from another app
+    .simples = Bring what you kept somewhere else
+importacao-migrar-descricao = Accounts, categories and transactions at once, undone in one step.
+    .simples = The accounts, categories and spending come together. If you don't like it, you can undo it all.
+importacao-migrar-explicacao = Export the history of the app you used (or use your own spreadsheet) as CSV or Excel. Treasury recognises the columns by their name: date, amount or in and out, description, category, subcategory, account, tags, notes, type and member. You check everything before saving.
+    .simples = Save the history of the other app (or your spreadsheet) as CSV or Excel and pick the file here. You check everything before saving.
+importacao-migrar-etapa-arquivo = File
+importacao-migrar-etapa-colunas = Columns
+importacao-migrar-etapa-contas = Accounts
+importacao-migrar-etapa-categorias = Categories
+importacao-migrar-etapa-previa = Preview
+importacao-migrar-etapa-saldos = Balances
+importacao-migrar-arquivo = File from the other app
+importacao-migrar-arquivo-dica = CSV, .xlsx, .xls or .ods. In a spreadsheet, the sheet with the most rows is read.
+importacao-migrar-colunas-reconhecidas = { $n } rows. The columns were recognised by their name; check them and adjust what you need.
+importacao-migrar-colunas-nao-reconhecidas = I could not recognise the columns by their name. Choose which column is the date, the description and the amount.
+importacao-migrar-col-conta = Account
+importacao-migrar-col-categoria = Category
+importacao-migrar-col-subcategoria = Subcategory
+importacao-migrar-col-tags = Tags
+importacao-migrar-col-notas = Notes
+importacao-migrar-col-tipo = Type (income, expense, transfer)
+importacao-migrar-col-membro = Family member
+importacao-migrar-col-entrada = In
+importacao-migrar-col-saida = Out
+importacao-migrar-entrada-saida = In and out in separate columns
+importacao-migrar-amostra = First rows of the file
+importacao-migrar-continuar = Continue
+importacao-migrar-contas-dica = { $n } transactions from { $inicio } to { $fim }. Say where each account of the file goes.
+importacao-migrar-sem-conta = No account in the file
+importacao-migrar-n-lancamentos = { $n ->
+    [one] { $n } transaction
+   *[other] { $n } transactions
+}
+importacao-migrar-usar-conta = Goes to
+importacao-migrar-criar-conta = Create a new account
+importacao-migrar-deixar-fora = Leave out
+importacao-migrar-conta-nova-nome = Imported account
+importacao-migrar-nome-conta = Account name
+importacao-migrar-moeda = Currency
+importacao-migrar-fechamento = Closing day
+importacao-migrar-vencimento = Due day
+importacao-migrar-membros-desconhecidos = People in the file who are not in the family: { $nomes }. Those transactions keep the account holder.
+importacao-migrar-erros = { $n ->
+    [one] { $n } row could not be read and is left out.
+   *[other] { $n } rows could not be read and are left out.
+}
+importacao-migrar-categorias-dica = Categories with the same name as yours are already chosen. The others are created, or you pick one of yours or leave them uncategorised. “A > B” becomes category A with subcategory B.
+importacao-migrar-encontrada = already exists
+importacao-migrar-categoria-de = Category for { $nome }
+importacao-migrar-criar-categoria = Create this category
+importacao-migrar-sem-categoria = Leave uncategorised
+importacao-migrar-resumo = { $novos } new · { $anotados } already noted by hand · { $existentes } already in the vault · { $erros } with errors
+    .simples = { $novos } new · { $anotados } you had already noted · { $existentes } were already here · { $erros } with a problem
+importacao-migrar-a-criar = { $contas } accounts and { $categorias } categories will be created.
+importacao-migrar-por-conta = Transactions per account
+importacao-migrar-conta = Account
+importacao-migrar-novos = New
+importacao-migrar-ja-existem = Already there
+importacao-migrar-com-erro = With errors
+importacao-migrar-nova = new
+importacao-migrar-erro-linha = { $conta }, row { $linha }: { $erro }
+importacao-migrar-incluir-possiveis = Also save the { $n } possible repeats
+importacao-migrar-transferencias = Transfers between the accounts
+importacao-migrar-transferencias-dica = Money out of one account and the same amount into another on the same day: they are linked as one transfer. Untick the ones that are not.
+importacao-migrar-par = { $data }: { $valor } from { $de } to { $para }
+importacao-migrar-backup = This is a large import: a backup of the vault is made before saving.
+importacao-migrar-trazer = { $n ->
+    [one] Bring { $n } transaction
+   *[other] Bring { $n } transactions
+}
+importacao-migrar-concluida = { $n ->
+    [one] { $n } transaction brought
+   *[other] { $n } transactions brought
+}
+importacao-migrar-concluida-dica = To undo it all at once, use the change history.
+importacao-migrar-trazidos = { $n } transactions brought, { $transferencias } transfers linked.
+importacao-migrar-confira-saldos = Check the balance of each account
+importacao-migrar-confira-saldos-dica = Type the balance the account has at the bank today. The difference goes in as an adjustment on the first day of the history, so the balance is right from the start.
+    .simples = Type how much the account has today. If it differs, Treasury fixes the starting balance.
+importacao-migrar-saldo-calculado = From the history:
+importacao-migrar-saldo-hoje = Balance today
+importacao-migrar-conferir = Check
+importacao-migrar-saldo-bate = The balance matches.
+importacao-migrar-saldo-ajustado = Balance adjusted from the first day.
+importacao-migrar-concluir = Done

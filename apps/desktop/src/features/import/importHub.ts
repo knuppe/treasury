@@ -17,6 +17,9 @@ interface ImportHubState {
   takePending: () => File[];
   /** Esquece a origem (arquivo já tratado). */
   forget: (names: string[]) => void;
+  /** The history-from-another-app wizard (docs/migration-from-another-app.md). */
+  migrateOpen: boolean;
+  setMigrateOpen: (open: boolean) => void;
 }
 
 export const useImportHub = create<ImportHubState>()((set, get) => ({
@@ -35,6 +38,8 @@ export const useImportHub = create<ImportHubState>()((set, get) => ({
     if (files.length) set({ pending: [] });
     return files;
   },
+  migrateOpen: false,
+  setMigrateOpen: (migrateOpen) => set({ migrateOpen }),
   forget: (names) =>
     set((s) => {
       const origins = { ...s.origins };

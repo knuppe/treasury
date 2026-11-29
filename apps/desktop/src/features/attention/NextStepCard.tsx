@@ -56,11 +56,19 @@ export function NextStepCard({ className }: { className?: string }) {
       <p className="text-[12.5px] text-dim">{s.why}</p>
       <p className="text-[13px] text-fg">{s.action}</p>
       {s.estimated ? <p className="text-[12px] text-warning">{t('degraus-estimado')}</p> : null}
-      {route ? (
-        <div>
-          <Button size="sm" variant="secondary" onClick={() => void navigate(route)}>
-            {t('painel-abrir')}
-          </Button>
+      {s.alt_action ? <p className="text-[12.5px] text-dim">{s.alt_action}</p> : null}
+      {route || s.alt_route ? (
+        <div className="flex flex-wrap gap-2">
+          {route ? (
+            <Button size="sm" variant="secondary" onClick={() => void navigate(route)}>
+              {t('painel-abrir')}
+            </Button>
+          ) : null}
+          {s.alt_route ? (
+            <Button size="sm" variant="ghost" onClick={() => void navigate(s.alt_route!)}>
+              {t('importacao-migrar-entrada')}
+            </Button>
+          ) : null}
         </div>
       ) : null}
     </section>
