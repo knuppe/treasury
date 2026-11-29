@@ -61,9 +61,18 @@ export interface TxnDialogProps {
   txn?: TxnView | null;
   initialMode?: TxnDialogMode;
   initialAccountId?: string;
+  /** A new transfer already filled in (the settlement between members): destination and amount. */
+  initialTransfer?: TransferPreset;
   onSaved?: (txn: TxnView | null) => void;
   /** "Criar regra a partir deste lançamento". */
   onSuggestRule?: (txn: TxnView) => void;
+}
+
+export interface TransferPreset {
+  toAccountId: string;
+  /** Positive, in cents. */
+  amount: number;
+  description: string;
 }
 
 const NO_MEMBER = '__none__';
@@ -114,6 +123,7 @@ function initialState(
   txn: TxnView | null | undefined,
   mode: TxnDialogMode,
   accountId: string,
+  preset?: TransferPreset,
 ): FormState {
   if (txn) {
     return {
@@ -154,11 +164,11 @@ function initialState(
   return {
     mode,
     accountId,
-    toAccountId: '',
+    toAccountId: preset?.toAccountId ?? '',
     date: todayIso(),
-    amount: null,
+    amount: preset?.amount ?? null,
     toAmount: null,
-    description: '',
+    description: preset?.description ?? '',
     payee: '',
     notes: '',
     categoryId: null,
@@ -194,6 +204,7 @@ export function TxnDialog({
   txn,
   initialMode = 'expense',
   initialAccountId,
+  initialTransfer,
   onSaved,
   onSuggestRule,
 }: TxnDialogProps) {
@@ -205,7 +216,9 @@ export function TxnDialog({
     accounts.find((a) => !a.archived && a.kind === 'checking')?.id ??
     accounts[0]?.id ??
     '';
-  const [form, setForm] = useState<FormState>(() => initialState(txn, initialMode, defaultAccount));
+  const [form, setForm] = useState<FormState>(() =>
+    initialState(txn, initialMode, defaultAccount, initialTransfer),
+  );
   const isCardAccount = accounts.find((a) => a.id === form.accountId)?.kind === 'credit_card';
   const plasticsQuery = useCardPlastics(isCardAccount ? form.accountId : null);
   const plastics = plasticsQuery.data ?? [];
@@ -228,7 +241,7 @@ export function TxnDialog({
   const nextKey = `${txn?.id ?? 'new'}:${String(open)}`;
   if (nextKey !== key) {
     setKey(nextKey);
-    setForm(initialState(txn, initialMode, defaultAccount));
+    setForm(initialState(txn, initialMode, defaultAccount, initialTransfer));
     setError(null);
     setFiles([]);
   }

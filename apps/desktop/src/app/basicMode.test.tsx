@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { ProfileLevel } from '@/api/generated/ProfileLevel';
 import { primaryTabs, type LevelTab } from '@/design/components';
+import { FAMILY_TABS } from '@/screens/Familia';
 import { TXN_TABS } from '@/screens/Lancamentos';
 import { renderApp } from '@/test/renderApp';
 
@@ -21,6 +22,7 @@ const MAX_FIELDS = 6;
 /** Tab lists that follow the level. A screen that adopts `LevelTabsList` joins the list. */
 const TAB_LISTS: Record<string, readonly LevelTab[]> = {
   lancamentos: TXN_TABS,
+  familia: FAMILY_TABS,
 };
 
 const fields = (el: HTMLElement) =>

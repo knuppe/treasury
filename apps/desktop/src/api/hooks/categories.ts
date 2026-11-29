@@ -27,7 +27,10 @@ export const useCreateCategory = () =>
   useCoreMutation<CategoryInput, Category>('categories.create', { affects: ['categories'] });
 
 export const useUpdateCategory = () =>
-  useCoreMutation<CategoryPatch, Category>('categories.update', { affects: ['categories'] });
+  // The house categories feed the settlement between members (household.settlement).
+  useCoreMutation<CategoryPatch, Category>('categories.update', {
+    affects: ['categories', 'household'],
+  });
 
 export const useDeleteCategory = () =>
   useCoreMutation<CategoryDeleteArgs, CategoryUsage>('categories.delete', {
