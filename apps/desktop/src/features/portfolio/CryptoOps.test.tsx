@@ -72,10 +72,9 @@ describe('crypto operations in the mock', () => {
     })) as Trade;
     expect(out).toMatchObject({ side: 'sell', kind: 'transfer', counterpart: 'Avenue (EUA)' });
     const rows = (await trades('ast-btc')).filter((t) => t.link_id === out.link_id);
-    expect(rows.map((t) => [t.side, t.account_id, t.quantity]).sort()).toEqual([
-      ['buy', 'acc-avenue', '0.0099'],
-      ['sell', 'acc-binance', '0.01'],
-    ]);
+    expect(
+      rows.map((t) => `${t.side} ${t.account_id} ${t.quantity}`).sort((a, b) => a.localeCompare(b)),
+    ).toEqual(['buy acc-avenue 0.0099', 'sell acc-binance 0.01']);
     await expect(
       mockCall('portfolio.transfer', {
         asset_id: 'ast-btc',

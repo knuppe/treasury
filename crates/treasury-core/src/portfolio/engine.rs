@@ -466,8 +466,9 @@ pub(crate) fn replay_observed(
     };
     let curve = is_curve(&book.asset);
     let ccy = book.asset.currency.clone();
-    // Cost that left with the exit leg of a transfer, waiting for its entry leg.
-    let mut carried: HashMap<String, (Decimal, Decimal)> = HashMap::new();
+    // Cost that left with the exit leg of a transfer, waiting for its entry leg (native, base),
+    // with the base cost and the quantity from before the exit.
+    let mut carried: HashMap<String, (Decimal, Decimal, Decimal, Decimal)> = HashMap::new();
     let (mut ti, mut ai) = (0, 0);
     // Posições herdadas entram no início do dia da mudança.
     let mut inh = book.inherited.iter().filter(|i| i.date <= until).peekable();
@@ -552,11 +553,14 @@ pub(crate) fn replay_observed(
         if t.kind == TradeKind::Transfer {
             // A transfer between accounts: the position leaves one account and enters the
             // other with its cost, and nothing is realized. With both legs in the book, the
-            // cost that left is the cost that enters; with only the entry leg (the book of the
-            // receiving account), the cost recorded on the leg stands in for it.
+            // cost that left is the cost that enters, and the two legs show as one step (the
+            // cost layers keep their purchase dates); with only one leg (the book of one of
+            // the accounts), the exit leaves at the average cost and the entry comes in at the
+            // cost recorded on the leg.
             match t.side {
                 TradeSide::Sell => {
                     let qty = t.qty.min(st.native.qty);
+                    let mut waits = false;
                     if qty > Decimal::ZERO {
                         let share = qty / st.native.qty;
                         let (out, out_base) = (st.native.cost * share, st.base.cost * share);
@@ -569,28 +573,43 @@ pub(crate) fn replay_observed(
                             st.base.cost = Decimal::ZERO;
                         }
                         if let Some(link) = &t.link_id {
-                            carried.insert(link.clone(), (out, out_base));
+                            waits = book.trades[ti..].iter().any(|o| {
+                                o.date <= until
+                                    && o.kind == TradeKind::Transfer
+                                    && o.side == TradeSide::Buy
+                                    && o.link_id.as_ref() == Some(link)
+                            });
+                            carried.insert(link.clone(), (out, out_base, before, qty_before));
                         }
+                    }
+                    if !waits {
+                        obs(&Step {
+                            qty_before,
+                            qty_after: st.native.qty,
+                            ..step(t.date, before, st.base.cost)
+                        })?;
                     }
                 }
                 TradeSide::Buy => {
                     let recorded = t.qty * t.price + t.costs;
-                    let (cost, cost_base) = t
-                        .link_id
-                        .as_ref()
-                        .and_then(|l| carried.remove(l))
+                    let pair = t.link_id.as_ref().and_then(|l| carried.remove(l));
+                    let (cost, cost_base) = pair
+                        .map(|p| (p.0, p.1))
                         .unwrap_or((recorded, recorded * fx));
                     st.native.qty += t.qty;
                     st.native.cost += cost;
                     st.base.qty += t.qty;
                     st.base.cost += cost_base;
+                    // Seen from before the exit leg when it is in the book.
+                    let (from_cost, from_qty) =
+                        pair.map(|p| (p.2, p.3)).unwrap_or((before, qty_before));
+                    obs(&Step {
+                        qty_before: from_qty,
+                        qty_after: st.native.qty,
+                        ..step(t.date, from_cost, st.base.cost)
+                    })?;
                 }
             }
-            obs(&Step {
-                qty_before,
-                qty_after: st.native.qty,
-                ..step(t.date, before, st.base.cost)
-            })?;
             continue;
         }
         match t.side {

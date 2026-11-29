@@ -396,12 +396,14 @@ pub fn candidates(conn: &Connection, txn_id: &str) -> Result<Vec<Candidate>> {
     let desc = fold(&row.description);
     let abs = row.amount.abs();
     let mut out = vec![];
-    // Operações da carteira perto da data, de valor parecido (bruto + custos).
+    // Operações da carteira perto da data, de valor parecido (bruto + custos). The legs of a
+    // crypto swap, transfer or received quantity never moved cash, so they are not candidates.
     let side = if row.amount < 0 { "buy" } else { "sell" };
     let mut stmt = conn.prepare(
         "SELECT t.id, t.date, t.quantity, t.price, t.fees, t.taxes, t.currency, COALESCE(a.ticker, a.name), a.name
            FROM trade t JOIN asset a ON a.id = t.asset_id
           WHERE t.side = ?1 AND abs(julianday(t.date) - julianday(?2)) <= ?3
+            AND t.kind = 'trade'
             AND t.id NOT IN (SELECT target_id FROM txn_link WHERE target_kind = 'trade')
             AND (t.txn_id IS NULL OR t.txn_id <> ?4)
           ORDER BY abs(julianday(t.date) - julianday(?2))",

@@ -333,6 +333,34 @@ fn a_transfer_carries_the_cost_and_is_never_a_sale() {
     );
     assert_eq!(leg.cash_amount, 0);
 
+    // With both legs in the book, the transfer is one step that leaves the cost as it was (the
+    // cost layers of the sales ledger keep their purchase dates).
+    let book = engine::load_book(db.conn(), &btc, None).unwrap();
+    let mut steps = vec![];
+    engine::replay_observed(
+        db.conn(),
+        &book,
+        parse_date("2026-12-31").unwrap(),
+        &mut |s| {
+            steps.push((
+                s.qty_before,
+                s.qty_after,
+                s.cost_before,
+                s.cost_after,
+                s.sell.is_some(),
+            ));
+            Ok(())
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        steps,
+        vec![
+            (dec!(0), dec!(1), dec!(0), dec!(300000), false),
+            (dec!(1), dec!(0.999), dec!(300000), dec!(300000), false),
+        ]
+    );
+
     // Not a sale anywhere: no month in the crypto tax, nothing in the sales ledger, and the
     // bought and sold totals of the asset ignore it.
     assert!(
