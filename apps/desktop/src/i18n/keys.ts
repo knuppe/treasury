@@ -5473,6 +5473,7 @@ export interface Messages {
   'cofre-mais-acoes': never;
   'cofre-menu-cofre-atual': { nome: string | number };
   'cofre-menu-descricao': never;
+  'cofre-menu-exportar': never;
   'cofre-menu-titulo': never;
   'cofre-menu-trocar': never;
   'cofre-nome': never;
@@ -24536,6 +24537,7 @@ export const KEYS: readonly MessageKey[] = [
   'cofre-mais-acoes',
   'cofre-menu-cofre-atual',
   'cofre-menu-descricao',
+  'cofre-menu-exportar',
   'cofre-menu-titulo',
   'cofre-menu-trocar',
   'cofre-nome',

@@ -1,5 +1,6 @@
 /** Menu lateral: o cofre em uso e o atalho para trocar, criar ou abrir outro (docs/vaults.md). */
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import { useVaultStatus } from '@/api/vaultQueries';
 import { Dialog } from '@/design/components';
@@ -9,6 +10,7 @@ import { VaultSwitcher } from '@/vault/VaultSwitcher';
 export function VaultMenu() {
   const { data: status } = useVaultStatus();
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
   if (!status) return null;
   const many = status.vault_count > 1;
   return (
@@ -31,6 +33,19 @@ export function VaultMenu() {
       }
     >
       <VaultSwitcher onDone={() => setOpen(false)} />
+      {/* Export in plain sight (Settings › Data), at every level. */}
+      <div className="mt-3 border-t border-line pt-3">
+        <button
+          type="button"
+          className="text-[12.5px] text-accent hover:underline"
+          onClick={() => {
+            setOpen(false);
+            void navigate('/ajustes?secao=dados');
+          }}
+        >
+          {t('cofre-menu-exportar')}
+        </button>
+      </div>
     </Dialog>
   );
 }
