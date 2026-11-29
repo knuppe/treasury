@@ -72,6 +72,11 @@ The phone as a notepad: a `.txt` saved in the Inbox folder with one expense per 
 - **Closing the item**: the item becomes `imported` once every line read is recorded and there are no
   unread lines, or the person ticks "Remove from the inbox even with unread lines". Until then it
   stays in the Inbox. (The file itself already left the folder when it was stored in the vault.)
+- **Noted with the vault locked**: the quick window keeps notes taken with the vault locked in a
+  local box outside the vault, never in the Inbox folder; each Inbox read with the vault
+  unlocked (also with the folder watch off) turns that box into one quick note item, "Anotado
+  com o cofre bloqueado", reviewed and recorded as above
+  ([quick-entry.md](quick-entry.md#noting-with-the-vault-locked)).
 - Quick notes are not offered from the Downloads folder, and the ingestion e-mail treats a `.txt` as an ordinary piece; dropped
   in the import window, a `.txt` note opens the same review.
 - **Basic level**: plain wording in the review. The Inbox tab itself is not in the Basic layout
@@ -103,7 +108,8 @@ The phone as a notepad: a `.txt` saved in the Inbox folder with one expense per 
 ## In the code
 
 - `crates/treasury-core/src/import/inbox.rs` (reading and items), `import/quick_note.rs` (quick
-  notes), `crates/treasury-core/src/mcp/inbox_files.rs`
+  notes), `import/quick_pending.rs` (notes taken with the vault locked),
+  `crates/treasury-core/src/mcp/inbox_files.rs`
   (swap of `inbox_id` and `path` for `files`), `apps/desktop/src-tauri/src/inbox.rs` (periodic
   reading); table `inbox_item` (V162).
 

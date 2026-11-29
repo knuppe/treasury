@@ -25,7 +25,7 @@ to unlock the other.
 | `vaults.add {path, name?, purpose?, select?}` | Registers an existing .db file (refuses unencrypted SQLite and duplicate files) |
 | `vaults.select {id}` | Switches vault (locks the current one) |
 | `vaults.update {id, name?, purpose?}` | Renames or changes the purpose |
-| `vaults.remove {id, delete_file?}` | Removes it from the list; the file stays where it is, or, with `delete_file`, goes to the Trash (along with the `.keys`; the backups stay, and its quick unlock is turned off); the vault in use cannot be removed |
+| `vaults.remove {id, delete_file?}` | Removes it from the list; the file stays where it is, or, with `delete_file`, goes to the Trash (along with the `.keys`; the backups stay, and its quick unlock is turned off); the notes taken for it with the vault locked are deleted ([quick-entry.md](quick-entry.md#noting-with-the-vault-locked)); the vault in use cannot be removed |
 | `vaults.copy {id, name?}` | Creates a copy of the vault (same password), listed as "… (copy)", without switching vaults; the open one is copied through SQLite's backup API |
 | `vaults.new_demo {name, household_name, password, profile}` | Creates a separate demo vault and fills it with the assistant's history ([demo.md](demo.md)) |
 
