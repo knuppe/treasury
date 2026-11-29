@@ -87,6 +87,7 @@ degraus-know-meses = { $n ->
    *[other] Hay { $n } meses completos de movimientos.
 } Con { $alvo }, Treasury puede decir adónde va el dinero.
 degraus-know-meses-acao = Importa los extractos de los últimos meses o sigue anotando los gastos.
+degraus-know-migrar-acao = Si ya usabas otra app o una hoja de cálculo, puedes traer el historial con sus cuentas y categorías.
 degraus-know-categorias = El { $pct } de los movimientos de los últimos 90 días tiene categoría. A partir del { $alvo }, los totales por categoría pasan a ser confiables.
 degraus-know-categorias-acao = { $n ->
     [one] Ponle categoría al movimiento que falta.

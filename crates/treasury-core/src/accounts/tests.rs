@@ -550,6 +550,7 @@ fn messages_follow_the_installation_language() {
                     balance: -5000,
                     note: None,
                     reconcile: Some(false),
+                    adjust_from: None,
                 },
                 d(TODAY),
             )

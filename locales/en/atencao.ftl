@@ -87,6 +87,7 @@ degraus-know-meses = { $n ->
    *[other] There are { $n } complete months of transactions.
 } With { $alvo }, Treasury can tell where the money goes.
 degraus-know-meses-acao = Import the statements of the last months or keep writing down your spending.
+degraus-know-migrar-acao = If you used another app or a spreadsheet before, you can bring the history with its accounts and categories.
 degraus-know-categorias = { $pct } of the transactions of the last 90 days have a category. From { $alvo } on, the totals by category become reliable.
 degraus-know-categorias-acao = { $n ->
     [one] Give a category to the one transaction that is missing it.

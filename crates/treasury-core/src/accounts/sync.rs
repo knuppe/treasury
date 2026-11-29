@@ -34,6 +34,12 @@ pub struct SyncBalanceArgs {
     #[serde(default)]
     #[ts(optional)]
     pub reconcile: Option<bool>,
+    /// History brought from another app (docs/migration-from-another-app.md): the adjustment
+    /// goes on this earlier date (the first day of the history) instead of `date`, so the
+    /// balance is right from the start. The mark still records the balance on `date`.
+    #[serde(default)]
+    #[ts(optional)]
+    pub adjust_from: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -340,6 +346,15 @@ pub fn sync_balance(tx: &Transaction<'_>, a: &SyncBalanceArgs, today: NaiveDate)
             "nucleo-contas-sincronia-erro-futuro",
         )));
     }
+    let adjust_on = match a
+        .adjust_from
+        .as_deref()
+        .map(str::trim)
+        .filter(|d| !d.is_empty())
+    {
+        Some(d) => fmt_date(crate::time::parse_record_date(d)?.min(date)),
+        None => fmt_date(date),
+    };
     let date = fmt_date(date);
     let (currency, _) = super::currency_and_kind(tx, &a.account_id)?;
     let computed = super::balance(tx, &a.account_id, &date, false)?;
@@ -351,14 +366,25 @@ pub fn sync_balance(tx: &Transaction<'_>, a: &SyncBalanceArgs, today: NaiveDate)
         .filter(|n| !n.is_empty())
         .map(str::to_string);
     let adjustment = if diff != 0 {
-        Some(insert_adjustment(
+        let id = insert_adjustment(
             tx,
             &a.account_id,
-            &date,
+            &adjust_on,
             &currency,
             (a.balance, computed),
             note.as_deref(),
-        )?)
+        )?;
+        if adjust_on != date {
+            // The note tells the balance of the day it was checked.
+            tx.execute(
+                "UPDATE txn SET notes = ?2 WHERE id = ?1",
+                params![
+                    id,
+                    adjustment_note(&date, &currency, (a.balance, computed), note.as_deref())
+                ],
+            )?;
+        }
+        Some(id)
     } else {
         None
     };

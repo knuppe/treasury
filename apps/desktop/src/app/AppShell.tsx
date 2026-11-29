@@ -16,6 +16,7 @@ import { useCountryInfo } from '@/api/hooks/country';
 import { CompanionHost, CompanionLauncher } from '@/features/companion/CompanionPanel';
 import { listenApp } from '@/features/agent/tauriBridge';
 import { DownloadOffers } from '@/features/import/DownloadOffers';
+import { MigrationWizard } from '@/features/import/MigrationWizard';
 import { UniversalImport } from '@/features/import/UniversalImport';
 import { useDataEvents } from '@/api/hooks/dataEvents';
 import { useAppSettings } from '@/api/hooks/settings';
@@ -156,6 +157,7 @@ export function AppShell() {
           >
             <CompanionHost />
             <UniversalImport />
+            <MigrationWizard />
             <DataEventsListener />
           </div>
           <main

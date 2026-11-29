@@ -25,4 +25,9 @@ rungs: Array<LadderRung>,
 /**
  * Leitura provisória: há conta do dia a dia sem extrato recente.
  */
-estimated: boolean, };
+estimated: boolean, 
+/**
+ * A second way to do it, when there is one: while there is little history, bringing it
+ * from another app (docs/migration-from-another-app.md).
+ */
+alt_action: string | null, alt_route: string | null, };

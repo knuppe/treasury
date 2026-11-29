@@ -419,3 +419,94 @@ documento-texto-paginas-corridas = Páginas como texto corrido (la verificación
 documento-texto-conteudo = Contenido del documento
 documento-texto-copiar = Copiar
 documento-texto-copiado = Texto copiado
+
+## Traer de otra app (docs/migration-from-another-app.md)
+
+importacao-migrar-entrada = Traer de otra app
+importacao-migrar-entrada-dica = Una hoja de cálculo o CSV de otra app, con varias cuentas y categorías.
+importacao-migrar-titulo = Traer el historial de otra app
+    .simples = Traer lo que anotabas en otro lugar
+importacao-migrar-descricao = Cuentas, categorías y movimientos de una vez, con un solo paso para deshacer.
+    .simples = Las cuentas, las categorías y los gastos llegan juntos. Si no te gusta, puedes deshacer todo.
+importacao-migrar-explicacao = Exporta el historial de la app que usabas (o usa tu hoja de cálculo) en CSV o Excel. Treasury reconoce las columnas por su nombre: fecha, importe o entrada y salida, descripción, categoría, subcategoría, cuenta, etiquetas, notas, tipo y miembro. Revisas todo antes de guardar.
+    .simples = Guarda el historial de la otra app (o tu hoja de cálculo) en CSV o Excel y elige el archivo aquí. Revisas todo antes de guardar.
+importacao-migrar-etapa-arquivo = Archivo
+importacao-migrar-etapa-colunas = Columnas
+importacao-migrar-etapa-contas = Cuentas
+importacao-migrar-etapa-categorias = Categorías
+importacao-migrar-etapa-previa = Vista previa
+importacao-migrar-etapa-saldos = Saldos
+importacao-migrar-arquivo = Archivo de la otra app
+importacao-migrar-arquivo-dica = CSV, .xlsx, .xls u .ods. En la hoja de cálculo, se lee la pestaña con más filas.
+importacao-migrar-colunas-reconhecidas = { $n } filas. Las columnas se reconocieron por su nombre; revísalas y ajusta lo que haga falta.
+importacao-migrar-colunas-nao-reconhecidas = No reconocí las columnas por su nombre. Elige qué columna es la fecha, la descripción y el importe.
+importacao-migrar-col-conta = Cuenta
+importacao-migrar-col-categoria = Categoría
+importacao-migrar-col-subcategoria = Subcategoría
+importacao-migrar-col-tags = Etiquetas
+importacao-migrar-col-notas = Notas
+importacao-migrar-col-tipo = Tipo (ingreso, gasto, transferencia)
+importacao-migrar-col-membro = Miembro de la familia
+importacao-migrar-col-entrada = Entrada
+importacao-migrar-col-saida = Salida
+importacao-migrar-entrada-saida = Entrada y salida en columnas separadas
+importacao-migrar-amostra = Primeras filas del archivo
+importacao-migrar-continuar = Continuar
+importacao-migrar-contas-dica = { $n } movimientos del { $inicio } al { $fim }. Indica a qué cuenta va cada cuenta del archivo.
+importacao-migrar-sem-conta = Sin cuenta en el archivo
+importacao-migrar-n-lancamentos = { $n ->
+    [one] { $n } movimiento
+   *[other] { $n } movimientos
+}
+importacao-migrar-usar-conta = Va a
+importacao-migrar-criar-conta = Crear una cuenta nueva
+importacao-migrar-deixar-fora = Dejar fuera
+importacao-migrar-conta-nova-nome = Cuenta traída
+importacao-migrar-nome-conta = Nombre de la cuenta
+importacao-migrar-moeda = Moneda
+importacao-migrar-fechamento = Día de cierre
+importacao-migrar-vencimento = Día de vencimiento
+importacao-migrar-membros-desconhecidos = Personas del archivo que no están en la familia: { $nomes }. Esos movimientos quedan con el titular de la cuenta.
+importacao-migrar-erros = { $n ->
+    [one] { $n } fila no se pudo leer y queda fuera.
+   *[other] { $n } filas no se pudieron leer y quedan fuera.
+}
+importacao-migrar-categorias-dica = Las categorías con el mismo nombre que las tuyas ya vienen elegidas. Las otras se crean, o eliges una tuya o las dejas sin categoría. “A > B” se convierte en la categoría A con la subcategoría B.
+importacao-migrar-encontrada = ya existe
+importacao-migrar-categoria-de = Categoría para { $nome }
+importacao-migrar-criar-categoria = Crear esta categoría
+importacao-migrar-sem-categoria = Dejar sin categoría
+importacao-migrar-resumo = { $novos } nuevos · { $anotados } ya anotados a mano · { $existentes } ya están en la bóveda · { $erros } con error
+    .simples = { $novos } nuevos · { $anotados } ya los habías anotado · { $existentes } ya estaban aquí · { $erros } con un problema
+importacao-migrar-a-criar = Se crearán { $contas } cuentas y { $categorias } categorías.
+importacao-migrar-por-conta = Movimientos por cuenta
+importacao-migrar-conta = Cuenta
+importacao-migrar-novos = Nuevos
+importacao-migrar-ja-existem = Ya existen
+importacao-migrar-com-erro = Con error
+importacao-migrar-nova = nueva
+importacao-migrar-erro-linha = { $conta }, fila { $linha }: { $erro }
+importacao-migrar-incluir-possiveis = Guardar también los { $n } posibles repetidos
+importacao-migrar-transferencias = Transferencias entre las cuentas
+importacao-migrar-transferencias-dica = Salida en una cuenta y entrada del mismo importe en otra, el mismo día: quedan ligadas como una sola transferencia. Desmarca las que no lo son.
+importacao-migrar-par = { $data }: { $valor } de { $de } a { $para }
+importacao-migrar-backup = Es una importación grande: se hace una copia de seguridad de la bóveda antes de guardar.
+importacao-migrar-trazer = { $n ->
+    [one] Traer { $n } movimiento
+   *[other] Traer { $n } movimientos
+}
+importacao-migrar-concluida = { $n ->
+    [one] { $n } movimiento traído
+   *[other] { $n } movimientos traídos
+}
+importacao-migrar-concluida-dica = Para deshacer todo de una vez, usa el historial de cambios.
+importacao-migrar-trazidos = { $n } movimientos traídos, { $transferencias } transferencias ligadas.
+importacao-migrar-confira-saldos = Revisa el saldo de cada cuenta
+importacao-migrar-confira-saldos-dica = Escribe el saldo que la cuenta tiene hoy en el banco. La diferencia entra como ajuste el primer día del historial, y el saldo queda bien desde el comienzo.
+    .simples = Escribe cuánto tiene la cuenta hoy. Si es distinto, Treasury corrige el saldo del comienzo.
+importacao-migrar-saldo-calculado = Según el historial:
+importacao-migrar-saldo-hoje = Saldo hoy
+importacao-migrar-conferir = Revisar
+importacao-migrar-saldo-bate = El saldo coincide.
+importacao-migrar-saldo-ajustado = Saldo ajustado desde el primer día.
+importacao-migrar-concluir = Listo

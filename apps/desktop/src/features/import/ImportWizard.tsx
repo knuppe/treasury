@@ -66,7 +66,7 @@ const STEPS: readonly { id: Step; readonly label: string }[] = [
 ];
 
 /** Formatos de data do CSV (o valor vai para o núcleo; o rótulo, no idioma do app). */
-const dateFormats = () => [
+export const dateFormats = () => [
   { value: '%d/%m/%Y', label: t('importacao-data-dmy') },
   { value: '%Y-%m-%d', label: t('importacao-data-ymd') },
   { value: '%d/%m/%y', label: t('importacao-data-dmy-curto') },
@@ -80,7 +80,7 @@ const dateFormats = () => [
 ];
 
 /** Os formatos, com o adivinhado pelo núcleo se ele não estiver na lista. */
-const dateOptions = (current: string) => {
+export const dateOptions = (current: string) => {
   const list = dateFormats();
   return list.some((o) => o.value === current)
     ? list

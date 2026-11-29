@@ -17,6 +17,8 @@ pub const READ_ONLY: &[&str] = &[
     "inbox_list",
     "inbox_file",
     "read_document",
+    "migrate_detect",
+    "migrate_plan",
 ];
 
 /// Sem `account_id`, um OFX escolhe a conta sozinho pelo banco, agência e número
@@ -216,6 +218,15 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             &parse_args::<ListBatchesArgs>(args)?,
         )?),
         "list_presets" => to_value(super::csv_file::presets()),
+        // History from another app (docs/migration-from-another-app.md).
+        "migrate_detect" => {
+            let mut a: super::migrate::MigrateDetectArgs = parse_args(args)?;
+            a.country = Some(crate::country::family_country(ctx.conn()));
+            to_value(super::migrate::detect(&a)?)
+        }
+        "migrate_plan" => to_value(super::migrate::plan(ctx.conn(), &parse_args(args)?)?),
+        "migrate_preview" => to_value(super::migrate::preview(ctx, &parse_args(args)?)?),
+        "migrate_commit" => to_value(super::migrate::commit(ctx, &parse_args(args)?)?),
         _ => Err(Error::UnknownCommand(format!("import.{action}"))),
     }
 }

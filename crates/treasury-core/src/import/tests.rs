@@ -373,6 +373,7 @@ fn csv_without_known_header_needs_mapping() {
         invert_sign: true,
         encoding: None,
         card_descriptor: None,
+        ..Default::default()
     });
     let p = preview(&mut env.ctx(), &a).unwrap();
     assert_eq!(p.rows[0].amount, Some(1250));

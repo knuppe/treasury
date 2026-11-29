@@ -310,6 +310,19 @@ export function UniversalImport() {
               }}
             />
           </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                close(false);
+                useImportHub.getState().setMigrateOpen(true);
+              }}
+            >
+              {t('importacao-migrar-entrada')}
+            </Button>
+            <span className="text-[12px] text-dim">{t('importacao-migrar-entrada-dica')}</span>
+          </div>
           <InlineError error={error ?? preview.error ?? photo.error} />
           <p className="text-[12px] text-dim">
             {tRich('importacao-email-dica', {

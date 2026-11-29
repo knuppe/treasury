@@ -36,4 +36,32 @@ encoding?: string,
  * Descrição é o descritor da maquininha (`IFD*LOJA CIDADE BRA`): o favorecido sugerido
  * sai sem o prefixo do adquirente nem o país no fim.
  */
-card_descriptor?: boolean, };
+card_descriptor?: boolean, 
+/**
+ * The account of each row (a file with several accounts: docs/migration-from-another-app.md).
+ */
+account_column?: string, 
+/**
+ * The category; `Parent > Child` becomes a parent and a child.
+ */
+category_column?: string, 
+/**
+ * The subcategory (child of the category of the same row).
+ */
+subcategory_column?: string, 
+/**
+ * Tags separated by `,`, `;` or `|`.
+ */
+tags_column?: string, 
+/**
+ * Notes kept on the transaction.
+ */
+notes_column?: string, 
+/**
+ * Income, expense or transfer, in Portuguese, English or Spanish; fixes the sign of a file that writes every amount as positive.
+ */
+kind_column?: string, 
+/**
+ * The family member, matched by name.
+ */
+member_column?: string, };

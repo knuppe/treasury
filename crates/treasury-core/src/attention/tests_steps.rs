@@ -274,3 +274,20 @@ fn closing_the_month_measures_three_steps_and_stores_the_other_two() {
         .is_err()
     );
 }
+
+#[test]
+fn little_history_offers_bringing_it_from_another_app() {
+    // No accounts yet: the second way is the history of another app.
+    let mut t = new_db();
+    let s = step(&t);
+    assert_eq!(s.alt_route.as_deref(), Some("/lancamentos?migrar=1"));
+    assert!(s.alt_action.is_some());
+    // With enough months, the first rung is about categories and the offer goes away.
+    write(&mut t.db, |tx| {
+        family(tx, 0, 500_000, 100_000, 50_000);
+        Ok(())
+    });
+    let s = step(&t);
+    assert_eq!(s.alt_route, None);
+    assert_eq!(s.alt_action, None);
+}

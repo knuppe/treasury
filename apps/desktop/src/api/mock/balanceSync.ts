@@ -137,11 +137,15 @@ registerMockHandlers(
       const rec = write(`Sincronia de saldo: ${acc.name} em ${brDate(date)}`, () => {
         const computed = balanceAt(accountId, date, false);
         const diff = balance - computed;
+        // History from another app: the adjustment goes on the first day of the history.
+        const from =
+          typeof args.adjust_from === 'string' && args.adjust_from ? args.adjust_from : null;
+        const adjustOn = from && from < date ? from : date;
         const adj =
           diff !== 0
             ? insertTxn({
                 account_id: accountId,
-                date,
+                date: adjustOn,
                 amount: diff,
                 currency: acc.currency,
                 kind: 'adjustment',

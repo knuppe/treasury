@@ -136,7 +136,7 @@ function m(
 
 // ── Arquivo ─────────────────────────────────────────────────────
 
-function decodeBase64(b64: string): Uint8Array {
+export function decodeBase64(b64: string): Uint8Array {
   let bin: string;
   try {
     bin = atob(b64.replace(/\s/g, ''));
@@ -150,7 +150,7 @@ function decodeBase64(b64: string): Uint8Array {
   return out;
 }
 
-function decodeText(
+export function decodeText(
   bytes: Uint8Array,
   hint?: string | null,
   declared?: string | null,
@@ -183,7 +183,7 @@ function detectFormat(text: string, filename: string): ImportFormat {
 
 // ── OFX ─────────────────────────────────────────────────────────
 
-interface RawRow {
+export interface RawRow {
   line: number | null;
   date: string | null;
   amount: number | null;
@@ -378,7 +378,7 @@ interface Rec {
   cells: string[];
 }
 
-function readRecords(text: string, delim: string): Rec[] {
+export function readRecords(text: string, delim: string): Rec[] {
   const out: Rec[] = [];
   let cells: string[] = [];
   let cell = '';
@@ -422,7 +422,7 @@ function readRecords(text: string, delim: string): Rec[] {
   return out;
 }
 
-function detectDelimiter(text: string): string {
+export function detectDelimiter(text: string): string {
   const lines = text
     .split(/\r?\n/)
     .filter((l) => l.trim())
@@ -452,7 +452,7 @@ const looksLikeData = (c: string) =>
   c.trim() !== '' &&
   (guessDate(c) || parseAmount(c, true) != null || parseAmount(c, false) != null);
 
-function detectLayout(text: string, delim: string) {
+export function detectLayout(text: string, delim: string) {
   const recs = readRecords(text, delim);
   const counts = new Map<number, number>();
   for (const r of recs) counts.set(r.cells.length, (counts.get(r.cells.length) ?? 0) + 1);
@@ -469,7 +469,7 @@ function detectLayout(text: string, delim: string) {
   };
 }
 
-function skipLines(text: string, n: number): string {
+export function skipLines(text: string, n: number): string {
   return text.split(/\r?\n/).slice(n).join('\n');
 }
 
@@ -498,7 +498,7 @@ function suggestPreset(headers: string[]): string | null {
   return best?.[1] ?? null;
 }
 
-function resolveColumns(spec: string, headers: string[] | null): number[] {
+export function resolveColumns(spec: string, headers: string[] | null): number[] {
   const s = spec.trim();
   if (!s) invalid('coluna não informada');
   if (headers) {
@@ -550,7 +550,7 @@ function parseCsvDate(cell: string, format: string): string | null {
   return null;
 }
 
-function parseCsv(text: string, mapping: CsvMapping) {
+export function parseCsv(text: string, mapping: CsvMapping) {
   const delim = delimiterFrom(mapping.delimiter) ?? detectDelimiter(text);
   const skip = mapping.skip_rows ?? detectLayout(text, delim).skip_rows;
   const recs = readRecords(skipLines(text, skip), delim);
@@ -573,6 +573,8 @@ function parseCsv(text: string, mapping: CsvMapping) {
       .filter(Boolean)
       .join(' - ');
   const rowsOut: RawRow[] = [];
+  /** The cells of each row read (the migration reads its optional columns from them). */
+  const cellsOut: string[][] = [];
   for (const rec of recs) {
     const dateCell = joined(rec.cells, cols.date);
     const amountCells = [cols.amount, cols.debit, cols.credit]
@@ -613,8 +615,15 @@ function parseCsv(text: string, mapping: CsvMapping) {
     }
     if (amount != null) row.amount = mapping.invert_sign ? -amount : amount;
     rowsOut.push(row);
+    cellsOut.push(rec.cells);
   }
-  return { delimiter: delim, skip_rows: skip, headers: headers ?? [], rows: rowsOut };
+  return {
+    delimiter: delim,
+    skip_rows: skip,
+    headers: headers ?? [],
+    rows: rowsOut,
+    cells: cellsOut,
+  };
 }
 
 // ── Classificação e deduplicação ────────────────────────────────
@@ -640,13 +649,18 @@ function isBalanceLine(desc: string): boolean {
   );
 }
 
-interface Pending {
+export interface Pending {
   row: PreviewRow;
   notes: string | null;
   applied: string[];
 }
 
-function buildRows(accountId: string, raw: RawRow[], card: boolean, warnings: string[]): Pending[] {
+export function buildRows(
+  accountId: string,
+  raw: RawRow[],
+  card: boolean,
+  warnings: string[],
+): Pending[] {
   const ignored = raw.map((r) =>
     isBalanceLine(r.description)
       ? 'linha de saldo, não é lançamento'
@@ -924,7 +938,10 @@ export const adoptedExternalId = (accountId: string, fp: string) => `noted:${acc
 /** Mirror of `manual_match` and `mark_manual` (import/engine.rs): a bank row that is a
  * transaction noted by hand. The mock has no portfolio cash entries to leave out. */
 function markManual(accountId: string, list: PreviewRow[]) {
-  const currency = currencyAndKind(accountId).currency;
+  // An account still to be created (the migration preview) has nothing noted by hand.
+  const acc = find('account', accountId);
+  if (!acc) return;
+  const currency = acc.currency;
   const splits = new Set(rows('txn_split').map((s) => s.txn_id));
   const days = (a: string, b: string) => (Date.parse(a) - Date.parse(b)) / 86_400_000;
   const taken = new Set<string>();
@@ -977,7 +994,7 @@ function markManual(accountId: string, list: PreviewRow[]) {
   }
 }
 
-function counts(list: Pending[]): PreviewCounts {
+export function counts(list: Pending[]): PreviewCounts {
   const c: PreviewCounts = {
     new: 0,
     duplicate: 0,
@@ -1005,6 +1022,13 @@ interface Stored {
 }
 
 let previews: Stored[] = [];
+
+/** Keeps a preview built elsewhere (the migration) for `commit`; returns its token. */
+export function stagePreview(p: Omit<Stored, 'token' | 'format' | 'ofx'>): string {
+  const token = newId();
+  previews.push({ ...p, token, format: 'csv', ofx: null });
+  return token;
+}
 onMockReset(() => {
   previews = [];
 });
@@ -1183,7 +1207,7 @@ function preview(args: Record<string, unknown>): ImportPreview {
   };
 }
 
-function commit(args: Record<string, unknown>): ImportResult {
+export function commit(args: Record<string, unknown>): ImportResult {
   const token = str(args, 'token');
   const stored = previews.find((p) => p.token === token);
   if (!stored) notFound('prévia de importação (expirada ou já gravada); gere a prévia de novo');

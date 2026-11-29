@@ -19,6 +19,7 @@ import type { Suggestion } from '@/api/generated/Suggestion';
 import { extraMockHandler, mockFail, onMockReset, registerMockHandlers } from '../mockRegistry';
 import { guarded } from './ledger/boot';
 import { today } from './ledger/dates';
+import { rows } from './ledger/store';
 
 const EVERYDAY = new Set(['checking', 'savings', 'cash', 'credit_card', 'benefit', 'foreign']);
 /** Tipos que a lista mostra pela regra de agora; o alerta gravado fica de fora. */
@@ -256,6 +257,22 @@ const RUNG_TITLES: [string, string][] = [
 
 /** Exemplo fixo: a família de exemplo está montando a reserva. As regras moram no núcleo. */
 function nextStep(): NextStep {
+  // Empty vault (no accounts): the first rung, with the history of another app as the second
+  // way (`attention/ladder.rs`).
+  if (rows('account').length === 0)
+    return {
+      rung: 1,
+      key: 'know',
+      title: RUNG_TITLES[0]![1],
+      why: 'Ainda não há contas cadastradas.',
+      action: 'Cadastre a conta que você mais usa. Dá para começar só com ela.',
+      route: '/contas',
+      rungs: RUNG_TITLES.map(([key, title]) => ({ key, title, done: false })),
+      estimated: false,
+      alt_action:
+        'Se você já usava outro app ou uma planilha, dá para trazer o histórico com as contas e as categorias.',
+      alt_route: '/lancamentos?migrar=1',
+    };
   return {
     rung: 4,
     key: 'reserve',
@@ -266,6 +283,8 @@ function nextStep(): NextStep {
     route: '/orcamento?aba=reserva',
     rungs: RUNG_TITLES.map(([key, title], i) => ({ key, title, done: i < 3 })),
     estimated: coverage().status === 'partial',
+    alt_action: null,
+    alt_route: null,
   };
 }
 
