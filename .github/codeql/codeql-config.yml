@@ -1,0 +1,24 @@
+# CodeQL configuration for .github/workflows/codeql.yml.
+#
+# Production code is analysed in full. Left out are files that only build for tests (every one
+# below is compiled under `#[cfg(test)]` or only run by the test runners), where fake vault
+# passwords and made-up account names are fixtures, not secrets, and the vendored glib, which is
+# kept as published apart from its security patch (third_party/README.md).
+#
+# Tests still written inline (`#[cfg(test)] mod tests { ... }` inside a production file) are
+# analysed with that file; move them to a sibling `tests.rs` to leave them out.
+name: Treasury CodeQL
+
+paths-ignore:
+  # Rust: test modules in their own files and integration tests.
+  - '**/tests.rs'
+  - '**/*_tests.rs'
+  - '**/tests_*.rs'
+  - 'crates/*/tests/**'
+  # Interface: unit tests, test helpers and end-to-end tests.
+  - '**/*.test.ts'
+  - '**/*.test.tsx'
+  - 'apps/desktop/src/test/**'
+  - 'apps/desktop/e2e/**'
+  # Vendored third-party code.
+  - 'third_party/**'
