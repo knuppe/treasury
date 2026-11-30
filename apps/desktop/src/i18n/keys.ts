@@ -15509,6 +15509,7 @@ export interface Messages {
   'nucleo-metodologia-segmento-equity_intl-utilities': never;
   'nucleo-metodologia-segmento-etf-exterior': never;
   'nucleo-metodologia-segmento-etf-outros': never;
+  'nucleo-ocr-aviso-contingencia': never;
   'nucleo-ocr-aviso-sem-ia': never;
   'nucleo-ocr-aviso-sem-itens': never;
   'nucleo-ocr-erro-foto': never;
@@ -34281,6 +34282,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-metodologia-segmento-equity_intl-utilities',
   'nucleo-metodologia-segmento-etf-exterior',
   'nucleo-metodologia-segmento-etf-outros',
+  'nucleo-ocr-aviso-contingencia',
   'nucleo-ocr-aviso-sem-ia',
   'nucleo-ocr-aviso-sem-itens',
   'nucleo-ocr-erro-foto',
