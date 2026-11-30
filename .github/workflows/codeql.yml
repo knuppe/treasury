@@ -1,8 +1,8 @@
 name: CodeQL
 
-# The same analysis as GitHub's default setup (same languages, triggers and query suite), with a
-# configuration that leaves test-only files out (.github/codeql/codeql-config.yml). It is not a
-# required check: only `ci` (ci.yml) is.
+# The same analysis as GitHub's default setup (same languages and triggers, and the default query
+# suite, which init runs when no `queries` are given), with a configuration that leaves test-only
+# files out (.github/codeql/codeql-config.yml). It is not a required check: only `ci` (ci.yml) is.
 on:
   push:
     branches: [main]
@@ -41,7 +41,6 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-          queries: default
           config-file: ./.github/codeql/codeql-config.yml
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
