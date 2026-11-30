@@ -257,3 +257,128 @@ fn private_bench() {
         "n={n} total certo {ok} | fechou {bal} ({bal_ok} certos) | conferido {chk} ({chk_ok} certos)"
     );
 }
+
+/// Brazilian NFC-e from a cooperative-style POS: one line per item ("{code} {description}
+/// {qty}{unit} {unit price} {total}", no "X"), the discount on the line below with the net
+/// total at the end, weighed items with the store's own code, and "you saved" after the total.
+fn cooperative_nfce() -> Vec<OcrLine> {
+    ocr(&[
+        "COOPERATIVA DE CONSUMO EXEMPLO",
+        "CNPJ 00.000.000/0001-00",
+        "Documento Auxiliar da Nota Fiscal de Consumidor Eletronica",
+        "01/02/26 10:00:00 LJ 00001 PDV 001 DOC 1234 OP 001",
+        "EMITIDA EM CONTINGENCIA",
+        "Pendente de autorizacao",
+        "CODIGO DESCRICAO  QTDE UN VL UNIT VL TOTAL",
+        "7891000000014 AMACIANTE FLORAL 2L  1UN  20,00  20,00",
+        "DESCONTO  -25,00%  R$ -5,00  15,00",
+        "7891000000021 SABAO LIQUIDO 1L  1UN  10,00  10,00",
+        "117381 BOLO CASEIRO  0,480KG  40,00  19,20",
+        "62395 MACA FUJI kg  0,734KG  6,99  5,13",
+        "7891000000038 AGUA MINERAL 500ML  12UN  2,00  24,00",
+        "96385074 BALA DE GOMA 20G  1UN  5,00  5,00",
+        "789100000OO45 DETERGENTE 500ML  1UN  2,49  2,49",
+        "7891000000053 SUCO DE UVA 1L  1UN  10,00  10,00",
+        "DESCONTO  -10,00%  R$ 1,00  9,00",
+        "7891000000069 PAO DE FORMA  1UN  3,50  3,50",
+        "Qtde. Total de Itens  9",
+        "Valor a Pagar R$  93,32",
+        "FORMA PAGAMENTO  VALOR PAGO",
+        "Cartao Debito  93,32",
+        "VOCE ECONOMIZOU: R$ 6,00",
+    ])
+}
+
+#[test]
+fn brazil_one_line_items_with_discount_lines_are_checked() {
+    let r = read(&cooperative_nfce(), "BR", 0.5);
+    let totals: Vec<i64> = r.items.iter().map(|i| i.total).collect();
+    assert_eq!(
+        totals,
+        vec![2000, 1000, 1920, 513, 2400, 500, 249, 1000, 350]
+    );
+    // The discount is the negative value, not the net total after it; with the minus sign
+    // lost, the pair that agrees with the item above.
+    assert_eq!(r.discount, 600);
+    assert_eq!(r.total, Some(9332));
+    assert_eq!(r.printed_count, Some(9));
+    assert_eq!(r.tier, Tier::Checked);
+}
+
+#[test]
+fn brazil_quantity_and_unit_without_x_are_read() {
+    let r = read(&cooperative_nfce(), "BR", 0.5);
+    let it = |i: usize| &r.items[i];
+    assert_eq!(it(0).description, "AMACIANTE FLORAL 2L");
+    assert_eq!(it(0).quantity.as_deref(), Some("1"));
+    assert_eq!(it(0).unit.as_deref(), Some("UN"));
+    assert_eq!(it(0).unit_price, Some(2000));
+    assert_eq!(it(0).line_checked, Some(true));
+    assert_eq!(it(2).description, "BOLO CASEIRO");
+    assert_eq!(it(2).quantity.as_deref(), Some("0.48"));
+    assert_eq!(it(2).unit.as_deref(), Some("KG"));
+    assert_eq!(it(3).quantity.as_deref(), Some("0.734"));
+    assert_eq!(it(3).line_checked, Some(true));
+    assert_eq!(it(4).description, "AGUA MINERAL 500ML");
+    assert_eq!(it(4).quantity.as_deref(), Some("12"));
+    assert_eq!(it(4).unit_price, Some(200));
+}
+
+#[test]
+fn item_codes_and_gtins_are_kept() {
+    let r = read(&cooperative_nfce(), "BR", 0.5);
+    let codes: Vec<(Option<&str>, Option<&str>)> = r
+        .items
+        .iter()
+        .map(|i| (i.code.as_deref(), i.gtin.as_deref()))
+        .collect();
+    assert_eq!(
+        codes,
+        vec![
+            (Some("7891000000014"), Some("7891000000014")),
+            (Some("7891000000021"), Some("7891000000021")),
+            // The store's own codes (bakery, scale): kept as codes, not GTINs.
+            (Some("117381"), None),
+            (Some("62395"), None),
+            (Some("7891000000038"), Some("7891000000038")),
+            // EAN-8.
+            (Some("96385074"), Some("96385074")),
+            // "O" read in place of "0": fixed, and the check digit confirms it.
+            (Some("7891000000045"), Some("7891000000045")),
+            // Wrong check digit: kept as a code, never as a GTIN.
+            (Some("7891000000053"), None),
+            (Some("7891000000069"), Some("7891000000069")),
+        ]
+    );
+    assert_eq!(r.items[6].description, "DETERGENTE 500ML");
+}
+
+#[test]
+fn a_word_is_not_taken_for_a_code() {
+    let r = read(
+        &ocr(&["BOLO SOSO 500G  12,00", "1000 FOLHAS  8,00", "TOTAL  20,00"]),
+        "BR",
+        0.5,
+    );
+    assert_eq!(r.items[0].code, None);
+    assert_eq!(r.items[1].code.as_deref(), Some("1000"));
+    assert_eq!(r.items[1].gtin, None);
+    assert_eq!(r.tier, Tier::Balanced);
+}
+
+#[test]
+fn discount_line_with_only_the_discount_still_works() {
+    let r = read(
+        &ocr(&[
+            "ARROZ 5KG  24,90",
+            "DESCONTO  1,90",
+            "FEIJAO 1KG  8,49",
+            "DESC. ITEM  -0,49",
+            "TOTAL R$  31,00",
+        ]),
+        "BR",
+        0.5,
+    );
+    assert_eq!(r.discount, 239);
+    assert_eq!(r.tier, Tier::Balanced);
+}

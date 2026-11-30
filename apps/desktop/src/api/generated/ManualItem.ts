@@ -7,4 +7,12 @@ export type ManualItem = { description: string, quantity?: string, unit?: string
 /**
  * Marca de imposto do item, onde o imposto é somado no fim do cupom (EUA, Canadá).
  */
-taxable?: boolean, };
+taxable?: boolean, 
+/**
+ * Code printed on the receipt (EAN/GTIN or the store's own code), read from the photo.
+ */
+code?: string, 
+/**
+ * EAN/GTIN of the item; kept only when the check digit is valid.
+ */
+gtin?: string, };

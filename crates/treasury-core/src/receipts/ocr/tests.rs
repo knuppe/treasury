@@ -42,3 +42,33 @@ fn date_and_store_from_the_rows() {
     assert_eq!(find_date(&us, "US").as_deref(), Some("2026-10-21"));
     assert_eq!(find_date(&["sem data".to_string()], "BR"), None);
 }
+
+#[test]
+fn offline_qr_total_checks_the_reading() {
+    let mut r = LinesReading {
+        items: vec![],
+        discount: 100,
+        total: Some(1990),
+        items_sum: 2000,
+        tier: Tier::Unbalanced,
+        printed_count: None,
+        tax: None,
+        subtotal: None,
+        rows: vec![],
+    };
+    // The OCR misread the printed total (19,90 for 19,00); the QR says 19,00.
+    apply_qr_total(&mut r, 1900);
+    assert_eq!(r.total, Some(1900));
+    assert_eq!(r.tier, Tier::Checked);
+    // Items that do not add up to the QR total stay unbalanced.
+    r.items_sum = 2500;
+    apply_qr_total(&mut r, 1900);
+    assert_eq!(r.tier, Tier::Unbalanced);
+}
+
+#[test]
+fn contingency_is_warned_by_the_key_or_the_printed_text() {
+    let rows = vec!["EMITIDA EM CONTINGENCIA".to_string()];
+    assert!(contingency_warning(None, &rows).is_some());
+    assert!(contingency_warning(None, &["MERCADO".to_string()]).is_none());
+}

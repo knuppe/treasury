@@ -93,6 +93,14 @@ pub struct ManualItem {
     #[serde(default)]
     #[ts(optional)]
     pub taxable: Option<bool>,
+    /// Code printed on the receipt (EAN/GTIN or the store's own code), read from the photo.
+    #[serde(default)]
+    #[ts(optional)]
+    pub code: Option<String>,
+    /// EAN/GTIN of the item; kept only when the check digit is valid.
+    #[serde(default)]
+    #[ts(optional)]
+    pub gtin: Option<String>,
 }
 
 /// Cupom informado direto (o agente, de uma foto).
@@ -660,8 +668,17 @@ fn read(
             .iter()
             .filter(|i| !i.description.trim().is_empty() && i.total != 0)
             .map(|i| nfce::ParsedItem {
-                code: None,
-                gtin: None,
+                code: i
+                    .code
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|c| !c.is_empty())
+                    .map(String::from),
+                gtin: i
+                    .gtin
+                    .as_deref()
+                    .or(i.code.as_deref())
+                    .and_then(nfce::valid_gtin),
                 description: i.description.trim().chars().take(120).collect(),
                 quantity: i.quantity.clone(),
                 unit: i.unit.clone(),

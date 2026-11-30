@@ -226,6 +226,18 @@ pub struct LineItem {
     #[serde(default)]
     #[ts(optional)]
     pub taxable: Option<bool>,
+    /// Code printed before the description: an EAN/GTIN or the store's own code.
+    #[serde(default)]
+    #[ts(optional)]
+    pub code: Option<String>,
+    /// The code when it is a valid GTIN (check digit and prefix checked).
+    #[serde(default)]
+    #[ts(optional)]
+    pub gtin: Option<String>,
+    /// Unit printed next to the quantity ("UN", "KG").
+    #[serde(default)]
+    #[ts(optional)]
+    pub unit: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -495,7 +507,7 @@ fn find_money(t: &str, country: &str) -> Vec<Money> {
 
 static QTY: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(\d+(?:[.,]\d{1,3})?)\s*(?i:un|und|unid|kg|g|l|lt|pc|pç|lb|ea)?\s*[xX×@*]\s*\$?\s*(\d+[.,]\d{2,3})",
+        r"(\d+(?:[.,]\d{1,3})?)\s*(?i:(un|und|unid|kg|g|l|lt|pc|pç|lb|ea))?\s*[xX×@*]\s*\$?\s*(\d+[.,]\d{2,3})",
     )
     .unwrap()
 });
@@ -551,6 +563,64 @@ struct Item {
     total: Decimal,
     line_checked: Option<bool>,
     taxable: Option<bool>,
+    code: Option<String>,
+    unit_label: Option<String>,
+}
+
+/// Leading code of an item line: an optional sequence number (1–3 digits), then the code
+/// (4–14 characters, OCR letter mix-ups such as `O` for `0` fixed inside it).
+static CODE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^\s*(?:\d{1,3}\s+)?([0-9OoDQUlI|SBZ]{4,14})\s+\S").unwrap());
+
+/// The item code at the start of the line, with the OCR mix-ups fixed. Needs at least four
+/// real digits and at most two mixed-up letters, so a word like "BOLO" is not taken for one.
+fn item_code(text: &str) -> Option<String> {
+    let token = CODE.captures(text)?.get(1)?.as_str();
+    let digits = token.chars().filter(char::is_ascii_digit).count();
+    if digits < 4 || token.chars().count() - digits > 2 {
+        return None;
+    }
+    let code: String = token.chars().map(fix_digit).collect();
+    code.chars().all(|c| c.is_ascii_digit()).then_some(code)
+}
+
+/// Drops the sequence number and the code from the start of the description.
+fn strip_code(desc: &str, code: &str) -> String {
+    let words: Vec<&str> = desc.split_whitespace().collect();
+    let is_code = |w: &str| w.chars().map(fix_digit).collect::<String>() == code;
+    let skip = match words.as_slice() {
+        [a, b, ..] if a.len() <= 3 && a.chars().all(|c| c.is_ascii_digit()) && is_code(b) => 2,
+        [a, ..] if is_code(a) => 1,
+        _ => 0,
+    };
+    words[skip..].join(" ")
+}
+
+/// Quantity as printed ("1", "0,477", "1.415"): here the separator is always a decimal one.
+fn qty_decimal(s: &str) -> Option<Decimal> {
+    s.replace(',', ".").parse().ok()
+}
+
+/// Quantity and unit glued together right before the unit price, in the columns of the
+/// Brazilian NFC-e with no "X" ("1UN  19,99  19,99", "0,477KG  49,98  23,84").
+static QTY_UNIT_END: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?:^|\s)(\d+(?:[.,]\d{1,3})?)\s?(un|und|unid|kg|g|l|lt|ml|pc|pct|cx|dz|fd)\.?\s*$",
+    )
+    .unwrap()
+});
+
+/// Savings printed after the total ("VOCE ECONOMIZOU: R$ 5,00"): checks the sum of the
+/// discounts.
+const SAVINGS_KW: &[&str] = &[
+    "economizou",
+    "total de desconto",
+    "total desconto",
+    "you saved",
+];
+
+fn quantity_tolerance(q: Decimal) -> Decimal {
+    Decimal::new(2, 2) + q.abs() * Decimal::new(5, 3)
 }
 
 /// Linha do imposto somado no fim ("TAX 1 7.25% 1.45", "SALES TAX", "GST", "HST"); fora o que
@@ -665,10 +735,25 @@ pub fn read(lines: &[OcrLine], country: &str, aspect: f32) -> LinesReading {
         if has_any(f, SUBTOTAL_KW) {
             continue;
         }
-        if let Some(v) = r.last()
-            && has_any(f, DISC_KW)
-        {
-            discount += v.abs();
+        if has_any(f, DISC_KW) && !r.money.is_empty() {
+            // The discount is the negative value ("DESCONTO -25,00% R$ -5,00 15,00"); the
+            // value after it is the item's net total, not the discount.
+            let vals: Vec<Decimal> = r.money.iter().map(|m| m.value).collect();
+            let n = vals.len();
+            let d = match vals.iter().rev().find(|v| **v < Decimal::ZERO) {
+                Some(v) => -*v,
+                // Minus sign lost by the OCR: discount and net total that agree with the item
+                // above.
+                None if n >= 2
+                    && items
+                        .last()
+                        .is_some_and(|p| close(p.total - vals[n - 2], vals[n - 1])) =>
+                {
+                    vals[n - 2]
+                }
+                None => vals[n - 1].abs(),
+            };
+            discount += d;
             continue;
         }
         let Some(price) = r.last() else {
@@ -683,19 +768,35 @@ pub fn read(lines: &[OcrLine], country: &str, aspect: f32) -> LinesReading {
         }
         let cut = r.money.last().map_or(r.fixed.len(), |m| m.start);
         let mut desc = r.fixed[..cut].trim().to_string();
-        let (mut qty, mut unit) = (None, None);
+        let (mut qty, mut unit, mut unit_label) = (None, None, None);
         if let Some(q) = QTY.captures(&r.fixed)
             && q.get(0).unwrap().start() < cut
         {
             let qs = q.get(1).unwrap().as_str();
             qty = to_decimal(qs, if qs.contains(',') { "BR" } else { "US" });
-            unit = to_decimal(q.get(2).unwrap().as_str(), country);
+            unit_label = q.get(2).map(|m| m.as_str().to_uppercase());
+            unit = to_decimal(q.get(3).unwrap().as_str(), country);
             desc = r.fixed[..q.get(0).unwrap().start()].trim().to_string();
+        } else if r.money.len() >= 2 {
+            // "{qty}{UN|KG} {unit price} {total}" with no "X": taken only when the product
+            // adds up.
+            let u = &r.money[r.money.len() - 2];
+            if let Some(c) = QTY_UNIT_END.captures(&r.fixed[..u.start])
+                && let Some(q) = qty_decimal(&c[1])
+                && q > Decimal::ZERO
+                && (q * u.value - price).abs() <= quantity_tolerance(q)
+            {
+                (qty, unit) = (Some(q), Some(u.value));
+                unit_label = Some(c[2].to_uppercase());
+                desc = r.fixed[..c.get(0).unwrap().start()].trim().to_string();
+            }
         }
         // Linha só de quantidade ("2,000 x 1.250,00"): o único valor é o unitário.
         let qty_only = qty.is_some() && r.money.len() == 1 && unit == Some(price);
+        let mut source = r.text.clone();
         if letters(&desc) < 3 || qty_only {
             if let (false, Some(p)) = (qty_only, pending.take()) {
+                source = p.clone();
                 desc = p;
             } else if let (Some(q), Some(u)) = (qty, unit) {
                 let tol = Decimal::new(2, 2) + q * Decimal::new(5, 3);
@@ -733,6 +834,10 @@ pub fn read(lines: &[OcrLine], country: &str, aspect: f32) -> LinesReading {
             .then(|| TAX_FLAG.captures(r.text.trim()))
             .flatten()
             .map(|c| c[1].contains('T') || c[1].contains('X'));
+        let code = item_code(&source);
+        if let Some(c) = &code {
+            desc = strip_code(&desc, c);
+        }
         items.push(Item {
             description: desc,
             qty,
@@ -740,6 +845,8 @@ pub fn read(lines: &[OcrLine], country: &str, aspect: f32) -> LinesReading {
             total: price,
             line_checked,
             taxable,
+            code,
+            unit_label,
         });
         pending = None;
     }
@@ -787,10 +894,19 @@ pub fn read(lines: &[OcrLine], country: &str, aspect: f32) -> LinesReading {
         })
         .sum();
     let count_ok = printed_count.is_some_and(|c| c == items.len() as u32 || c == units);
+    let savings_ok = discount > Decimal::ZERO
+        && info[ti.min(info.len())..]
+            .iter()
+            .filter(|r| has_any(&r.fold, SAVINGS_KW))
+            .filter_map(Info::last)
+            .any(|s| close(s.abs(), discount));
     let pay_ok = total.is_some_and(|t| pays.contains(&t));
     // Com imposto somado, as duas contas fechando (itens = subtotal, subtotal + imposto =
     // total) valem como a segunda conferência.
-    let tier = match (balanced, count_ok || pay_ok || (sub_ok && !tax.is_zero())) {
+    let tier = match (
+        balanced,
+        count_ok || pay_ok || savings_ok || (sub_ok && !tax.is_zero()),
+    ) {
         (true, true) => Tier::Checked,
         (true, false) => Tier::Balanced,
         _ => Tier::Unbalanced,
@@ -805,6 +921,12 @@ pub fn read(lines: &[OcrLine], country: &str, aspect: f32) -> LinesReading {
                 total: cents(i.total),
                 line_checked: i.line_checked,
                 taxable: i.taxable,
+                gtin: i
+                    .code
+                    .as_deref()
+                    .and_then(crate::receipts::nfce::valid_gtin),
+                code: i.code,
+                unit: i.unit_label,
             })
             .collect(),
         tax: (!tax.is_zero()).then(|| cents(tax)),

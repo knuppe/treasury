@@ -263,6 +263,9 @@ function preview(args: Record<string, unknown>): ReceiptPreview {
       invalid(
         `Esse link não é de uma nota fiscal do Brasil (${host}). O app lê as notas do Brasil (SEFAZ) e da Argentina (QR da AFIP); para as de outros países, use a foto do cupom ou cadastre a compra à mão.`,
       );
+    // Issued in offline contingency (tpEmis 9 in the key): the SEFAZ does not have it yet.
+    const key = /p=(\d{44})/.exec(args.url)?.[1];
+    if (key?.[34] === '9') invalid('A SEFAZ não encontrou esta nota.');
   }
   return {
     origin: args.manual ? 'agent' : args.url ? 'nfce' : args.files ? 'pdf' : 'text',
@@ -407,6 +410,9 @@ function readPhoto(args: Record<string, unknown>): PhotoReading {
       unit_price: 549,
       total: 1098,
       line_checked: true,
+      code: '7891000000014',
+      gtin: '7891000000014',
+      unit: 'UN',
     },
     ...(ai
       ? [
@@ -442,14 +448,18 @@ function readPhoto(args: Record<string, unknown>): PhotoReading {
         quantity: i.quantity ?? undefined,
         unit_price: i.unit_price ?? undefined,
         total: i.total,
+        ...('gtin' in i ? { code: i.code, gtin: i.gtin, unit: i.unit } : {}),
       })),
       paid: 3807,
       from_photo: true,
     },
     ai_available: true,
-    warnings: ai
-      ? []
-      : ['A soma dos itens não bate com o total. Confira os itens antes de gravar.'],
+    warnings: [
+      ...(typeof args.qr === 'string'
+        ? ['Este cupom foi emitido em contingência: a SEFAZ pode ainda não ter a nota.']
+        : []),
+      ...(ai ? [] : ['A soma dos itens não bate com o total. Confira os itens antes de gravar.']),
+    ],
   };
 }
 

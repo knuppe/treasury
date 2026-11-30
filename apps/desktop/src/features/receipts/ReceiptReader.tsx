@@ -38,7 +38,7 @@ interface Step {
 
 type Outcome =
   | { kind: 'preview'; args: ReceiptArgs; preview: ReceiptPreview }
-  | { kind: 'photo'; file: File; reading: PhotoReading }
+  | { kind: 'photo'; file: File; reading: PhotoReading; qr?: string }
   | { kind: 'foreign'; receipt: ForeignReceipt };
 
 interface Failure {
@@ -176,8 +176,15 @@ export function ReceiptReader({
       );
       setOutcome({ kind: 'preview', args, preview: p });
     } catch (e) {
-      put(step, 'fail');
       const conflict = isApiError(e) && e.code === 'conflict';
+      if (file && !conflict && args.url && GOV_BR.test(args.url)) {
+        // The photo had the QR but the SEFAZ did not answer (contingency, captcha, down): read
+        // the items from the photo, checked against what the QR carries.
+        put(step, 'warn', message(e));
+        await ocr(file, false, args.url);
+        return;
+      }
+      put(step, 'fail');
       setFailure({
         message: message(e),
         ...(args.url && GOV_BR.test(args.url) ? { url: args.url } : {}),
@@ -188,10 +195,13 @@ export function ReceiptReader({
   };
 
   /** Foto sem QR (ou com o QR que não abriu): o texto da foto vira a compra. */
-  const ocr = async (file: File, useAi = false) => {
+  const ocr = async (file: File, useAi = false, qr?: string) => {
     put('ocr', 'run', useAi ? tk('cupons-etapa-ocr-ia') : undefined);
     try {
-      const reading = await call<PhotoReading>('receipts.read_photo', await photoArgs(file, useAi));
+      const reading = await call<PhotoReading>(
+        'receipts.read_photo',
+        await photoArgs(file, useAi, qr),
+      );
       put('ocr', 'ok', tk('cupons-etapa-ocr-itens', { n: reading.reading.items.length }));
       const tier = reading.tier;
       put(
@@ -199,7 +209,7 @@ export function ReceiptReader({
         tier === 'unbalanced' ? 'warn' : 'ok',
         tier === 'unbalanced' ? t('cupons-foto-faixa-nao-fechou') : t('cupons-foto-faixa-fechou'),
       );
-      setOutcome({ kind: 'photo', file, reading });
+      setOutcome({ kind: 'photo', file, reading, ...(qr ? { qr } : {}) });
       setRound((r) => r + 1);
     } catch (e) {
       put('ocr', 'fail');
@@ -433,10 +443,18 @@ export function ReceiptReader({
                 loading={askingAi}
                 onClick={() => {
                   setAskingAi(true);
-                  void ocr(outcome.file, true).finally(() => setAskingAi(false));
+                  void ocr(outcome.file, true, outcome.qr).finally(() => setAskingAi(false));
                 }}
               >
                 {t('cupons-foto-pedir-ia')}
+              </Button>
+            ) : null}
+            {outcome.kind === 'photo' && outcome.qr && canOpenSefaz() ? (
+              <Button
+                variant="ghost"
+                onClick={() => void openSefaz(outcome.qr!).then(() => setSefazOpen(true))}
+              >
+                {t('cupons-sefaz-abrir')}
               </Button>
             ) : null}
             <Button variant="primary" onClick={() => setOpen('review')}>

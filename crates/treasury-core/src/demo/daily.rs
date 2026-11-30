@@ -327,6 +327,8 @@ pub(super) fn receipt(
         unit_price: Some(last_price),
         total: rest,
         taxable: None,
+        code: None,
+        gtin: None,
     });
     crate::receipts::import(
         g.tx,
@@ -360,6 +362,8 @@ fn item(it: &Item, qty: f64, price: i64, total: i64) -> ManualItem {
         unit_price: Some(price),
         total,
         taxable: None,
+        code: None,
+        gtin: None,
     }
 }
 

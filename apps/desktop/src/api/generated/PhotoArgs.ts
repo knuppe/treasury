@@ -17,4 +17,9 @@ image_base64?: string, filename?: string,
 /**
  * Pedir à IA quando a conta não fechar (a foto sai do computador se o motor for remoto).
  */
-use_ai?: boolean, };
+use_ai?: boolean, 
+/**
+ * The NFC-e QR found in the photo, when the SEFAZ lookup did not work: the offline QR
+ * carries the total, which checks the reading.
+ */
+qr?: string, };

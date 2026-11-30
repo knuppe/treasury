@@ -83,6 +83,11 @@ pub struct PhotoArgs {
     #[serde(default)]
     #[ts(optional)]
     pub use_ai: Option<bool>,
+    /// The NFC-e QR found in the photo, when the SEFAZ lookup did not work: the offline QR
+    /// carries the total, which checks the reading.
+    #[serde(default)]
+    #[ts(optional)]
+    pub qr: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -169,10 +174,12 @@ fn to_manual(r: &LinesReading, rows: &[String], country: &str) -> ManualReceipt 
             .map(|i| ManualItem {
                 description: i.description.clone(),
                 quantity: i.quantity.clone(),
-                unit: None,
+                unit: i.unit.clone(),
                 unit_price: i.unit_price,
                 total: i.total,
                 taxable: i.taxable,
+                code: i.code.clone(),
+                gtin: i.gtin.clone(),
             })
             .collect(),
         discount: (r.discount > 0).then_some(r.discount),
@@ -295,6 +302,9 @@ pub(crate) fn from_ai_json(text: &str) -> Option<(LinesReading, ManualReceipt)> 
             total: money(i.total),
             line_checked: None,
             taxable: None,
+            code: None,
+            gtin: None,
+            unit: None,
         })
         .collect();
     let discount = r.discount.map(|d| money(d.abs())).unwrap_or(0)
@@ -336,6 +346,31 @@ pub(crate) fn from_ai_json(text: &str) -> Option<(LinesReading, ManualReceipt)> 
     Some((reading, receipt))
 }
 
+/// The total of the offline QR is the answer key: the printed total that the OCR misread is
+/// replaced by it, and the items adding up to it is the second check.
+fn apply_qr_total(r: &mut LinesReading, qr_total: i64) {
+    let net = r.items_sum - r.discount + r.tax.unwrap_or(0);
+    let adds_up = (net - qr_total).abs() <= 2;
+    let no_discount = (r.items_sum + r.tax.unwrap_or(0) - qr_total).abs() <= 2;
+    if !adds_up && no_discount {
+        r.discount = 0;
+    }
+    r.total = Some(qr_total);
+    r.tier = if adds_up || no_discount {
+        Tier::Checked
+    } else {
+        Tier::Unbalanced
+    };
+}
+
+/// Warning for a receipt issued in contingency (by the QR key or by the printed text).
+fn contingency_warning(qr: Option<&super::nfce::QrFacts>, rows: &[String]) -> Option<String> {
+    let printed = rows
+        .iter()
+        .any(|r| crate::import::text::fold_keep_punct(r).contains("contingencia"));
+    (qr.is_some_and(|q| q.contingency) || printed).then(|| t("nucleo-ocr-aviso-contingencia"))
+}
+
 /// Lê o cupom da foto: as linhas do Vision (no Mac) ou o PaddleOCR embutido; o PaddleOCR
 /// também lê de novo quando o Vision não confere; a IA só se a pessoa pediu e a conta não
 /// fechou. Roda fora da trava do banco (o OCR e a IA levam tempo).
@@ -370,6 +405,12 @@ pub fn read_photo(api: &Api, a: &PhotoArgs) -> Result<PhotoReading> {
     let Some((mut engine, mut reading)) = best else {
         return Err(Error::invalid(t("nucleo-ocr-erro-sem-motor")));
     };
+    let qr = a.qr.as_deref().and_then(super::nfce::qr_facts);
+    let qr_total = qr.as_ref().and_then(|q| q.total);
+    if let Some(q) = qr_total {
+        apply_qr_total(&mut reading, q);
+    }
+    warnings.extend(contingency_warning(qr.as_ref(), &reading.rows));
     let mut receipt = to_manual(&reading, &reading.rows, &country);
     let ai_ok = ai_available(api);
     if reading.tier == Tier::Unbalanced && a.use_ai == Some(true) {
@@ -377,9 +418,14 @@ pub fn read_photo(api: &Api, a: &PhotoArgs) -> Result<PhotoReading> {
             (Some(b), true) => {
                 let name = a.filename.clone().unwrap_or_else(|| "cupom.jpg".into());
                 match read_with_ai(api, b.clone(), &name) {
-                    Ok((r, mut m)) if r.tier >= reading.tier => {
+                    Ok((mut r, mut m)) if r.tier >= reading.tier => {
                         if m.store_name.is_none() {
                             m.store_name = receipt.store_name.take();
+                        }
+                        if let Some(q) = qr_total {
+                            apply_qr_total(&mut r, q);
+                            m.paid = r.total;
+                            m.discount = (r.discount > 0).then_some(r.discount);
                         }
                         (engine, reading, receipt) = (OcrEngine::Ai, r, m);
                     }

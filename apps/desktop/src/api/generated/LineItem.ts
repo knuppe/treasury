@@ -16,4 +16,16 @@ line_checked: boolean | null,
  * Marca de imposto depois do preço, nos cupons em que o imposto é somado no fim ("T",
  * "X": tributável; outra letra: não). Sem marca legível, ausente.
  */
-taxable?: boolean, };
+taxable?: boolean, 
+/**
+ * Code printed before the description: an EAN/GTIN or the store's own code.
+ */
+code?: string, 
+/**
+ * The code when it is a valid GTIN (check digit and prefix checked).
+ */
+gtin?: string, 
+/**
+ * Unit printed next to the quantity ("UN", "KG").
+ */
+unit?: string, };

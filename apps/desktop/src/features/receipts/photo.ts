@@ -21,7 +21,7 @@ export async function readNative(content: string): Promise<OcrLine[] | null> {
 }
 
 /** Os argumentos de `receipts.read_photo` para a foto. */
-export async function photoArgs(file: File, useAi = false): Promise<PhotoArgs> {
+export async function photoArgs(file: File, useAi = false, qr?: string): Promise<PhotoArgs> {
   const content = await base64Of(file);
   const lines = await readNative(content);
   // Tamanho já com a rotação EXIF (as caixas do Vision vêm na foto girada).
@@ -30,6 +30,8 @@ export async function photoArgs(file: File, useAi = false): Promise<PhotoArgs> {
     image_base64: content,
     filename: file.name,
     use_ai: useAi,
+    // The NFC-e QR, when the SEFAZ lookup failed: its offline total checks the reading.
+    ...(qr ? { qr } : {}),
     ...(lines ? { lines } : {}),
     ...(size ? { width: size.w, height: size.h } : {}),
   };

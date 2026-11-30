@@ -116,6 +116,19 @@ A two-line item is joined by the profile.
 - Units: `UN`, `KG`, `G`, `L`, `ML`, `PC`, `lb`, `oz`, `Stk`; variable weight
   (`0,734 KG X 39,90`).
 - Lines that are not items: change, payment, tax, "Pfand", loyalty coupon.
+- **Columns with no "X"** (common Brazilian NFC-e POS layout): `{code} {description}
+  {qty}{unit} {unit price} {total}`, as in `7891000000014 AMACIANTE 2L  1UN  20,00  20,00` or
+  `117381 BOLO CASEIRO  0,480KG  40,00  19,20`. The quantity and unit are taken only when
+  quantity × unit price adds up to the total.
+- **Discount line below the item**: `DESCONTO  -25,00%  R$ -5,00  15,00`. The discount is the
+  negative value; the last value is the item's net total. When the OCR loses the minus sign,
+  the pair that agrees with the item above (`20,00 − 5,00 = 15,00`) is used.
+- **Item code**: the first word of the item (after an optional sequence number) with 4 to 14
+  characters, at least four of them digits; the OCR mix-ups (`O`→`0`, `l`→`1`, `S`→`5`, `B`→`8`)
+  are fixed inside it. It becomes the item's GTIN only when the check digit and the prefix are
+  valid (`food::gtin::gtin14`); the store's own codes (scale, bakery) and a code with a wrong
+  check digit stay as codes. The GTIN fills the purchase's barcode field, which links the item to
+  the product.
 
 ### Check
 
@@ -126,7 +139,8 @@ A two-line item is joined by the profile.
 | `Σ items − discounts = subtotal` and `subtotal + tax = total` (the tax is added at the end; both sums working out count as the second check; a tax line the OCR missed comes from total − subtotal) | US, CA |
 | `Σ payments − change = total` | All |
 | Number of items = "Qtd. total de itens" | BR |
-| Total and date = those of the QR (offline) and the key checks out (check digit) | BR |
+| Σ discounts = "Você economizou" (printed after the total) | BR |
+| Total = that of the offline QR, and the key checks out (check digit) | BR |
 | Total and VAT by rate = those of the QR | PT, ES, DE |
 | Tax by rate (A/B in Germany, VAT/TVA by rate) matches the sum of the lines | DE, FR, PT, ES |
 
@@ -182,6 +196,13 @@ suitable for receipts. Latin PaddleOCR reached 75% right totals on the same benc
 - `paddle.rs` (feature `ocr-paddle`, on by default): PP-OCRv3 detection and Latin PP-OCRv5
   recognition in `tract` (pure Rust), with the models embedded in `assets/ocr/` (Apache-2.0).
   A single binary, no native library.
+- `nfce::qr_facts`: what the NFC-e QR carries besides the key: contingency (`tpEmis` 9, position
+  35 of the key) and, in the offline QR (`chave|2|tpAmb|dia|vNF|…` and
+  `chave|3|tpAmb|dia|vNF|…`), the day and the total. When the photo had a QR and the SEFAZ lookup
+  failed, the app reads the photo by itself and sends the QR along: its total replaces a misread
+  printed total, and the items adding up to it is the second check. A receipt issued in
+  contingency (by the key or by the printed "EMITIDA EM CONTINGENCIA") gets a warning: the SEFAZ
+  may not have it yet.
 - `mod.rs`: `receipts.read_photo` (outside the database lock). It uses Vision's lines when the
   app sends them; PaddleOCR reads again when Vision does not add up (and alone outside the Mac);
   the AI only if the person asked and the sum did not add up, through the "PDF reading" route
@@ -218,6 +239,8 @@ suitable for receipts. Latin PaddleOCR reached 75% right totals on the same benc
 ## Limitations
 
 - The per-store layout profiles do not exist yet; the country's generic profile applies.
+- The store's own item code is read but not saved with a purchase typed or read from a photo
+  (only the GTIN is).
 - HEIC photos are only converted on the Mac.
 - PaddleOCR was not measured end to end on a modest machine.
 - Even when the sum adds up, the total may be wrong (a non-fiscal receipt with a service charge

@@ -120,6 +120,55 @@ pub fn access_key(s: &str) -> Option<String> {
         .find(|k| k.len() == 44 && key_check_digit_ok(k))
 }
 
+/// What the NFC-e QR says besides the access key.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct QrFacts {
+    /// Issued in offline contingency (`tpEmis` 9, position 35 of the key): the SEFAZ may not
+    /// have the receipt until the store sends it.
+    pub contingency: bool,
+    /// Day of the month of issue and the receipt total, in cents: only the offline QR carries
+    /// them (`chave|2|tpAmb|dia|vNF|…` in version 2, `chave|3|tpAmb|dia|vNF|…` in version 3).
+    pub day: Option<u32>,
+    pub total: Option<i64>,
+}
+
+/// Reads the NFC-e QR (the link, or the bare `p=` value). `None` without a valid access key.
+pub fn qr_facts(qr: &str) -> Option<QrFacts> {
+    let q = qr.replace("%7C", "|").replace("%7c", "|");
+    let p = q
+        .split_once("p=")
+        .map_or(q.as_str(), |(_, rest)| rest)
+        .split(['&', '#'])
+        .next()
+        .unwrap_or_default();
+    let parts: Vec<&str> = p.split('|').map(str::trim).collect();
+    let key = access_key(parts.first()?)?;
+    let contingency = key.as_bytes().get(34) == Some(&b'9');
+    let offline = matches!(parts.get(1), Some(&"2") | Some(&"3")) && parts.len() >= 7;
+    let (day, total) = if offline {
+        let day = parts[3]
+            .parse::<u32>()
+            .ok()
+            .filter(|d| (1..=31).contains(d));
+        let total = parts[4]
+            .parse::<rust_decimal::Decimal>()
+            .ok()
+            .filter(|v| *v > rust_decimal::Decimal::ZERO)
+            .and_then(|v| {
+                use rust_decimal::prelude::ToPrimitive;
+                (v * rust_decimal::Decimal::ONE_HUNDRED).round().to_i64()
+            });
+        (day, total)
+    } else {
+        (None, None)
+    };
+    Some(QrFacts {
+        contingency,
+        day,
+        total,
+    })
+}
+
 /// Dígito verificador da chave (módulo 11, pesos 2 a 9 da direita para a esquerda).
 fn key_check_digit_ok(key: &str) -> bool {
     let digits: Vec<u32> = key.chars().filter_map(|c| c.to_digit(10)).collect();

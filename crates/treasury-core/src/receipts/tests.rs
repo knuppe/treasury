@@ -505,3 +505,22 @@ fn import_reuses_the_preview_page_and_never_queries_twice() {
     assert_eq!(e.code(), "conflict");
     assert!(e.message().contains("já foi importado"), "{}", e.message());
 }
+
+#[test]
+fn offline_qr_gives_contingency_day_and_total() {
+    // Made-up key, issued in offline contingency (tpEmis 9).
+    let url = "https://sat.sef.sc.gov.br/nfce/consulta?p=42260211222333000181650010000012349123456784|2|1|07|93.32|6a6b|1|ABCDEF";
+    let q = nfce::qr_facts(url).unwrap();
+    assert!(q.contingency);
+    assert_eq!(q.day, Some(7));
+    assert_eq!(q.total, Some(9332));
+    // Version 3 offline, with the separators percent-encoded.
+    let v3 = "p=42260211222333000181650010000012349123456784%7C3%7C1%7C07%7C93.32%7C1%7C%7CSIG";
+    assert_eq!(nfce::qr_facts(v3).unwrap().total, Some(9332));
+    // Online QR (normal issue): no total in it.
+    let online = "https://x.gov.br/nfce?p=42260211222333000181650010000012341123456789|2|1|1|HASH";
+    let q = nfce::qr_facts(online).unwrap();
+    assert!(!q.contingency);
+    assert_eq!(q.total, None);
+    assert!(nfce::qr_facts("https://x.gov.br/nfce?p=123|2|1").is_none());
+}

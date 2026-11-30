@@ -261,21 +261,29 @@ export interface PhotoDraft {
 }
 
 function draftLines(d: PhotoDraft): Line[] {
-  return d.reading.receipt.items.map((it) => ({
-    key: (seq += 1),
-    description: it.description,
-    // Quantidade quebrada no cupom é peso.
-    quantity: qtyText(it.quantity ?? '1', it.quantity && !/^\d+$/.test(it.quantity) ? 'kg' : 'un'),
-    unit: it.quantity && !/^\d+$/.test(it.quantity) ? 'kg' : 'un',
-    unitPrice: it.unit_price ?? null,
-    total: it.total,
-    totalTyped: true,
-    productId: null,
-    categoryId: null,
-    gtin: '',
-    showGtin: false,
-    taxable: it.taxable,
-  }));
+  return d.reading.receipt.items.map((it) => {
+    // The unit printed on the receipt; without it, a fractional quantity is weight.
+    const unit = it.unit
+      ? unitOf(it.unit)
+      : it.quantity && !/^\d+$/.test(it.quantity)
+        ? 'kg'
+        : 'un';
+    return {
+      key: (seq += 1),
+      description: it.description,
+      quantity: qtyText(it.quantity ?? '1', unit),
+      unit,
+      unitPrice: it.unit_price ?? null,
+      total: it.total,
+      totalTyped: true,
+      productId: null,
+      categoryId: null,
+      // EAN read from the photo (only when its check digit is valid).
+      gtin: it.gtin ?? '',
+      showGtin: Boolean(it.gtin),
+      taxable: it.taxable,
+    };
+  });
 }
 
 const TIER_KEY = {

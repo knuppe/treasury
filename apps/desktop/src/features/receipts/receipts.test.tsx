@@ -11,8 +11,19 @@ import type { ReceiptSummary } from '@/api/generated/ReceiptSummary';
 import { mockCall } from '@/api/mock';
 import { renderApp } from '@/test/renderApp';
 
+import type * as Qr from './qr';
+
 vi.mock('@/charts/EChart', () => ({
   EChart: ({ ariaLabel }: { ariaLabel: string }) => <div role="img" aria-label={ariaLabel} />,
+}));
+
+/** Made-up offline QR (tpEmis 9): the mock SEFAZ does not find it yet. */
+const CONTINGENCY_QR =
+  'https://sat.sef.sc.gov.br/nfce/consulta?p=42260211222333000181650010000012349123456784|2|1|07|38.07|6a6b|1|ABC';
+
+vi.mock('./qr', async (importOriginal) => ({
+  ...(await importOriginal<typeof Qr>()),
+  readQr: (f: File) => Promise.resolve(f.name === 'cupom-qr.jpg' ? CONTINGENCY_QR : null),
 }));
 
 describe('06 · Consumption › Fiscal receipts', () => {
@@ -114,6 +125,23 @@ describe('06 · Consumption › Fiscal receipts', () => {
     expect(await within(again).findByText(/Lido pela IA/)).toBeTruthy();
     expect(within(again).getByDisplayValue('CAFE TORRADO 500G')).toBeTruthy();
     expect(within(again).getByText(/A soma dos itens bate com o total/)).toBeTruthy();
+  });
+
+  it('photo with a QR the SEFAZ does not have yet: reads the photo, with the EAN of the items', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/consumo?aba=compras');
+    await user.click(await screen.findByRole('button', { name: 'Adicionar compra' }));
+    const photo = new File([new Uint8Array([1, 2, 3])], 'cupom-qr.jpg', { type: 'image/jpeg' });
+    await user.upload(await screen.findByLabelText('Arquivo do cupom'), photo);
+    // The lookup fails and the reading goes on from the photo by itself, with no error box.
+    const steps = await screen.findByRole('list', { name: 'Etapas da leitura' });
+    expect(await within(steps).findByText(/A SEFAZ não encontrou esta nota/)).toBeTruthy();
+    const result = await screen.findByRole('region', { name: 'Resultado da leitura' });
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.click(within(result).getByRole('button', { name: 'Revisar e corrigir' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Nova compra' });
+    expect(within(dialog).getByText(/emitido em contingência/)).toBeTruthy();
+    expect(within(dialog).getByDisplayValue('7891000000014')).toBeTruthy();
   });
 
   it('Transactions no longer has the receipts tab, and the old link opens Consumption › Purchases', async () => {
