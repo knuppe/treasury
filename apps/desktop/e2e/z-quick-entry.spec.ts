@@ -44,7 +44,10 @@ test('quick window: unlock, complete from history and save with Enter', async ({
   await expect(page.getByRole('option', { name: /Feira Quintino Bocaiúva/ })).toBeVisible();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
-  await expect(page.getByText(/Lançamento anotado: Feira Quintino Bocaiúva/)).toBeVisible();
+  // The toast region, not the screen reader's live copy of the same text.
+  await expect(page.getByRole('region', { name: /^Notifications/ })).toContainText(
+    /Lançamento anotado: Feira Quintino Bocaiúva/,
+  );
 
   const found = await core<{ items: { amount: number; account_id: string; kind: string }[] }>(
     request,
