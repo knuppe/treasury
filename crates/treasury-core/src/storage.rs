@@ -570,9 +570,31 @@ impl Db {
 }
 
 pub(crate) fn apply_key(conn: &Connection, key: &DbKey) -> Result<()> {
+    sqlcipher_ready();
     let v = key.pragma_value();
     conn.pragma_update(None, "key", v.as_str())?;
     Ok(())
+}
+
+// SQLCipher's own initialisation, from the bundled amalgamation (`SQLITE_EXTRA_INIT`).
+unsafe extern "C" {
+    fn sqlcipher_extra_init(arg: *const std::ffi::c_char) -> std::ffi::c_int;
+}
+
+/// Waits until SQLCipher is initialised in this process. SQLite marks itself initialised and
+/// only then runs SQLCipher's initialisation, outside its init mutex, so a thread that opens a
+/// connection while another thread is still in it sees SQLite ready and SQLCipher not: its
+/// `PRAGMA key` fails ("sqlcipher not initialized", reported as "PRAGMA key requires a key of
+/// one or more characters"). The function is idempotent and runs under SQLite's main mutex:
+/// it either does the initialisation itself or waits for the thread doing it. Called after a
+/// connection is open, when SQLite's mutexes exist.
+fn sqlcipher_ready() {
+    // SAFETY: takes no pointer it keeps (the argument is unused and may be null), and is safe
+    // to call from any thread once SQLite is initialised, which opening a connection ensures.
+    let rc = unsafe { sqlcipher_extra_init(std::ptr::null()) };
+    if rc != rusqlite::ffi::SQLITE_OK {
+        tracing::warn!("sqlcipher_extra_init: {rc}");
+    }
 }
 
 fn key_is_valid(conn: &Connection) -> bool {
