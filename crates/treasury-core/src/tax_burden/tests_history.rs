@@ -366,12 +366,29 @@ fn rule_changes_come_from_the_dated_payroll_tables() {
             "{c:?}"
         );
         assert!(!c.source_ids.is_empty());
-        assert!(
-            c.source_ids
-                .iter()
-                .all(|id| br.sources.iter().any(|s| &s.id == id))
-        );
+        // Payroll lines cite the country's data; employer lines cite the employer data.
+        let known = |id: &String| {
+            br.sources.iter().any(|s| &s.id == id)
+                || crate::tax_burden::employer::data()
+                    .sources
+                    .iter()
+                    .any(|s| &s.id == id)
+        };
+        assert!(c.source_ids.iter().all(known), "{c:?}");
     }
+    // The payroll relief of the employer data shows as dated changes (Brazil).
+    let relief: Vec<&str> = all
+        .iter()
+        .filter(|c| c.area == "employer")
+        .map(|c| c.date.as_str())
+        .collect();
+    assert_eq!(relief, ["2025-01", "2026-01"], "{all:?}");
+    assert!(
+        all.iter()
+            .filter(|c| c.area == "employer")
+            .all(|c| c.text.contains("desoneração")),
+        "{all:?}"
+    );
     assert!(ir_2024.text.contains("R$ 2.259,20"), "{}", ir_2024.text);
     // The window filters by the month the new rule starts.
     let w = rule_changes(&br, None, "2025-01", "2025-12");

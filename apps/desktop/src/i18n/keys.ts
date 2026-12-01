@@ -9844,6 +9844,7 @@ export interface Messages {
   'impostos-evolucao-detalhes': never;
   'impostos-evolucao-dias': never;
   'impostos-evolucao-diferenca': never;
+  'impostos-evolucao-empregador': never;
   'impostos-evolucao-faixa': never;
   'impostos-evolucao-fonte': never;
   'impostos-evolucao-fonte-hoje': { data: string | number; indice: string | number };
@@ -13856,6 +13857,7 @@ export interface Messages {
   'nucleo-evolucao-erro-anos': never;
   'nucleo-evolucao-erro-ate': { ano: string | number };
   'nucleo-evolucao-mcp-resumo': { anos: string | number };
+  'nucleo-evolucao-mudanca-employer-relief-cpp': { de: string | number; para: string | number };
   'nucleo-evolucao-mudanca-generica': { area: string | number; chave: string | number };
   'nucleo-evolucao-mudanca-income-tax-brackets': never;
   'nucleo-evolucao-mudanca-income-tax-dependent-deduction': {
@@ -29732,6 +29734,7 @@ export const KEYS: readonly MessageKey[] = [
   'impostos-evolucao-detalhes',
   'impostos-evolucao-dias',
   'impostos-evolucao-diferenca',
+  'impostos-evolucao-empregador',
   'impostos-evolucao-faixa',
   'impostos-evolucao-fonte',
   'impostos-evolucao-fonte-hoje',
@@ -33050,6 +33053,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-evolucao-erro-anos',
   'nucleo-evolucao-erro-ate',
   'nucleo-evolucao-mcp-resumo',
+  'nucleo-evolucao-mudanca-employer-relief-cpp',
   'nucleo-evolucao-mudanca-generica',
   'nucleo-evolucao-mudanca-income-tax-brackets',
   'nucleo-evolucao-mudanca-income-tax-dependent-deduction',

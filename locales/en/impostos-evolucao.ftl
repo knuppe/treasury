@@ -23,6 +23,7 @@ impostos-evolucao-ano = Year
 impostos-evolucao-total = Total ({ $cenario })
 impostos-evolucao-faixa = Conservative – high
 impostos-evolucao-dias = Work days
+impostos-evolucao-empregador = Paid by the employer
 impostos-evolucao-sem-dados = No transactions
 impostos-evolucao-detalhes = See details
 impostos-evolucao-notas = Notes on the series

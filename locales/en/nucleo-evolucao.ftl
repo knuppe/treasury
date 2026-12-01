@@ -27,6 +27,7 @@ nucleo-evolucao-mudanca-social-security-ceiling = Employee social security contr
 nucleo-evolucao-mudanca-social-security-first-band = Employee social security contribution: first band from { $de } to { $para }.
 nucleo-evolucao-mudanca-social-security-bands = Employee social security contribution: limits of the middle bands updated.
 nucleo-evolucao-mudanca-social-security-rates = Employee social security contribution: rates of the bands changed.
+nucleo-evolucao-mudanca-employer-relief-cpp = Employer contribution on payroll, for companies with payroll relief: from { $de } to { $para }.
 nucleo-evolucao-mcp-resumo = { $anos ->
         [one] Estimated taxes for { $anos } year.
        *[other] Estimated taxes for { $anos } years.

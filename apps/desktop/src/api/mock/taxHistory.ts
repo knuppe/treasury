@@ -43,6 +43,21 @@ const scale = (v: AmountTriple, f: number): AmountTriple => ({
 const days = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;
 
 /** 1 + the made-up inflation from the middle of the period to today. */
+/** The employer block of a year (Brazil, CLT jobs), corrected like the other amounts. */
+function employerYear(e: TaxEstimate, f: number): TaxHistoryYear['employer'] {
+  const x = e.employer;
+  if (!x || x.jobs.length === 0) return null;
+  const sc = (v: number) => Math.round(v * f);
+  return {
+    public_total: {
+      conservative: sc(x.public_total.conservative),
+      probable: sc(x.public_total.probable),
+      high: sc(x.public_total.high),
+    },
+    worker_total: sc(x.worker_total),
+  };
+}
+
 function factor(from: string, to: string, today: string): number {
   const months = (days(from, to) / 2 + days(to, today)) / 30.44;
   return Math.max(1, (1 + MOCK_MONTHLY_INFLATION) ** months);
@@ -153,6 +168,7 @@ function history(args: Record<string, unknown>): TaxHistory {
         inflation_estimated: false,
         undated_consumption_rates: false,
         before_payroll_rules: false,
+        employer: null,
       });
       continue;
     }
@@ -176,6 +192,7 @@ function history(args: Record<string, unknown>): TaxHistory {
       inflation_estimated: real,
       undated_consumption_rates: e.consumption_spent > 0,
       before_payroll_rules: oldest != null && `${y}-01` < oldest,
+      employer: employerYear(e, c.f),
     });
     if (y === current) currentEstimate = e;
   }

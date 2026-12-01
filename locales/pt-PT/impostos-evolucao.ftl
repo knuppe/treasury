@@ -22,6 +22,7 @@ impostos-evolucao-ano = Ano
 impostos-evolucao-total = Total ({ $cenario })
 impostos-evolucao-faixa = Conservador – elevado
 impostos-evolucao-dias = Dias de trabalho
+impostos-evolucao-empregador = Pago pela entidade empregadora
 impostos-evolucao-sem-dados = Sem movimentos
 impostos-evolucao-detalhes = Ver detalhes
 impostos-evolucao-notas = Observações da série

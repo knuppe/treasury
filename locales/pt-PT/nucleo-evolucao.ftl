@@ -30,6 +30,7 @@ nucleo-evolucao-mudanca-social-security-ceiling = Contribuição para a seguran�
 nucleo-evolucao-mudanca-social-security-first-band = Contribuição para a segurança social do trabalhador: primeiro escalão de { $de } para { $para }.
 nucleo-evolucao-mudanca-social-security-bands = Contribuição para a segurança social do trabalhador: limites dos escalões intermédios atualizados.
 nucleo-evolucao-mudanca-social-security-rates = Contribuição para a segurança social do trabalhador: taxas dos escalões alteradas.
+nucleo-evolucao-mudanca-employer-relief-cpp = Contribuição da entidade empregadora sobre a folha salarial, para empresas com desoneração: de { $de } para { $para }.
 nucleo-evolucao-mcp-resumo =
     { $anos ->
         [one] Impostos estimados de { $anos } ano.

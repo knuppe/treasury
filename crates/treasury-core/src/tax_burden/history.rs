@@ -71,6 +71,31 @@ pub struct TaxHistoryYear {
     pub undated_consumption_rates: bool,
     /// Part of the year falls before the oldest payroll table of the data.
     pub before_payroll_rules: bool,
+    /// What employers paid because of the family's CLT jobs (Brazil, `employer.rs`), corrected
+    /// like the other amounts. Never part of `totals`. `null` without such a job.
+    pub employer: Option<EmployerYear>,
+}
+
+/// The employer block of one year of the series.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct EmployerYear {
+    /// To social security and other entities, of the jobs whose employer is known.
+    pub public_total: AmountTriple,
+    /// FGTS and the domestic compensation deposit (the worker's money, not a tax).
+    #[ts(type = "number")]
+    pub worker_total: i64,
+}
+
+fn employer_year(e: &TaxEstimate, factor: Option<f64>) -> Option<EmployerYear> {
+    let f = factor.unwrap_or(1.0);
+    e.employer
+        .as_ref()
+        .filter(|x| !x.jobs.is_empty())
+        .map(|x| EmployerYear {
+            public_total: scale_triple(x.public_total, f),
+            worker_total: scale(x.worker_total, f),
+        })
 }
 
 /// The figures of one period, for the comparison with the same period of the previous year.
@@ -371,6 +396,7 @@ pub fn history(conn: &Connection, a: &TaxHistoryArgs) -> Result<TaxHistory> {
                     inflation_estimated: false,
                     undated_consumption_rates: false,
                     before_payroll_rules: false,
+                    employer: None,
                 });
                 continue;
             }
@@ -401,6 +427,7 @@ pub fn history(conn: &Connection, a: &TaxHistoryArgs) -> Result<TaxHistory> {
                 before_payroll_rules: first_rules
                     .as_deref()
                     .is_some_and(|f| format!("{y}-01").as_str() < f),
+                employer: employer_year(&e, c.factor),
             });
             if y == current {
                 current_estimate = Some(e);

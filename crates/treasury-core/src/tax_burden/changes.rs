@@ -19,7 +19,7 @@ use crate::i18n::{self, args, t_args};
 pub struct RuleChange {
     /// First month of the new rule (`YYYY-MM`).
     pub date: String,
-    /// `income_tax` or `social_security` (the employer rates will add `employer`).
+    /// `income_tax`, `social_security` or `employer` (Brazil: the employer's rates).
     pub area: String,
     /// What changed inside the area: `exempt_up_to`, `simplified_discount`,
     /// `dependent_deduction`, `reduction_added`, `reduction_removed`, `reduction_changed`,
@@ -48,11 +48,9 @@ pub struct ChangeScope<'a> {
 
 type Collector = fn(&ChangeScope<'_>) -> Vec<RuleChange>;
 
-/// The sources of changes, in order. The employer rates (`employer.rs`, Brazil only) come in
-/// here as one more collector that wraps `employer::rate_changes(from, to)` and returns its
-/// lines with `area = "employer"`; their sentences go in `nucleo-evolucao.ftl` with the
-/// `nucleo-evolucao-mudanca-employer-<key>` keys.
-const COLLECTORS: &[Collector] = &[payroll_changes];
+/// The sources of changes, in order. Each one returns its lines with an `area`; the sentences
+/// are the `nucleo-evolucao-mudanca-<area>-<key>` keys of `nucleo-evolucao.ftl`.
+const COLLECTORS: &[Collector] = &[payroll_changes, employer_changes];
 
 /// The changes of the rules whose new version starts between `from` and `to` (`YYYY-MM`),
 /// oldest first, each with its sentence.
@@ -76,6 +74,29 @@ pub fn rule_changes(
         }
     }
     out
+}
+
+/// The dated employer rates (`employer.rs`), only with Brazil's data. The window is inclusive at
+/// both ends, like the payroll tables' (`employer::rate_changes` starts after `from`).
+fn employer_changes(s: &ChangeScope<'_>) -> Vec<RuleChange> {
+    if s.ds.country != "BR" {
+        return vec![];
+    }
+    super::employer::rate_changes("0000-00", s.to)
+        .into_iter()
+        .filter(|c| c.month.as_str() >= s.from)
+        .map(|c| RuleChange {
+            date: c.month,
+            area: "employer".into(),
+            key: c.key,
+            unit: "percent".into(),
+            from: Some(c.from_rate),
+            to: Some(c.to_rate),
+            legal_basis: c.legal_basis,
+            source_ids: c.source_ids,
+            text: String::new(),
+        })
+        .collect()
 }
 
 /// Consecutive payroll tables of the state (or of the whole country), compared field by field.

@@ -27,6 +27,7 @@ nucleo-evolucao-mudanca-social-security-ceiling = Contribución a la seguridad s
 nucleo-evolucao-mudanca-social-security-first-band = Contribución a la seguridad social del empleado: primer tramo de { $de } a { $para }.
 nucleo-evolucao-mudanca-social-security-bands = Contribución a la seguridad social del empleado: límites de los tramos intermedios actualizados.
 nucleo-evolucao-mudanca-social-security-rates = Contribución a la seguridad social del empleado: alícuotas de los tramos modificadas.
+nucleo-evolucao-mudanca-employer-relief-cpp = Contribución patronal sobre la nómina, para empresas con desoneración de la nómina: de { $de } a { $para }.
 nucleo-evolucao-mcp-resumo = { $anos ->
         [one] Impuestos estimados de { $anos } año.
        *[other] Impuestos estimados de { $anos } años.

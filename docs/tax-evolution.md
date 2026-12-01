@@ -46,6 +46,9 @@ enters the list; there is no news.
   simplified discount, the deduction per dependent and the reduction (added, removed, changed).
 - **Employee social security:** the ceiling, the first band (it follows the minimum wage), the
   other bands and the rates.
+- **Employer rates (Brazil):** the dated rates of the employer charges
+  ([brazil/employer-charges.md](brazil/employer-charges.md)); today only the payroll relief
+  changes (the part on payroll: 5% in 2025, 10% in 2026, 15% in 2027, 20% from 2028).
 - Each line carries the month the new rule starts, the values before and after, the act of its
   area (Brazil's tables keep the income tax act and the social security act apart) and the
   sources of the table.
@@ -83,12 +86,14 @@ the whole series (ten estimates plus the same period) takes about 190 ms, one es
 
 - `crates/treasury-core/src/tax_burden/history.rs`: `history(conn, TaxHistoryArgs)` →
   `TaxHistory` (`years`, `same_period`, `rule_changes`, `notes`, `real_as_of`). Each
-  `TaxHistoryYear` takes new optional blocks as new `Option` fields (the employer totals, for
-  example) without changing the others.
+  `TaxHistoryYear` takes new optional blocks as new `Option` fields without changing the
+  others; `employer` (Brazil) carries what employers paid because of the CLT jobs
+  (`public_total`, `worker_total`), corrected like the other amounts and never in `totals`. The
+  yearly table of the screen shows it in its own column.
 - `crates/treasury-core/src/tax_burden/changes.rs`: `rule_changes(ds, region, from, to)` →
-  `Vec<RuleChange>`. Each source of changes is one collector in `COLLECTORS` (today the payroll
-  tables; the dated employer rates and, later, the dated consumption and IPVA rates are one more
-  line there).
+  `Vec<RuleChange>`. Each source of changes is one collector in `COLLECTORS`: the payroll tables
+  and, with Brazil's data, the dated employer rates (`employer::rate_changes`); the dated
+  consumption and IPVA rates will be one more line there.
 - `EstimateArgs.to` (end date inside the year) in `tax_burden/mod.rs`; the note for salary months
   with no table comes from `history::uncovered_note`.
 - Command `tax_burden.history` (read-only) and MCP tool `get_tax_history` (`years`, `real`).

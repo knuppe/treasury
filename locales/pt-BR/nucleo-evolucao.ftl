@@ -30,6 +30,7 @@ nucleo-evolucao-mudanca-social-security-ceiling = Contribuição previdenciária
 nucleo-evolucao-mudanca-social-security-first-band = Contribuição previdenciária do empregado: primeira faixa de { $de } para { $para }.
 nucleo-evolucao-mudanca-social-security-bands = Contribuição previdenciária do empregado: limites das faixas intermediárias atualizados.
 nucleo-evolucao-mudanca-social-security-rates = Contribuição previdenciária do empregado: alíquotas das faixas alteradas.
+nucleo-evolucao-mudanca-employer-relief-cpp = Contribuição patronal sobre a folha, para empresas com desoneração: de { $de } para { $para }.
 nucleo-evolucao-mcp-resumo =
     { $anos ->
         [one] Impostos estimados de { $anos } ano.

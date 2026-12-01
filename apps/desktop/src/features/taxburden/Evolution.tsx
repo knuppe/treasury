@@ -143,6 +143,8 @@ function chartInput(h: TaxHistory, scenario: Scenario, view: EvolutionView) {
 
 function YearTable({ h, scenario }: { h: TaxHistory; scenario: Scenario }) {
   const def = scenarioDef(scenario);
+  // Brazil: what employers paid because of the CLT jobs, next to the total and never in it.
+  const withEmployer = h.years.some((y) => y.employer);
   return (
     <table className="w-full text-[12.5px]">
       <caption className="sr-only">{t('impostos-evolucao-tabela')}</caption>
@@ -155,6 +157,9 @@ function YearTable({ h, scenario }: { h: TaxHistory; scenario: Scenario }) {
           </th>
           <th className="py-1.5 text-right font-normal">{t('impostos-evolucao-faixa')}</th>
           <th className="py-1.5 text-right font-normal">{t('impostos-evolucao-dias')}</th>
+          {withEmployer ? (
+            <th className="py-1.5 text-right font-normal">{t('impostos-evolucao-empregador')}</th>
+          ) : null}
         </tr>
       </thead>
       <tbody>
@@ -184,9 +189,22 @@ function YearTable({ h, scenario }: { h: TaxHistory; scenario: Scenario }) {
                     '—'
                   )}
                 </td>
+                {withEmployer ? (
+                  <td className="py-1.5 text-right text-dim">
+                    {y.employer ? (
+                      <Money
+                        cents={pick(y.employer.public_total, scenario)}
+                        currency={h.currency}
+                        estimated
+                      />
+                    ) : (
+                      '—'
+                    )}
+                  </td>
+                ) : null}
               </>
             ) : (
-              <td colSpan={4} className="py-1.5 text-right text-dim">
+              <td colSpan={withEmployer ? 5 : 4} className="py-1.5 text-right text-dim">
                 {t('impostos-evolucao-sem-dados')}
               </td>
             )}

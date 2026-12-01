@@ -9,7 +9,7 @@ export type RuleChange = {
  */
 date: string, 
 /**
- * `income_tax` or `social_security` (the employer rates will add `employer`).
+ * `income_tax`, `social_security` or `employer` (Brazil: the employer's rates).
  */
 area: string, 
 /**
