@@ -14,6 +14,7 @@
 //! - o início e o fim da renda.
 
 pub mod api;
+pub mod employer;
 pub mod payslip;
 pub mod payslip_specs;
 pub mod termination;

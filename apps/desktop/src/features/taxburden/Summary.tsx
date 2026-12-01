@@ -11,6 +11,7 @@ import { slot, withSlots } from '@/features/transactions/ui/slots';
 import { t } from '@/i18n';
 import { formatDate, formatPercent } from '@/lib/format';
 
+import { employerSummary } from './EmployerCard';
 import { formatRate, intlLocale, pick, scenarioDef, sourcesOf } from './model';
 import { sourceDate } from './SourcesDialog';
 
@@ -50,29 +51,32 @@ export function SummaryCard({
       ]}
     >
       <div className="flex flex-col gap-6">
-        <Measure
-          size="xl"
-          label={t('impostos-total-estimado-cenario', { cenario: def.label })}
-          changeKey={`${scenario}:${total}`}
-          value={<Money cents={total} currency={e.currency} estimated />}
-          origin={{
-            source: t('impostos-origem-estimativa', {
-              dados: e.dataset.name,
-              versao: e.dataset.version,
-            }),
-            date: e.to,
-            status: 'estimado',
-            note: t('impostos-origem-estimativa-nota'),
-          }}
-          hint={
-            <span>
-              {withSlots(t('impostos-faixa', { de: slot(0), ate: slot(1) }), [
-                <Money key="de" cents={e.totals.conservative} currency={e.currency} />,
-                <Money key="ate" cents={e.totals.high} currency={e.currency} />,
-              ])}
-            </span>
-          }
-        />
+        <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+          <Measure
+            size="xl"
+            label={t('impostos-total-estimado-cenario', { cenario: def.label })}
+            changeKey={`${scenario}:${total}`}
+            value={<Money cents={total} currency={e.currency} estimated />}
+            origin={{
+              source: t('impostos-origem-estimativa', {
+                dados: e.dataset.name,
+                versao: e.dataset.version,
+              }),
+              date: e.to,
+              status: 'estimado',
+              note: t('impostos-origem-estimativa-nota'),
+            }}
+            hint={
+              <span>
+                {withSlots(t('impostos-faixa', { de: slot(0), ate: slot(1) }), [
+                  <Money key="de" cents={e.totals.conservative} currency={e.currency} />,
+                  <Money key="ate" cents={e.totals.high} currency={e.currency} />,
+                ])}
+              </span>
+            }
+          />
+          {employerSummary(e, scenario)}
+        </div>
         <div className="grid grid-cols-1 gap-5 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-4">
           <Measure
             size="md"

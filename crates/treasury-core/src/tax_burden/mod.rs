@@ -16,6 +16,7 @@ pub mod api;
 pub mod changes;
 pub mod city;
 pub mod dataset;
+pub mod employer;
 pub mod history;
 pub mod mapping;
 pub mod rules;
@@ -23,6 +24,8 @@ pub mod rules;
 mod tests;
 #[cfg(test)]
 mod tests_countries;
+#[cfg(test)]
+mod tests_employer;
 #[cfg(test)]
 mod tests_history;
 
@@ -794,6 +797,9 @@ pub struct TaxEstimate {
     pub context: Option<TaxContext>,
     /// Avisos (categorias sem grupo, salário sem titular, IPTU não lançado…).
     pub notes: Vec<String>,
+    /// What employers paid because of the family's CLT jobs (Brazil only): context, outside
+    /// `totals`, the parts, the work days and the destination (docs/brazil/employer-charges.md).
+    pub employer: Option<employer::EmployerCharges>,
 }
 
 fn spec_value(spec: &RateSpec, region: Option<&TaxRegion>) -> Option<f64> {
@@ -1244,6 +1250,7 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
         high: ratio(v.high, base),
     };
     let months_old = months_since(&ds.updated);
+    let employer = employer::estimate(conn, &from, &to)?;
     Ok(TaxEstimate {
         year,
         from,
@@ -1293,6 +1300,7 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
         context: ds.context.clone(),
         settings: s,
         notes,
+        employer,
     })
 }
 

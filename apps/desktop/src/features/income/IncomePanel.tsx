@@ -8,6 +8,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import type { AccountView } from '@/api/generated/AccountView';
+import type { CnpjLookup } from '@/api/generated/CnpjLookup';
 import type { IncomeSource } from '@/api/generated/IncomeSource';
 import type { IncomeSourceInput } from '@/api/generated/IncomeSourceInput';
 import type { IncomeSourceKind } from '@/api/generated/IncomeSourceKind';
@@ -61,6 +62,7 @@ import { t } from '@/i18n';
 import { formatLocale, formatMonthShort, monthName } from '@/lib/format';
 
 import { incomeOption, incomeRows } from './incomeChart';
+import { CnpjLookupButton, CnpjResult, EmployerDialog } from './EmployerDialog';
 import { TerminationDialog } from './TerminationDialog';
 import { MemberDietField, useMemberDietDraft } from './MemberDietField';
 import { cap, type IncomeTerms, useIncomeTerms } from './terms';
@@ -244,6 +246,7 @@ function SourceDialog({
   );
   const set = <K extends keyof IncomeSourceInput>(k: K, v: IncomeSourceInput[K]) =>
     setI((x) => ({ ...x, [k]: v }));
+  const [found, setFound] = useState<CnpjLookup | null>(null);
   const formal = ['clt', 'public_servant', 'retirement', 'pension'].includes(i.kind);
   const save = () => {
     const done = () => {
@@ -326,6 +329,23 @@ function SourceDialog({
                   placeholder={terms.country === 'BR' ? '00.000.000/0001-00' : undefined}
                 />
               </Field>
+              {terms.country === 'BR' && i.kind === 'clt' && i.employer_cnpj ? (
+                <div className="flex flex-col gap-2 sm:col-span-2">
+                  {found ? <CnpjResult lookup={found} /> : null}
+                  {found && found.info.legal_name !== i.employer ? (
+                    <div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => set('employer', found.info.legal_name)}
+                      >
+                        {t('impostos-empregador-usar-nome', { nome: found.info.legal_name })}
+                      </Button>
+                    </div>
+                  ) : null}
+                  <CnpjLookupButton cnpj={i.employer_cnpj} onResult={setFound} />
+                </div>
+              ) : null}
             </>
           ) : null}
           <Field label={t('familia-dia-pagamento')}>
@@ -412,11 +432,15 @@ function PayslipDialog({ memberId, onClose }: { memberId: string; onClose: () =>
   const [preview, setPreview] = useState<PayslipPreview | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const brazil = terms.country === 'BR';
+  const [company, setCompany] = useState<CnpjLookup | null>(null);
+  const [useProfile, setUseProfile] = useState(true);
   const args = () => ({
     files: file ? [file] : [],
     member_id: memberId,
     ...(password ? { password } : {}),
     ...(/^\d{4}-\d{2}$/.test(month) ? { reference_month: month } : {}),
+    ...(company && useProfile ? { employer_profile: company.suggestion.profile } : {}),
   });
   const read = async (f?: { filename: string; content_base64: string }) => {
     const fl = f ?? file;
@@ -533,6 +557,22 @@ function PayslipDialog({ memberId, onClose }: { memberId: string; onClose: () =>
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {brazil && d.employer_cnpj ? (
+              <div className="flex flex-col gap-2">
+                {company ? (
+                  <>
+                    <CnpjResult lookup={company} />
+                    <Checkbox
+                      checked={useProfile}
+                      onChange={setUseProfile}
+                      label={t('impostos-empregador-holerite-usar')}
+                    />
+                  </>
+                ) : (
+                  <CnpjLookupButton cnpj={d.employer_cnpj} onResult={setCompany} />
+                )}
+              </div>
             ) : null}
             {preview.duplicate ? (
               <p className="text-[12.5px] text-warning">
@@ -772,6 +812,7 @@ export function IncomePanel() {
   const [accountsFor, setAccountsFor] = useState<Member | null>(null);
   const [startKind, setStartKind] = useState<IncomeSourceKind | null>(null);
   const [dismissal, setDismissal] = useState<IncomeSource | null>(null);
+  const [employerOf, setEmployerOf] = useState<string | null>(null);
   const brazil = (useCountryInfo()?.code ?? 'BR') === 'BR';
   const accounts = (useAccounts().data ?? []).filter((a) => !a.archived);
   const update = useUpdateAccount();
@@ -1030,6 +1071,11 @@ export function IncomePanel() {
                       cell: (x) => (
                         <span className="flex justify-end gap-1">
                           {brazil && x.kind === 'clt' ? (
+                            <Button size="sm" variant="ghost" onClick={() => setEmployerOf(x.id)}>
+                              {t('impostos-empregador-botao-familia')}
+                            </Button>
+                          ) : null}
+                          {brazil && x.kind === 'clt' ? (
                             <Button size="sm" variant="ghost" onClick={() => setDismissal(x)}>
                               {t('familia-rescisao-botao')}
                             </Button>
@@ -1171,6 +1217,9 @@ export function IncomePanel() {
       ) : null}
       {dismissal ? (
         <TerminationDialog source={dismissal} onClose={() => setDismissal(null)} />
+      ) : null}
+      {employerOf ? (
+        <EmployerDialog sourceId={employerOf} onClose={() => setEmployerOf(null)} />
       ) : null}
     </QueryState>
   );

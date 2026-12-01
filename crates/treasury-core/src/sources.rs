@@ -80,6 +80,10 @@ pub enum SourceId {
     /// BrasilAPI: espelho público do cadastro de CNPJ da Receita Federal (só o CNPJ vai).
     #[serde(rename = "brasilapi")]
     BrasilApi,
+    /// OpenCNPJ: republishes Receita Federal's open CNPJ data; the employer's registration (name,
+    /// CNAE, Simples and MEI options), only at the person's click and only the CNPJ goes.
+    #[serde(rename = "opencnpj")]
+    OpenCnpj,
     /// Open Food Facts: nome, marca, nutrientes, grupo NOVA e alérgenos pelo código de barras
     /// (só o GTIN vai). Desligada por padrão (docs/gtin-inflation.md §7).
     OpenFoodFacts,
@@ -121,7 +125,7 @@ pub struct SourceToggleArgs {
 }
 
 impl SourceId {
-    pub const ALL: [SourceId; 33] = [
+    pub const ALL: [SourceId; 34] = [
         SourceId::Yahoo,
         SourceId::Fundamentus,
         SourceId::Tesouro,
@@ -153,6 +157,7 @@ impl SourceId {
         SourceId::MailAutoconfig,
         SourceId::Gleif,
         SourceId::BrasilApi,
+        SourceId::OpenCnpj,
         SourceId::OpenFoodFacts,
         SourceId::NewsFeeds,
     ];
@@ -190,6 +195,7 @@ impl SourceId {
             SourceId::MailAutoconfig => "mail_autoconfig",
             SourceId::Gleif => "gleif",
             SourceId::BrasilApi => "brasilapi",
+            SourceId::OpenCnpj => "opencnpj",
             SourceId::OpenFoodFacts => "open_food_facts",
             SourceId::NewsFeeds => "news_feeds",
         }
@@ -231,6 +237,7 @@ impl SourceId {
             SourceId::NyFed => "https://markets.newyorkfed.org",
             SourceId::Gleif => "https://www.gleif.org",
             SourceId::BrasilApi => "https://brasilapi.com.br",
+            SourceId::OpenCnpj => "https://opencnpj.org",
             SourceId::OpenFoodFacts => "https://world.openfoodfacts.org",
             SourceId::NewsFeeds => "https://www.infomoney.com.br/feed/",
         }
@@ -277,6 +284,7 @@ impl SourceId {
             | SourceId::Sefaz
             | SourceId::Siconfi
             | SourceId::BrasilApi
+            | SourceId::OpenCnpj
             | SourceId::NewsFeeds => "BR",
             SourceId::Sec | SourceId::Fred | SourceId::NyFed | SourceId::Tiingo => "US",
             SourceId::Ecb | SourceId::Eurostat => "EU",

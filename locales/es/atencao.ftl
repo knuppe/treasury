@@ -42,6 +42,7 @@ atencao-decripto-acao = Mira la lista del mes en Informes › IR y márcala como
 ## Núcleo: tablas anuales incluidas
 
 tabelas-inss = INSS (piso y tope)
+tabelas-encargos-empregador = Cargas del empleador (desgravación de la nómina y alícuotas)
 tabelas-pensao-pt = Segurança Social (IAS y pensiones mínimas)
 tabelas-pensao-us = Social Security (puntos de corte)
 atencao-regras-titulo = { $n ->

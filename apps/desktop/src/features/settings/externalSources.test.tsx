@@ -16,9 +16,9 @@ describe('external sources and Fundamentus', () => {
     renderApp('unlocked', {}, '#/ajustes?secao=fontes');
     const card = await screen.findByRole('region', { name: /Fontes externas/ });
     // Open Food Facts comes turned off (only the person turns it on).
-    expect(await within(card).findByText('31 de 32 ligadas')).toBeTruthy();
+    expect(await within(card).findByText('32 de 33 ligadas')).toBeTruthy();
     await user.click(within(card).getByRole('switch', { name: 'Fundamentus' }));
-    expect(await within(card).findByText('30 de 32 ligadas')).toBeTruthy();
+    expect(await within(card).findByText('31 de 33 ligadas')).toBeTruthy();
     await expect(mockCall('research.fundamentus', { ticker: 'ITSA4' })).rejects.toThrow(
       /Fundamentus está desligada/,
     );
@@ -31,7 +31,7 @@ describe('external sources and Fundamentus', () => {
     await within(card).findByRole('switch', { name: 'Yahoo Finance' });
     const country = within(card).getByRole('radiogroup', { name: 'Filtrar fontes por país' });
     await user.click(within(country).getByRole('radio', { name: /Brasil/ }));
-    expect(within(card).getByText('12 de 32')).toBeTruthy();
+    expect(within(card).getByText('13 de 33')).toBeTruthy();
     expect(
       within(card).getByRole('switch', { name: 'B3 (COTAHIST e empresas listadas)' }),
     ).toBeTruthy();
@@ -39,11 +39,11 @@ describe('external sources and Fundamentus', () => {
     await user.click(within(country).getByRole('radio', { name: 'Todas' }));
     const search = within(card).getByRole('searchbox', { name: 'Buscar fonte' });
     await user.type(search, 'inflacao reino');
-    await waitFor(() => expect(within(card).getByText('1 de 32')).toBeTruthy());
+    await waitFor(() => expect(within(card).getByText('1 de 33')).toBeTruthy());
     expect(within(card).getByRole('switch', { name: 'ONS (Reino Unido)' })).toBeTruthy();
     await user.clear(search);
     await user.type(search, 'estados unidos');
-    await waitFor(() => expect(within(card).getByText('4 de 32')).toBeTruthy());
+    await waitFor(() => expect(within(card).getByText('4 de 33')).toBeTruthy());
     await user.type(search, ' xyz');
     expect(await within(card).findByText(/Nenhuma fonte encontrada/)).toBeTruthy();
   });

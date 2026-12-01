@@ -8,6 +8,7 @@
 import { useState } from 'react';
 
 import type { AccountView } from '@/api/generated/AccountView';
+import type { CnpjLookup } from '@/api/generated/CnpjLookup';
 import type { FgtsBenchmark } from '@/api/generated/FgtsBenchmark';
 import type { FgtsDepositCheck } from '@/api/generated/FgtsDepositCheck';
 import type { FgtsEntryView } from '@/api/generated/FgtsEntryView';
@@ -26,6 +27,7 @@ import {
   useFgtsModality,
   useFgtsWithdrawal,
   useImportFgtsStatement,
+  useUpdateFgtsAccount,
 } from '@/api/hooks/fgts';
 import {
   Button,
@@ -42,6 +44,7 @@ import {
   toast,
   type TechColumn,
 } from '@/design/components';
+import { CnpjLookupButton, CnpjResult } from '@/features/income/EmployerDialog';
 import { fileToBase64 } from '@/features/transactions/ui/hooks';
 import { FileInput, InlineError, QueryState } from '@/features/transactions/ui/controls';
 import { t } from '@/i18n';
@@ -74,9 +77,11 @@ const NONE = '__none__';
 /** O vínculo e a multa da demissão (cabeçalho da conta FGTS). */
 export function FgtsSummary({ account }: { account: AccountView }) {
   const q = useFgtsAccounts();
+  const update = useUpdateFgtsAccount();
+  const [found, setFound] = useState<CnpjLookup | null>(null);
   const f = q.data?.find((a) => a.account_id === account.id);
   if (!f) return null;
-  return (
+  const summary = (
     <KeyValue
       items={[
         { label: t('fgts-empregador'), value: f.employer_name ?? '—' },
@@ -105,6 +110,35 @@ export function FgtsSummary({ account }: { account: AccountView }) {
         },
       ]}
     />
+  );
+  if (!f.employer_cnpj) return summary;
+  // The employer's official name by the CNPJ (OpenCNPJ), on the person's click.
+  return (
+    <div className="flex flex-col gap-2">
+      {summary}
+      {found ? <CnpjResult lookup={found} /> : null}
+      {found && found.info.legal_name !== f.employer_name ? (
+        <div>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={update.isPending}
+            onClick={() =>
+              update.mutate(
+                { account_id: f.account_id, employer_name: found.info.legal_name },
+                {
+                  onSuccess: () =>
+                    toast({ tone: 'success', title: t('impostos-empregador-fgts-nome-salvo') }),
+                },
+              )
+            }
+          >
+            {t('impostos-empregador-usar-nome', { nome: found.info.legal_name })}
+          </Button>
+        </div>
+      ) : null}
+      {found ? null : <CnpjLookupButton cnpj={f.employer_cnpj} onResult={setFound} />}
+    </div>
   );
 }
 

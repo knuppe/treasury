@@ -35,6 +35,7 @@ import { extraMockHandler, onMockReset } from '@/api/mockRegistry';
 import brJson from '../../../../../crates/treasury-core/src/tax_burden/data/br.json?raw';
 import euJson from '../../../../../crates/treasury-core/src/tax_burden/data/eu.json?raw';
 import usJson from '../../../../../crates/treasury-core/src/tax_burden/data/us.json?raw';
+import { employerBlock } from './employer';
 import { mockToday } from './ledger/clock';
 import { register } from './ledger/common';
 import { invalid, notFound } from './ledger/errors';
@@ -676,6 +677,7 @@ export function estimate(args: Record<string, unknown>): TaxEstimate {
     destination: ds.spending && totals.probable > 0 ? destination(ds.spending, totals) : null,
     context: ds.context ?? null,
     notes,
+    employer: employerBlock(from, to),
   };
 }
 

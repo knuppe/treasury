@@ -66,6 +66,8 @@ pub mod research;
 pub mod score;
 pub mod tax;
 pub mod tax_burden;
+// Company registration by CNPJ (Brazil), for the employer profile.
+pub mod cnpj;
 
 // Fase 5 (dívidas e financiamentos).
 pub mod debt;

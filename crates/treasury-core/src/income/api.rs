@@ -21,11 +21,17 @@ pub const READ_ONLY: &[&str] = &[
     "payslip_preview",
     "list_payslips",
     "simulate_termination",
+    "employer",
 ];
 
 #[derive(Deserialize)]
 struct IdArg {
     id: String,
+}
+
+#[derive(Deserialize)]
+struct SourceArg {
+    source_id: String,
 }
 
 #[derive(Deserialize, Default)]
@@ -102,6 +108,20 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
                 payslip::delete(tx, &id)
             })?;
             Ok(serde_json::json!({"deleted": id}))
+        }
+        // Employer profile of a CLT job (Brazil): read, and the three questions saved through the
+        // history (a proposal when it comes from the agent).
+        "employer" => to_value(super::employer::view(
+            ctx.conn(),
+            &parse_args::<SourceArg>(args)?.source_id,
+        )?),
+        "set_employer" => {
+            let i: super::employer::EmployerInput = parse_args(args)?;
+            let name = super::get_source(ctx.conn(), &i.source_id)?.name;
+            ctx.write(&reason("nucleo-empregador-motivo", &name), |tx| {
+                super::employer::set(tx, &i)
+            })?;
+            to_value(super::employer::view(ctx.conn(), &i.source_id)?)
         }
         _ => Err(Error::UnknownCommand(format!("income.{action}"))),
     }

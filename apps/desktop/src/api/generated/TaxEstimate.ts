@@ -3,6 +3,7 @@ import type { AmountTriple } from "./AmountTriple";
 import type { ConsumptionLine } from "./ConsumptionLine";
 import type { DatasetInfo } from "./DatasetInfo";
 import type { DirectLine } from "./DirectLine";
+import type { EmployerCharges } from "./EmployerCharges";
 import type { PayrollLine } from "./PayrollLine";
 import type { PropertyLine } from "./PropertyLine";
 import type { RateTriple } from "./RateTriple";
@@ -46,4 +47,9 @@ destination: TaxDestination | null, context: TaxContext | null,
 /**
  * Avisos (categorias sem grupo, salário sem titular, IPTU não lançado…).
  */
-notes: Array<string>, };
+notes: Array<string>, 
+/**
+ * What employers paid because of the family's CLT jobs (Brazil only): context, outside
+ * `totals`, the parts, the work days and the destination (docs/brazil/employer-charges.md).
+ */
+employer: EmployerCharges | null, };

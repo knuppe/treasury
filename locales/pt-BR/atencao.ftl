@@ -42,6 +42,7 @@ atencao-decripto-acao = Veja a lista do mês em Relatórios › IR e marque como
 ## Núcleo: tabelas anuais embutidas
 
 tabelas-inss = INSS (piso e teto)
+tabelas-encargos-empregador = Encargos do empregador (desoneração da folha e alíquotas)
 tabelas-pensao-pt = Segurança Social (IAS e pensões mínimas)
 tabelas-pensao-us = Social Security (pontos de corte)
 atencao-regras-titulo = { $n ->

@@ -88,6 +88,12 @@ const TERMS = {
   drawdown: { upTo: 'intermediario' },
   aliquota: { upTo: 'intermediario' },
   darf: { upTo: 'intermediario', br: true },
+  inss_patronal: { upTo: 'intermediario', br: true },
+  rat: { upTo: 'intermediario', br: true },
+  sistema_s: { upTo: 'intermediario', br: true },
+  salario_educacao: { upTo: 'intermediario', br: true },
+  simples_nacional: { upTo: 'intermediario', br: true },
+  desoneracao: { upTo: 'intermediario', br: true },
   ir: { upTo: 'intermediario', br: true },
 } as const satisfies Record<string, { upTo: HelpLevel; equilibrado?: true; br?: true }>;
 

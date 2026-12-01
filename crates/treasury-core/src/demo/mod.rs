@@ -2054,6 +2054,29 @@ fn payslips(g: &mut Gen<'_, '_>, a: &Accounts) -> Result<()> {
                 "category_id": g.cat(cat)?,
             }))?,
         )?;
+        // Brazil: the employer profile of the job, so the Taxes screen shows what the employer
+        // paid because of it (docs/brazil/employer-charges.md). Made up: a medium or large shop
+        // for the first adult, a small company in Simples Nacional for the second.
+        if g.s.brazil() && !is_retired {
+            use crate::tax_burden::employer::{EmployerKind, EmployerProfile, EmployerRegime};
+            let (regime, sector) = if i % 2 == 0 {
+                (EmployerRegime::General, "commerce")
+            } else {
+                (EmployerRegime::Simples, "services")
+            };
+            crate::income::employer::set(
+                g.tx,
+                &crate::income::employer::EmployerInput {
+                    source_id: source.clone(),
+                    profile: EmployerProfile {
+                        kind: Some(EmployerKind::Company),
+                        regime: Some(regime),
+                        sector: Some(sector.into()),
+                        ..Default::default()
+                    },
+                },
+            )?;
+        }
         let src = crate::income::get_source(g.tx, &source)?;
         let (gross, inss, irrf, other, net) = crate::income::declared_payslip(g.tx, &src, g.today)?;
         if let Some(company) = &company {

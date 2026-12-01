@@ -24,6 +24,7 @@ import { money, usePageContext } from '@/features/companion/pageContext';
 import { Notice } from '@/features/portfolio/components/States';
 import { QueryView } from '@/features/reports/controls';
 import { CityCard, DestinationCard } from '@/features/taxburden/Brazil';
+import { EmployerCard } from '@/features/taxburden/EmployerCard';
 import { useCategoryEditor } from '@/features/taxburden/CategoryDialogs';
 import { EvolutionCard, evolutionFigures } from '@/features/taxburden/Evolution';
 import { CompositionCard, ScenariosCard } from '@/features/taxburden/Composition';
@@ -117,6 +118,16 @@ export default function Impostos() {
             total: money(pick(e.totals, scenario), e.currency),
             total_conservative: money(e.totals.conservative, e.currency),
             total_high: money(e.totals.high, e.currency),
+            ...(e.employer
+              ? {
+                  // Paid by employers because of the CLT jobs: outside the total above.
+                  employer_paid_not_in_total: money(
+                    pick(e.employer.public_total, scenario),
+                    e.currency,
+                  ),
+                  employer_fgts_deposits: money(e.employer.worker_total, e.currency),
+                }
+              : {}),
             share_of_income: pick(e.share_of_income, scenario),
             share_of_consumption: pick(e.share_of_consumption, scenario),
             income_base: money(e.income_base, e.currency),
@@ -178,6 +189,7 @@ export default function Impostos() {
           <div className="flex flex-col gap-4">
             <Notice title={t('impostos-aviso-titulo')}>
               {dataset?.disclaimer ?? defaultDisclaimer()}
+              {e.employer ? <span>{` ${t('impostos-empregador-aviso-tela')}`}</span> : null}
             </Notice>
             {e.dataset.stale ? (
               <Notice tone="warning" title={t('impostos-desatualizados')}>
@@ -210,6 +222,7 @@ export default function Impostos() {
               <PropertyCard estimate={e} dataset={dataset} />
               <InvestmentsCard estimate={e} />
               <PayrollCard estimate={e} />
+              <EmployerCard estimate={e} scenario={scenario} />
               <DestinationCard estimate={e} scenario={scenario} dataset={dataset} />
               <CityCard estimate={e} dataset={dataset} />
               <EvolutionCard scenario={scenario} dataset={dataset} info={e.dataset} />

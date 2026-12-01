@@ -8933,6 +8933,9 @@ export interface Messages {
   'glossario-deflator-busca': never;
   'glossario-deflator-simples': never;
   'glossario-deflator-termo': never;
+  'glossario-desoneracao-busca': never;
+  'glossario-desoneracao-simples': never;
+  'glossario-desoneracao-termo': never;
   'glossario-desvio-busca': never;
   'glossario-desvio-simples': never;
   'glossario-desvio-termo': never;
@@ -8960,6 +8963,9 @@ export interface Messages {
   'glossario-indexador-busca': never;
   'glossario-indexador-simples': never;
   'glossario-indexador-termo': never;
+  'glossario-inss_patronal-busca': never;
+  'glossario-inss_patronal-simples': never;
+  'glossario-inss_patronal-termo': never;
   'glossario-ipca-busca': never;
   'glossario-ipca-equilibrado': never;
   'glossario-ipca-simples': never;
@@ -9012,6 +9018,9 @@ export interface Messages {
   'glossario-provento-equilibrado': never;
   'glossario-provento-simples': never;
   'glossario-provento-termo': never;
+  'glossario-rat-busca': never;
+  'glossario-rat-simples': never;
+  'glossario-rat-termo': never;
   'glossario-rdb-busca': never;
   'glossario-rdb-simples': never;
   'glossario-rdb-termo': never;
@@ -9048,6 +9057,9 @@ export interface Messages {
   'glossario-rotativo-busca': never;
   'glossario-rotativo-simples': never;
   'glossario-rotativo-termo': never;
+  'glossario-salario_educacao-busca': never;
+  'glossario-salario_educacao-simples': never;
+  'glossario-salario_educacao-termo': never;
   'glossario-saldo_devedor-busca': never;
   'glossario-saldo_devedor-simples': never;
   'glossario-saldo_devedor-termo': never;
@@ -9058,6 +9070,12 @@ export interface Messages {
   'glossario-selic-equilibrado': never;
   'glossario-selic-simples': never;
   'glossario-selic-termo': never;
+  'glossario-simples_nacional-busca': never;
+  'glossario-simples_nacional-simples': never;
+  'glossario-simples_nacional-termo': never;
+  'glossario-sistema_s-busca': never;
+  'glossario-sistema_s-simples': never;
+  'glossario-sistema_s-termo': never;
   'glossario-sobra-busca': never;
   'glossario-sobra-simples': never;
   'glossario-sobra-termo': never;
@@ -9693,6 +9711,118 @@ export interface Messages {
   'impostos-editar-informe': { fonte: string | number };
   'impostos-editar-menu': never;
   'impostos-em-ano': { ano: string | number };
+  'impostos-empregador-aviso': never;
+  'impostos-empregador-aviso-tela': never;
+  'impostos-empregador-base': { origem: string | number; valor: string | number };
+  'impostos-empregador-botao-familia': never;
+  'impostos-empregador-cadastro': { nome: string | number };
+  'impostos-empregador-cancelar': never;
+  'impostos-empregador-cnae': never;
+  'impostos-empregador-cnae-cartao': never;
+  'impostos-empregador-cnae-dica': never;
+  'impostos-empregador-como': never;
+  'impostos-empregador-confirmar-entidade': never;
+  'impostos-empregador-confirmar-filial': never;
+  'impostos-empregador-confirmar-inativo': never;
+  'impostos-empregador-confirmar-rural': never;
+  'impostos-empregador-consultando': never;
+  'impostos-empregador-consultar': never;
+  'impostos-empregador-consultar-aviso': never;
+  'impostos-empregador-consultar-erro': never;
+  'impostos-empregador-consultar-sem-cnpj': never;
+  'impostos-empregador-desoneracao': never;
+  'impostos-empregador-dialogo-descricao': never;
+  'impostos-empregador-dialogo-titulo': { emprego: string | number };
+  'impostos-empregador-editar': never;
+  'impostos-empregador-emprego': { emprego: string | number; membro: string | number };
+  'impostos-empregador-erro-salvar': never;
+  'impostos-empregador-faixa': { ate: string | number; de: string | number };
+  'impostos-empregador-falta-empregador': never;
+  'impostos-empregador-falta-setor': never;
+  'impostos-empregador-fap': never;
+  'impostos-empregador-fap-dica': never;
+  'impostos-empregador-fgts': never;
+  'impostos-empregador-fgts-dica': never;
+  'impostos-empregador-fgts-nome': never;
+  'impostos-empregador-fgts-nome-salvo': never;
+  'impostos-empregador-fontes-base': never;
+  'impostos-empregador-fontes-base-titulo': never;
+  'impostos-empregador-fontes-cenarios': never;
+  'impostos-empregador-fontes-cenarios-titulo': never;
+  'impostos-empregador-fontes-descricao': never;
+  'impostos-empregador-fontes-lista': { n: string | number };
+  'impostos-empregador-fontes-regra-desoneracao': never;
+  'impostos-empregador-fontes-regra-domestico': never;
+  'impostos-empregador-fontes-regra-geral': never;
+  'impostos-empregador-fontes-regra-mei': never;
+  'impostos-empregador-fontes-regra-outros': never;
+  'impostos-empregador-fontes-regra-simples': never;
+  'impostos-empregador-fontes-regras-titulo': never;
+  'impostos-empregador-fontes-versao': { data: string | number; versao: string | number };
+  'impostos-empregador-frase': {
+    cem: string | number;
+    fgts: string | number;
+    publico: string | number;
+  };
+  'impostos-empregador-frase-fgts': { cem: string | number; fgts: string | number };
+  'impostos-empregador-holerite-usar': never;
+  'impostos-empregador-linhas': { emprego: string | number };
+  'impostos-empregador-nao': never;
+  'impostos-empregador-nao-atribuido-desoneracao': never;
+  'impostos-empregador-nao-atribuido-rural': never;
+  'impostos-empregador-nao-atribuido-simples': never;
+  'impostos-empregador-nao-sei': never;
+  'impostos-empregador-ocultar-detalhes': never;
+  'impostos-empregador-origem-cadastro': never;
+  'impostos-empregador-origem-extrato': never;
+  'impostos-empregador-origem-holerites': never;
+  'impostos-empregador-parcial': never;
+  'impostos-empregador-perguntas': { emprego: string | number };
+  'impostos-empregador-publico': never;
+  'impostos-empregador-publico-dica': never;
+  'impostos-empregador-publico-pendente': never;
+  'impostos-empregador-q1': never;
+  'impostos-empregador-q1-charity': never;
+  'impostos-empregador-q1-company': never;
+  'impostos-empregador-q1-household': never;
+  'impostos-empregador-q1-public': never;
+  'impostos-empregador-q1-rural': never;
+  'impostos-empregador-q2': never;
+  'impostos-empregador-q2-ajuda': never;
+  'impostos-empregador-q2-cnpj': { cnpj: string | number };
+  'impostos-empregador-q2-general': never;
+  'impostos-empregador-q2-mei': never;
+  'impostos-empregador-q2-receita': never;
+  'impostos-empregador-q2-simples': never;
+  'impostos-empregador-q3': never;
+  'impostos-empregador-resumo': never;
+  'impostos-empregador-resumo-dica': never;
+  'impostos-empregador-resumo-pendente': never;
+  'impostos-empregador-salvar': never;
+  'impostos-empregador-salvo': never;
+  'impostos-empregador-sem-base': never;
+  'impostos-empregador-setor-association': never;
+  'impostos-empregador-setor-bank': never;
+  'impostos-empregador-setor-cleaning-security': never;
+  'impostos-empregador-setor-commerce': never;
+  'impostos-empregador-setor-construction': never;
+  'impostos-empregador-setor-education': never;
+  'impostos-empregador-setor-escolha': never;
+  'impostos-empregador-setor-finance': never;
+  'impostos-empregador-setor-health': never;
+  'impostos-empregador-setor-industry': never;
+  'impostos-empregador-setor-media': never;
+  'impostos-empregador-setor-other': never;
+  'impostos-empregador-setor-services': never;
+  'impostos-empregador-setor-technology': never;
+  'impostos-empregador-setor-transport': never;
+  'impostos-empregador-sim': never;
+  'impostos-empregador-sugestao-aplicada': never;
+  'impostos-empregador-sugestao-usar': never;
+  'impostos-empregador-taxa': { taxa: string | number };
+  'impostos-empregador-titulo': never;
+  'impostos-empregador-usar-nome': { nome: string | number };
+  'impostos-empregador-ver-detalhes': never;
   'impostos-erro-salvar': never;
   'impostos-erro-trocar-dependentes': never;
   'impostos-erro-trocar-pais': never;
@@ -13676,6 +13806,53 @@ export interface Messages {
     novas: string | number;
     recusadas: string | number;
   };
+  'nucleo-empregador-cnpj-origem': { data: string | number };
+  'nucleo-empregador-cnpj-origem-sem-data': never;
+  'nucleo-empregador-destino-cpp': never;
+  'nucleo-empregador-destino-cpp-surcharge': never;
+  'nucleo-empregador-destino-education': never;
+  'nucleo-empregador-destino-fgts': never;
+  'nucleo-empregador-destino-fgts-compensation': never;
+  'nucleo-empregador-destino-incra': never;
+  'nucleo-empregador-destino-rat': never;
+  'nucleo-empregador-destino-sebrae': never;
+  'nucleo-empregador-destino-senac': never;
+  'nucleo-empregador-destino-senai': never;
+  'nucleo-empregador-destino-senat': never;
+  'nucleo-empregador-destino-sesc': never;
+  'nucleo-empregador-destino-sesi': never;
+  'nucleo-empregador-destino-sest': never;
+  'nucleo-empregador-destino-system-s': never;
+  'nucleo-empregador-erro-brasil': never;
+  'nucleo-empregador-erro-clt': never;
+  'nucleo-empregador-erro-cnae': { cnae: string | number };
+  'nucleo-empregador-erro-cnpj': never;
+  'nucleo-empregador-erro-cnpj-ausente': { cnpj: string | number };
+  'nucleo-empregador-erro-consulta': { erro: string | number };
+  'nucleo-empregador-erro-fap': never;
+  'nucleo-empregador-erro-resposta': never;
+  'nucleo-empregador-erro-setor': { setor: string | number };
+  'nucleo-empregador-erro-so-interface': never;
+  'nucleo-empregador-linha-cpp': never;
+  'nucleo-empregador-linha-cpp-surcharge': never;
+  'nucleo-empregador-linha-education': never;
+  'nucleo-empregador-linha-fgts': never;
+  'nucleo-empregador-linha-fgts-compensation': never;
+  'nucleo-empregador-linha-incra': never;
+  'nucleo-empregador-linha-rat': never;
+  'nucleo-empregador-linha-sebrae': never;
+  'nucleo-empregador-linha-senac': never;
+  'nucleo-empregador-linha-senai': never;
+  'nucleo-empregador-linha-senat': never;
+  'nucleo-empregador-linha-sesc': never;
+  'nucleo-empregador-linha-sesi': never;
+  'nucleo-empregador-linha-sest': never;
+  'nucleo-empregador-linha-system-s': never;
+  'nucleo-empregador-motivo': { renda: string | number };
+  'nucleo-empregador-nota-desoneracao': never;
+  'nucleo-empregador-nota-perguntas': { n: string | number };
+  'nucleo-empregador-nota-sem-base': never;
+  'nucleo-empregador-nota-sem-tabela': never;
   'nucleo-evolucao-erro-anos': never;
   'nucleo-evolucao-erro-ate': { ano: string | number };
   'nucleo-evolucao-mcp-resumo': { anos: string | number };
@@ -13861,6 +14038,9 @@ export interface Messages {
   'nucleo-fontes-open_food_facts-nome': never;
   'nucleo-fontes-open_food_facts-termos': never;
   'nucleo-fontes-open_food_facts-uso': never;
+  'nucleo-fontes-opencnpj-nome': never;
+  'nucleo-fontes-opencnpj-termos': never;
+  'nucleo-fontes-opencnpj-uso': never;
   'nucleo-fontes-sec-nome': never;
   'nucleo-fontes-sec-termos': never;
   'nucleo-fontes-sec-uso': never;
@@ -20138,6 +20318,7 @@ export interface Messages {
   'sugestoes-sem-extrato-detalhe': { contas: string | number; dias: string | number };
   'sugestoes-sem-extrato-pedido': { contas: string | number; dias: string | number };
   'sugestoes-sem-extrato-titulo': { n: string | number };
+  'tabelas-encargos-empregador': never;
   'tabelas-inss': never;
   'tabelas-pensao-pt': never;
   'tabelas-pensao-us': never;
@@ -28678,6 +28859,9 @@ export const KEYS: readonly MessageKey[] = [
   'glossario-deflator-busca',
   'glossario-deflator-simples',
   'glossario-deflator-termo',
+  'glossario-desoneracao-busca',
+  'glossario-desoneracao-simples',
+  'glossario-desoneracao-termo',
   'glossario-desvio-busca',
   'glossario-desvio-simples',
   'glossario-desvio-termo',
@@ -28705,6 +28889,9 @@ export const KEYS: readonly MessageKey[] = [
   'glossario-indexador-busca',
   'glossario-indexador-simples',
   'glossario-indexador-termo',
+  'glossario-inss_patronal-busca',
+  'glossario-inss_patronal-simples',
+  'glossario-inss_patronal-termo',
   'glossario-ipca-busca',
   'glossario-ipca-equilibrado',
   'glossario-ipca-simples',
@@ -28757,6 +28944,9 @@ export const KEYS: readonly MessageKey[] = [
   'glossario-provento-equilibrado',
   'glossario-provento-simples',
   'glossario-provento-termo',
+  'glossario-rat-busca',
+  'glossario-rat-simples',
+  'glossario-rat-termo',
   'glossario-rdb-busca',
   'glossario-rdb-simples',
   'glossario-rdb-termo',
@@ -28793,6 +28983,9 @@ export const KEYS: readonly MessageKey[] = [
   'glossario-rotativo-busca',
   'glossario-rotativo-simples',
   'glossario-rotativo-termo',
+  'glossario-salario_educacao-busca',
+  'glossario-salario_educacao-simples',
+  'glossario-salario_educacao-termo',
   'glossario-saldo_devedor-busca',
   'glossario-saldo_devedor-simples',
   'glossario-saldo_devedor-termo',
@@ -28803,6 +28996,12 @@ export const KEYS: readonly MessageKey[] = [
   'glossario-selic-equilibrado',
   'glossario-selic-simples',
   'glossario-selic-termo',
+  'glossario-simples_nacional-busca',
+  'glossario-simples_nacional-simples',
+  'glossario-simples_nacional-termo',
+  'glossario-sistema_s-busca',
+  'glossario-sistema_s-simples',
+  'glossario-sistema_s-termo',
   'glossario-sobra-busca',
   'glossario-sobra-simples',
   'glossario-sobra-termo',
@@ -29404,6 +29603,114 @@ export const KEYS: readonly MessageKey[] = [
   'impostos-editar-informe',
   'impostos-editar-menu',
   'impostos-em-ano',
+  'impostos-empregador-aviso',
+  'impostos-empregador-aviso-tela',
+  'impostos-empregador-base',
+  'impostos-empregador-botao-familia',
+  'impostos-empregador-cadastro',
+  'impostos-empregador-cancelar',
+  'impostos-empregador-cnae',
+  'impostos-empregador-cnae-cartao',
+  'impostos-empregador-cnae-dica',
+  'impostos-empregador-como',
+  'impostos-empregador-confirmar-entidade',
+  'impostos-empregador-confirmar-filial',
+  'impostos-empregador-confirmar-inativo',
+  'impostos-empregador-confirmar-rural',
+  'impostos-empregador-consultando',
+  'impostos-empregador-consultar',
+  'impostos-empregador-consultar-aviso',
+  'impostos-empregador-consultar-erro',
+  'impostos-empregador-consultar-sem-cnpj',
+  'impostos-empregador-desoneracao',
+  'impostos-empregador-dialogo-descricao',
+  'impostos-empregador-dialogo-titulo',
+  'impostos-empregador-editar',
+  'impostos-empregador-emprego',
+  'impostos-empregador-erro-salvar',
+  'impostos-empregador-faixa',
+  'impostos-empregador-falta-empregador',
+  'impostos-empregador-falta-setor',
+  'impostos-empregador-fap',
+  'impostos-empregador-fap-dica',
+  'impostos-empregador-fgts',
+  'impostos-empregador-fgts-dica',
+  'impostos-empregador-fgts-nome',
+  'impostos-empregador-fgts-nome-salvo',
+  'impostos-empregador-fontes-base',
+  'impostos-empregador-fontes-base-titulo',
+  'impostos-empregador-fontes-cenarios',
+  'impostos-empregador-fontes-cenarios-titulo',
+  'impostos-empregador-fontes-descricao',
+  'impostos-empregador-fontes-lista',
+  'impostos-empregador-fontes-regra-desoneracao',
+  'impostos-empregador-fontes-regra-domestico',
+  'impostos-empregador-fontes-regra-geral',
+  'impostos-empregador-fontes-regra-mei',
+  'impostos-empregador-fontes-regra-outros',
+  'impostos-empregador-fontes-regra-simples',
+  'impostos-empregador-fontes-regras-titulo',
+  'impostos-empregador-fontes-versao',
+  'impostos-empregador-frase',
+  'impostos-empregador-frase-fgts',
+  'impostos-empregador-holerite-usar',
+  'impostos-empregador-linhas',
+  'impostos-empregador-nao',
+  'impostos-empregador-nao-atribuido-desoneracao',
+  'impostos-empregador-nao-atribuido-rural',
+  'impostos-empregador-nao-atribuido-simples',
+  'impostos-empregador-nao-sei',
+  'impostos-empregador-ocultar-detalhes',
+  'impostos-empregador-origem-cadastro',
+  'impostos-empregador-origem-extrato',
+  'impostos-empregador-origem-holerites',
+  'impostos-empregador-parcial',
+  'impostos-empregador-perguntas',
+  'impostos-empregador-publico',
+  'impostos-empregador-publico-dica',
+  'impostos-empregador-publico-pendente',
+  'impostos-empregador-q1',
+  'impostos-empregador-q1-charity',
+  'impostos-empregador-q1-company',
+  'impostos-empregador-q1-household',
+  'impostos-empregador-q1-public',
+  'impostos-empregador-q1-rural',
+  'impostos-empregador-q2',
+  'impostos-empregador-q2-ajuda',
+  'impostos-empregador-q2-cnpj',
+  'impostos-empregador-q2-general',
+  'impostos-empregador-q2-mei',
+  'impostos-empregador-q2-receita',
+  'impostos-empregador-q2-simples',
+  'impostos-empregador-q3',
+  'impostos-empregador-resumo',
+  'impostos-empregador-resumo-dica',
+  'impostos-empregador-resumo-pendente',
+  'impostos-empregador-salvar',
+  'impostos-empregador-salvo',
+  'impostos-empregador-sem-base',
+  'impostos-empregador-setor-association',
+  'impostos-empregador-setor-bank',
+  'impostos-empregador-setor-cleaning-security',
+  'impostos-empregador-setor-commerce',
+  'impostos-empregador-setor-construction',
+  'impostos-empregador-setor-education',
+  'impostos-empregador-setor-escolha',
+  'impostos-empregador-setor-finance',
+  'impostos-empregador-setor-health',
+  'impostos-empregador-setor-industry',
+  'impostos-empregador-setor-media',
+  'impostos-empregador-setor-other',
+  'impostos-empregador-setor-services',
+  'impostos-empregador-setor-technology',
+  'impostos-empregador-setor-transport',
+  'impostos-empregador-sim',
+  'impostos-empregador-sugestao-aplicada',
+  'impostos-empregador-sugestao-usar',
+  'impostos-empregador-taxa',
+  'impostos-empregador-titulo',
+  'impostos-empregador-usar-nome',
+  'impostos-empregador-ver-detalhes',
   'impostos-erro-salvar',
   'impostos-erro-trocar-dependentes',
   'impostos-erro-trocar-pais',
@@ -32693,6 +33000,53 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-email-sync-falhou',
   'nucleo-email-sync-limite',
   'nucleo-email-sync-resumo',
+  'nucleo-empregador-cnpj-origem',
+  'nucleo-empregador-cnpj-origem-sem-data',
+  'nucleo-empregador-destino-cpp',
+  'nucleo-empregador-destino-cpp-surcharge',
+  'nucleo-empregador-destino-education',
+  'nucleo-empregador-destino-fgts',
+  'nucleo-empregador-destino-fgts-compensation',
+  'nucleo-empregador-destino-incra',
+  'nucleo-empregador-destino-rat',
+  'nucleo-empregador-destino-sebrae',
+  'nucleo-empregador-destino-senac',
+  'nucleo-empregador-destino-senai',
+  'nucleo-empregador-destino-senat',
+  'nucleo-empregador-destino-sesc',
+  'nucleo-empregador-destino-sesi',
+  'nucleo-empregador-destino-sest',
+  'nucleo-empregador-destino-system-s',
+  'nucleo-empregador-erro-brasil',
+  'nucleo-empregador-erro-clt',
+  'nucleo-empregador-erro-cnae',
+  'nucleo-empregador-erro-cnpj',
+  'nucleo-empregador-erro-cnpj-ausente',
+  'nucleo-empregador-erro-consulta',
+  'nucleo-empregador-erro-fap',
+  'nucleo-empregador-erro-resposta',
+  'nucleo-empregador-erro-setor',
+  'nucleo-empregador-erro-so-interface',
+  'nucleo-empregador-linha-cpp',
+  'nucleo-empregador-linha-cpp-surcharge',
+  'nucleo-empregador-linha-education',
+  'nucleo-empregador-linha-fgts',
+  'nucleo-empregador-linha-fgts-compensation',
+  'nucleo-empregador-linha-incra',
+  'nucleo-empregador-linha-rat',
+  'nucleo-empregador-linha-sebrae',
+  'nucleo-empregador-linha-senac',
+  'nucleo-empregador-linha-senai',
+  'nucleo-empregador-linha-senat',
+  'nucleo-empregador-linha-sesc',
+  'nucleo-empregador-linha-sesi',
+  'nucleo-empregador-linha-sest',
+  'nucleo-empregador-linha-system-s',
+  'nucleo-empregador-motivo',
+  'nucleo-empregador-nota-desoneracao',
+  'nucleo-empregador-nota-perguntas',
+  'nucleo-empregador-nota-sem-base',
+  'nucleo-empregador-nota-sem-tabela',
   'nucleo-evolucao-erro-anos',
   'nucleo-evolucao-erro-ate',
   'nucleo-evolucao-mcp-resumo',
@@ -32854,6 +33208,9 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-fontes-open_food_facts-nome',
   'nucleo-fontes-open_food_facts-termos',
   'nucleo-fontes-open_food_facts-uso',
+  'nucleo-fontes-opencnpj-nome',
+  'nucleo-fontes-opencnpj-termos',
+  'nucleo-fontes-opencnpj-uso',
   'nucleo-fontes-sec-nome',
   'nucleo-fontes-sec-termos',
   'nucleo-fontes-sec-uso',
@@ -38375,6 +38732,7 @@ export const KEYS: readonly MessageKey[] = [
   'sugestoes-sem-extrato-detalhe',
   'sugestoes-sem-extrato-pedido',
   'sugestoes-sem-extrato-titulo',
+  'tabelas-encargos-empregador',
   'tabelas-inss',
   'tabelas-pensao-pt',
   'tabelas-pensao-us',

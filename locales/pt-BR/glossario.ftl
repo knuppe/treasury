@@ -276,3 +276,27 @@ glossario-darf-busca = \bdarf\b
 glossario-ir-termo = Imposto de renda
 glossario-ir-simples = Imposto federal sobre o que você ganha (salário, aluguel, lucro com investimentos). Uma parte já é descontada na fonte; a declaração anual acerta a conta.
 glossario-ir-busca = imposto de renda|\birpf\b|\bir\b
+
+glossario-inss_patronal-termo = INSS patronal
+glossario-inss_patronal-simples = A contribuição para a Previdência que a empresa paga sobre o salário, além do INSS descontado de você. Não sai do seu salário.
+glossario-inss_patronal-busca = inss patronal|contribuicao (previdenciaria )?do empregador
+
+glossario-rat-termo = RAT (seguro de acidente de trabalho)
+glossario-rat-simples = Contribuição da empresa de 1% a 3% do salário, conforme o risco da atividade, multiplicada pelo FAP (de 0,5 a 2,0, pelo histórico de acidentes da empresa). Paga os benefícios por acidente de trabalho.
+glossario-rat-busca = \brat\b|seguro de acidente
+
+glossario-sistema_s-termo = Sistema S
+glossario-sistema_s-simples = Entidades privadas de formação profissional e serviço social (SENAI, SESI, SENAC, SESC, SEST, SENAT) e o SEBRAE, mantidas por contribuições que a empresa paga sobre a folha.
+glossario-sistema_s-busca = sistema s\b|\bsenai\b|\bsesi\b|\bsenac\b|\bsesc\b|\bsest\b|\bsenat\b|\bsebrae\b
+
+glossario-salario_educacao-termo = Salário-educação
+glossario-salario_educacao-simples = Contribuição de 2,5% que a empresa paga sobre a folha para financiar a educação básica pública. Não é descontada do salário.
+glossario-salario_educacao-busca = salario.educacao
+
+glossario-simples_nacional-termo = Simples Nacional
+glossario-simples_nacional-simples = Regime de impostos de empresas pequenas: um pagamento único por mês sobre o faturamento, que já inclui a contribuição para a Previdência. Empresas que faturam mais de 4,8 milhões de reais por ano ficam fora.
+glossario-simples_nacional-busca = simples nacional|\bmei\b
+
+glossario-desoneracao-termo = Desoneração da folha
+glossario-desoneracao-simples = Regra que deixa empresas de alguns setores pagarem parte da contribuição para a Previdência sobre o faturamento, e não sobre os salários. Vai acabando até 2028.
+glossario-desoneracao-busca = desoneracao

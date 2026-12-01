@@ -741,7 +741,12 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             estimated from the net salary), recorded taxes (IR, IOF, IPTU, IPVA), estimated IPVA \
             and IR withheld on income distributions. Includes the data version and sources, what \
             was left out and why. It is an estimate, not an official figure: present it with the \
-            source and without an alarmist tone. Amounts in cents.",
+            source and without an alarmist tone. Amounts in cents. In a Brazilian vault with CLT \
+            jobs, the `employer` block estimates what each employer paid because of the job \
+            (employer INSS, accident insurance, third parties such as salário-educação and \
+            Sistema S, and the FGTS deposit), from the employer profile the family answered: it \
+            is an estimate, it is OUTSIDE `totals`, the parts and the work days (it did not come \
+            out of the salary), and FGTS is not a tax (it goes to the worker's own account).",
         command: "tax_burden.estimate",
         list_key: None,
         schema: schema::<EstimateTaxesInput>,

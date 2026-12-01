@@ -1,0 +1,414 @@
+{
+ "country": "BR",
+ "topic": "Employer charges on a CLT salary: employer social security contribution (CPP), work-accident insurance (RAT/GILRAT) and FAP, third parties (salário-educação, INCRA, Sistema S, SEBRAE), FGTS, domestic employer, MEI, payroll relief. docs/brazil/employer-charges.md explains how the app uses each number.",
+ "version": "2026-11",
+ "generated": "2026-11-30",
+ "year": 2026,
+ "sources": [
+  {
+   "id": "lei_8212_1991",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei nº 8.212, de 24 de julho de 1991 (texto compilado), arts. 22 e 28",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
+   "published": "1991-07-25 (DOU)",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "CPP 20% on the total remuneration (art. 22, I); 2.5% more for banks, insurers and similar (art. 22, § 1); RAT 1%, 2% or 3% (art. 22, II); reduced rate of small municipalities (art. 22, § 17); what is and is not remuneration (art. 28, § 9)"
+  },
+  {
+   "id": "decreto_3048_1999",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Decreto nº 3.048, de 6 de maio de 1999 (Regulamento da Previdência Social), art. 202-A",
+   "url": "https://www.planalto.gov.br/ccivil_03/decreto/d3048.htm",
+   "published": "1999-05-07 (DOU)",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "FAP from 0.5 to 2.0 applied to the RAT, per company (art. 202-A)"
+  },
+  {
+   "id": "decreto_3048_anexo_v",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Decreto nº 3.048/1999, Anexo V: relação de atividades preponderantes e correspondentes graus de risco (CNAE)",
+   "url": "https://www.planalto.gov.br/ccivil_03/decreto/D3048anexov-vol1.htm",
+   "published": "redação do Decreto nº 10.410/2020",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "RAT rate (1, 2 or 3) of each of the 1,332 CNAE subclasses (research/br_rat_cnae.json)"
+  },
+  {
+   "id": "lei_8036_1990",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei nº 8.036, de 11 de maio de 1990 (texto consolidado), arts. 15 e 18",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm",
+   "published": "1990-05-14 (DOU)",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "FGTS 8% of the remuneration, 13th included (art. 15); 2% for apprentices (art. 15, § 7); 40% on dismissal without cause (art. 18, § 1)"
+  },
+  {
+   "id": "lc_123_2006",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei Complementar nº 123, de 14 de dezembro de 2006, arts. 3, 13, 18 e 18-C",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
+   "published": "2006-12-15 (DOU)",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "Simples Nacional: CPP inside the single payment on revenue (art. 13, VI), exempt from third parties (art. 13, § 3), FGTS as usual (art. 13, § 1, VIII), Anexo IV activities pay the CPP outside (art. 18, § 5-C), revenue limit (art. 3, II); MEI with an employee: 3% CPP (art. 18-C, § 1, III)"
+  },
+  {
+   "id": "lc_238_2026",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei Complementar nº 238/2026",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp238.htm",
+   "published": "2026",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "MEI may hire up to two employees; the 3% rate does not change"
+  },
+  {
+   "id": "lei_12546_2011",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei nº 12.546, de 14 de dezembro de 2011, arts. 7 a 9-A",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12546.htm",
+   "published": "2011-12-15 (DOU)",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "Payroll relief: contribution on gross revenue in place of the 20% on payroll for the sectors of arts. 7 and 8; the transition of art. 9-A"
+  },
+  {
+   "id": "lei_14973_2024",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei nº 14.973, de 16 de setembro de 2024",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L14973.htm",
+   "published": "2024-09-16 (DOU)",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "Payroll part of the CPP for companies with payroll relief: 5% in 2025, 10% in 2026, 15% in 2027, 20% from 2028, not on the 13th from 2025 to 2027 (art. 9-A of Lei 12.546/2011); rate of small municipalities (art. 22, § 17 of Lei 8.212/1991)"
+  },
+  {
+   "id": "lc_150_2015",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei Complementar nº 150, de 1º de junho de 2015, arts. 22 e 34",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp150.htm",
+   "published": "2015-06-02 (DOU)",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "Domestic employer: CPP 8%, accident insurance 0.8%, FGTS 8%, 3.2% deposited for the dismissal compensation (arts. 22 and 34); 13th in the base (art. 34, § 1)"
+  },
+  {
+   "id": "esocial_tabela_04",
+   "publisher": "eSocial (gov.br)",
+   "title": "eSocial, leiautes versão S-1.3 (NT 08/2026), Tabela 04: Códigos e Alíquotas de FPAS/Terceiros",
+   "url": "https://www.gov.br/esocial/pt-br/documentacao-tecnica/leiautes-esocial-versao-s-1-3-nt-08-2026/tabelas.html",
+   "published": "NT 08/2026",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "Third-party rates by FPAS code (507, 515, 566, 574, 582, 604, 612, 639, 736, 868)"
+  },
+  {
+   "id": "stf_tema_985",
+   "publisher": "Supremo Tribunal Federal",
+   "title": "Tema 985 (RE 1.072.485): contribuição social sobre o terço constitucional de férias",
+   "url": "https://portal.stf.jus.br/jurisprudenciaRepercussao/verAndamentoProcesso.asp?incidente=5255826&numeroProcesso=1072485&classeProcesso=RE&numeroTema=985",
+   "published": "2020",
+   "accessed": "2026-11-30",
+   "kind": "primary",
+   "supports": "The one-third vacation bonus is in the base of the employer contribution"
+  }
+ ],
+ "rates": [
+  {
+   "key": "cpp",
+   "from": "2023-01",
+   "rate": 20.0,
+   "legal_basis": "Lei 8.212/1991, art. 22, I",
+   "source_ids": ["lei_8212_1991"],
+   "note": "On the total remuneration, with no ceiling. Unchanged from 2023 to 2026 (read in the compiled text)."
+  },
+  {
+   "key": "cpp_surcharge",
+   "from": "2023-01",
+   "rate": 2.5,
+   "legal_basis": "Lei 8.212/1991, art. 22, § 1",
+   "source_ids": ["lei_8212_1991"],
+   "note": "Banks, insurers, brokers and similar: 22.5% in all."
+  },
+  {
+   "key": "fgts",
+   "from": "2023-01",
+   "rate": 8.0,
+   "legal_basis": "Lei 8.036/1990, art. 15",
+   "source_ids": ["lei_8036_1990"],
+   "note": "Deposited in the worker's own account; not a tax. 2% for apprentices (art. 15, § 7), out of the app."
+  },
+  {
+   "key": "household_cpp",
+   "from": "2023-01",
+   "rate": 8.0,
+   "legal_basis": "LC 150/2015, art. 34, II",
+   "source_ids": ["lc_150_2015"]
+  },
+  {
+   "key": "household_rat",
+   "from": "2023-01",
+   "rate": 0.8,
+   "legal_basis": "LC 150/2015, art. 34, III",
+   "source_ids": ["lc_150_2015"]
+  },
+  {
+   "key": "fgts_compensation",
+   "from": "2023-01",
+   "rate": 3.2,
+   "legal_basis": "LC 150/2015, art. 22 e art. 34, V",
+   "source_ids": ["lc_150_2015"],
+   "note": "Domestic worker: deposited in the FGTS account in advance for the dismissal compensation."
+  },
+  {
+   "key": "mei_cpp",
+   "from": "2023-01",
+   "rate": 3.0,
+   "legal_basis": "LC 123/2006, art. 18-C, § 1, III",
+   "source_ids": ["lc_123_2006", "lc_238_2026"],
+   "note": "LC 238/2026 raised the limit to two employees and did not change the rate. The year it takes effect for the second employee was not checked."
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2023-01",
+   "rate": 0.0,
+   "on_thirteenth": true,
+   "legal_basis": "Lei 12.546/2011, arts. 7 a 9",
+   "source_ids": ["lei_12546_2011"],
+   "note": "Company with payroll relief: contribution on gross revenue in place of the 20% on payroll."
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2025-01",
+   "rate": 5.0,
+   "on_thirteenth": false,
+   "legal_basis": "Lei 12.546/2011, art. 9-A (Lei 14.973/2024)",
+   "source_ids": ["lei_12546_2011", "lei_14973_2024"]
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2026-01",
+   "rate": 10.0,
+   "on_thirteenth": false,
+   "legal_basis": "Lei 12.546/2011, art. 9-A (Lei 14.973/2024)",
+   "source_ids": ["lei_12546_2011", "lei_14973_2024"]
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2027-01",
+   "rate": 15.0,
+   "on_thirteenth": false,
+   "legal_basis": "Lei 12.546/2011, art. 9-A (Lei 14.973/2024)",
+   "source_ids": ["lei_12546_2011", "lei_14973_2024"]
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2028-01",
+   "rate": 20.0,
+   "on_thirteenth": true,
+   "legal_basis": "Lei 12.546/2011, art. 9-A (Lei 14.973/2024)",
+   "source_ids": ["lei_12546_2011", "lei_14973_2024"],
+   "note": "End of the transition: the general 20%, 13th included."
+  }
+ ],
+ "small_municipalities": {
+  "note": "Recorded for reference only: the app cannot tell a small municipality apart from other public bodies, so it always uses the general 20% for a government body.",
+  "legal_basis": "Lei 8.212/1991, art. 22, § 17 (Lei 14.973/2024)",
+  "source_ids": ["lei_8212_1991", "lei_14973_2024"],
+  "rates": [
+   {"from": "2023-01", "rate": 20.0, "note": "Not verified in the law text: the reduction for small municipalities started in 2024."},
+   {"from": "2024-01", "rate": 8.0},
+   {"from": "2025-01", "rate": 12.0},
+   {"from": "2026-01", "rate": 16.0},
+   {"from": "2027-01", "rate": 20.0}
+  ]
+ },
+ "fap": {
+  "min": 0.5,
+  "max": 2.0,
+  "legal_basis": "Decreto 3.048/1999, art. 202-A",
+  "source_ids": ["decreto_3048_1999"],
+  "note": "Per company, from its accident record; not public (the company reads it with a password). The scenarios use 0.5, 1.0 and 2.0 when it is not filled in."
+ },
+ "rat": {
+  "legal_basis": "Lei 8.212/1991, art. 22, II; Decreto 3.048/1999, Anexo V",
+  "source_ids": ["lei_8212_1991", "decreto_3048_anexo_v"],
+  "public_cnae": "8411600",
+  "note": "1%, 2% or 3% by the risk of the main activity, from the CNAE subclass in Anexo V. A government body uses CNAE 8411-6/00 (2%)."
+ },
+ "third_parties": [
+  {
+   "fpas": "507",
+   "label": "Indústria, construção, telecomunicações",
+   "from": "2023-01",
+   "lines": [
+    {"key": "education", "rate": 2.5},
+    {"key": "incra", "rate": 0.2},
+    {"key": "senai", "rate": 1.0},
+    {"key": "sesi", "rate": 1.5},
+    {"key": "sebrae", "rate": 0.6}
+   ],
+   "total": 5.8,
+   "legal_basis": "eSocial, Tabela 04, FPAS 507",
+   "source_ids": ["esocial_tabela_04"]
+  },
+  {
+   "fpas": "515",
+   "label": "Comércio, saúde, processamento de dados, escritórios, limpeza",
+   "from": "2023-01",
+   "lines": [
+    {"key": "education", "rate": 2.5},
+    {"key": "incra", "rate": 0.2},
+    {"key": "senac", "rate": 1.0},
+    {"key": "sesc", "rate": 1.5},
+    {"key": "sebrae", "rate": 0.6}
+   ],
+   "total": 5.8,
+   "legal_basis": "eSocial, Tabela 04, FPAS 515",
+   "source_ids": ["esocial_tabela_04"]
+  },
+  {
+   "fpas": "566",
+   "label": "Comunicação, publicidade, imprensa, condomínios, clubes, associações",
+   "from": "2023-01",
+   "lines": [
+    {"key": "education", "rate": 2.5},
+    {"key": "incra", "rate": 0.2},
+    {"key": "sesc", "rate": 1.5},
+    {"key": "sebrae", "rate": 0.3}
+   ],
+   "total": 4.5,
+   "legal_basis": "eSocial, Tabela 04, FPAS 566",
+   "source_ids": ["esocial_tabela_04"]
+  },
+  {
+   "fpas": "574",
+   "label": "Estabelecimentos de ensino",
+   "from": "2023-01",
+   "lines": [
+    {"key": "education", "rate": 2.5},
+    {"key": "incra", "rate": 0.2},
+    {"key": "sesc", "rate": 1.5},
+    {"key": "sebrae", "rate": 0.3}
+   ],
+   "total": 4.5,
+   "legal_basis": "eSocial, Tabela 04, FPAS 574",
+   "source_ids": ["esocial_tabela_04"]
+  },
+  {
+   "fpas": "612",
+   "label": "Transporte rodoviário",
+   "from": "2023-01",
+   "lines": [
+    {"key": "education", "rate": 2.5},
+    {"key": "incra", "rate": 0.2},
+    {"key": "sest", "rate": 1.5},
+    {"key": "senat", "rate": 1.0},
+    {"key": "sebrae", "rate": 0.6}
+   ],
+   "total": 5.8,
+   "legal_basis": "eSocial, Tabela 04, FPAS 612",
+   "source_ids": ["esocial_tabela_04"]
+  },
+  {
+   "fpas": "736",
+   "label": "Bancos e demais instituições financeiras",
+   "from": "2023-01",
+   "lines": [
+    {"key": "education", "rate": 2.5},
+    {"key": "incra", "rate": 0.2}
+   ],
+   "total": 2.7,
+   "legal_basis": "eSocial, Tabela 04, FPAS 736",
+   "source_ids": ["esocial_tabela_04"]
+  },
+  {
+   "fpas": "604",
+   "label": "Produtor rural que contribui sobre a produção",
+   "from": "2023-01",
+   "lines": [
+    {"key": "education", "rate": 2.5},
+    {"key": "incra", "rate": 0.2}
+   ],
+   "total": 2.7,
+   "legal_basis": "eSocial, Tabela 04, FPAS 604",
+   "source_ids": ["esocial_tabela_04"]
+  },
+  {
+   "fpas": "582",
+   "label": "Órgãos do poder público",
+   "from": "2023-01",
+   "lines": [],
+   "total": 0.0,
+   "legal_basis": "eSocial, Tabela 04, FPAS 582",
+   "source_ids": ["esocial_tabela_04"]
+  },
+  {
+   "fpas": "639",
+   "label": "Entidade beneficente com isenção",
+   "from": "2023-01",
+   "lines": [],
+   "total": 0.0,
+   "legal_basis": "eSocial, Tabela 04, FPAS 639",
+   "source_ids": ["esocial_tabela_04"],
+   "note": "The legal basis of the exemption (Constitution, art. 195, § 7; LC 187/2021) was not opened; whether charities pay PIS on payroll (1%) is left out."
+  },
+  {
+   "fpas": "868",
+   "label": "Empregador doméstico",
+   "from": "2023-01",
+   "lines": [],
+   "total": 0.0,
+   "legal_basis": "eSocial, Tabela 04, FPAS 868",
+   "source_ids": ["esocial_tabela_04"]
+  }
+ ],
+ "lines": {
+  "cpp": {"legal_basis": "Lei 8.212/1991, art. 22, I", "source_ids": ["lei_8212_1991"]},
+  "cpp_surcharge": {"legal_basis": "Lei 8.212/1991, art. 22, § 1", "source_ids": ["lei_8212_1991"]},
+  "rat": {"legal_basis": "Lei 8.212/1991, art. 22, II; Decreto 3.048/1999, art. 202-A e Anexo V", "source_ids": ["lei_8212_1991", "decreto_3048_1999", "decreto_3048_anexo_v"]},
+  "education": {"legal_basis": "Salário-educação (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "incra": {"legal_basis": "INCRA (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "senai": {"legal_basis": "SENAI (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "sesi": {"legal_basis": "SESI (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "senac": {"legal_basis": "SENAC (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "sesc": {"legal_basis": "SESC (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "sest": {"legal_basis": "SEST (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "senat": {"legal_basis": "SENAT (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "sebrae": {"legal_basis": "SEBRAE (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "system_s": {"legal_basis": "Sistema S e SEBRAE, setor não informado (eSocial, Tabela 04)", "source_ids": ["esocial_tabela_04"]},
+  "fgts": {"legal_basis": "Lei 8.036/1990, art. 15", "source_ids": ["lei_8036_1990"]},
+  "fgts_compensation": {"legal_basis": "LC 150/2015, art. 22", "source_ids": ["lc_150_2015"]}
+ },
+ "sectors": [
+  {"key": "commerce", "divisions": ["45", "46", "47", "55", "56"], "fpas": "515", "relief_possible": false, "simples_anexo_iv": false, "financial_surcharge": false},
+  {"key": "industry", "divisions": ["05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "35", "36", "37", "38", "39", "61"], "fpas": "507", "relief_possible": true, "simples_anexo_iv": false, "financial_surcharge": false},
+  {"key": "construction", "divisions": ["41", "42", "43"], "fpas": "507", "relief_possible": true, "simples_anexo_iv": true, "financial_surcharge": false},
+  {"key": "technology", "divisions": ["62", "63"], "classes": ["8220"], "fpas": "515", "relief_possible": true, "simples_anexo_iv": false, "financial_surcharge": false},
+  {"key": "bank", "divisions": [], "classes": ["6421", "6422", "6423", "6424", "6431", "6432", "6433", "6434", "6435", "6436", "6437", "6438"], "fpas": "736", "relief_possible": false, "simples_anexo_iv": false, "financial_surcharge": true, "rat_likely_editorial": 3, "note": "Likely RAT 3%: multiple banks with a commercial portfolio (CNAE 6422-1/00) are at 3% and that is where most bank employees work. Editorial choice."},
+  {"key": "finance", "divisions": ["64", "65", "66"], "classes_exclude": ["6421", "6422", "6423", "6424", "6431", "6432", "6433", "6434", "6435", "6436", "6437", "6438"], "fpas": "736", "relief_possible": false, "simples_anexo_iv": false, "financial_surcharge": true},
+  {"key": "transport", "divisions": ["49", "50", "51", "52", "53"], "fpas": "612", "relief_possible": true, "simples_anexo_iv": false, "financial_surcharge": false, "note": "FPAS 612 is road transport; the other modes are in the same sector for the question, an approximation."},
+  {"key": "health", "divisions": ["86", "87", "88"], "fpas": "515", "relief_possible": false, "simples_anexo_iv": false, "financial_surcharge": false},
+  {"key": "education", "divisions": ["85"], "fpas": "574", "relief_possible": false, "simples_anexo_iv": false, "financial_surcharge": false},
+  {"key": "services", "divisions": ["68", "69", "70", "71", "72", "74", "75", "76", "77", "78", "79", "82"], "classes_exclude": ["8220"], "fpas": "515", "relief_possible": false, "simples_anexo_iv": false, "financial_surcharge": false, "note": "3% and 2% are almost tied (31 and 30 subclasses)."},
+  {"key": "cleaning_security", "divisions": ["80", "81"], "classes_exclude": ["8112"], "fpas": "515", "relief_possible": false, "simples_anexo_iv": true, "financial_surcharge": false},
+  {"key": "media", "divisions": ["58", "59", "60", "73"], "fpas": "566", "relief_possible": true, "simples_anexo_iv": false, "financial_surcharge": false},
+  {"key": "association", "divisions": ["93", "94"], "classes": ["8112"], "fpas": "566", "relief_possible": false, "simples_anexo_iv": false, "financial_surcharge": false}
+ ],
+ "other": {
+  "third_parties": {"conservative": 2.7, "probable": 5.8, "high": 5.8},
+  "rat": {"low": 1, "likely": 2, "high": 3},
+  "note": "Sector not answered: third parties 2.7% (salário-educação and INCRA, which every FPAS of a company pays) to 5.8% (the most common total); RAT 1/2/3 with the middle rate as likely. Editorial choices."
+ },
+ "law_firm_classes": ["6911"],
+ "unverified": [
+  "IN RFB 2.110/2022 (consolidated rules on social security contributions) could not be opened: the base rules and the FPAS table were not checked against it.",
+  "Charity exemption: Constitution, art. 195, § 7, and LC 187/2021 not opened; PIS on payroll (1%) of charities left out.",
+  "Small municipalities in 2023: recorded as 20% (the reduction started in 2024), not read in the law text.",
+  "LC 238/2026: the year the MEI's second employee takes effect was not checked (the rate does not change).",
+  "Sector of the payroll relief (arts. 7 and 8 of Lei 12.546/2011) mapped to the app's sectors by CNAE division, an approximation: the law lists activities and NCM codes, not divisions."
+ ]
+}

@@ -2640,6 +2640,9 @@ fn every_read_shown_by_the_interface_has_a_tool() {
         ("retirement.status", "get_retirement_accounts"),
         // City list for choosing the city: reading the data is `tax_burden.city`.
         ("tax_burden.cities", "get_city_tax_revenue"),
+        // Employer profile of a CLT job (Brazil): the agent reads it inside the `employer`
+        // block of the estimate (`jobs[].profile`, docs/brazil/employer-charges.md).
+        ("income.employer", "estimate_taxes_paid"),
         ("transactions.get", "query_transactions"),
         ("transactions.list_tags", "query_transactions"),
         // Health data (allergies and restrictions per member): outside the MCP until the

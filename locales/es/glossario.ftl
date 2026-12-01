@@ -278,3 +278,27 @@ glossario-darf-busca = \bdarf\b
 glossario-ir-termo = Impuesto sobre la renta
 glossario-ir-simples = Impuesto federal sobre lo que ganas (sueldo, alquiler, ganancias de inversiones). Una parte ya se descuenta en la fuente; la declaración anual ajusta la cuenta.
 glossario-ir-busca = impuesto (sobre|a) la renta|\birpf\b|\bir\b(?! al?\b)|impuesto retenido
+
+glossario-inss_patronal-termo = INSS patronal (contribución del empleador)
+glossario-inss_patronal-simples = La contribución a la Previsión que la empresa paga sobre el salario, además del INSS que te descuentan. No sale de tu salario.
+glossario-inss_patronal-busca = inss patronal|contribucion del empleador
+
+glossario-rat-termo = RAT (seguro de accidentes de trabajo)
+glossario-rat-simples = Contribución de la empresa del 1% al 3% del salario, según el riesgo de la actividad, multiplicada por el FAP (de 0,5 a 2,0, por el historial de accidentes de la empresa). Paga los beneficios por accidente de trabajo.
+glossario-rat-busca = \brat\b|seguro de accidentes
+
+glossario-sistema_s-termo = Sistema S
+glossario-sistema_s-simples = Entidades privadas de formación profesional y servicio social (SENAI, SESI, SENAC, SESC, SEST, SENAT) y el SEBRAE, sostenidas por contribuciones que la empresa paga sobre la nómina.
+glossario-sistema_s-busca = sistema s\b|\bsenai\b|\bsesi\b|\bsenac\b|\bsesc\b|\bsest\b|\bsenat\b|\bsebrae\b
+
+glossario-salario_educacao-termo = Salário-educação
+glossario-salario_educacao-simples = Contribución del 2,5% que la empresa paga sobre la nómina para financiar la educación básica pública. No se descuenta del salario.
+glossario-salario_educacao-busca = salario.educacao
+
+glossario-simples_nacional-termo = Simples Nacional
+glossario-simples_nacional-simples = Régimen de impuestos de las empresas pequeñas de Brasil: un pago único al mes sobre la facturación, que ya incluye la contribución a la Previsión. Las empresas que facturan más de 4,8 millones de reales al año quedan fuera.
+glossario-simples_nacional-busca = simples nacional|\bmei\b
+
+glossario-desoneracao-termo = Desgravación de la nómina (desoneração)
+glossario-desoneracao-simples = Regla que deja a empresas de algunos sectores pagar parte de la contribución a la Previsión sobre la facturación y no sobre los salarios. Se va eliminando hasta 2028.
+glossario-desoneracao-busca = desoneracao|desgravacion de la nomina

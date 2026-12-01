@@ -5,7 +5,7 @@
  */
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { ProfileLevel } from '@/api/generated/ProfileLevel';
 import { primaryTabs, type LevelTab } from '@/design/components';
@@ -14,6 +14,8 @@ import { TXN_TABS } from '@/screens/Lancamentos';
 import { renderApp } from '@/test/renderApp';
 
 import { levelChange, LEVELS } from './profile';
+
+vi.mock('@/charts/EChart', () => import('@/test/echartsMock'));
 
 /** Complexity budget of the Basic level: what a screen may put in front of the person. */
 const MAX_TABS = 4;
@@ -164,6 +166,35 @@ describe('basic mode: Contas', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Mais opções' }));
     expect(within(dialog).getByText('Agência')).toBeTruthy();
     expect(within(dialog).getByText('Moeda')).toBeTruthy();
+  });
+});
+
+describe('basic mode: Impostos, the employer card', () => {
+  it('shows the sentence, two numbers and the notice; lines and details are one click away', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/ajustes?secao=perfil');
+    await chooseLevel(user, /Básico/);
+    window.location.hash = '#/impostos';
+    const card = await screen.findByRole('region', {
+      name: /O que a empresa pagou além do seu salário/,
+    });
+    expect(within(card).getByText(/A cada/)).toBeTruthy();
+    expect(within(card).getByText('À Previdência e a outras entidades')).toBeTruthy();
+    expect(within(card).getByText('Depositado no seu FGTS')).toBeTruthy();
+    expect(within(card).getByRole('button', { name: 'Como calculamos e fontes' })).toBeTruthy();
+    // At most three buttons in view; the lines per contribution wait behind "Ver detalhes".
+    expect(within(card).getAllByRole('button').length).toBeLessThanOrEqual(3);
+    expect(within(card).queryByRole('list', { name: /Linhas de/ })).toBeNull();
+    await user.click(within(card).getByRole('button', { name: 'Ver detalhes' }));
+    expect(within(card).getByRole('list', { name: /Linhas de/ })).toBeTruthy();
+
+    // The questions: few fields, the CNAE, the relief and the FAP under "Mais opções".
+    await user.click(within(card).getByRole('button', { name: 'Perfil do empregador' }));
+    const dialog = await screen.findByRole('dialog', { name: /Empregador de/ });
+    expect(fields(dialog)).toBeLessThanOrEqual(MAX_FIELDS);
+    expect(within(dialog).queryByText('Código CNAE da empresa')).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: 'Mais opções' }));
+    expect(within(dialog).getByText('Código CNAE da empresa')).toBeTruthy();
   });
 });
 

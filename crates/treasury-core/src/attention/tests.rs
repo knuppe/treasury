@@ -345,9 +345,15 @@ fn outdated_embedded_tables_become_a_quiet_notice() {
     let late = NaiveDate::from_ymd_opt(year + 1, 3, 1).unwrap();
     let item = on(late).expect("warning for an outdated table");
     assert_eq!(item.severity, AttentionSeverity::Info);
-    assert_eq!(item.title, "1 tabela do app pode estar desatualizada");
+    // INSS and the employer charges (both Brazilian, both of the same year).
+    assert_eq!(item.title, "2 tabelas do app podem estar desatualizadas");
     assert!(
         item.body.contains(&format!("INSS (piso e teto) de {year}")),
+        "{}",
+        item.body
+    );
+    assert!(
+        item.body.contains("Encargos do empregador"),
         "{}",
         item.body
     );

@@ -109,6 +109,8 @@ official sources used here.
 ## What does not count (and why)
 
 - Charges paid by the employer (employer INSS, FGTS): they do not come out of the user's salary.
+  In a Brazilian vault they show apart, in their own card and as a second number of the summary,
+  never added to the total ([brazil/employer-charges.md](brazil/employer-charges.md)).
 - Taxes embedded in services with no reliable data per category: rent, condo fees,
   domestic services, health insurance and appointments, ride-hailing apps, parking,
   glasses, school supplies, leisure, gifts and purchases with no detail.
@@ -163,6 +165,8 @@ Review **at least every six months** and whenever any of these changes:
    days).
 5. IOF (decrees), sales tax tables (Tax Foundation, semiannual) and European Union
    VAT.
+6. The employer charges (January: payroll relief, eSocial Tabela 04; Anexo V of Decreto
+   3.048/1999 when it changes), see [brazil/employer-charges.md](brazil/employer-charges.md#yearly-maintenance).
 
 Process:
 

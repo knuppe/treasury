@@ -42,6 +42,7 @@ atencao-decripto-acao = See the month's list in Reports › IR and mark it as fi
 ## Core: embedded yearly tables
 
 tabelas-inss = INSS (floor and ceiling)
+tabelas-encargos-empregador = Employer charges (payroll relief and rates)
 tabelas-pensao-pt = Segurança Social (IAS and minimum pensions)
 tabelas-pensao-us = Social Security (bend points)
 atencao-regras-titulo = { $n ->

@@ -505,7 +505,7 @@ Pending.
 - Date of Decreto Legislativo 176/2025 (halting the IOF decrees): not confirmed in a source read.
 - STF clarification of 2025-07-18 on the suspension period: confirmed only by the news headline and a search summary.
 - Deadline for the 2026 return (2026-03-23 to 2026-05-29): seen in a search summary of a Receita FAQ, not read directly.
-- Employer contributions beyond 20% INSS and 8% FGTS (RAT/SAT, third parties): not verified.
+- Employer contributions beyond 20% INSS and 8% FGTS (RAT/SAT, third parties): verified on 2026-11-30, see section 11.
 
 ## 10. Sources
 
@@ -737,3 +737,28 @@ Pending.
   - **Published / updated:** 2023-11-09
   - **Accessed:** 2026-11-18
   - **Supports:** Taxes on products and household consumption by product (basis of the consumption percentages)
+
+## 11. Employer charges on a CLT salary (`research/br_employer.json`, `research/br_rat_cnae.json`)
+
+The rates the employer pays on top of a CLT salary, dated by `from` (January 2023 on), for the
+employer card of the Taxes screen ([../brazil/employer-charges.md](../brazil/employer-charges.md)).
+Generated into `crates/treasury-core/src/tax_burden/data/br_employer.json` and `br_rat_cnae.json`
+by `python3 -I scripts/tax-data/br_employer.py build docs/tax-data/research crates/treasury-core/src/tax_burden/data`.
+
+- **CPP:** 20% (Lei 8.212/1991, art. 22, I); 2.5% more for banks and similar (art. 22, § 1).
+- **RAT:** 1%, 2% or 3% by the CNAE subclass in Anexo V of Decreto 3.048/1999 (1,332 subclasses:
+  182 at 1%, 399 at 2%, 751 at 3%; the compiled page has 1,334 rows, two of them struck through,
+  5812-3/01 and 5813-1/00, re-added below with the same rate), times the FAP (0.5 to 2.0, art. 202-A).
+- **Third parties** by FPAS (eSocial, Tabela 04, NT 08/2026): 507 and 515 and 612 = 5.8%; 566 and 574
+  = 4.5%; 736 and 604 = 2.7%; 582, 639 and 868 = 0%.
+- **FGTS:** 8% (Lei 8.036/1990, art. 15). **Domestic:** 8% + 0.8% + FGTS 8% + 3.2% (LC 150/2015).
+  **MEI:** 3% (LC 123/2006, art. 18-C, § 1, III; LC 238/2026 did not change the rate).
+- **Payroll relief, payroll part of the CPP** (Lei 12.546/2011, art. 9-A, Lei 14.973/2024): 0% until
+  2024, 5% in 2025, 10% in 2026, 15% in 2027 (not on the 13th from 2025 to 2027), 20% from 2028.
+- **Small municipalities** (Lei 8.212/1991, art. 22, § 17): 8% in 2024, 12% in 2025, 16% in 2026,
+  20% from 2027; recorded only, the app cannot tell a small municipality apart.
+- **Sectors:** each with CNAE divisions, FPAS and the accident-insurance range computed from Anexo V
+  (lowest / most frequent / highest); the likely rate of `bank` (3%) and the whole range of `other`
+  (third parties 2.7% / 5.8% / 5.8%, RAT 1 / 2 / 3) are editorial choices.
+
+Not verified: IN RFB 2.110/2022 (consolidated rules on social security contributions) could not be opened: the base rules and the FPAS table were not checked against it. Charity exemption: Constitution, art. 195, § 7, and LC 187/2021 not opened; PIS on payroll (1%) of charities left out. Small municipalities in 2023: recorded as 20% (the reduction started in 2024), not read in the law text. LC 238/2026: the year the MEI's second employee takes effect was not checked (the rate does not change). Sector of the payroll relief (arts. 7 and 8 of Lei 12.546/2011) mapped to the app's sectors by CNAE division, an approximation: the law lists activities and NCM codes, not divisions.

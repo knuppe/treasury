@@ -278,3 +278,27 @@ glossario-darf-busca = \bdarf\b
 glossario-ir-termo = Income tax
 glossario-ir-simples = Federal tax on what you earn (salary, rent, investment profits). Part of it is already withheld at source; the yearly tax return settles the account.
 glossario-ir-busca = income tax|\birpf\b|\bir\b|tax withheld|withheld tax
+
+glossario-inss_patronal-termo = INSS patronal (employer contribution)
+glossario-inss_patronal-simples = The social security contribution the company pays on the salary, on top of the INSS withheld from you. It does not come out of your salary.
+glossario-inss_patronal-busca = inss patronal|employer (social security )?contribution
+
+glossario-rat-termo = RAT (work-accident insurance)
+glossario-rat-simples = A company contribution of 1% to 3% of the salary, by the risk of the activity, multiplied by the FAP (0.5 to 2.0, from the company's accident record). It pays the work-accident benefits.
+glossario-rat-busca = \brat\b|accident insurance
+
+glossario-sistema_s-termo = Sistema S
+glossario-sistema_s-simples = Private entities for professional training and social services (SENAI, SESI, SENAC, SESC, SEST, SENAT) and SEBRAE, funded by contributions the company pays on its payroll.
+glossario-sistema_s-busca = sistema s\b|\bsenai\b|\bsesi\b|\bsenac\b|\bsesc\b|\bsest\b|\bsenat\b|\bsebrae\b
+
+glossario-salario_educacao-termo = Salário-educação
+glossario-salario_educacao-simples = A 2.5% contribution the company pays on its payroll to fund public basic education. It is not withheld from the salary.
+glossario-salario_educacao-busca = salario.educacao
+
+glossario-simples_nacional-termo = Simples Nacional
+glossario-simples_nacional-simples = The tax regime of small companies in Brazil: one monthly payment on revenue that already includes the social security contribution. Companies earning more than 4.8 million reais a year are out.
+glossario-simples_nacional-busca = simples nacional|\bmei\b
+
+glossario-desoneracao-termo = Payroll relief (desoneração)
+glossario-desoneracao-simples = A rule that lets companies of some sectors pay part of the social security contribution on revenue instead of on salaries. It is being phased out until 2028.
+glossario-desoneracao-busca = desoneracao|payroll relief

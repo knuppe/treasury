@@ -1,0 +1,905 @@
+{
+ "country": "BR",
+ "version": "2026-11",
+ "updated": "2026-11-30",
+ "year": 2026,
+ "sources": [
+  {
+   "id": "lei_8212_1991",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei nº 8.212, de 24 de julho de 1991 (texto compilado), arts. 22 e 28",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm",
+   "published": "1991-07-25 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "decreto_3048_1999",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Decreto nº 3.048, de 6 de maio de 1999 (Regulamento da Previdência Social), art. 202-A",
+   "url": "https://www.planalto.gov.br/ccivil_03/decreto/d3048.htm",
+   "published": "1999-05-07 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "decreto_3048_anexo_v",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Decreto nº 3.048/1999, Anexo V: relação de atividades preponderantes e correspondentes graus de risco (CNAE)",
+   "url": "https://www.planalto.gov.br/ccivil_03/decreto/D3048anexov-vol1.htm",
+   "published": "redação do Decreto nº 10.410/2020",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "lei_8036_1990",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei nº 8.036, de 11 de maio de 1990 (texto consolidado), arts. 15 e 18",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm",
+   "published": "1990-05-14 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "lc_123_2006",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei Complementar nº 123, de 14 de dezembro de 2006, arts. 3, 13, 18 e 18-C",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
+   "published": "2006-12-15 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "lc_238_2026",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei Complementar nº 238/2026",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp238.htm",
+   "published": "2026",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "lei_12546_2011",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei nº 12.546, de 14 de dezembro de 2011, arts. 7 a 9-A",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12546.htm",
+   "published": "2011-12-15 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "lei_14973_2024",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei nº 14.973, de 16 de setembro de 2024",
+   "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L14973.htm",
+   "published": "2024-09-16 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "lc_150_2015",
+   "publisher": "Presidência da República (Planalto)",
+   "title": "Lei Complementar nº 150, de 1º de junho de 2015, arts. 22 e 34",
+   "url": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp150.htm",
+   "published": "2015-06-02 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "esocial_tabela_04",
+   "publisher": "eSocial (gov.br)",
+   "title": "eSocial, leiautes versão S-1.3 (NT 08/2026), Tabela 04: Códigos e Alíquotas de FPAS/Terceiros",
+   "url": "https://www.gov.br/esocial/pt-br/documentacao-tecnica/leiautes-esocial-versao-s-1-3-nt-08-2026/tabelas.html",
+   "published": "NT 08/2026",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "stf_tema_985",
+   "publisher": "Supremo Tribunal Federal",
+   "title": "Tema 985 (RE 1.072.485): contribuição social sobre o terço constitucional de férias",
+   "url": "https://portal.stf.jus.br/jurisprudenciaRepercussao/verAndamentoProcesso.asp?incidente=5255826&numeroProcesso=1072485&classeProcesso=RE&numeroTema=985",
+   "published": "2020",
+   "accessed": "2026-11-30"
+  }
+ ],
+ "rates": [
+  {
+   "key": "cpp",
+   "from": "2023-01",
+   "rate": 20.0,
+   "legal_basis": "Lei 8.212/1991, art. 22, I",
+   "source_ids": [
+    "lei_8212_1991"
+   ]
+  },
+  {
+   "key": "cpp_surcharge",
+   "from": "2023-01",
+   "rate": 2.5,
+   "legal_basis": "Lei 8.212/1991, art. 22, § 1",
+   "source_ids": [
+    "lei_8212_1991"
+   ]
+  },
+  {
+   "key": "fgts",
+   "from": "2023-01",
+   "rate": 8.0,
+   "legal_basis": "Lei 8.036/1990, art. 15",
+   "source_ids": [
+    "lei_8036_1990"
+   ]
+  },
+  {
+   "key": "household_cpp",
+   "from": "2023-01",
+   "rate": 8.0,
+   "legal_basis": "LC 150/2015, art. 34, II",
+   "source_ids": [
+    "lc_150_2015"
+   ]
+  },
+  {
+   "key": "household_rat",
+   "from": "2023-01",
+   "rate": 0.8,
+   "legal_basis": "LC 150/2015, art. 34, III",
+   "source_ids": [
+    "lc_150_2015"
+   ]
+  },
+  {
+   "key": "fgts_compensation",
+   "from": "2023-01",
+   "rate": 3.2,
+   "legal_basis": "LC 150/2015, art. 22 e art. 34, V",
+   "source_ids": [
+    "lc_150_2015"
+   ]
+  },
+  {
+   "key": "mei_cpp",
+   "from": "2023-01",
+   "rate": 3.0,
+   "legal_basis": "LC 123/2006, art. 18-C, § 1, III",
+   "source_ids": [
+    "lc_123_2006",
+    "lc_238_2026"
+   ]
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2023-01",
+   "rate": 0.0,
+   "legal_basis": "Lei 12.546/2011, arts. 7 a 9",
+   "source_ids": [
+    "lei_12546_2011"
+   ],
+   "on_thirteenth": true
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2025-01",
+   "rate": 5.0,
+   "legal_basis": "Lei 12.546/2011, art. 9-A (Lei 14.973/2024)",
+   "source_ids": [
+    "lei_12546_2011",
+    "lei_14973_2024"
+   ],
+   "on_thirteenth": false
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2026-01",
+   "rate": 10.0,
+   "legal_basis": "Lei 12.546/2011, art. 9-A (Lei 14.973/2024)",
+   "source_ids": [
+    "lei_12546_2011",
+    "lei_14973_2024"
+   ],
+   "on_thirteenth": false
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2027-01",
+   "rate": 15.0,
+   "legal_basis": "Lei 12.546/2011, art. 9-A (Lei 14.973/2024)",
+   "source_ids": [
+    "lei_12546_2011",
+    "lei_14973_2024"
+   ],
+   "on_thirteenth": false
+  },
+  {
+   "key": "relief_cpp",
+   "from": "2028-01",
+   "rate": 20.0,
+   "legal_basis": "Lei 12.546/2011, art. 9-A (Lei 14.973/2024)",
+   "source_ids": [
+    "lei_12546_2011",
+    "lei_14973_2024"
+   ],
+   "on_thirteenth": true
+  }
+ ],
+ "fap": {
+  "min": 0.5,
+  "max": 2.0,
+  "legal_basis": "Decreto 3.048/1999, art. 202-A",
+  "source_ids": [
+   "decreto_3048_1999"
+  ]
+ },
+ "rat": {
+  "legal_basis": "Lei 8.212/1991, art. 22, II; Decreto 3.048/1999, Anexo V",
+  "source_ids": [
+   "lei_8212_1991",
+   "decreto_3048_anexo_v"
+  ],
+  "public_cnae": "8411600"
+ },
+ "third_parties": [
+  {
+   "fpas": "507",
+   "from": "2023-01",
+   "lines": [
+    {
+     "key": "education",
+     "rate": 2.5
+    },
+    {
+     "key": "incra",
+     "rate": 0.2
+    },
+    {
+     "key": "senai",
+     "rate": 1.0
+    },
+    {
+     "key": "sesi",
+     "rate": 1.5
+    },
+    {
+     "key": "sebrae",
+     "rate": 0.6
+    }
+   ],
+   "total": 5.8,
+   "legal_basis": "eSocial, Tabela 04, FPAS 507",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "515",
+   "from": "2023-01",
+   "lines": [
+    {
+     "key": "education",
+     "rate": 2.5
+    },
+    {
+     "key": "incra",
+     "rate": 0.2
+    },
+    {
+     "key": "senac",
+     "rate": 1.0
+    },
+    {
+     "key": "sesc",
+     "rate": 1.5
+    },
+    {
+     "key": "sebrae",
+     "rate": 0.6
+    }
+   ],
+   "total": 5.8,
+   "legal_basis": "eSocial, Tabela 04, FPAS 515",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "566",
+   "from": "2023-01",
+   "lines": [
+    {
+     "key": "education",
+     "rate": 2.5
+    },
+    {
+     "key": "incra",
+     "rate": 0.2
+    },
+    {
+     "key": "sesc",
+     "rate": 1.5
+    },
+    {
+     "key": "sebrae",
+     "rate": 0.3
+    }
+   ],
+   "total": 4.5,
+   "legal_basis": "eSocial, Tabela 04, FPAS 566",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "574",
+   "from": "2023-01",
+   "lines": [
+    {
+     "key": "education",
+     "rate": 2.5
+    },
+    {
+     "key": "incra",
+     "rate": 0.2
+    },
+    {
+     "key": "sesc",
+     "rate": 1.5
+    },
+    {
+     "key": "sebrae",
+     "rate": 0.3
+    }
+   ],
+   "total": 4.5,
+   "legal_basis": "eSocial, Tabela 04, FPAS 574",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "612",
+   "from": "2023-01",
+   "lines": [
+    {
+     "key": "education",
+     "rate": 2.5
+    },
+    {
+     "key": "incra",
+     "rate": 0.2
+    },
+    {
+     "key": "sest",
+     "rate": 1.5
+    },
+    {
+     "key": "senat",
+     "rate": 1.0
+    },
+    {
+     "key": "sebrae",
+     "rate": 0.6
+    }
+   ],
+   "total": 5.8,
+   "legal_basis": "eSocial, Tabela 04, FPAS 612",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "736",
+   "from": "2023-01",
+   "lines": [
+    {
+     "key": "education",
+     "rate": 2.5
+    },
+    {
+     "key": "incra",
+     "rate": 0.2
+    }
+   ],
+   "total": 2.7,
+   "legal_basis": "eSocial, Tabela 04, FPAS 736",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "604",
+   "from": "2023-01",
+   "lines": [
+    {
+     "key": "education",
+     "rate": 2.5
+    },
+    {
+     "key": "incra",
+     "rate": 0.2
+    }
+   ],
+   "total": 2.7,
+   "legal_basis": "eSocial, Tabela 04, FPAS 604",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "582",
+   "from": "2023-01",
+   "lines": [],
+   "total": 0.0,
+   "legal_basis": "eSocial, Tabela 04, FPAS 582",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "639",
+   "from": "2023-01",
+   "lines": [],
+   "total": 0.0,
+   "legal_basis": "eSocial, Tabela 04, FPAS 639",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  {
+   "fpas": "868",
+   "from": "2023-01",
+   "lines": [],
+   "total": 0.0,
+   "legal_basis": "eSocial, Tabela 04, FPAS 868",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  }
+ ],
+ "lines": {
+  "cpp": {
+   "legal_basis": "Lei 8.212/1991, art. 22, I",
+   "source_ids": [
+    "lei_8212_1991"
+   ]
+  },
+  "cpp_surcharge": {
+   "legal_basis": "Lei 8.212/1991, art. 22, § 1",
+   "source_ids": [
+    "lei_8212_1991"
+   ]
+  },
+  "rat": {
+   "legal_basis": "Lei 8.212/1991, art. 22, II; Decreto 3.048/1999, art. 202-A e Anexo V",
+   "source_ids": [
+    "lei_8212_1991",
+    "decreto_3048_1999",
+    "decreto_3048_anexo_v"
+   ]
+  },
+  "education": {
+   "legal_basis": "Salário-educação (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "incra": {
+   "legal_basis": "INCRA (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "senai": {
+   "legal_basis": "SENAI (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "sesi": {
+   "legal_basis": "SESI (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "senac": {
+   "legal_basis": "SENAC (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "sesc": {
+   "legal_basis": "SESC (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "sest": {
+   "legal_basis": "SEST (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "senat": {
+   "legal_basis": "SENAT (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "sebrae": {
+   "legal_basis": "SEBRAE (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "system_s": {
+   "legal_basis": "Sistema S e SEBRAE, setor não informado (eSocial, Tabela 04)",
+   "source_ids": [
+    "esocial_tabela_04"
+   ]
+  },
+  "fgts": {
+   "legal_basis": "Lei 8.036/1990, art. 15",
+   "source_ids": [
+    "lei_8036_1990"
+   ]
+  },
+  "fgts_compensation": {
+   "legal_basis": "LC 150/2015, art. 22",
+   "source_ids": [
+    "lc_150_2015"
+   ]
+  }
+ },
+ "sectors": [
+  {
+   "key": "commerce",
+   "divisions": [
+    "45",
+    "46",
+    "47",
+    "55",
+    "56"
+   ],
+   "fpas": "515",
+   "relief_possible": false,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 2,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 242
+  },
+  {
+   "key": "industry",
+   "divisions": [
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "61"
+   ],
+   "fpas": "507",
+   "relief_possible": true,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 3,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 501
+  },
+  {
+   "key": "construction",
+   "divisions": [
+    "41",
+    "42",
+    "43"
+   ],
+   "fpas": "507",
+   "relief_possible": true,
+   "simples_anexo_iv": true,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [],
+   "rat": {
+    "low": 2,
+    "likely": 3,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 47
+  },
+  {
+   "key": "technology",
+   "divisions": [
+    "62",
+    "63"
+   ],
+   "fpas": "515",
+   "relief_possible": true,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [
+    "8220"
+   ],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 2,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 11
+  },
+  {
+   "key": "bank",
+   "divisions": [],
+   "fpas": "736",
+   "relief_possible": false,
+   "simples_anexo_iv": false,
+   "financial_surcharge": true,
+   "classes": [
+    "6421",
+    "6422",
+    "6423",
+    "6424",
+    "6431",
+    "6432",
+    "6433",
+    "6434",
+    "6435",
+    "6436",
+    "6437",
+    "6438"
+   ],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 3,
+    "high": 3
+   },
+   "rat_likely_editorial": true,
+   "subclasses": 18
+  },
+  {
+   "key": "finance",
+   "divisions": [
+    "64",
+    "65",
+    "66"
+   ],
+   "fpas": "736",
+   "relief_possible": false,
+   "simples_anexo_iv": false,
+   "financial_surcharge": true,
+   "classes": [],
+   "classes_exclude": [
+    "6421",
+    "6422",
+    "6423",
+    "6424",
+    "6431",
+    "6432",
+    "6433",
+    "6434",
+    "6435",
+    "6436",
+    "6437",
+    "6438"
+   ],
+   "rat": {
+    "low": 1,
+    "likely": 1,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 47
+  },
+  {
+   "key": "transport",
+   "divisions": [
+    "49",
+    "50",
+    "51",
+    "52",
+    "53"
+   ],
+   "fpas": "612",
+   "relief_possible": true,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 3,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 70
+  },
+  {
+   "key": "health",
+   "divisions": [
+    "86",
+    "87",
+    "88"
+   ],
+   "fpas": "515",
+   "relief_possible": false,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 2,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 53
+  },
+  {
+   "key": "education",
+   "divisions": [
+    "85"
+   ],
+   "fpas": "574",
+   "relief_possible": false,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 1,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 23
+  },
+  {
+   "key": "services",
+   "divisions": [
+    "68",
+    "69",
+    "70",
+    "71",
+    "72",
+    "74",
+    "75",
+    "76",
+    "77",
+    "78",
+    "79",
+    "82"
+   ],
+   "fpas": "515",
+   "relief_possible": false,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [
+    "8220"
+   ],
+   "rat": {
+    "low": 1,
+    "likely": 3,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 79
+  },
+  {
+   "key": "cleaning_security",
+   "divisions": [
+    "80",
+    "81"
+   ],
+   "fpas": "515",
+   "relief_possible": false,
+   "simples_anexo_iv": true,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [
+    "8112"
+   ],
+   "rat": {
+    "low": 2,
+    "likely": 3,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 11
+  },
+  {
+   "key": "media",
+   "divisions": [
+    "58",
+    "59",
+    "60",
+    "73"
+   ],
+   "fpas": "566",
+   "relief_possible": true,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 2,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 31
+  },
+  {
+   "key": "association",
+   "divisions": [
+    "93",
+    "94"
+   ],
+   "fpas": "566",
+   "relief_possible": false,
+   "simples_anexo_iv": false,
+   "financial_surcharge": false,
+   "classes": [
+    "8112"
+   ],
+   "classes_exclude": [],
+   "rat": {
+    "low": 1,
+    "likely": 2,
+    "high": 3
+   },
+   "rat_likely_editorial": false,
+   "subclasses": 21
+  }
+ ],
+ "other": {
+  "third_parties": {
+   "conservative": 2.7,
+   "probable": 5.8,
+   "high": 5.8
+  },
+  "rat": {
+   "low": 1,
+   "likely": 2,
+   "high": 3
+  },
+  "note": "Sector not answered: third parties 2.7% (salário-educação and INCRA, which every FPAS of a company pays) to 5.8% (the most common total); RAT 1/2/3 with the middle rate as likely. Editorial choices."
+ },
+ "law_firm_classes": [
+  "6911"
+ ]
+}

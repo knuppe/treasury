@@ -38,6 +38,13 @@ pub fn all() -> Vec<Dataset> {
             source: crate::goals::inss::TABLE.source,
         },
         Dataset {
+            key: "employer_charges",
+            label_key: "tabelas-encargos-empregador",
+            country: "BR",
+            year: crate::tax_burden::employer::data().year,
+            source: crate::tax_burden::employer::table_source(),
+        },
+        Dataset {
             key: "pension_pt",
             label_key: "tabelas-pensao-pt",
             country: "PT",
@@ -121,13 +128,15 @@ mod tests {
     fn only_the_tables_of_the_family_country_are_reported() {
         let t = crate::reports::fixture::new_db();
         let conn = t.db.conn();
-        // Brazilian family: only INSS, and only after the deadline.
+        // Brazilian family: INSS and the employer charges, and only after the deadline.
         let year = crate::goals::inss::TABLE.year;
+        assert_eq!(crate::tax_burden::employer::data().year, year);
         assert!(outdated(conn, d(year, 12, 1)).is_empty());
         let late = outdated(conn, d(year + 1, 3, 1));
-        assert_eq!(late.len(), 1, "{late:?}");
+        assert_eq!(late.len(), 2, "{late:?}");
         assert_eq!(late[0].key, "inss");
         assert_eq!(late[0].year, year);
         assert_eq!(late[0].label, "INSS (piso e teto)");
+        assert_eq!(late[1].key, "employer_charges");
     }
 }

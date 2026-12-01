@@ -602,3 +602,94 @@ Single table of the sources used in br.json, us.json and eu.json. 'Type' says wh
   - **Published / updated:** data through 2025 (Taxing Wages 2026 edition, published April 2026)
   - **Accessed:** 2026-10-17
   - **Supports:** Average tax wedge and components (income tax, employee and employer SSC) for a single worker, no children, at 100% of the average wage, 2024 and 2025, for 22 EU-OECD members, the EU-22 average and the OECD average.
+
+## Employer charges (`research/br_employer.json`, accessed on 2026-11-30)
+
+- ``lei_8212_1991``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Lei nº 8.212, de 24 de julho de 1991 (texto compilado), arts. 22 e 28
+  - **URL:** https://www.planalto.gov.br/ccivil_03/leis/l8212cons.htm
+  - **Published / updated:** 1991-07-25 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** CPP 20% on the total remuneration (art. 22, I); 2.5% more for banks, insurers and similar (art. 22, § 1); RAT 1%, 2% or 3% (art. 22, II); reduced rate of small municipalities (art. 22, § 17); what is and is not remuneration (art. 28, § 9)
+- ``decreto_3048_1999``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Decreto nº 3.048, de 6 de maio de 1999 (Regulamento da Previdência Social), art. 202-A
+  - **URL:** https://www.planalto.gov.br/ccivil_03/decreto/d3048.htm
+  - **Published / updated:** 1999-05-07 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** FAP from 0.5 to 2.0 applied to the RAT, per company (art. 202-A)
+- ``decreto_3048_anexo_v``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Decreto nº 3.048/1999, Anexo V: relação de atividades preponderantes e correspondentes graus de risco (CNAE)
+  - **URL:** https://www.planalto.gov.br/ccivil_03/decreto/D3048anexov-vol1.htm
+  - **Published / updated:** redação do Decreto nº 10.410/2020
+  - **Accessed:** 2026-11-30
+  - **Supports:** RAT rate (1, 2 or 3) of each of the 1,332 CNAE subclasses (research/br_rat_cnae.json)
+- ``lei_8036_1990``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Lei nº 8.036, de 11 de maio de 1990 (texto consolidado), arts. 15 e 18
+  - **URL:** https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm
+  - **Published / updated:** 1990-05-14 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** FGTS 8% of the remuneration, 13th included (art. 15); 2% for apprentices (art. 15, § 7); 40% on dismissal without cause (art. 18, § 1)
+- ``lc_123_2006``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Lei Complementar nº 123, de 14 de dezembro de 2006, arts. 3, 13, 18 e 18-C
+  - **URL:** https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm
+  - **Published / updated:** 2006-12-15 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** Simples Nacional: CPP inside the single payment on revenue (art. 13, VI), exempt from third parties (art. 13, § 3), FGTS as usual (art. 13, § 1, VIII), Anexo IV activities pay the CPP outside (art. 18, § 5-C), revenue limit (art. 3, II); MEI with an employee: 3% CPP (art. 18-C, § 1, III)
+- ``lc_238_2026``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Lei Complementar nº 238/2026
+  - **URL:** https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp238.htm
+  - **Published / updated:** 2026
+  - **Accessed:** 2026-11-30
+  - **Supports:** MEI may hire up to two employees; the 3% rate does not change
+- ``lei_12546_2011``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Lei nº 12.546, de 14 de dezembro de 2011, arts. 7 a 9-A
+  - **URL:** https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12546.htm
+  - **Published / updated:** 2011-12-15 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** Payroll relief: contribution on gross revenue in place of the 20% on payroll for the sectors of arts. 7 and 8; the transition of art. 9-A
+- ``lei_14973_2024``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Lei nº 14.973, de 16 de setembro de 2024
+  - **URL:** https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/L14973.htm
+  - **Published / updated:** 2024-09-16 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** Payroll part of the CPP for companies with payroll relief: 5% in 2025, 10% in 2026, 15% in 2027, 20% from 2028, not on the 13th from 2025 to 2027 (art. 9-A of Lei 12.546/2011); rate of small municipalities (art. 22, § 17 of Lei 8.212/1991)
+- ``lc_150_2015``
+  - **File:** br_employer
+  - **Publisher:** Presidência da República (Planalto)
+  - **Title:** Lei Complementar nº 150, de 1º de junho de 2015, arts. 22 e 34
+  - **URL:** https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp150.htm
+  - **Published / updated:** 2015-06-02 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** Domestic employer: CPP 8%, accident insurance 0.8%, FGTS 8%, 3.2% deposited for the dismissal compensation (arts. 22 and 34); 13th in the base (art. 34, § 1)
+- ``esocial_tabela_04``
+  - **File:** br_employer
+  - **Publisher:** eSocial (gov.br)
+  - **Title:** eSocial, leiautes versão S-1.3 (NT 08/2026), Tabela 04: Códigos e Alíquotas de FPAS/Terceiros
+  - **URL:** https://www.gov.br/esocial/pt-br/documentacao-tecnica/leiautes-esocial-versao-s-1-3-nt-08-2026/tabelas.html
+  - **Published / updated:** NT 08/2026
+  - **Accessed:** 2026-11-30
+  - **Supports:** Third-party rates by FPAS code (507, 515, 566, 574, 582, 604, 612, 639, 736, 868)
+- ``stf_tema_985``
+  - **File:** br_employer
+  - **Publisher:** Supremo Tribunal Federal
+  - **Title:** Tema 985 (RE 1.072.485): contribuição social sobre o terço constitucional de férias
+  - **URL:** https://portal.stf.jus.br/jurisprudenciaRepercussao/verAndamentoProcesso.asp?incidente=5255826&numeroProcesso=1072485&classeProcesso=RE&numeroTema=985
+  - **Published / updated:** 2020
+  - **Accessed:** 2026-11-30
+  - **Supports:** The one-third vacation bonus is in the base of the employer contribution

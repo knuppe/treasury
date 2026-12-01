@@ -35,6 +35,14 @@ Each income source stores:
 - **Account and category:** where the money lands.
 - **Variable income:** for commission or gigs, the forecast uses the average of the last 6 months of transactions in the income source's category.
 
+**Employer profile (Brazil, CLT only):** three plain questions (who the employer is, its size, what
+it does) and, under "More options", the CNAE, the payroll relief and the FAP, all with "I don't
+know" (table `income_employer`, commands `income.employer` and `income.set_employer`). "Look up the
+company" by the CNPJ (OpenCNPJ, on the person's click) suggests the answers, in the income record,
+in the payslip import (which can save the suggested profile with the payslip) and in the FGTS
+account. The Taxes screen uses it to estimate what the employer paid because of the job
+([brazil/employer-charges.md](brazil/employer-charges.md)).
+
 ## Payslips
 
 The `payslip.generico.v1` layout ([layouts.md](layouts.md)) reads the PDF or text of the payslip (holerite, or contracheque). If the PDF has a password, it is requested at import and is not stored. The reader extracts from the payslip:

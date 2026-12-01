@@ -51,6 +51,7 @@ with the previous year's values. The `crate::datasets` registry exists so the ap
 | Table | Country | Where the year and the source come from |
 |---|---|---|
 | INSS (floor and ceiling) | BR | `goals::inss::TABLE` |
+| Employer charges (payroll relief and rates) | BR | `tax_burden::employer::data().year`, `table_source()` |
 | Segurança Social (IAS and minimum pensions) | PT | `goals::pension_pt::TABLE` |
 | Social Security (cutoff points) | US | `goals::pension_us::TABLE` |
 

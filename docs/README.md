@@ -189,6 +189,7 @@ Brazilian vaults ([countries.md](countries.md)).
 | [income-tax-validation.md](brazil/income-tax-validation.md) | IR validation: rules, sources and official cases |
 | [crypto.md](brazil/crypto.md) | Crypto and stablecoins: custody, capital gain, Bens e Direitos, swap, transfer, received quantities and the DeCripto statement |
 | [fgts.md](brazil/fgts.md) | FGTS accounts |
+| [employer-charges.md](brazil/employer-charges.md) | What the employer paid because of a CLT job (employer INSS, accident insurance, third parties, FGTS), the employer profile and the CNPJ lookup |
 | [iptu.md](brazil/iptu.md) | IPTU of the properties |
 | [floating-rate-loans.md](brazil/floating-rate-loans.md) | Floating-rate loans and loans indexed to an index (CDI, Selic, IPCA, TR) |
 | [income-ledger.md](brazil/income-ledger.md) | Income received per distribution, by the official notices (Fundos.NET, B3) |

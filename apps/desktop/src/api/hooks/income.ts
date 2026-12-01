@@ -1,4 +1,8 @@
 /** Hooks de `income.*`: rendas dos membros, holerites e a previsão dos próximos meses. */
+import type { CnpjLookup } from '../generated/CnpjLookup';
+import type { CnpjLookupArgs } from '../generated/CnpjLookupArgs';
+import type { EmployerInput } from '../generated/EmployerInput';
+import type { EmployerView } from '../generated/EmployerView';
 import type { IncomeSource } from '../generated/IncomeSource';
 import type { IncomeSourceInput } from '../generated/IncomeSourceInput';
 import type { IncomeSourcePatch } from '../generated/IncomeSourcePatch';
@@ -41,3 +45,25 @@ export const useDeletePayslip = () =>
   useCoreMutation<{ id: string }, unknown>('income.delete_payslip', {
     affects: ['income', 'tax_burden'],
   });
+
+/** Employer profile of a CLT job (Brazil; docs/brazil/employer-charges.md). */
+export const useEmployer = (sourceId: string | null | undefined) =>
+  useCore<EmployerView>(
+    'income',
+    'employer',
+    { source_id: sourceId ?? '' },
+    { enabled: Boolean(sourceId) },
+  );
+
+/** Saves the three questions and the details (all optional: `undefined` = "I don't know"). */
+export const useSetEmployer = () =>
+  useCoreMutation<EmployerInput, EmployerView>('income.set_employer', {
+    affects: ['income'],
+  });
+
+/**
+ * Company registration by CNPJ (OpenCNPJ), only on the person's click and only in a Brazilian
+ * vault; the answer is kept in the vault and suggests the profile.
+ */
+export const useCnpjLookup = () =>
+  useCoreMutation<CnpjLookupArgs, CnpjLookup>('cnpj.lookup', { affects: ['income'] });

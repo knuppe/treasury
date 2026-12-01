@@ -159,6 +159,12 @@ const SOURCES: [SourceId, string, string, string][] = [
     'Razão social e situação cadastral do CNPJ dos emissores e fundos, pelo espelho público do cadastro da Receita; só o CNPJ é enviado.',
   ],
   [
+    'opencnpj',
+    'OpenCNPJ (dados abertos da Receita Federal)',
+    'https://opencnpj.org',
+    'Nome oficial, atividade principal (CNAE), natureza jurídica e opção pelo Simples Nacional e pelo MEI do empregador, para sugerir o perfil do emprego na tela Impostos; só num cofre do Brasil, só quando você clica, e só o CNPJ é enviado.',
+  ],
+  [
     'open_food_facts',
     'Open Food Facts',
     'https://world.openfoodfacts.org',
@@ -187,6 +193,7 @@ const COUNTRY: Partial<Record<SourceId, string>> = {
   tiingo: 'US',
   ibge: 'BR',
   brasilapi: 'BR',
+  opencnpj: 'BR',
   sefaz: 'BR',
   siconfi: 'BR',
   news_feeds: 'BR',

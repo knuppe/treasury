@@ -1307,6 +1307,12 @@ pub struct PayslipArgs {
     #[serde(default)]
     #[ts(optional)]
     pub replace: Option<bool>,
+    /// Brazil: the employer profile the person confirmed after looking up the payslip's CNPJ
+    /// (`cnpj.lookup`); saved with the payslip when the job has none yet
+    /// (docs/brazil/employer-charges.md).
+    #[serde(default)]
+    #[ts(optional)]
+    pub employer_profile: Option<crate::tax_burden::employer::EmployerProfile>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -1668,6 +1674,20 @@ pub fn import(tx: &Transaction<'_>, a: &PayslipArgs) -> Result<PayslipResult> {
             now
         ],
     )?;
+    // The employer profile confirmed in the import, for a CLT job that has none yet.
+    if let Some(p) = a.employer_profile.as_ref().filter(|p| !p.is_empty())
+        && crate::country::is_brazil(tx)
+        && super::get_source(tx, &source_id)?.kind == IncomeSourceKind::Clt
+        && crate::tax_burden::employer::profile_of(tx, &source_id)?.is_none()
+    {
+        super::employer::set(
+            tx,
+            &super::employer::EmployerInput {
+                source_id: source_id.clone(),
+                profile: p.clone(),
+            },
+        )?;
+    }
     // O holerite mensal mais recente vira o bruto e o líquido de referência da renda.
     if data.kind == PayslipKind::Monthly {
         let latest: String = tx.query_row(
