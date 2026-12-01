@@ -1442,6 +1442,23 @@ impl ToolInput for EstimateTaxesInput {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct TaxHistoryInput {
+    /// Years back, counting the current one (default 10).
+    #[schemars(range(min = 1, max = 10))]
+    pub years: Option<u32>,
+    /// Amounts in today's money, corrected by the country's inflation (IPCA in Brazil). The
+    /// share of income does not change.
+    pub real: Option<bool>,
+}
+
+impl ToolInput for TaxHistoryInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        to_object(self)
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct ListProjectsInput {
     /// Include completed ones (default: yes).
     pub include_done: Option<bool>,

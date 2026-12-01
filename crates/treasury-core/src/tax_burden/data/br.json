@@ -3,7 +3,7 @@
  "name": "Brasil",
  "currency": "BRL",
  "version": "2026-11",
- "updated": "2026-11-18",
+ "updated": "2026-11-30",
  "coverage": "completo",
  "sources": [
   {
@@ -517,6 +517,46 @@
    "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12741.htm",
    "published": "2012-12-08",
    "accessed": "2026-10-19"
+  },
+  {
+   "id": "rfb_tabelas_2023",
+   "publisher": "Receita Federal do Brasil",
+   "title": "Tributação de 2023 (IRPF)",
+   "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2023",
+   "published": "atualizado 2024-02-09",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "rfb_tabelas_2024",
+   "publisher": "Receita Federal do Brasil",
+   "title": "Tributação de 2024 (IRPF)",
+   "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/copy_of_2024",
+   "published": "atualizado 2025-12-09",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "portaria_mps_mf_26_2023",
+   "publisher": "Ministério da Previdência Social / Ministério da Fazenda",
+   "title": "Portaria Interministerial MPS/MF nº 26, de 10 de janeiro de 2023 (DOU 11/01/2023)",
+   "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/portarias/PortariaInterministerialMPSMFn26de10jan2023.pdf",
+   "published": "2023-01-11 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "portaria_mps_mf_27_2023",
+   "publisher": "Ministério da Previdência Social / Ministério da Fazenda",
+   "title": "Portaria Interministerial MPS/MF nº 27, de 4 de maio de 2023",
+   "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/portarias/PortariaInterministerialMPSMFn27de04mai2023.pdf",
+   "published": "2023-05 (DOU)",
+   "accessed": "2026-11-30"
+  },
+  {
+   "id": "portaria_mps_mf_2_2024",
+   "publisher": "Ministério da Previdência Social / Ministério da Fazenda",
+   "title": "Portaria Interministerial MPS/MF nº 2, de 11 de janeiro de 2024 (DOU 12/01/2024; revogada pela Portaria MPS/MF nº 6/2025)",
+   "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/arquivos/2025/PortariaInterministerialMPSMFn2de11jan2024Revogada.pdf",
+   "published": "2024-01-12 (DOU)",
+   "accessed": "2026-11-30"
   }
  ],
  "consumption": [
@@ -1571,6 +1611,229 @@
  ],
  "reference_icms": null,
  "payroll": [
+  {
+   "from": "2023-01",
+   "legal_basis": "Lei 13.149/2015 · INSS: Portaria Interministerial MPS/MF nº 26/2023, Anexo II",
+   "ir_monthly": [
+    {
+     "up_to": 190398,
+     "rate": 0.0,
+     "deduction": 0
+    },
+    {
+     "up_to": 282665,
+     "rate": 7.5,
+     "deduction": 14280
+    },
+    {
+     "up_to": 375105,
+     "rate": 15.0,
+     "deduction": 35480
+    },
+    {
+     "up_to": 466468,
+     "rate": 22.5,
+     "deduction": 63613
+    },
+    {
+     "up_to": null,
+     "rate": 27.5,
+     "deduction": 86936
+    }
+   ],
+   "dependent_deduction": 18959,
+   "simplified_discount": 0,
+   "inss_bands": [
+    {
+     "up_to": 130200,
+     "rate": 7.5
+    },
+    {
+     "up_to": 257129,
+     "rate": 9.0
+    },
+    {
+     "up_to": 385694,
+     "rate": 12.0
+    },
+    {
+     "up_to": 750749,
+     "rate": 14.0
+    }
+   ],
+   "source_ids": [
+    "rfb_tabelas_2023",
+    "portaria_mps_mf_26_2023",
+    "portaria_mps_mf_27_2023"
+   ]
+  },
+  {
+   "from": "2023-05",
+   "legal_basis": "Lei 14.663/2023 · INSS: Portaria Interministerial MPS/MF nº 26/2023, Anexo II-A (incluído pela Portaria MPS/MF nº 27/2023)",
+   "ir_monthly": [
+    {
+     "up_to": 211200,
+     "rate": 0.0,
+     "deduction": 0
+    },
+    {
+     "up_to": 282665,
+     "rate": 7.5,
+     "deduction": 15840
+    },
+    {
+     "up_to": 375105,
+     "rate": 15.0,
+     "deduction": 37040
+    },
+    {
+     "up_to": 466468,
+     "rate": 22.5,
+     "deduction": 65173
+    },
+    {
+     "up_to": null,
+     "rate": 27.5,
+     "deduction": 88496
+    }
+   ],
+   "dependent_deduction": 18959,
+   "simplified_discount": 52800,
+   "inss_bands": [
+    {
+     "up_to": 132000,
+     "rate": 7.5
+    },
+    {
+     "up_to": 257129,
+     "rate": 9.0
+    },
+    {
+     "up_to": 385694,
+     "rate": 12.0
+    },
+    {
+     "up_to": 750749,
+     "rate": 14.0
+    }
+   ],
+   "source_ids": [
+    "rfb_tabelas_2023",
+    "rfb_tabelas_2024",
+    "portaria_mps_mf_27_2023"
+   ]
+  },
+  {
+   "from": "2024-01",
+   "legal_basis": "Lei 14.663/2023 · INSS: Portaria Interministerial MPS/MF nº 2/2024, Anexo II",
+   "ir_monthly": [
+    {
+     "up_to": 211200,
+     "rate": 0.0,
+     "deduction": 0
+    },
+    {
+     "up_to": 282665,
+     "rate": 7.5,
+     "deduction": 15840
+    },
+    {
+     "up_to": 375105,
+     "rate": 15.0,
+     "deduction": 37040
+    },
+    {
+     "up_to": 466468,
+     "rate": 22.5,
+     "deduction": 65173
+    },
+    {
+     "up_to": null,
+     "rate": 27.5,
+     "deduction": 88496
+    }
+   ],
+   "dependent_deduction": 18959,
+   "simplified_discount": 52800,
+   "inss_bands": [
+    {
+     "up_to": 141200,
+     "rate": 7.5
+    },
+    {
+     "up_to": 266668,
+     "rate": 9.0
+    },
+    {
+     "up_to": 400003,
+     "rate": 12.0
+    },
+    {
+     "up_to": 778602,
+     "rate": 14.0
+    }
+   ],
+   "source_ids": [
+    "rfb_tabelas_2023",
+    "rfb_tabelas_2024",
+    "portaria_mps_mf_2_2024"
+   ]
+  },
+  {
+   "from": "2024-02",
+   "legal_basis": "Lei 14.848/2024 · INSS: Portaria Interministerial MPS/MF nº 2/2024, Anexo II",
+   "ir_monthly": [
+    {
+     "up_to": 225920,
+     "rate": 0.0,
+     "deduction": 0
+    },
+    {
+     "up_to": 282665,
+     "rate": 7.5,
+     "deduction": 16944
+    },
+    {
+     "up_to": 375105,
+     "rate": 15.0,
+     "deduction": 38144
+    },
+    {
+     "up_to": 466468,
+     "rate": 22.5,
+     "deduction": 66277
+    },
+    {
+     "up_to": null,
+     "rate": 27.5,
+     "deduction": 89600
+    }
+   ],
+   "dependent_deduction": 18959,
+   "simplified_discount": 56480,
+   "inss_bands": [
+    {
+     "up_to": 141200,
+     "rate": 7.5
+    },
+    {
+     "up_to": 266668,
+     "rate": 9.0
+    },
+    {
+     "up_to": 400003,
+     "rate": 12.0
+    },
+    {
+     "up_to": 778602,
+     "rate": 14.0
+    }
+   ],
+   "source_ids": [
+    "rfb_tabelas_2024",
+    "portaria_mps_mf_2_2024"
+   ]
+  },
   {
    "from": "2025-01",
    "legal_basis": "Lei 14.848/2024 · INSS: Portaria Interministerial MPS/MF nº 6/2025, Anexo II",

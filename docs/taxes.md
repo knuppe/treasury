@@ -131,8 +131,9 @@ official sources used here.
   motorcycles and purchases with no detail) and out of the estimate. The Impostômetro (IBPT) product list,
   the studies by sector associations and the adjustment by each state's ICMS
   are no longer used.
-- **IRPF**: Leis 14.848/2024, 15.191/2025 and 15.270/2025; Receita Federal tables.
-- **INSS**: Portarias Interministeriais MPS/MF 6/2025 and 13/2026.
+- **IRPF**: Leis 13.149/2015, 14.663/2023, 14.848/2024, 15.191/2025 and 15.270/2025; Receita
+  Federal tables (monthly tables from January 2023 on).
+- **INSS**: Portarias Interministeriais MPS/MF 26/2023, 27/2023, 2/2024, 6/2025 and 13/2026.
 - **Context**: 2025 gross tax burden (Tesouro Nacional, preliminary estimate) and
   general government spending by function for 2024 (Tesouro Nacional and SOF, COFOG).
 - **States**: IPVA by state (state laws and SEFAZ), see `data/br.json`. The state does not change the
@@ -179,12 +180,28 @@ Process:
 3. Run `cargo test -p treasury-core tax_burden` (every rate needs a known source and
    must be between 0 and 100%), bump `version` and `updated` and record the change in the history below.
 
+New data comes in with `from` (the first month it applies); the old value stays. The estimate of a
+past month uses the rules in force in that month, and the list of rule changes of the Evolution
+section ([tax-evolution.md](tax-evolution.md)) is built from consecutive dated versions.
+
 Notes from the 2026-10 survey: Alagoas enters with 21.5% (20.5% + 1% of the poverty
 fund, which applies to almost everything according to a SEFAZ-AL query of July 2026; one of the 2026
 tables shows only 20.5%). Roraima is left with no estimated IPVA (no official source checked).
 
+## Evolution over the years
+
+The Evolution section of the screen and the `tax_burden.history` command (MCP tool
+`get_tax_history`) run this estimate once per year, up to ten years back, compare the current
+year with the same period of last year and list the dated rule changes. See
+[tax-evolution.md](tax-evolution.md). A salary month before the oldest payroll table (January
+2023 in Brazil) has no income tax or INSS estimated from the net salary, and the estimate says
+so in a note instead of counting zero in silence.
+
 ## History
 
+- **2026-11-30**: Brazil's monthly income tax tables of January 2023, May 2023 and February 2024
+  and the INSS tables of January 2023, May 2023 and January 2024 came in (Receita Federal tables
+  and the interministerial ordinances), with the Evolution section.
 - **2026-11-18**: the consumption percentages now come from the IBGE National Accounts (2021),
   and the work-days reference from the Tesouro's gross tax burden. The Impostômetro (IBPT) product
   list, embedded since October, the sector studies and the adjustment

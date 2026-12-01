@@ -786,6 +786,32 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         },
     },
     ToolSpec {
+        name: "get_tax_history",
+        title: "Taxes paid, year by year (estimate)",
+        description: "The estimate of taxes paid for each year with data (up to ten), in three \
+            scenarios (conservative, probable, high): totals, parts (consumption, income tax, \
+            social security, property, investment income, other), gross income, share of income \
+            that went to taxes (the main measure), work days and the data version of each year. \
+            The current year is partial (until today) and comes with the same period of last \
+            year for comparison (`same_period`). With `real`, amounts are in today's money \
+            (country's inflation; IPCA in Brazil). Also the dated changes of the income tax and \
+            social security tables in the period, each with its legal basis and sources, and \
+            short notes (consumption percentages are the same in every year). It is an estimate, \
+            not an official figure: present it with the source and without an alarmist tone. \
+            Amounts in cents.",
+        command: "tax_burden.history",
+        list_key: None,
+        schema: schema::<TaxHistoryInput>,
+        prepare: prepare::<TaxHistoryInput>,
+        summarize: |v| {
+            let n = v
+                .pointer("/years")
+                .and_then(Value::as_array)
+                .map_or(0, |a| a.len());
+            tx_args("nucleo-evolucao-mcp-resumo", &[("anos", (n as i64).into())])
+        },
+    },
+    ToolSpec {
         name: "list_projects",
         title: "Projects",
         description: "Lists the projects (home improvement, car renovation, party, trip…) with the \

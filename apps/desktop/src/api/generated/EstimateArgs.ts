@@ -4,4 +4,10 @@ export type EstimateArgs = {
 /**
  * Ano (padrão: o atual, até hoje).
  */
-year?: number, };
+year?: number, 
+/**
+ * Last day of the period (`YYYY-MM-DD`, inside the year): the same period of an earlier
+ * year, for the comparison of the evolution (`history.rs`). Default: the end of the year,
+ * or today in the current year.
+ */
+to?: string, };

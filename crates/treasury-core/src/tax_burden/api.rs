@@ -13,6 +13,7 @@ pub const READ_ONLY: &[&str] = &[
     "categories",
     "income_reports",
     "estimate",
+    "history",
     "city",
     "cities",
 ];
@@ -122,6 +123,10 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
         "estimate" => to_value(super::estimate(
             ctx.conn(),
             &parse_args::<EstimateArgs>(args)?,
+        )?),
+        "history" => to_value(super::history::history(
+            ctx.conn(),
+            &parse_args::<super::history::TaxHistoryArgs>(args)?,
         )?),
         _ => Err(Error::UnknownCommand(format!("tax_burden.{action}"))),
     }

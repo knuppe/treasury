@@ -260,6 +260,56 @@
       "supports": "Faixas e alíquotas do segurado empregado em 2025 (Anexo II); limite máximo R$ 8.157,41"
     },
     {
+      "id": "rfb_tabelas_2023",
+      "publisher": "Receita Federal do Brasil",
+      "title": "Tributação de 2023 (IRPF)",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2023",
+      "published": "atualizado 2024-02-09",
+      "accessed": "2026-11-30",
+      "kind": "primary",
+      "supports": "Tabelas mensais de janeiro a abril de 2023 (Lei 13.149/2015, sem desconto simplificado) e a partir de maio de 2023 (Lei 14.663/2023, desconto simplificado de R$ 528,00); dedução por dependente R$ 189,59"
+    },
+    {
+      "id": "rfb_tabelas_2024",
+      "publisher": "Receita Federal do Brasil",
+      "title": "Tributação de 2024 (IRPF)",
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/copy_of_2024",
+      "published": "atualizado 2025-12-09",
+      "accessed": "2026-11-30",
+      "kind": "primary",
+      "supports": "Tabela mensal de maio de 2023 a janeiro de 2024 e tabela mensal a partir de fevereiro de 2024 (Lei 14.848/2024, desconto simplificado de R$ 564,80)"
+    },
+    {
+      "id": "portaria_mps_mf_26_2023",
+      "publisher": "Ministério da Previdência Social / Ministério da Fazenda",
+      "title": "Portaria Interministerial MPS/MF nº 26, de 10 de janeiro de 2023 (DOU 11/01/2023)",
+      "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/portarias/PortariaInterministerialMPSMFn26de10jan2023.pdf",
+      "published": "2023-01-11 (DOU)",
+      "accessed": "2026-11-30",
+      "kind": "primary",
+      "supports": "Faixas e alíquotas do segurado empregado a partir de janeiro de 2023 (Anexo II); limite máximo R$ 7.507,49"
+    },
+    {
+      "id": "portaria_mps_mf_27_2023",
+      "publisher": "Ministério da Previdência Social / Ministério da Fazenda",
+      "title": "Portaria Interministerial MPS/MF nº 27, de 4 de maio de 2023",
+      "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/portarias/PortariaInterministerialMPSMFn27de04mai2023.pdf",
+      "published": "2023-05 (DOU)",
+      "accessed": "2026-11-30",
+      "kind": "primary",
+      "supports": "Anexo II limitado a janeiro-abril de 2023; Anexo II-A (a partir da competência maio de 2023): primeira faixa até R$ 1.320,00, as demais e o teto iguais"
+    },
+    {
+      "id": "portaria_mps_mf_2_2024",
+      "publisher": "Ministério da Previdência Social / Ministério da Fazenda",
+      "title": "Portaria Interministerial MPS/MF nº 2, de 11 de janeiro de 2024 (DOU 12/01/2024; revogada pela Portaria MPS/MF nº 6/2025)",
+      "url": "https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/arquivos/2025/PortariaInterministerialMPSMFn2de11jan2024Revogada.pdf",
+      "published": "2024-01-12 (DOU)",
+      "accessed": "2026-11-30",
+      "kind": "primary",
+      "supports": "Faixas e alíquotas do segurado empregado em 2024 (Anexo II); limite máximo R$ 7.786,02"
+    },
+    {
       "id": "decreto_12342_2024",
       "publisher": "Presidência da República (Planalto)",
       "title": "Decreto nº 12.342, de 30 de dezembro de 2024",
@@ -503,6 +553,116 @@
   ],
   "income": {
     "irpf_monthly": {
+      "2023_jan_apr": {
+        "legal_basis": "Lei 13.149/2015",
+        "source_ids": [
+          "rfb_tabelas_2023"
+        ],
+        "brackets": [
+          {
+            "up_to": 1903.98,
+            "rate": 0.0,
+            "deduction": 0.0
+          },
+          {
+            "up_to": 2826.65,
+            "rate": 7.5,
+            "deduction": 142.8
+          },
+          {
+            "up_to": 3751.05,
+            "rate": 15.0,
+            "deduction": 354.8
+          },
+          {
+            "up_to": 4664.68,
+            "rate": 22.5,
+            "deduction": 636.13
+          },
+          {
+            "up_to": null,
+            "rate": 27.5,
+            "deduction": 869.36
+          }
+        ],
+        "dependent_deduction": 189.59,
+        "simplified_discount_monthly": 0.0,
+        "exempt_pension_65plus": 1903.98,
+        "notes": "Sem desconto simplificado mensal: ele começa em maio de 2023 (Lei 14.663/2023)."
+      },
+      "2023_may_2024_jan": {
+        "legal_basis": "Lei 14.663/2023",
+        "source_ids": [
+          "rfb_tabelas_2023",
+          "rfb_tabelas_2024"
+        ],
+        "brackets": [
+          {
+            "up_to": 2112.0,
+            "rate": 0.0,
+            "deduction": 0.0
+          },
+          {
+            "up_to": 2826.65,
+            "rate": 7.5,
+            "deduction": 158.4
+          },
+          {
+            "up_to": 3751.05,
+            "rate": 15.0,
+            "deduction": 370.4
+          },
+          {
+            "up_to": 4664.68,
+            "rate": 22.5,
+            "deduction": 651.73
+          },
+          {
+            "up_to": null,
+            "rate": 27.5,
+            "deduction": 884.96
+          }
+        ],
+        "dependent_deduction": 189.59,
+        "simplified_discount_monthly": 528.0,
+        "exempt_pension_65plus": 1903.98
+      },
+      "2024_from_feb": {
+        "legal_basis": "Lei 14.848/2024",
+        "source_ids": [
+          "rfb_tabelas_2024"
+        ],
+        "brackets": [
+          {
+            "up_to": 2259.2,
+            "rate": 0.0,
+            "deduction": 0.0
+          },
+          {
+            "up_to": 2826.65,
+            "rate": 7.5,
+            "deduction": 169.44
+          },
+          {
+            "up_to": 3751.05,
+            "rate": 15.0,
+            "deduction": 381.44
+          },
+          {
+            "up_to": 4664.68,
+            "rate": 22.5,
+            "deduction": 662.77
+          },
+          {
+            "up_to": null,
+            "rate": 27.5,
+            "deduction": 896.0
+          }
+        ],
+        "dependent_deduction": 189.59,
+        "simplified_discount_monthly": 564.8,
+        "exempt_pension_65plus": 1903.98
+      },
       "2025_jan_apr": {
         "legal_basis": "Lei 14.848/2024",
         "source_ids": [
@@ -726,6 +886,85 @@
   },
   "payroll": {
     "inss_employee": {
+      "2023_jan_apr": {
+        "bands": [
+          {
+            "up_to": 1302.0,
+            "rate": 7.5
+          },
+          {
+            "up_to": 2571.29,
+            "rate": 9.0
+          },
+          {
+            "up_to": 3856.94,
+            "rate": 12.0
+          },
+          {
+            "up_to": 7507.49,
+            "rate": 14.0
+          }
+        ],
+        "ceiling": 7507.49,
+        "method": "progressiva por faixas",
+        "legal_basis": "Portaria Interministerial MPS/MF nº 26/2023, Anexo II",
+        "source_ids": [
+          "portaria_mps_mf_26_2023",
+          "portaria_mps_mf_27_2023"
+        ]
+      },
+      "2023_from_may": {
+        "bands": [
+          {
+            "up_to": 1320.0,
+            "rate": 7.5
+          },
+          {
+            "up_to": 2571.29,
+            "rate": 9.0
+          },
+          {
+            "up_to": 3856.94,
+            "rate": 12.0
+          },
+          {
+            "up_to": 7507.49,
+            "rate": 14.0
+          }
+        ],
+        "ceiling": 7507.49,
+        "method": "progressiva por faixas",
+        "legal_basis": "Portaria Interministerial MPS/MF nº 26/2023, Anexo II-A (incluído pela Portaria MPS/MF nº 27/2023)",
+        "source_ids": [
+          "portaria_mps_mf_27_2023"
+        ]
+      },
+      "2024": {
+        "bands": [
+          {
+            "up_to": 1412.0,
+            "rate": 7.5
+          },
+          {
+            "up_to": 2666.68,
+            "rate": 9.0
+          },
+          {
+            "up_to": 4000.03,
+            "rate": 12.0
+          },
+          {
+            "up_to": 7786.02,
+            "rate": 14.0
+          }
+        ],
+        "ceiling": 7786.02,
+        "method": "progressiva por faixas",
+        "legal_basis": "Portaria Interministerial MPS/MF nº 2/2024, Anexo II",
+        "source_ids": [
+          "portaria_mps_mf_2_2024"
+        ]
+      },
       "2025": {
         "bands": [
           {

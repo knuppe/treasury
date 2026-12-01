@@ -13,14 +13,18 @@
 //! É estimativa, não valor oficial: cada linha diz de onde veio o número.
 
 pub mod api;
+pub mod changes;
 pub mod city;
 pub mod dataset;
+pub mod history;
 pub mod mapping;
 pub mod rules;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
 mod tests_countries;
+#[cfg(test)]
+mod tests_history;
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -559,6 +563,11 @@ pub struct EstimateArgs {
     /// Ano (padrão: o atual, até hoje).
     #[ts(optional)]
     pub year: Option<i32>,
+    /// Last day of the period (`YYYY-MM-DD`, inside the year): the same period of an earlier
+    /// year, for the comparison of the evolution (`history.rs`). Default: the end of the year,
+    /// or today in the current year.
+    #[ts(optional)]
+    pub to: Option<String>,
 }
 
 /// Parte da estimativa por tipo de imposto.
@@ -863,7 +872,7 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
     let today = today_local();
     let year = a.year.unwrap_or(today.year());
     let from = format!("{year}-01-01");
-    let to = if year == today.year() {
+    let end = if year == today.year() {
         crate::time::fmt_date(today)
     } else {
         format!("{year}-12-31")
@@ -871,6 +880,7 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
     if year > today.year() {
         return Err(Error::invalid(t("nucleo-impostos-erro-ano-futuro")));
     }
+    let to = history::period_end(year, &end, a.to.as_deref())?;
     let s = settings(conn)?;
     let ds = dataset::get(&s.country)?;
     let region = s
@@ -1098,7 +1108,7 @@ pub fn estimate(conn: &Connection, a: &EstimateArgs) -> Result<TaxEstimate> {
     }
 
     // Renda do trabalho.
-    let payroll = payroll_lines(conn, &ds, &s, year, &from, &to, &mut notes)?;
+    let payroll = payroll_lines(conn, &ds, &s, year, &from, &to, a.to.is_some(), &mut notes)?;
 
     // IR retido nos proventos da carteira (na moeda da casa).
     let investments_withheld: i64 = conn.query_row(
@@ -1387,6 +1397,7 @@ fn has_payroll(ds: &TaxDataset, region: Option<&str>) -> bool {
         .any(|r| r.region.is_none() || r.region.as_deref() == region)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn payroll_lines(
     conn: &Connection,
     ds: &TaxDataset,
@@ -1394,13 +1405,20 @@ fn payroll_lines(
     year: i32,
     from: &str,
     to: &str,
+    cut: bool,
     notes: &mut Vec<String>,
 ) -> Result<Vec<PayrollLine>> {
     let members: HashMap<Id, String> = crate::household::list_members(conn, true)?
         .into_iter()
         .map(|m| (m.id, m.name))
         .collect();
-    let reports = income_reports(conn, Some(year))?;
+    // An income statement covers the whole year and cannot be split: a period cut short (the
+    // same period of an earlier year) uses the payslips or the net salary instead.
+    let reports = if cut {
+        vec![]
+    } else {
+        income_reports(conn, Some(year))?
+    };
     let mut out: Vec<PayrollLine> = vec![];
     // Informes: por titular (ou da casa), somados.
     let mut reported: BTreeMap<Option<Id>, (i64, i64, i64)> = BTreeMap::new();
@@ -1450,10 +1468,11 @@ fn payroll_lines(
         "SELECT s.member_id, SUM(p.gross), SUM(p.social_security), SUM(p.income_tax), SUM(p.net),
                 COUNT(DISTINCT p.reference_month)
            FROM payslip p JOIN income_source s ON s.id = p.source_id
-          WHERE substr(p.reference_month, 1, 4) = ?1 GROUP BY s.member_id",
+          WHERE substr(p.reference_month, 1, 4) = ?1 AND substr(p.reference_month, 1, 7) <= ?2
+          GROUP BY s.member_id",
     )?;
     let slips = stmt
-        .query_map([year.to_string()], |r| {
+        .query_map([year.to_string(), to[..7].to_string()], |r| {
             Ok((
                 Some(r.get::<_, Id>(0)?),
                 r.get::<_, i64>(1)?,
@@ -1508,6 +1527,9 @@ fn payroll_lines(
         }
         return Ok(out);
     }
+    // Months with salary and no payroll table (before the oldest one in the data): they stay
+    // without IR and INSS, and a note says so.
+    let mut uncovered: std::collections::BTreeSet<String> = Default::default();
     for (member, (months, thirteenth)) in &net {
         if reported.contains_key(member) {
             continue;
@@ -1516,6 +1538,7 @@ fn payroll_lines(
         let mut basis: Vec<String> = vec![];
         let mut run = |net: i64, month: &str| {
             let Some(r) = rules_for(ds, month, s.region.as_deref()) else {
+                uncovered.insert(month.to_string());
                 return;
             };
             let r = &for_person(conn, r, member.as_deref(), s.dependents);
@@ -1550,6 +1573,9 @@ fn payroll_lines(
     }
     if out.iter().any(|p| p.origin == "estimated") {
         notes.push(t("nucleo-impostos-nota-salario-estimado"));
+    }
+    if let Some(note) = history::uncovered_note(ds, s.region.as_deref(), &uncovered) {
+        notes.push(note);
     }
     Ok(out)
 }

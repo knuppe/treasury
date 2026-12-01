@@ -1,0 +1,37 @@
+# Pantalla Impuestos › Evolución: los impuestos estimados año a año, el mismo período del año
+# anterior y los cambios de regla (docs/tax-evolution.md). Primera versión, sin revisión nativa.
+impostos-evolucao-titulo = Evolución
+impostos-evolucao-carregando = Armando la serie de los años…
+impostos-evolucao-vazio = Todavía no hay movimientos para comparar los años.
+impostos-evolucao-frase = En { $ano }, cerca del { $pct } de tus ingresos se fue en impuestos; en { $anterior }, el { $pctAnterior }. Estimación.
+impostos-evolucao-frase-um = En { $ano }, cerca del { $pct } de tus ingresos se fue en impuestos. Estimación.
+impostos-evolucao-ano-parcial = { $ano } (hasta el { $data })
+impostos-evolucao-parcial-nota = * { $ano } hasta el { $data }
+impostos-evolucao-medida = Medida de la evolución
+impostos-evolucao-medida-renda = % de los ingresos
+impostos-evolucao-medida-valores = Montos
+impostos-evolucao-medida-hoje = Montos de hoy
+impostos-evolucao-grafico = Impuestos por año · { $cenario }
+impostos-evolucao-grafico-aria = Evolución de los impuestos estimados por año ({ $cenario }), con el rango entre el conservador y el elevado
+impostos-evolucao-tabela = Impuestos estimados por año
+impostos-evolucao-fonte = Fuente: la estimación de cada año · líneas discontinuas: conservador y elevado
+impostos-evolucao-fonte-hoje = Fuente: la estimación de cada año, corregida por el { $indice } hasta el { $data }
+impostos-evolucao-indice-ipca = IPCA
+impostos-evolucao-indice-pais = índice de inflación del país
+impostos-evolucao-ano = Año
+impostos-evolucao-total = Total ({ $cenario })
+impostos-evolucao-faixa = Conservador – elevado
+impostos-evolucao-dias = Días de trabajo
+impostos-evolucao-sem-dados = Sin movimientos
+impostos-evolucao-detalhes = Ver detalles
+impostos-evolucao-notas = Observaciones de la serie
+impostos-evolucao-mesmo-periodo = Este año y el mismo período del año anterior
+impostos-evolucao-mesmo-periodo-titulo = Mismo período ({ $periodo })
+impostos-evolucao-diferenca = Diferencia
+impostos-evolucao-pontos = { $valor } p. p.
+impostos-evolucao-mudancas = Qué cambió en las reglas
+impostos-evolucao-mudancas-vazio = Ningún cambio de regla en los datos del período.
+impostos-evolucao-ver-todas = Ver todos ({ $n })
+impostos-evolucao-ver-menos = Ver menos
+impostos-evolucao-aproximada = Estimación aproximada, calculada a partir de las leyes y tablas públicas.
+impostos-evolucao-como-calculamos = Cómo calculamos y fuentes

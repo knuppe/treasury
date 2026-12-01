@@ -437,13 +437,17 @@ const PART_ORDER: readonly TaxPartKind[] = [
   'other',
 ];
 
-function estimate(args: Record<string, unknown>): TaxEstimate {
+export function estimate(args: Record<string, unknown>): TaxEstimate {
   const today = mockToday();
   const thisYear = Number(today.slice(0, 4));
   const year = typeof args.year === 'number' ? args.year : thisYear;
   if (year > thisYear) invalid('o ano ainda não começou');
   const from = `${year}-01-01`;
-  const to = year === thisYear ? today : `${year}-12-31`;
+  const end = year === thisYear ? today : `${year}-12-31`;
+  // `to`: the same period of an earlier year (`mock/taxHistory.ts`).
+  if (typeof args.to === 'string' && !args.to.startsWith(`${year}-`))
+    invalid(`A data final precisa estar dentro de ${year}.`);
+  const to = typeof args.to === 'string' && args.to < end ? args.to : end;
   const s = { ...state.settings };
   const ds = dataset(s.country);
   const region = s.region

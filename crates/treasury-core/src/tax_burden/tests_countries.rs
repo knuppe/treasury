@@ -166,3 +166,30 @@ fn united_states_head_of_household_and_child_credit_phase_out() {
     assert_eq!(pt.for_single_parent().personal_credit, Some(2_393));
     assert_eq!(pt.for_single_parent().ir_monthly, pt.ir_monthly);
 }
+
+/// Brazil's old payroll tables (2023 and 2024), month by month, against cases computed by hand
+/// from the official tables (`tests/fixtures/ir-paises/casos-brasil-2023-2024.json`).
+#[test]
+fn brazil_2023_and_2024_payroll_matches_the_official_tables() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/ir-paises/casos-brasil-2023-2024.json");
+    let fx: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let br = dataset::get("BR").unwrap();
+    let cases = fx["casos"].as_array().unwrap();
+    assert!(cases.len() >= 6);
+    for c in cases {
+        let month = c["mes"].as_str().unwrap();
+        let r = super::rules_for(&br, month, None).unwrap();
+        let dependents = c["dependentes"].as_u64().unwrap() as u32;
+        let (inss, tax) = rules::payroll(cents(&c["bruto"]), dependents, r);
+        assert_eq!(
+            (inss, tax),
+            (cents(&c["inss"]), cents(&c["imposto"])),
+            "{month} gross {} ({})",
+            c["bruto"],
+            c["fonte"]
+        );
+    }
+    // Before January 2023 there is no table.
+    assert!(super::rules_for(&br, "2022-12", None).is_none());
+}

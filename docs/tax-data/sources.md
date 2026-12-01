@@ -202,6 +202,46 @@ Single table of the sources used in br.json, us.json and eu.json. 'Type' says wh
   - **Published / updated:** in force from the January/2026 competence (Portaria Interministerial MPS/MF nº 13, de 09/01/2026)
   - **Accessed:** 2026-10-17
   - **Supports:** Brackets and rates for the employee, domestic and casual insured in 2026
+- ``rfb_tabelas_2023``
+  - **File:** br
+  - **Publisher:** Receita Federal do Brasil
+  - **Title:** Tributação de 2023 (IRPF)
+  - **URL:** https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2023
+  - **Published / updated:** updated 2024-02-09
+  - **Accessed:** 2026-11-30
+  - **Supports:** Monthly tables Jan-Apr/2023 (Lei 13.149/2015, no simplified discount) and from May/2023 (Lei 14.663/2023, simplified discount R$ 528.00)
+- ``rfb_tabelas_2024``
+  - **File:** br
+  - **Publisher:** Receita Federal do Brasil
+  - **Title:** Tributação de 2024 (IRPF)
+  - **URL:** https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/copy_of_2024
+  - **Published / updated:** updated 2025-12-09
+  - **Accessed:** 2026-11-30
+  - **Supports:** Monthly tables May/2023 to Jan/2024 and from Feb/2024 (Lei 14.848/2024, simplified discount R$ 564.80)
+- ``portaria_mps_mf_26_2023``
+  - **File:** br
+  - **Publisher:** Ministério da Previdência Social / Ministério da Fazenda
+  - **Title:** Portaria Interministerial MPS/MF nº 26, de 10 de janeiro de 2023 (DOU 11/01/2023)
+  - **URL:** https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/portarias/PortariaInterministerialMPSMFn26de10jan2023.pdf
+  - **Published / updated:** 2023-01-11 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** Brackets and rates for the employee insured from January 2023 (Annex II); maximum limit R$ 7,507.49
+- ``portaria_mps_mf_27_2023``
+  - **File:** br
+  - **Publisher:** Ministério da Previdência Social / Ministério da Fazenda
+  - **Title:** Portaria Interministerial MPS/MF nº 27, de 4 de maio de 2023
+  - **URL:** https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/portarias/PortariaInterministerialMPSMFn27de04mai2023.pdf
+  - **Published / updated:** 2023-05 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** Annex II limited to Jan-Apr/2023; Annex II-A from May/2023 (first bracket up to R$ 1,320.00)
+- ``portaria_mps_mf_2_2024``
+  - **File:** br
+  - **Publisher:** Ministério da Previdência Social / Ministério da Fazenda
+  - **Title:** Portaria Interministerial MPS/MF nº 2, de 11 de janeiro de 2024 (DOU 12/01/2024; revoked by Portaria MPS/MF nº 6/2025)
+  - **URL:** https://www.gov.br/previdencia/pt-br/assuntos/rpps/legislacao-dos-rpps/arquivos/2025/PortariaInterministerialMPSMFn2de11jan2024Revogada.pdf
+  - **Published / updated:** 2024-01-12 (DOU)
+  - **Accessed:** 2026-11-30
+  - **Supports:** Brackets and rates for the employee insured in 2024 (Annex II); maximum limit R$ 7,786.02
 - ``portaria_mps_mf_6_2025``
   - **File:** br
   - **Publisher:** Ministério da Previdência Social / Ministério da Fazenda

@@ -16,6 +16,7 @@ import {
   useTaxEstimate,
   useTaxSettings,
 } from '@/api/hooks/taxBurden';
+import { useTaxHistory } from '@/api/hooks/taxHistory';
 import { useTxnQuery } from '@/api/hooks/transactions';
 import { screenMeta } from '@/app/screens';
 import { ScreenHeader } from '@/design/components';
@@ -24,6 +25,7 @@ import { Notice } from '@/features/portfolio/components/States';
 import { QueryView } from '@/features/reports/controls';
 import { CityCard, DestinationCard } from '@/features/taxburden/Brazil';
 import { useCategoryEditor } from '@/features/taxburden/CategoryDialogs';
+import { EvolutionCard, evolutionFigures } from '@/features/taxburden/Evolution';
 import { CompositionCard, ScenariosCard } from '@/features/taxburden/Composition';
 import { ConsumptionCard } from '@/features/taxburden/ConsumptionPanel';
 import { PlaceControls, ScenarioBar, YearSelect } from '@/features/taxburden/Controls';
@@ -74,6 +76,7 @@ export default function Impostos() {
   const settings = useTaxSettings();
   const datasets = useTaxDatasets();
   const categories = useTaxCategories();
+  const history = useTaxHistory(false);
 
   const e = estimate.data;
   const dataset = datasets.data?.find((d) => d.country === e?.dataset.country);
@@ -118,6 +121,7 @@ export default function Impostos() {
             share_of_consumption: pick(e.share_of_consumption, scenario),
             income_base: money(e.income_base, e.currency),
             consumption_spent: money(e.consumption_spent, e.currency),
+            ...evolutionFigures(history.data, scenario),
           },
           items: [
             ...e.parts.map((p) => ({
@@ -208,6 +212,7 @@ export default function Impostos() {
               <PayrollCard estimate={e} />
               <DestinationCard estimate={e} scenario={scenario} dataset={dataset} />
               <CityCard estimate={e} dataset={dataset} />
+              <EvolutionCard scenario={scenario} dataset={dataset} info={e.dataset} />
             </div>
             <TaxNotice
               source={e.dataset.name}

@@ -30,7 +30,7 @@ const SCREENS = [
 ];
 
 /** Screens whose layout follows the experience level so far (walked again at the Basic level). */
-const BASIC_SCREENS = ['contas', 'lancamentos'];
+const BASIC_SCREENS = ['contas', 'lancamentos', 'impostos'];
 
 /** Tolerance for sub-pixel rounding and scrollbars. */
 const SLACK = 8;

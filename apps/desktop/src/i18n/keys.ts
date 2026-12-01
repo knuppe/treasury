@@ -9706,6 +9706,46 @@ export interface Messages {
   'impostos-estado': never;
   'impostos-estimando': never;
   'impostos-estimativa-de': { ano: string | number };
+  'impostos-evolucao-ano': never;
+  'impostos-evolucao-ano-parcial': { ano: string | number; data: string | number };
+  'impostos-evolucao-aproximada': never;
+  'impostos-evolucao-carregando': never;
+  'impostos-evolucao-como-calculamos': never;
+  'impostos-evolucao-detalhes': never;
+  'impostos-evolucao-dias': never;
+  'impostos-evolucao-diferenca': never;
+  'impostos-evolucao-faixa': never;
+  'impostos-evolucao-fonte': never;
+  'impostos-evolucao-fonte-hoje': { data: string | number; indice: string | number };
+  'impostos-evolucao-frase': {
+    ano: string | number;
+    anterior: string | number;
+    pct: string | number;
+    pctAnterior: string | number;
+  };
+  'impostos-evolucao-frase-um': { ano: string | number; pct: string | number };
+  'impostos-evolucao-grafico': { cenario: string | number };
+  'impostos-evolucao-grafico-aria': { cenario: string | number };
+  'impostos-evolucao-indice-ipca': never;
+  'impostos-evolucao-indice-pais': never;
+  'impostos-evolucao-medida': never;
+  'impostos-evolucao-medida-hoje': never;
+  'impostos-evolucao-medida-renda': never;
+  'impostos-evolucao-medida-valores': never;
+  'impostos-evolucao-mesmo-periodo': never;
+  'impostos-evolucao-mesmo-periodo-titulo': { periodo: string | number };
+  'impostos-evolucao-mudancas': never;
+  'impostos-evolucao-mudancas-vazio': never;
+  'impostos-evolucao-notas': never;
+  'impostos-evolucao-parcial-nota': { ano: string | number; data: string | number };
+  'impostos-evolucao-pontos': { valor: string | number };
+  'impostos-evolucao-sem-dados': never;
+  'impostos-evolucao-tabela': never;
+  'impostos-evolucao-titulo': never;
+  'impostos-evolucao-total': { cenario: string | number };
+  'impostos-evolucao-vazio': never;
+  'impostos-evolucao-ver-menos': never;
+  'impostos-evolucao-ver-todas': { n: string | number };
   'impostos-excluir': never;
   'impostos-excluir-informe': never;
   'impostos-excluir-informe-texto': { ano: string | number; fonte: string | number };
@@ -13636,6 +13676,39 @@ export interface Messages {
     novas: string | number;
     recusadas: string | number;
   };
+  'nucleo-evolucao-erro-anos': never;
+  'nucleo-evolucao-erro-ate': { ano: string | number };
+  'nucleo-evolucao-mcp-resumo': { anos: string | number };
+  'nucleo-evolucao-mudanca-generica': { area: string | number; chave: string | number };
+  'nucleo-evolucao-mudanca-income-tax-brackets': never;
+  'nucleo-evolucao-mudanca-income-tax-dependent-deduction': {
+    de: string | number;
+    para: string | number;
+  };
+  'nucleo-evolucao-mudanca-income-tax-exempt-up-to': { de: string | number; para: string | number };
+  'nucleo-evolucao-mudanca-income-tax-reduction-added': {
+    de: string | number;
+    para: string | number;
+    tem_de: string | number;
+  };
+  'nucleo-evolucao-mudanca-income-tax-reduction-changed': never;
+  'nucleo-evolucao-mudanca-income-tax-reduction-removed': never;
+  'nucleo-evolucao-mudanca-income-tax-simplified-discount': {
+    de: string | number;
+    para: string | number;
+    tem_de: string | number;
+  };
+  'nucleo-evolucao-mudanca-social-security-bands': never;
+  'nucleo-evolucao-mudanca-social-security-ceiling': { de: string | number; para: string | number };
+  'nucleo-evolucao-mudanca-social-security-first-band': {
+    de: string | number;
+    para: string | number;
+  };
+  'nucleo-evolucao-mudanca-social-security-rates': never;
+  'nucleo-evolucao-nota-consumo': { versao: string | number };
+  'nucleo-evolucao-nota-mes-sem-tabela': { desde: string | number; n: string | number };
+  'nucleo-evolucao-nota-sem-inflacao': { anos: string | number };
+  'nucleo-evolucao-nota-sem-tabela': { desde: string | number };
   'nucleo-fgts-aviso-cabecalho': never;
   'nucleo-fgts-aviso-codigo-99': never;
   'nucleo-fgts-aviso-dois-anos': { data: string | number };
@@ -29344,6 +29417,41 @@ export const KEYS: readonly MessageKey[] = [
   'impostos-estado',
   'impostos-estimando',
   'impostos-estimativa-de',
+  'impostos-evolucao-ano',
+  'impostos-evolucao-ano-parcial',
+  'impostos-evolucao-aproximada',
+  'impostos-evolucao-carregando',
+  'impostos-evolucao-como-calculamos',
+  'impostos-evolucao-detalhes',
+  'impostos-evolucao-dias',
+  'impostos-evolucao-diferenca',
+  'impostos-evolucao-faixa',
+  'impostos-evolucao-fonte',
+  'impostos-evolucao-fonte-hoje',
+  'impostos-evolucao-frase',
+  'impostos-evolucao-frase-um',
+  'impostos-evolucao-grafico',
+  'impostos-evolucao-grafico-aria',
+  'impostos-evolucao-indice-ipca',
+  'impostos-evolucao-indice-pais',
+  'impostos-evolucao-medida',
+  'impostos-evolucao-medida-hoje',
+  'impostos-evolucao-medida-renda',
+  'impostos-evolucao-medida-valores',
+  'impostos-evolucao-mesmo-periodo',
+  'impostos-evolucao-mesmo-periodo-titulo',
+  'impostos-evolucao-mudancas',
+  'impostos-evolucao-mudancas-vazio',
+  'impostos-evolucao-notas',
+  'impostos-evolucao-parcial-nota',
+  'impostos-evolucao-pontos',
+  'impostos-evolucao-sem-dados',
+  'impostos-evolucao-tabela',
+  'impostos-evolucao-titulo',
+  'impostos-evolucao-total',
+  'impostos-evolucao-vazio',
+  'impostos-evolucao-ver-menos',
+  'impostos-evolucao-ver-todas',
   'impostos-excluir',
   'impostos-excluir-informe',
   'impostos-excluir-informe-texto',
@@ -32585,6 +32693,25 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-email-sync-falhou',
   'nucleo-email-sync-limite',
   'nucleo-email-sync-resumo',
+  'nucleo-evolucao-erro-anos',
+  'nucleo-evolucao-erro-ate',
+  'nucleo-evolucao-mcp-resumo',
+  'nucleo-evolucao-mudanca-generica',
+  'nucleo-evolucao-mudanca-income-tax-brackets',
+  'nucleo-evolucao-mudanca-income-tax-dependent-deduction',
+  'nucleo-evolucao-mudanca-income-tax-exempt-up-to',
+  'nucleo-evolucao-mudanca-income-tax-reduction-added',
+  'nucleo-evolucao-mudanca-income-tax-reduction-changed',
+  'nucleo-evolucao-mudanca-income-tax-reduction-removed',
+  'nucleo-evolucao-mudanca-income-tax-simplified-discount',
+  'nucleo-evolucao-mudanca-social-security-bands',
+  'nucleo-evolucao-mudanca-social-security-ceiling',
+  'nucleo-evolucao-mudanca-social-security-first-band',
+  'nucleo-evolucao-mudanca-social-security-rates',
+  'nucleo-evolucao-nota-consumo',
+  'nucleo-evolucao-nota-mes-sem-tabela',
+  'nucleo-evolucao-nota-sem-inflacao',
+  'nucleo-evolucao-nota-sem-tabela',
   'nucleo-fgts-aviso-cabecalho',
   'nucleo-fgts-aviso-codigo-99',
   'nucleo-fgts-aviso-dois-anos',
