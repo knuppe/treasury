@@ -5,6 +5,7 @@ calc-aba-juros = Interés compuesto
 calc-aba-renda = Vivir de rentas
 calc-aba-parcelado = Al contado × en cuotas
 calc-aba-aluguel = Alquilar × comprar
+calc-aba-consorcio = Consórcio × invertir × financiar
 calc-aviso = Simulación con las tasas que tú indicas. Nada de esto se guarda en la bóveda ni es una recomendación de inversión.
 calc-entradas = Valores
 calc-resultado = Resultado

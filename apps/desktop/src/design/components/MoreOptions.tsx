@@ -13,6 +13,11 @@ export interface FoldOptions {
   /** Level from which the content is always in view, with no toggle (default: full). */
   minLevel?: ProfileLevel;
   /**
+   * Folds at every level, the full one included: for a long list of optional parameters that
+   * nobody needs in view to get an answer (the consórcio simulator).
+   */
+  always?: boolean;
+  /**
    * Starts open, and opens when it turns true: pass it when something inside already holds a
    * value (editing, a filter in use) or an error, so nothing filled in stays out of sight.
    */
@@ -42,6 +47,7 @@ export interface Fold {
 export function useFold({
   label,
   minLevel = 'avancado',
+  always = false,
   defaultOpen = false,
   className,
   resetKey = null,
@@ -58,7 +64,7 @@ export function useFold({
     setSeen({ key: resetKey, defaultOpen });
     if (defaultOpen) setOpen(true);
   }
-  if (atLeast(level, minLevel)) return { hidden: false, toggle: null };
+  if (!always && atLeast(level, minLevel)) return { hidden: false, toggle: null };
   return {
     hidden: !open,
     toggle: (

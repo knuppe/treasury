@@ -884,6 +884,15 @@ mcp-resumo-antecipacao = Adelantar { $n ->
        *[other] { $n } cuotas
     }: pagar { $pagar } hoy, descuento de { $desconto }.
 mcp-resumo-portabilidade = Portabilidad: ahorro de { $economia }; primera cuota { $parcela } en { $prazo } meses.
+mcp-resumo-consorcio = Consórcio adjudicado en el mes { $mes }: costo en dinero de hoy { $consorcio }; invertir la misma cuota { $investir }{ $temfin ->
+        [sim] ; financiar { $financiar }
+       *[nao] {""}
+    }. { $caso ->
+        [nenhum] El consórcio no cuesta menos que invertir en ningún mes de adjudicación.
+        [todos] El consórcio cuesta menos que invertir en cualquier mes de adjudicación.
+        [entre] El consórcio cuesta menos que invertir si la adjudicación sale entre los meses { $primeiro } y { $ultimo }.
+       *[ate] El consórcio cuesta menos que invertir si la adjudicación sale hasta el mes { $ultimo }.
+    }
 mcp-resumo-consumo-mes = Consumo de { $mes }: { $total } (mes anterior: { $anterior }).
 mcp-resumo-produtos = { $n ->
         [one] { $n } producto

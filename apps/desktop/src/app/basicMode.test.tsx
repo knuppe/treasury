@@ -198,6 +198,33 @@ describe('basic mode: Impostos, the employer card', () => {
   });
 });
 
+describe('basic mode: Calculadoras, the consórcio simulator', () => {
+  it('asks for the price and the savings; the chart and the proposal numbers are one click away', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/ajustes?secao=perfil');
+    await chooseLevel(user, /Básico/);
+    window.location.hash = '#/calculadoras?aba=consorcio';
+
+    await screen.findByRole('region', { name: /Consórcio, contemplado no mês/ });
+    const form = screen.getByLabelText('Valor do bem').closest('section')!;
+    expect(fields(form)).toBeLessThanOrEqual(MAX_FIELDS);
+    expect(within(form).getByLabelText('Quanto tenho guardado hoje')).toBeTruthy();
+    expect(within(form).getByRole('region', { name: 'O que a conta está supondo' })).toBeTruthy();
+    expect(within(form).queryByLabelText('Taxa de administração total (%)')).toBeNull();
+    // The answer in words; the chart waits.
+    expect(screen.getByRole('region', { name: 'Ponto de virada' })).toBeTruthy();
+    expect(
+      screen.queryByRole('img', { name: 'Diferença conforme o mês da contemplação' }),
+    ).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Ver a conta em detalhe' }));
+    expect(
+      screen.getByRole('img', { name: 'Diferença conforme o mês da contemplação' }),
+    ).toBeTruthy();
+    await user.click(within(form).getByRole('button', { name: 'Ajustar os números' }));
+    expect(within(form).getByLabelText('Taxa de administração total (%)')).toBeTruthy();
+  });
+});
+
 describe('full mode stays as it was', () => {
   it('Lançamentos shows every tab, action, filter and field, with no "Mais"', async () => {
     const user = userEvent.setup();

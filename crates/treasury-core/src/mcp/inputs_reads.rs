@@ -271,6 +271,151 @@ impl ToolInput for PortabilityInput {
     }
 }
 
+/// Kind of asset the consórcio buys.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+pub enum ConsortiumSegmentInput {
+    RealEstate,
+    Car,
+    Motorcycle,
+    Other,
+}
+
+/// Income tax on the invested money: `regressive` (22.5% to 15% per deposit) or `exempt`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+pub enum ConsortiumTaxInput {
+    Regressive,
+    Exempt,
+}
+
+/// What a winning free bid does: `reduce_term` or `reduce_installment`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+pub enum ConsortiumBidModeInput {
+    ReduceTerm,
+    ReduceInstallment,
+}
+
+/// Amortization of the financing: `sac` or `price`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(inline)]
+pub enum ConsortiumFinanceSystemInput {
+    Sac,
+    Price,
+}
+
+/// A consórcio proposal against investing the same installments and against financing.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ConsortiumInput {
+    /// Kind of asset (default `real_estate`): picks the official averages used for what is
+    /// left out.
+    pub segment: Option<ConsortiumSegmentInput>,
+    /// Price of the asset today = the credit, in cents (BRL).
+    #[schemars(range(min = 1))]
+    pub price: i64,
+    /// Group term in months (default: the official average of the segment).
+    #[schemars(range(min = 1, max = 480))]
+    pub months: Option<u32>,
+    /// Administration fee for the whole term, as a fraction (0.2 = 20%; default: the official
+    /// average of the segment).
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub admin_fee: Option<f64>,
+    /// Reserve fund for the whole term, as a fraction (default 0).
+    #[schemars(range(min = 0.0, max = 0.5))]
+    pub reserve_fund: Option<f64>,
+    /// Insurance per month, as a fraction of the current credit (default 0).
+    #[schemars(range(min = 0.0, max = 0.05))]
+    pub insurance_monthly: Option<f64>,
+    /// Part of the administration fee charged up front, as a fraction of the credit.
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub upfront_fee: Option<f64>,
+    /// Yearly correction of the credit and of the asset's price, as a fraction (default: the
+    /// last 12 months of INCC for real estate and of IPCA for the rest).
+    #[schemars(range(min = -0.5, max = 3.0))]
+    pub index_rate: Option<f64>,
+    /// Gross yearly return of the person's own money, as a fraction (default: the vault's CDI).
+    #[schemars(range(min = -0.5, max = 3.0))]
+    pub invest_rate: Option<f64>,
+    /// Income tax on that return (default `regressive`).
+    pub tax: Option<ConsortiumTaxInput>,
+    /// Money already saved, in cents: invested from day one and used as the down payment of
+    /// the financing.
+    #[schemars(range(min = 0))]
+    pub savings: Option<i64>,
+    /// Contemplation month shown in the consórcio summary (default: half of the term).
+    #[schemars(range(min = 1, max = 480))]
+    pub contemplation_month: Option<u32>,
+    /// Free bid paid in that month, as a fraction of the credit.
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub free_bid: Option<f64>,
+    /// Embedded bid, as a fraction of the credit (it is taken out of the credit received).
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub embedded_bid: Option<f64>,
+    /// What the free bid does to the installments left (default `reduce_term`).
+    pub bid_mode: Option<ConsortiumBidModeInput>,
+    /// Group numbers from the assembly minutes, for the draw odds: quotas not yet
+    /// contemplated. Needs `draws_per_month` too.
+    #[schemars(range(min = 1))]
+    pub active_quotas: Option<u32>,
+    /// Contemplations by draw per month in the group.
+    #[schemars(range(min = 0.0))]
+    pub draws_per_month: Option<f64>,
+    /// Contemplations by bid per month in the group.
+    #[schemars(range(min = 0.0))]
+    pub bids_per_month: Option<f64>,
+    /// Total yearly cost of the financing (CET), as a fraction (default: the Banco Central's
+    /// average for the segment; none for `other`).
+    #[schemars(range(min = 0.0, max = 3.0))]
+    pub fin_rate: Option<f64>,
+    /// Financing term in months (default 360 for real estate, 48 for cars, 36 for motorcycles).
+    #[schemars(range(min = 1, max = 600))]
+    pub fin_months: Option<u32>,
+    /// Amortization of the financing (default `sac`).
+    pub fin_system: Option<ConsortiumFinanceSystemInput>,
+    /// Down payment of the financing in cents (default: `savings`).
+    #[schemars(range(min = 0))]
+    pub fin_down: Option<i64>,
+    /// Monthly cost of not having the asset yet (rent), in cents of today. Without it, an
+    /// early contemplation has no value in the comparison.
+    #[schemars(range(min = 0))]
+    pub waiting_cost_monthly: Option<i64>,
+    /// Horizon in months (never shorter than the group and the financing).
+    #[schemars(range(min = 1, max = 600))]
+    pub horizon_months: Option<u32>,
+    /// "If I leave in month X": adds the refund estimate.
+    #[schemars(range(min = 1, max = 480))]
+    pub exit_month: Option<u32>,
+    /// Contract penalty on the refund, as a fraction (default 0).
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub exit_penalty: Option<f64>,
+    /// One point of the curve every N contemplation months (default 12; 1 = every month).
+    #[schemars(range(min = 1, max = 480))]
+    pub curve_step: Option<u32>,
+}
+
+impl ToolInput for ConsortiumInput {
+    fn to_api_args(&self) -> Result<Value, String> {
+        check_not_negative("savings", self.savings.unwrap_or(0))?;
+        check_not_negative("fin_down", self.fin_down.unwrap_or(0))?;
+        check_not_negative(
+            "waiting_cost_monthly",
+            self.waiting_cost_monthly.unwrap_or(0),
+        )?;
+        let mut args = to_object(self)?;
+        // The screen draws every month; the agent reads one point a year unless it asks.
+        if self.curve_step.is_none() {
+            args["curve_step"] = json!(12);
+        }
+        Ok(args)
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Consumo
 

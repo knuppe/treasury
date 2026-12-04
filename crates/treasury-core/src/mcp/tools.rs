@@ -137,7 +137,8 @@ impl ToolSpec {
 
     /// Só faz sentido para quem mora no Brasil: FGTS, IR mensal e anual com DARF, INSS,
     /// IPTU, notas de corretagem, previdência PGBL/VGBL, Fundamentus, proventos e documentos
-    /// da B3 e da CVM, come-cotas, juros do Banco Central e as faturas em PDF dos bancos daqui.
+    /// da B3 e da CVM, come-cotas, juros do Banco Central, consórcio e as faturas em PDF dos
+    /// bancos daqui.
     pub fn brazil_only(&self) -> bool {
         const PREFIXES: &[&str] = &[
             "fgts.",
@@ -163,6 +164,7 @@ impl ToolSpec {
             "research.tags",
             "research.observe",
             "debt.market_rates",
+            "debt.consortium_simulate",
             "portfolio.come_cotas",
             "import.card_pdf_preview",
             "income.simulate_termination",
@@ -3172,6 +3174,29 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
         summarize: sum_loan_portability,
     },
     ToolSpec {
+        name: "simulate_consortium",
+        title: "Consórcio versus investing versus financing",
+        description: "Brazil only. Compares three ways to get the same asset with the numbers \
+            of a consórcio proposal: the consórcio (contemplated in `contemplation_month`, \
+            with optional free or embedded bid), investing the same installments and buying \
+            in cash when the balance reaches the price, and financing today. Each path: month \
+            the asset arrives, first and last installment, total paid and `cost_today` \
+            (payments plus the cost of waiting, in today's money; lower is better). \
+            `vs_invest` and `vs_finance`: the contemplation months in which the consórcio \
+            costs less, with the approximate odds of a draw until then for someone who never \
+            bids; `curve`: the difference by contemplation month; `equivalent`: the plan as a \
+            loan or as savings over the index; `race`: when investing buys in cash; `exit`: \
+            what comes back when leaving. Only `price` is required: what is missing comes \
+            from the Banco Central's averages or the vault's indices and `assumptions` says \
+            which. Fractions for rates (0.2 = 20%), cents for money. Nothing is saved; show \
+            the numbers and the notes, do not name a winner.",
+        command: "debt.consortium_simulate",
+        list_key: None,
+        schema: schema::<ConsortiumInput>,
+        prepare: prepare::<ConsortiumInput>,
+        summarize: sum_consortium,
+    },
+    ToolSpec {
         name: "get_consumption_summary",
         title: "What the family consumed in a month",
         description: "Consumption screen of a month (default: current): total and the previous \
@@ -6112,6 +6137,34 @@ fn sum_loan_portability(v: &Value) -> String {
             ("economia", cash(&v["savings"])),
             ("parcela", cash(&v["new_first_payment"])),
             ("prazo", jv(&v["new_term_months"])),
+        ],
+    )
+}
+
+fn sum_consortium(v: &Value) -> String {
+    let n = v["assumptions"]["months"]["value"].as_f64().unwrap_or(0.0) as u64;
+    let be = &v["vs_invest"];
+    let won = be["months"].as_u64().unwrap_or(0);
+    let case = if won == 0 {
+        "nenhum"
+    } else if won >= n {
+        "todos"
+    } else if be["first_month"].as_u64() == Some(1) {
+        "ate"
+    } else {
+        "entre"
+    };
+    tx_args(
+        "mcp-resumo-consorcio",
+        &[
+            ("mes", jv(&v["contemplation_month"])),
+            ("consorcio", cash(&v["consortium"]["cost_today"])),
+            ("investir", cash(&v["invest"]["cost_today"])),
+            ("temfin", sim_nao(v["finance"].is_object())),
+            ("financiar", cash(&v["finance"]["cost_today"])),
+            ("caso", case.into()),
+            ("primeiro", jv(&be["first_month"])),
+            ("ultimo", jv(&be["last_month"])),
         ],
     )
 }

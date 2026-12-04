@@ -114,6 +114,8 @@ The screens declare; the shared components decide. No screen branches on the lev
 - **Form fields, filters, actions:** wrap them in `MoreOptions`, or use `useFold` when the folded
   pieces sit in more than one place (`design/components/MoreOptions.tsx`). Pass `defaultOpen`
   when a folded field already holds a value, and `resetKey` in a dialog that stays mounted.
+  `always` folds at every level: only for a long list of optional parameters that even the full
+  level does not need in view (the consórcio simulator).
 - **Columns:** `minLevel` on the column (`design/components/dataColumns.tsx`).
 - **Cards:** `minLevel` on `InstrumentCard`.
 - **Plain wording:** add a `.simples` attribute to the message in the four catalogs

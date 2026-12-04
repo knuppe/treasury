@@ -2,11 +2,15 @@
  * 16 · CALCULADORAS: contas soltas para testar uma ideia sem mexer no cofre (docs/calculators.md):
  * juros compostos, viver de renda, à vista × parcelado e alugar × comprar. As taxas de referência
  * oficiais (juro básico, CDI, inflação de 12 meses, poupança) aparecem com a data e só entram
- * num campo quando a pessoa pede.
+ * num campo quando a pessoa pede. In a vault set to Brazil there is a fifth tab, consórcio ×
+ * invest × finance, whose account lives in the core.
  *
- * Estado na URL: `?aba=` (juros | renda | parcelado | aluguel).
+ * Estado na URL: `?aba=` (juros | renda | parcelado | aluguel | consorcio).
  */
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
+
+import { useCountryFeatures } from '@/api/hooks/country';
 
 import { screenMeta } from '@/app/screens';
 import { ScreenHeader, Tabs, TabsContent, TabsList, TabsTrigger } from '@/design/components';
@@ -16,6 +20,7 @@ import {
   InstallmentsCalculator,
   RentBuyCalculator,
 } from '@/features/calculators/Calculators';
+import { ConsortiumCalculator } from '@/features/calculators/Consortium';
 import { ReferencesPanel, useRateReferences } from '@/features/calculators/shared';
 import { usePageContext } from '@/features/companion/pageContext';
 import { t } from '@/i18n';
@@ -27,11 +32,20 @@ export const CALC_TABS = [
   { id: 'renda', label: 'calc-aba-renda' },
   { id: 'parcelado', label: 'calc-aba-parcelado' },
   { id: 'aluguel', label: 'calc-aba-aluguel' },
+  { id: 'consorcio', label: 'calc-aba-consorcio' },
 ] as const;
+
+/** Tabs that only exist in a vault set to Brazil. */
+const BR_ONLY_TABS: ReadonlySet<string> = new Set(['consorcio']);
 
 export default function Calculadoras() {
   const [params, setParams] = useSearchParams();
-  const tab = CALC_TABS.some((tb) => tb.id === params.get('aba')) ? params.get('aba')! : 'juros';
+  const brazil = useCountryFeatures().br_credit_rates;
+  const tabs = useMemo(
+    () => (brazil ? CALC_TABS : CALC_TABS.filter((tb) => !BR_ONLY_TABS.has(tb.id))),
+    [brazil],
+  );
+  const tab = tabs.some((tb) => tb.id === params.get('aba')) ? params.get('aba')! : 'juros';
   const refs = useRateReferences().data;
   usePageContext({ screen: 'calculadoras', title: `${meta.index} · ${meta.title}`, view: tab });
   return (
@@ -50,7 +64,7 @@ export default function Calculadoras() {
         }
       >
         <TabsList aria-label={t('calc-secoes')}>
-          {CALC_TABS.map((tb) => (
+          {tabs.map((tb) => (
             <TabsTrigger key={tb.id} value={tb.id}>
               {t(tb.label)}
             </TabsTrigger>
@@ -68,6 +82,11 @@ export default function Calculadoras() {
         <TabsContent value="aluguel">
           <RentBuyCalculator refs={refs} />
         </TabsContent>
+        {brazil ? (
+          <TabsContent value="consorcio">
+            <ConsortiumCalculator refs={refs} />
+          </TabsContent>
+        ) : null}
       </Tabs>
       <p className="text-[12px] text-dim">{t('calc-aviso')}</p>
     </div>

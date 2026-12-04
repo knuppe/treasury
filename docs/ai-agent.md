@@ -91,6 +91,7 @@ The full catalog, with the descriptions that clients receive, comes from `crates
 
 ### Analysis and simulation (no side effects)
 - `simulate_loan_prepayment`, `suggest_budget`, `get_monthly_flow`
+- `simulate_consortium` (`debt.consortium_simulate`, Brazil only): a consórcio proposal against investing the same installments and against financing, with the break-even contemplation month and the odds of a draw; see [calculators.md](calculators.md#consórcio--invest--finance-brazil)
 - `list_cross_account_duplicates` (the same expense recorded in two accounts), `list_noted_repeats` (the same expense noted by hand and imported in the same account), `rebalance_suggestion` (current × target allocation, respecting the concentration limits)
 - `get_portfolio_risk` (`portfolio.risk`): volatility, worst drawdown, Sharpe against the CDI and correlation of today's portfolio (today's weights over each asset's monthly returns) and of the real history, by class and by asset, with each one's share of total risk; see [investments.md](investments.md#portfolio-risk)
 - `simulate_retirement` (`goals.retirement`, with `inss_calc` for INSS by the rules and `required_wealth`), `estimate_inss` (`goals.inss_estimate`: the rules of EC 103/2019, when each is met and how much it pays) and `list_retirement_scenarios` (`goals.retirement_scenarios`: the saved scenarios with the summary); see [investments.md](investments.md#retirement)

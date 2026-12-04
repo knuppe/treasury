@@ -829,6 +829,15 @@ mcp-resumo-antecipacao = Pay { $n ->
        *[other] { $n } installments
     } early: pay { $pagar } today, discount of { $desconto }.
 mcp-resumo-portabilidade = Portability: savings of { $economia }; first installment { $parcela } over { $prazo } months.
+mcp-resumo-consorcio = Consórcio contemplated in month { $mes }: cost in today's money { $consorcio }; investing the same installment { $investir }{ $temfin ->
+        [sim] ; financing { $financiar }
+       *[nao] {""}
+    }. { $caso ->
+        [nenhum] The consórcio does not cost less than investing in any contemplation month.
+        [todos] The consórcio costs less than investing in every contemplation month.
+        [entre] The consórcio costs less than investing if the contemplation comes between months { $primeiro } and { $ultimo }.
+       *[ate] The consórcio costs less than investing if the contemplation comes by month { $ultimo }.
+    }
 mcp-resumo-consumo-mes = Consumption in { $mes }: { $total } (previous month: { $anterior }).
 mcp-resumo-produtos = { $n ->
         [one] { $n } product

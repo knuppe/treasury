@@ -26,7 +26,7 @@ import { Amount, MoneyField, NumberField, UseReference, pctLabel } from './share
 
 const pct = (v: number) => v / 100;
 
-function Layout({ inputs, result }: { inputs: ReactNode; result: ReactNode }) {
+export function Layout({ inputs, result }: { inputs: ReactNode; result: ReactNode }) {
   return (
     <div className="grid gap-5 @min-[1000px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <InstrumentCard index="01" title={t('calc-entradas')}>

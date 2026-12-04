@@ -4,6 +4,7 @@
 
 pub mod api;
 pub mod cet;
+pub mod consortium;
 pub mod link;
 pub mod market_rates;
 pub mod payoff;

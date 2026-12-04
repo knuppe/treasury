@@ -5,6 +5,7 @@ calc-aba-juros = Compound interest
 calc-aba-renda = Living off income
 calc-aba-parcelado = Cash × installments
 calc-aba-aluguel = Rent × buy
+calc-aba-consorcio = Consórcio × invest × finance
 calc-aviso = A simulation with the rates you enter. Nothing here is saved to the vault, and none of it is investment advice.
 calc-entradas = Inputs
 calc-resultado = Result

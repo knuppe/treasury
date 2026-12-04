@@ -20,6 +20,8 @@ pub const READ_ONLY: &[&str] = &[
     "payment_candidates",
     "payoff_plan",
     "market_rates",
+    "consortium_simulate",
+    "consortium_reference",
 ];
 
 #[derive(Deserialize)]
@@ -113,6 +115,11 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             today_local(),
         )?),
         "solve_rate" => to_value(solve_rate(&parse_args::<RateArgs>(args)?)?),
+        "consortium_simulate" => to_value(super::consortium::simulate(
+            ctx.conn(),
+            &parse_args::<super::consortium::ConsortiumArgs>(args)?,
+        )?),
+        "consortium_reference" => to_value(super::consortium::reference(ctx.conn())?),
         "statement_preview" => to_value(super::statement::preview(
             ctx.conn(),
             &parse_args::<super::statement::StatementArgs>(args)?,

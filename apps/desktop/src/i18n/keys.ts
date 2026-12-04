@@ -3614,6 +3614,7 @@ export interface Messages {
   'caixa-vazia': never;
   'caixa-vazia-texto': { pasta: string | number };
   'calc-aba-aluguel': never;
+  'calc-aba-consorcio': never;
   'calc-aba-juros': never;
   'calc-aba-parcelado': never;
   'calc-aba-renda': never;
@@ -5845,6 +5846,170 @@ export interface Messages {
   'comum-sim': never;
   'comum-tela-nao-traduzida': never;
   'comum-voltar': never;
+  'consorcio-ajustar': never;
+  'consorcio-aluguel': never;
+  'consorcio-aluguel-dica': never;
+  'consorcio-antecipacao': never;
+  'consorcio-antecipacao-dica': never;
+  'consorcio-avisos-titulo': never;
+  'consorcio-bem-hoje': never;
+  'consorcio-bem-mes': { mes: string | number };
+  'consorcio-bem-nunca': never;
+  'consorcio-caminho-consorcio': { mes: string | number };
+  'consorcio-caminho-financiar': never;
+  'consorcio-caminho-investir': never;
+  'consorcio-chance': { chance: string | number; mes: string | number };
+  'consorcio-coluna-consorcio': never;
+  'consorcio-coluna-financiar': never;
+  'consorcio-coluna-investir': never;
+  'consorcio-como': { taxa: string | number };
+  'consorcio-completa': never;
+  'consorcio-corrida-hoje': never;
+  'consorcio-corrida-mes': {
+    chance: string | number;
+    mes: string | number;
+    prazo: string | number;
+  };
+  'consorcio-corrida-nao': {
+    carta: string | number;
+    prazo: string | number;
+    saldo: string | number;
+  };
+  'consorcio-corrida-titulo': never;
+  'consorcio-cotas': never;
+  'consorcio-credito-recebido': never;
+  'consorcio-custo-espera': never;
+  'consorcio-custo-hoje': never;
+  'consorcio-detalhes': never;
+  'consorcio-equivalente-nota': never;
+  'consorcio-equivalente-primeiro': { indice: string | number; taxa: string | number };
+  'consorcio-equivalente-primeiro-abaixo': { indice: string | number; taxa: string | number };
+  'consorcio-equivalente-titulo': never;
+  'consorcio-equivalente-ultimo': { indice: string | number; taxa: string | number };
+  'consorcio-equivalente-ultimo-acima': { indice: string | number; taxa: string | number };
+  'consorcio-espera': never;
+  'consorcio-espera-usar': never;
+  'consorcio-espera-usar-dica': { valor: string | number };
+  'consorcio-fin-cet': never;
+  'consorcio-fin-cet-dica': never;
+  'consorcio-fin-entrada': never;
+  'consorcio-fin-entrada-dica': never;
+  'consorcio-fin-prazo': never;
+  'consorcio-fonte-cdi': { data: string | number };
+  'consorcio-fonte-indice': { data: string | number; nome: string | number };
+  'consorcio-fonte-media': { data: string | number };
+  'consorcio-fonte-padrao': never;
+  'consorcio-fonte-voce': never;
+  'consorcio-grafico-financiar': never;
+  'consorcio-grafico-investir': never;
+  'consorcio-grafico-leitura': never;
+  'consorcio-grafico-mes': { mes: string | number };
+  'consorcio-grafico-nota': never;
+  'consorcio-grafico-sorteio': never;
+  'consorcio-grafico-titulo': never;
+  'consorcio-grupo-contrato': never;
+  'consorcio-grupo-dinheiro': never;
+  'consorcio-grupo-espera': never;
+  'consorcio-grupo-espera-dica': never;
+  'consorcio-grupo-financiamento': never;
+  'consorcio-grupo-lance': never;
+  'consorcio-grupo-lance-dica': never;
+  'consorcio-grupo-meu': never;
+  'consorcio-grupo-meu-dica': never;
+  'consorcio-grupo-saida': never;
+  'consorcio-grupo-saida-dica': never;
+  'consorcio-guardado': never;
+  'consorcio-guardado-dica': never;
+  'consorcio-horizonte': never;
+  'consorcio-horizonte-dica': never;
+  'consorcio-imposto': never;
+  'consorcio-imposto-isento': never;
+  'consorcio-imposto-regressivo': never;
+  'consorcio-indice': never;
+  'consorcio-indice-10a': { nome: string | number };
+  'consorcio-indice-12m': { nome: string | number };
+  'consorcio-indice-dica': never;
+  'consorcio-indice-generico': never;
+  'consorcio-indice-usar': { data: string | number; nome: string | number; taxa: string | number };
+  'consorcio-lance-embutido': never;
+  'consorcio-lance-embutido-dica': never;
+  'consorcio-lance-livre': never;
+  'consorcio-lance-livre-dica': never;
+  'consorcio-lance-modo': never;
+  'consorcio-lance-pago': never;
+  'consorcio-lance-parcela': never;
+  'consorcio-lance-prazo': never;
+  'consorcio-lances': never;
+  'consorcio-media-prazo': { data: string | number; meses: string | number };
+  'consorcio-media-taxa': { data: string | number; taxa: string | number };
+  'consorcio-mes-escolhido': { mes: string | number; total: string | number };
+  'consorcio-mes-igual': never;
+  'consorcio-mes-mais': { valor: string | number };
+  'consorcio-mes-menos': { valor: string | number };
+  'consorcio-mes-resumo': {
+    chance: string | number;
+    investir: string | number;
+    mes: string | number;
+  };
+  'consorcio-mes-resumo-financiar': { financiar: string | number };
+  'consorcio-parcelas': never;
+  'consorcio-prazo': never;
+  'consorcio-preco-na-compra': never;
+  'consorcio-premissa-ao-ano': { taxa: string | number };
+  'consorcio-premissa-espera': never;
+  'consorcio-premissa-espera-valor': { valor: string | number };
+  'consorcio-premissa-financiamento': never;
+  'consorcio-premissa-financiamento-valor': { meses: string | number; taxa: string | number };
+  'consorcio-premissa-indice': never;
+  'consorcio-premissa-prazo': never;
+  'consorcio-premissa-prazo-valor': { meses: string | number };
+  'consorcio-premissa-rendimento': never;
+  'consorcio-premissa-taxa': never;
+  'consorcio-premissa-taxa-valor': { taxa: string | number };
+  'consorcio-premissas': never;
+  'consorcio-premissas-dica': never;
+  'consorcio-primeira-parcela': never;
+  'consorcio-rendimento': never;
+  'consorcio-rendimento-dica': never;
+  'consorcio-reserva': never;
+  'consorcio-reserva-dica': never;
+  'consorcio-saida-da-carta': { pct: string | number };
+  'consorcio-saida-mes': never;
+  'consorcio-saida-multa': never;
+  'consorcio-saida-multa-dica': never;
+  'consorcio-saida-pago': never;
+  'consorcio-saida-pct': { pct: string | number; valor: string | number };
+  'consorcio-saida-quando': { fim: string | number; mes: string | number };
+  'consorcio-saida-taxas': never;
+  'consorcio-saida-titulo': never;
+  'consorcio-saida-titulo-mes': { mes: string | number };
+  'consorcio-saida-volta': never;
+  'consorcio-seguro': never;
+  'consorcio-seguro-dica': never;
+  'consorcio-sorteios': never;
+  'consorcio-tabela': never;
+  'consorcio-taxa-adm': never;
+  'consorcio-taxa-adm-dica': never;
+  'consorcio-tenho-o-bem': never;
+  'consorcio-tipo': never;
+  'consorcio-tipo-carro': never;
+  'consorcio-tipo-imovel': never;
+  'consorcio-tipo-moto': never;
+  'consorcio-tipo-outro': never;
+  'consorcio-total-pago': never;
+  'consorcio-ultima-parcela': never;
+  'consorcio-usar-media': never;
+  'consorcio-valor': never;
+  'consorcio-valor-dica': never;
+  'consorcio-virada-financiar-ate': { mes: string | number };
+  'consorcio-virada-financiar-entre': { ate: string | number; de: string | number };
+  'consorcio-virada-financiar-nenhum': never;
+  'consorcio-virada-financiar-todos': never;
+  'consorcio-virada-investir-ate': { mes: string | number };
+  'consorcio-virada-investir-entre': { ate: string | number; de: string | number };
+  'consorcio-virada-investir-nenhum': never;
+  'consorcio-virada-investir-todos': never;
+  'consorcio-virada-titulo': never;
   'contas-a-pagar': never;
   'contas-abrir': { nome: string | number };
   'contas-abrir-site': { nome: string | number };
@@ -11591,6 +11756,16 @@ export interface Messages {
   'mcp-resumo-comparar-renda-fixa': { lista: string | number; n: string | number };
   'mcp-resumo-compras': { n: string | number };
   'mcp-resumo-concentracao': { criticos: string | number; n: string | number };
+  'mcp-resumo-consorcio': {
+    caso: string | number;
+    consorcio: string | number;
+    financiar: string | number;
+    investir: string | number;
+    mes: string | number;
+    primeiro: string | number;
+    temfin: string | number;
+    ultimo: string | number;
+  };
   'mcp-resumo-consulta-ativo': { n: string | number };
   'mcp-resumo-consulta-concluida': never;
   'mcp-resumo-consumo-mes': {
@@ -13409,6 +13584,21 @@ export interface Messages {
   'nucleo-cofre-erro-sqlite-sem-cifra': never;
   'nucleo-cofre-nome-padrao': never;
   'nucleo-cofre-principal': never;
+  'nucleo-consorcio-erro-lance': never;
+  'nucleo-consorcio-erro-mes': never;
+  'nucleo-consorcio-erro-prazo': never;
+  'nucleo-consorcio-erro-so-brasil': never;
+  'nucleo-consorcio-erro-taxa': never;
+  'nucleo-consorcio-erro-valor': never;
+  'nucleo-consorcio-nota-desistencia': never;
+  'nucleo-consorcio-nota-embutido': never;
+  'nucleo-consorcio-nota-estimativa': never;
+  'nucleo-consorcio-nota-garantia': never;
+  'nucleo-consorcio-nota-imposto': never;
+  'nucleo-consorcio-nota-nao-alcanca': never;
+  'nucleo-consorcio-nota-parcela': never;
+  'nucleo-consorcio-nota-sem-espera': never;
+  'nucleo-consorcio-nota-sorteio': never;
   'nucleo-contas-anuidade-erro-desconto': never;
   'nucleo-contas-anuidade-erro-isencao': never;
   'nucleo-contas-anuidade-erro-mes': never;
@@ -23758,6 +23948,7 @@ export const KEYS: readonly MessageKey[] = [
   'caixa-vazia',
   'caixa-vazia-texto',
   'calc-aba-aluguel',
+  'calc-aba-consorcio',
   'calc-aba-juros',
   'calc-aba-parcelado',
   'calc-aba-renda',
@@ -25914,6 +26105,158 @@ export const KEYS: readonly MessageKey[] = [
   'comum-sim',
   'comum-tela-nao-traduzida',
   'comum-voltar',
+  'consorcio-ajustar',
+  'consorcio-aluguel',
+  'consorcio-aluguel-dica',
+  'consorcio-antecipacao',
+  'consorcio-antecipacao-dica',
+  'consorcio-avisos-titulo',
+  'consorcio-bem-hoje',
+  'consorcio-bem-mes',
+  'consorcio-bem-nunca',
+  'consorcio-caminho-consorcio',
+  'consorcio-caminho-financiar',
+  'consorcio-caminho-investir',
+  'consorcio-chance',
+  'consorcio-coluna-consorcio',
+  'consorcio-coluna-financiar',
+  'consorcio-coluna-investir',
+  'consorcio-como',
+  'consorcio-completa',
+  'consorcio-corrida-hoje',
+  'consorcio-corrida-mes',
+  'consorcio-corrida-nao',
+  'consorcio-corrida-titulo',
+  'consorcio-cotas',
+  'consorcio-credito-recebido',
+  'consorcio-custo-espera',
+  'consorcio-custo-hoje',
+  'consorcio-detalhes',
+  'consorcio-equivalente-nota',
+  'consorcio-equivalente-primeiro',
+  'consorcio-equivalente-primeiro-abaixo',
+  'consorcio-equivalente-titulo',
+  'consorcio-equivalente-ultimo',
+  'consorcio-equivalente-ultimo-acima',
+  'consorcio-espera',
+  'consorcio-espera-usar',
+  'consorcio-espera-usar-dica',
+  'consorcio-fin-cet',
+  'consorcio-fin-cet-dica',
+  'consorcio-fin-entrada',
+  'consorcio-fin-entrada-dica',
+  'consorcio-fin-prazo',
+  'consorcio-fonte-cdi',
+  'consorcio-fonte-indice',
+  'consorcio-fonte-media',
+  'consorcio-fonte-padrao',
+  'consorcio-fonte-voce',
+  'consorcio-grafico-financiar',
+  'consorcio-grafico-investir',
+  'consorcio-grafico-leitura',
+  'consorcio-grafico-mes',
+  'consorcio-grafico-nota',
+  'consorcio-grafico-sorteio',
+  'consorcio-grafico-titulo',
+  'consorcio-grupo-contrato',
+  'consorcio-grupo-dinheiro',
+  'consorcio-grupo-espera',
+  'consorcio-grupo-espera-dica',
+  'consorcio-grupo-financiamento',
+  'consorcio-grupo-lance',
+  'consorcio-grupo-lance-dica',
+  'consorcio-grupo-meu',
+  'consorcio-grupo-meu-dica',
+  'consorcio-grupo-saida',
+  'consorcio-grupo-saida-dica',
+  'consorcio-guardado',
+  'consorcio-guardado-dica',
+  'consorcio-horizonte',
+  'consorcio-horizonte-dica',
+  'consorcio-imposto',
+  'consorcio-imposto-isento',
+  'consorcio-imposto-regressivo',
+  'consorcio-indice',
+  'consorcio-indice-10a',
+  'consorcio-indice-12m',
+  'consorcio-indice-dica',
+  'consorcio-indice-generico',
+  'consorcio-indice-usar',
+  'consorcio-lance-embutido',
+  'consorcio-lance-embutido-dica',
+  'consorcio-lance-livre',
+  'consorcio-lance-livre-dica',
+  'consorcio-lance-modo',
+  'consorcio-lance-pago',
+  'consorcio-lance-parcela',
+  'consorcio-lance-prazo',
+  'consorcio-lances',
+  'consorcio-media-prazo',
+  'consorcio-media-taxa',
+  'consorcio-mes-escolhido',
+  'consorcio-mes-igual',
+  'consorcio-mes-mais',
+  'consorcio-mes-menos',
+  'consorcio-mes-resumo',
+  'consorcio-mes-resumo-financiar',
+  'consorcio-parcelas',
+  'consorcio-prazo',
+  'consorcio-preco-na-compra',
+  'consorcio-premissa-ao-ano',
+  'consorcio-premissa-espera',
+  'consorcio-premissa-espera-valor',
+  'consorcio-premissa-financiamento',
+  'consorcio-premissa-financiamento-valor',
+  'consorcio-premissa-indice',
+  'consorcio-premissa-prazo',
+  'consorcio-premissa-prazo-valor',
+  'consorcio-premissa-rendimento',
+  'consorcio-premissa-taxa',
+  'consorcio-premissa-taxa-valor',
+  'consorcio-premissas',
+  'consorcio-premissas-dica',
+  'consorcio-primeira-parcela',
+  'consorcio-rendimento',
+  'consorcio-rendimento-dica',
+  'consorcio-reserva',
+  'consorcio-reserva-dica',
+  'consorcio-saida-da-carta',
+  'consorcio-saida-mes',
+  'consorcio-saida-multa',
+  'consorcio-saida-multa-dica',
+  'consorcio-saida-pago',
+  'consorcio-saida-pct',
+  'consorcio-saida-quando',
+  'consorcio-saida-taxas',
+  'consorcio-saida-titulo',
+  'consorcio-saida-titulo-mes',
+  'consorcio-saida-volta',
+  'consorcio-seguro',
+  'consorcio-seguro-dica',
+  'consorcio-sorteios',
+  'consorcio-tabela',
+  'consorcio-taxa-adm',
+  'consorcio-taxa-adm-dica',
+  'consorcio-tenho-o-bem',
+  'consorcio-tipo',
+  'consorcio-tipo-carro',
+  'consorcio-tipo-imovel',
+  'consorcio-tipo-moto',
+  'consorcio-tipo-outro',
+  'consorcio-total-pago',
+  'consorcio-ultima-parcela',
+  'consorcio-usar-media',
+  'consorcio-valor',
+  'consorcio-valor-dica',
+  'consorcio-virada-financiar-ate',
+  'consorcio-virada-financiar-entre',
+  'consorcio-virada-financiar-nenhum',
+  'consorcio-virada-financiar-todos',
+  'consorcio-virada-investir-ate',
+  'consorcio-virada-investir-entre',
+  'consorcio-virada-investir-nenhum',
+  'consorcio-virada-investir-todos',
+  'consorcio-virada-titulo',
   'contas-a-pagar',
   'contas-abrir',
   'contas-abrir-site',
@@ -31231,6 +31574,7 @@ export const KEYS: readonly MessageKey[] = [
   'mcp-resumo-comparar-renda-fixa',
   'mcp-resumo-compras',
   'mcp-resumo-concentracao',
+  'mcp-resumo-consorcio',
   'mcp-resumo-consulta-ativo',
   'mcp-resumo-consulta-concluida',
   'mcp-resumo-consumo-mes',
@@ -32644,6 +32988,21 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-cofre-erro-sqlite-sem-cifra',
   'nucleo-cofre-nome-padrao',
   'nucleo-cofre-principal',
+  'nucleo-consorcio-erro-lance',
+  'nucleo-consorcio-erro-mes',
+  'nucleo-consorcio-erro-prazo',
+  'nucleo-consorcio-erro-so-brasil',
+  'nucleo-consorcio-erro-taxa',
+  'nucleo-consorcio-erro-valor',
+  'nucleo-consorcio-nota-desistencia',
+  'nucleo-consorcio-nota-embutido',
+  'nucleo-consorcio-nota-estimativa',
+  'nucleo-consorcio-nota-garantia',
+  'nucleo-consorcio-nota-imposto',
+  'nucleo-consorcio-nota-nao-alcanca',
+  'nucleo-consorcio-nota-parcela',
+  'nucleo-consorcio-nota-sem-espera',
+  'nucleo-consorcio-nota-sorteio',
   'nucleo-contas-anuidade-erro-desconto',
   'nucleo-contas-anuidade-erro-isencao',
   'nucleo-contas-anuidade-erro-mes',

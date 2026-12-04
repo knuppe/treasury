@@ -6,6 +6,7 @@ calc-aba-juros = Juros compostos
 calc-aba-renda = Viver de renda
 calc-aba-parcelado = À vista × parcelado
 calc-aba-aluguel = Alugar × comprar
+calc-aba-consorcio = Consórcio × investir × financiar
 calc-aviso = Simulação com as taxas que você informa. Nada aqui é gravado no cofre nem é recomendação de investimento.
 calc-entradas = Valores
 calc-resultado = Resultado

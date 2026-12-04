@@ -19,7 +19,7 @@ use crate::paths::TreasuryPaths;
 const PASSWORD: &str = "senha-mestra-forte";
 
 /// Query tools (what an external client gets by default).
-const EXPECTED_TOOLS: [(&str, &str); 170] = [
+const EXPECTED_TOOLS: [(&str, &str); 171] = [
     ("get_net_worth", "reports.net_worth"),
     ("list_accounts", "accounts.list"),
     ("get_account_balance", "accounts.get"),
@@ -192,6 +192,7 @@ const EXPECTED_TOOLS: [(&str, &str); 170] = [
     ("get_debt_summary", "debt.summary"),
     ("simulate_loan_anticipation", "debt.simulate_anticipation"),
     ("simulate_loan_portability", "debt.simulate_portability"),
+    ("simulate_consortium", "debt.consortium_simulate"),
     ("get_consumption_summary", "food.summary"),
     ("list_products", "food.products"),
     ("get_product_price_history", "food.product_history"),
@@ -953,6 +954,11 @@ async fn errors_are_readable_tool_errors() {
         ),
         ("list_retirement_scenarios", json!({})),
         ("project_fee_costs", json!({})),
+        (
+            "simulate_consortium",
+            json!({"segment": "car", "price": 7500000, "savings": 1500000,
+                   "contemplation_month": 12, "free_bid": 0.2, "exit_month": 24}),
+        ),
         (
             "compare_fixed_income",
             json!({"amount": 1000000, "offers": [
@@ -2099,6 +2105,8 @@ fn brazil_only_tools_hide_outside_brazil() {
     }
     assert!(!away.contains(&"goals.inss_estimate"));
     assert!(!away.contains(&"debt.market_rates"));
+    assert!(home.contains(&"debt.consortium_simulate"));
+    assert!(!away.contains(&"debt.consortium_simulate"));
     // The rest stays: transactions, portfolio, taxes paid in the year.
     assert!(away.contains(&"transactions.query"));
     assert!(away.contains(&"tax_burden.estimate"));
@@ -2592,6 +2600,9 @@ fn every_read_shown_by_the_interface_has_a_tool() {
         ("physical.fipe_options", "opções de formulário"),
         ("physical.iptu_matches", "opções de formulário"),
         ("debt.payment_candidates", "opções de formulário"),
+        // Official averages that fill the fields of the consórcio simulator when the person
+        // asks; the agent gets the ones that apply inside `simulate_consortium`.
+        ("debt.consortium_reference", "tabelas de referência"),
         ("recurrences.preview", "prévia de formulário"),
         ("retirement.plans", "opções de formulário"),
         (
