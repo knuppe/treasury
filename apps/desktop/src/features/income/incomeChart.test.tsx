@@ -3,7 +3,7 @@
  * from the latest payslip, with the difference from the forecast in the tooltip (demo mode).
  */
 import { screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { IncomeMonth } from '@/api/generated/IncomeMonth';
 import type { IncomeSummary } from '@/api/generated/IncomeSummary';
@@ -15,7 +15,16 @@ import { incomeRows } from './incomeChart';
 
 vi.mock('@/charts/EChart', () => import('@/test/echartsMock'));
 
+// A fixed day in October: in November and December the demo forecast carries the 13th salary,
+// which the demo payslips do not have, so "the latest month equals the forecast" would only
+// hold for part of the year.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 9, 15, 12));
+});
+
 afterEach(async () => {
+  vi.useRealTimers();
   clearCharts();
   await applyLocale('pt-BR');
 });
