@@ -213,13 +213,17 @@ describe('basic mode: Calculadoras, the consórcio simulator', () => {
     expect(within(form).queryByLabelText('Taxa de administração total (%)')).toBeNull();
     // The answer in words; the chart waits.
     expect(screen.getByRole('region', { name: 'Ponto de virada' })).toBeTruthy();
-    expect(
-      screen.queryByRole('img', { name: 'Diferença conforme o mês da contemplação' }),
-    ).toBeNull();
+    const byMonth = { name: 'Diferença conforme o mês da contemplação' };
+    expect(screen.queryByRole('region', byMonth)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Ver a conta em detalhe' }));
-    expect(
-      screen.getByRole('img', { name: 'Diferença conforme o mês da contemplação' }),
-    ).toBeTruthy();
+    // No bid and no cost of waiting: the month changes nothing, so a sentence stands in for
+    // the chart (two level lines look like a broken chart).
+    const detail = screen.getByRole('region', byMonth);
+    expect(within(detail).getByRole('slider')).toBeTruthy();
+    expect(within(detail).getByRole('note').textContent).toMatch(
+      /o mês da contemplação não muda esta conta/,
+    );
+    expect(screen.queryByRole('img', byMonth)).toBeNull();
     await user.click(within(form).getByRole('button', { name: 'Ajustar os números' }));
     expect(within(form).getByLabelText('Taxa de administração total (%)')).toBeTruthy();
   });

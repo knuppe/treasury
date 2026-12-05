@@ -98,7 +98,11 @@ What it shows:
   than financing, with the approximate odds of a draw until then for someone who never bids;
 - "the race": the month in which investing the same installment buys the asset in cash;
 - a chart of the difference by contemplation month, with a slider to pick the month. At the Basic
-  level the chart and the next item wait behind "See the account in detail";
+  level the chart and the next item wait behind "See the account in detail". The slider sits under
+  the month axis and the mark and the sentence below follow it at once (the chart is redrawn
+  without animation). Without a bid and without a cost of waiting the month changes nothing, so a
+  sentence stands in for the chart instead of two level lines. With a bid the curve has a step
+  every 12 months (the bid is a share of the credit, corrected once a year), and a line says so;
 - the plan at its two ends, as a yearly rate over the contract's index: contemplated in the first
   month it is a loan, in the last month it is a savings plan that yields less than the index. The
   months in between only get the difference in money, because the cash flow changes sign more than

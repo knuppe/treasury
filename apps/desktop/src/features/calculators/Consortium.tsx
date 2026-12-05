@@ -26,6 +26,7 @@ import type { RateAssumption } from '@/api/generated/RateAssumption';
 import type { RateReferences } from '@/api/generated/RateReferences';
 import { useCore } from '@/api/hooks/coreQuery';
 import { ConsortiumChart } from '@/charts/ConsortiumChart';
+import { CONSORTIUM_GRID, consortiumCurveIsFlat } from '@/charts/consortiumOption';
 import { Field, KeyValue, Money, MoneyInput, MoreOptions, useFold } from '@/design/components';
 import { InlineError } from '@/features/transactions/ui/controls';
 import { slot, withSlots } from '@/features/transactions/ui/slots';
@@ -349,6 +350,14 @@ function breakevenText(
 
 const signedPct = (rate: number) => formatPercent(Math.abs(rate), { decimals: 2 });
 
+/** Half of the slider's handle: its centre runs from the first to the last month of the axis. */
+const HANDLE_HALF = 12;
+const SLIDER_INSET = {
+  marginLeft: CONSORTIUM_GRID.left - HANDLE_HALF,
+  marginRight: CONSORTIUM_GRID.right - HANDLE_HALF,
+  width: 'auto',
+} as const;
+
 function Results({
   sim,
   currency,
@@ -363,18 +372,23 @@ function Results({
   indexName: string;
 }) {
   const n = Math.round(sim.assumptions.months.value);
+  // The mark and the sentence under the chart follow the slider at once: the curve already has
+  // every month, so they do not wait for the simulation of the month just picked.
+  const marked = Math.min(Math.max(1, month), n);
   const chart = useMemo(
     () => ({
       months: sim.curve.map((p) => p.month),
       vsInvest: sim.curve.map((p) => p.vs_invest),
       vsFinance: sim.curve.map((p) => p.vs_finance),
       drawOdds: sim.curve.map((p) => p.draw_odds),
-      chosen: sim.contemplation_month,
+      chosen: marked,
       currency,
     }),
-    [sim, currency],
+    [sim, currency, marked],
   );
-  const at = sim.curve.find((p) => p.month === sim.contemplation_month);
+  const flat = consortiumCurveIsFlat(chart);
+  const hasBid = sim.bid_paid > 0 || sim.own_top_up > 0;
+  const at = sim.curve.find((p) => p.month === marked);
   const diff = (cents: number) =>
     cents > 0
       ? t('consorcio-mes-menos', { valor: formatMoney(cents, currency) })
@@ -459,18 +473,32 @@ function Results({
         <>
           <section aria-label={t('consorcio-grafico-titulo')} className="flex flex-col gap-2">
             <h4 className="label-caps">{t('consorcio-grafico-titulo')}</h4>
-            <p className="text-[12px] text-dim">{t('consorcio-grafico-leitura')}</p>
-            <ConsortiumChart input={chart} ariaLabel={t('consorcio-grafico-titulo')} />
+            {flat ? (
+              // Level lines say nothing: the sentence does, and tells what gives the chart a shape.
+              <p className="text-[12.5px] text-fg" role="note">
+                {t('consorcio-grafico-reto')} {t('consorcio-grafico-reto-dica')}
+              </p>
+            ) : (
+              <>
+                <p className="text-[12px] text-dim">{t('consorcio-grafico-leitura')}</p>
+                <ConsortiumChart input={chart} ariaLabel={t('consorcio-grafico-titulo')} />
+                {hasBid ? (
+                  <p className="text-[12px] text-dim">{t('consorcio-grafico-degraus')}</p>
+                ) : null}
+              </>
+            )}
             <label className="flex flex-col gap-1.5 text-[12.5px] text-dim">
-              <span>{t('consorcio-mes-escolhido', { mes: month, total: n })}</span>
+              <span>{t('consorcio-mes-escolhido', { mes: marked, total: n })}</span>
               <input
                 type="range"
                 min={1}
                 max={n}
                 step={1}
-                value={Math.min(month, n)}
+                value={marked}
                 onChange={(ev) => onMonth(Number(ev.target.value))}
                 className="w-full accent-[var(--accent)]"
+                // Under the plot area, so the handle sits under the mark it moves.
+                style={flat ? undefined : SLIDER_INSET}
               />
             </label>
             {at ? (

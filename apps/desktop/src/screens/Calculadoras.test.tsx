@@ -3,7 +3,7 @@
  * button that fills in the rate, and the calculations on screen (the exact numbers are in
  * features/calculators/math.test.ts and consortium.mock.test.ts).
  */
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -79,6 +79,18 @@ describe('16 · Calculadoras', () => {
     // Without a cost of waiting the month makes no difference, and the notes say so.
     expect(statusMatching(/custa mais que investir em qualquer mês de contemplação/)).toBeTruthy();
     expect(screen.getByText(/Sem um custo de esperar/)).toBeTruthy();
+    // A chart of two level lines would look broken: the sentence says it instead.
+    const byMonth = { name: 'Diferença conforme o mês da contemplação' };
+    const detail = screen.getByRole('region', byMonth);
+    expect(within(detail).getByRole('note').textContent).toMatch(
+      /a diferença é a mesma em qualquer mês.*informe quanto custa esperar pelo bem/,
+    );
+    expect(
+      within(detail).getByText(
+        /^Contemplado no mês 109, o consórcio custa R\$ [\d.,]+ a mais que investir a mesma parcela\..* E custa R\$ [\d.,]+ a menos que financiar\.$/,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('img', byMonth)).toBeNull();
     expect(screen.getByText(/Você compra o bem à vista no mês \d+ de 217/)).toBeTruthy();
     expect(screen.getByText(/empréstimo que custa INCC \+ \d,\d\d% ao ano/)).toBeTruthy();
 
@@ -114,6 +126,20 @@ describe('16 · Calculadoras', () => {
     expect(screen.queryByText(/Sem um custo de esperar/)).toBeNull();
     expect(screen.getAllByText('Custo de esperar').length).toBeGreaterThan(0);
     expect(within(assumed()).getByText('Enquanto espera')).toBeTruthy();
+    // Now the month matters and the chart is drawn. The sentence under it follows the slider
+    // at once, before the cards above are recalculated for the month picked.
+    expect(screen.getByRole('img', byMonth)).toBeTruthy();
+    expect(screen.queryByRole('note')).toBeNull();
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '30' } });
+    expect(screen.getByText('Mês da contemplação: 30 de 217')).toBeTruthy();
+    expect(screen.getByText(/^Contemplado no mês 30, o consórcio custa/)).toBeTruthy();
+    expect(
+      await screen.findByRole('region', { name: 'Consórcio, contemplado no mês 30' }),
+    ).toBeTruthy();
+    // Bids are a share of the credit, corrected once a year: the steps are explained.
+    expect(screen.queryByText(/Os degraus a cada 12 meses/)).toBeNull();
+    await user.type(screen.getByLabelText('Lance livre (% da carta)'), '30');
+    expect(await screen.findByText(/Os degraus a cada 12 meses/)).toBeTruthy();
 
     // "If I leave": only the common-fund share comes back.
     await user.type(screen.getByLabelText('Desisto no mês'), '36');

@@ -2,6 +2,9 @@
  * Consórcio against the alternatives, by contemplation month (pure function): how much less
  * (above zero) or more (below zero) the consórcio costs, in today's money, than investing the
  * same installment and than financing. The vertical mark is the month the person picked.
+ *
+ * Drawn without animation: the mark moves with a slider, and an animated redraw on every tick
+ * left the zero line and the mark half drawn while the person was still dragging.
  */
 import { t as tr } from '@/i18n';
 
@@ -15,7 +18,7 @@ import {
   valueAxis,
   type ChartTheme,
 } from './theme';
-import { motion, pct, tooltipHtml, type TooltipRow } from './tooltip';
+import { pct, tooltipHtml, type TooltipRow } from './tooltip';
 
 export interface ConsortiumChartInput {
   /** One point per contemplation month, in order. */
@@ -31,6 +34,34 @@ export interface ConsortiumChartInput {
   currency: string;
 }
 
+/**
+ * Plot area, fixed (no `containLabel`) so that the slider under the chart can sit exactly under
+ * the month axis: the gutter on the left fits the widest money label ("−R$ 400 mil").
+ */
+export const CONSORTIUM_GRID = { left: 88, right: 16 } as const;
+
+/** Month labels: whole years, further apart on long terms, so the axis reads 12, 24, 36… */
+export function monthLabelStep(months: number): number {
+  if (months <= 24) return 6;
+  if (months <= 240) return 12;
+  if (months <= 480) return 24;
+  return 60;
+}
+
+/**
+ * Without a bid and without a cost of waiting the month changes nothing: every point has the
+ * same value. Two level lines say nothing, so the screen writes the sentence instead.
+ */
+export function consortiumCurveIsFlat(
+  input: Pick<ConsortiumChartInput, 'vsInvest' | 'vsFinance'>,
+): boolean {
+  const level = (values: readonly (number | null)[]) => {
+    const v = values.filter((x): x is number => x != null);
+    return v.length === 0 || Math.max(...v) - Math.min(...v) <= 100;
+  };
+  return input.vsInvest.length > 1 && level(input.vsInvest) && level(input.vsFinance);
+}
+
 const signed = (cents: number, t: ChartTheme, currency: string) =>
   `${cents > 0 ? '+' : ''}${tooltipMoney(cents, t, currency)}`;
 
@@ -41,10 +72,11 @@ export function consortiumOption(t: ChartTheme, input: ConsortiumChartInput): EC
   const hasFinance = input.vsFinance.some((v) => v != null);
   const line = 'path://M0,4 L14,4 L14,6 L0,6 Z';
   const chosenAt = input.months.indexOf(input.chosen);
+  const step = monthLabelStep(input.months[input.months.length - 1] ?? 0);
   return {
     ...base,
-    ...motion(),
-    grid: { left: 8, right: 16, top: 36, bottom: 8, containLabel: true },
+    animation: false,
+    grid: { ...CONSORTIUM_GRID, top: 36, bottom: 28, containLabel: false },
     legend: {
       ...(base.legend as object),
       data: [
@@ -93,6 +125,16 @@ export function consortiumOption(t: ChartTheme, input: ConsortiumChartInput): EC
         input.months.map((m) => String(m)),
       ),
       boundaryGap: false,
+      axisLabel: {
+        color: t.textDim,
+        fontFamily: t.fontNumeric,
+        fontSize: 11,
+        hideOverlap: true,
+        interval: (index: number) => {
+          const month = input.months[index] ?? 0;
+          return month === 1 || month % step === 0;
+        },
+      },
     },
     yAxis: valueAxis(t, (v) => compactMoney(v, t, input.currency)),
     series: [

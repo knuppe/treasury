@@ -4,6 +4,7 @@ import { bulletGeometry, bulletStatus } from './bullet';
 import { calendarBins, calendarOption, niceCeil, topDays, weekdayAverages } from './calendar';
 import { cssColor, inkOn, mix, resolveColor } from './colorMath';
 import { divergingOption, slopeOption, type ComparisonInput } from './comparison';
+import { consortiumCurveIsFlat, consortiumOption, monthLabelStep } from './consortiumOption';
 import { childShades, compositionOption, TREEMAP_FULL_LABEL, toEchartsTree } from './composition';
 import { groupedBarsOption } from './groupedBarsOption';
 import { categoricalPalette, sequentialRamp } from './palette';
@@ -351,6 +352,52 @@ describe('comparison', () => {
     const o = slopeOption(theme(), rows, labels);
     expect(series(o, 0).data).toEqual([100, 150]);
     expect(series(o, 1).color).toBe('#222222');
+  });
+});
+
+describe('consórcio by contemplation month', () => {
+  const months = Array.from({ length: 90 }, (_, i) => i + 1);
+  const input = (chosen: number) => ({
+    months,
+    vsInvest: months.map((m) => 500_000 - m * 10_000),
+    vsFinance: months.map((m) => 200_000 - m * 10_000),
+    drawOdds: months.map((m) => m / 90),
+    chosen,
+    currency: 'BRL',
+  });
+
+  it('is redrawn without animation and marks the month the slider is on', () => {
+    const o = consortiumOption(theme(), input(30));
+    // An animated redraw on every slider tick left the zero line and the mark half drawn.
+    expect(o.animation).toBe(false);
+    const [invest, finance] = o.series as {
+      data: number[];
+      markLine?: { data: { xAxis?: number; yAxis?: number }[] };
+    }[];
+    expect(invest!.data).toHaveLength(90);
+    expect(finance!.data[0]).toBe(190_000);
+    expect(invest!.markLine!.data.map((d) => d.xAxis ?? d.yAxis)).toEqual([0, 29]);
+    const moved = consortiumOption(theme(), input(31));
+    const mark = (moved.series as (typeof invest)[])[0]!.markLine!.data[1]!;
+    expect(mark.xAxis).toBe(30);
+  });
+
+  it('labels whole years on the month axis', () => {
+    const o = consortiumOption(theme(), input(30));
+    const axis = o.xAxis as { axisLabel: { interval: (i: number) => boolean } };
+    const shown = months.filter((_, i) => axis.axisLabel.interval(i));
+    expect(shown).toEqual([1, 12, 24, 36, 48, 60, 72, 84]);
+    expect([18, 64, 217, 420, 600].map(monthLabelStep)).toEqual([6, 12, 12, 24, 60]);
+  });
+
+  it('knows when the month changes nothing (no bid, no cost of waiting)', () => {
+    const level = { vsInvest: months.map(() => -1_224_047), vsFinance: months.map(() => 300) };
+    expect(consortiumCurveIsFlat(level)).toBe(true);
+    expect(consortiumCurveIsFlat({ ...level, vsFinance: months.map(() => null) })).toBe(true);
+    expect(consortiumCurveIsFlat(input(1))).toBe(false);
+    expect(consortiumCurveIsFlat({ ...level, vsFinance: months.map((m) => m * 1_000) })).toBe(
+      false,
+    );
   });
 });
 

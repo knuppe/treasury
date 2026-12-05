@@ -5900,11 +5900,14 @@ export interface Messages {
   'consorcio-fonte-media': { data: string | number };
   'consorcio-fonte-padrao': never;
   'consorcio-fonte-voce': never;
+  'consorcio-grafico-degraus': never;
   'consorcio-grafico-financiar': never;
   'consorcio-grafico-investir': never;
   'consorcio-grafico-leitura': never;
   'consorcio-grafico-mes': { mes: string | number };
   'consorcio-grafico-nota': never;
+  'consorcio-grafico-reto': never;
+  'consorcio-grafico-reto-dica': never;
   'consorcio-grafico-sorteio': never;
   'consorcio-grafico-titulo': never;
   'consorcio-grupo-contrato': never;
@@ -26151,11 +26154,14 @@ export const KEYS: readonly MessageKey[] = [
   'consorcio-fonte-media',
   'consorcio-fonte-padrao',
   'consorcio-fonte-voce',
+  'consorcio-grafico-degraus',
   'consorcio-grafico-financiar',
   'consorcio-grafico-investir',
   'consorcio-grafico-leitura',
   'consorcio-grafico-mes',
   'consorcio-grafico-nota',
+  'consorcio-grafico-reto',
+  'consorcio-grafico-reto-dica',
   'consorcio-grafico-sorteio',
   'consorcio-grafico-titulo',
   'consorcio-grupo-contrato',
