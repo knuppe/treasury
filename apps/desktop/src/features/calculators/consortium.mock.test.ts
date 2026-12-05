@@ -10,6 +10,8 @@ import type { ConsortiumReference } from '@/api/generated/ConsortiumReference';
 import type { ConsortiumSimulation } from '@/api/generated/ConsortiumSimulation';
 import { mockCall, resetMock } from '@/api/mock';
 
+import { standings } from './Consortium';
+
 /** Average real-estate group: 217 months, 21.19% of fee plus 2% of reserve fund. */
 const REAL_ESTATE: ConsortiumArgs = {
   segment: 'real_estate',
@@ -112,5 +114,14 @@ describe('consórcio simulator (mock)', () => {
     await expect(mockCall('debt.consortium_reference', {})).rejects.toMatchObject({
       message: 'o simulador de consórcio só existe para cofres do Brasil',
     });
+  });
+
+  it('the lowest cost is the best path, the highest the worst, and a tie marks nobody', () => {
+    expect(standings([300_000, 100_000, 200_000])).toEqual(['worst', 'best', 'neutral']);
+    expect(standings([100_000, 200_000])).toEqual(['best', 'worst']);
+    // Less than one real apart is the same cost.
+    expect(standings([100_000, 100_050, 100_099])).toEqual(['neutral', 'neutral', 'neutral']);
+    expect(standings([100_000, 100_040, 900_000])).toEqual(['neutral', 'neutral', 'worst']);
+    expect(standings([100_000])).toEqual(['neutral']);
   });
 });

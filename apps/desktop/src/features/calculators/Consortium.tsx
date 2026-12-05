@@ -7,7 +7,8 @@
  * saved (plus the rent, for a home). Everything else starts from the official averages and the
  * vault's indices, which the core fills in and names; the screen lists those assumptions with
  * their source and date, and every one of them can be replaced under "Ajustar os números". The
- * result shows numbers side by side and never names a winner.
+ * result shows numbers side by side and marks which path costs least and which costs most with
+ * the numbers given (green and red, always with a label); it never recommends a product.
  */
 import { keepPreviousData } from '@tanstack/react-query';
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
@@ -25,6 +26,7 @@ import type { ConsortiumTax } from '@/api/generated/ConsortiumTax';
 import type { RateAssumption } from '@/api/generated/RateAssumption';
 import type { RateReferences } from '@/api/generated/RateReferences';
 import { useCore } from '@/api/hooks/coreQuery';
+import { cx } from '@/design/cx';
 import { ConsortiumChart } from '@/charts/ConsortiumChart';
 import { CONSORTIUM_GRID, consortiumCurveIsFlat } from '@/charts/consortiumOption';
 import { Field, KeyValue, Money, MoneyInput, MoreOptions, useFold } from '@/design/components';
@@ -222,14 +224,52 @@ function Premises({
   );
 }
 
-function PathCard({ title, path }: { title: string; path: ConsortiumPath }) {
+export type Standing = 'best' | 'worst' | 'neutral';
+
+/**
+ * Where each path stands by its cost in today's money: the lowest is the best and the highest
+ * the worst. A tie (less than one real apart) marks nobody.
+ */
+export function standings(costs: readonly number[]): Standing[] {
+  const same = (a: number, b: number) => Math.abs(a - b) < 100;
+  const min = Math.min(...costs);
+  const max = Math.max(...costs);
+  if (costs.length < 2 || same(min, max)) return costs.map(() => 'neutral');
+  const alone = (v: number) => costs.filter((c) => same(c, v)).length === 1;
+  return costs.map((c) =>
+    same(c, min) && alone(min) ? 'best' : same(c, max) && alone(max) ? 'worst' : 'neutral',
+  );
+}
+
+/** Green for the best, red for the worst, the usual colour for the rest. */
+const STANDING_TEXT: Record<Standing, string> = {
+  best: 'text-positive',
+  worst: 'text-negative',
+  neutral: 'text-fg',
+};
+
+function PathCard({
+  title,
+  path,
+  standing,
+}: {
+  title: string;
+  path: ConsortiumPath;
+  standing: Standing;
+}) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col gap-1">
       <h4 className="label-caps">{title}</h4>
-      <p className="num text-[22px] leading-tight text-fg">
+      <p className={cx('num text-[22px] leading-tight', STANDING_TEXT[standing])}>
         <Money cents={path.cost_today} />
       </p>
       <p className="text-[12px] text-dim">{t('consorcio-custo-hoje')}</p>
+      {/* Never colour alone: the label says it to whoever does not tell green from red. */}
+      {standing === 'neutral' ? null : (
+        <p className={cx('label-caps', STANDING_TEXT[standing])}>
+          {t(standing === 'best' ? 'consorcio-menor-custo' : 'consorcio-maior-custo')}
+        </p>
+      )}
     </section>
   );
 }
@@ -237,6 +277,7 @@ function PathCard({ title, path }: { title: string; path: ConsortiumPath }) {
 interface PathColumn {
   title: string;
   path: ConsortiumPath;
+  standing: Standing;
 }
 
 /** The three paths side by side, one line per number. */
@@ -295,7 +336,14 @@ function PathTable({
           <tr>
             <td />
             {columns.map((c) => (
-              <th key={c.title} scope="col" className="label-caps py-1.5 pl-4 text-right">
+              <th
+                key={c.title}
+                scope="col"
+                className={cx(
+                  'label-caps py-1.5 pl-4 text-right',
+                  c.standing !== 'neutral' && STANDING_TEXT[c.standing],
+                )}
+              >
                 {c.title}
               </th>
             ))}
@@ -402,26 +450,78 @@ function Results({
           chance: formatPercent(b.draw_odds, { decimals: 0 }),
         })
       : null;
-  const columns: PathColumn[] = [
-    { title: t('consorcio-coluna-consorcio'), path: sim.consortium },
-    { title: t('consorcio-coluna-investir'), path: sim.invest },
-    ...(sim.finance ? [{ title: t('consorcio-coluna-financiar'), path: sim.finance }] : []),
+  // The paths in the order of the cards, each with its place by cost in today's money.
+  const paths = [
+    {
+      path: sim.consortium,
+      column: t('consorcio-coluna-consorcio'),
+      name: t('consorcio-nome-consorcio'),
+    },
+    {
+      path: sim.invest,
+      column: t('consorcio-coluna-investir'),
+      name: t('consorcio-nome-investir'),
+    },
+    ...(sim.finance
+      ? [
+          {
+            path: sim.finance,
+            column: t('consorcio-coluna-financiar'),
+            name: t('consorcio-nome-financiar'),
+          },
+        ]
+      : []),
   ];
+  const [atConsortium = 'neutral', atInvest = 'neutral', atFinance = 'neutral'] = standings(
+    paths.map((p) => p.path.cost_today),
+  );
+  const place = [atConsortium, atInvest, atFinance];
+  const columns: PathColumn[] = paths.map((p, i) => ({
+    title: p.column,
+    path: p.path,
+    standing: place[i] ?? 'neutral',
+  }));
+  const byCost = [...paths].sort((a, b) => a.path.cost_today - b.path.cost_today);
+  const best = atConsortium === 'best' || atInvest === 'best' || atFinance === 'best';
   const e = sim.equivalent;
   const x = sim.exit;
   // The chart and the two extremes are for whoever wants to dig: one click away at the basic level.
   const details = useFold({ label: t('consorcio-detalhes'), minLevel: 'intermediario' });
   return (
     <>
+      {best && byCost[0] && byCost[1] ? (
+        // The answer first: which path costs least with these numbers, and by how much.
+        <p className="text-[13.5px] text-fg" role="status">
+          {withSlots(
+            t('consorcio-veredito', {
+              mes: sim.contemplation_month,
+              melhor: slot(0),
+              valor: slot(1),
+              segundo: byCost[1].name,
+            }),
+            [
+              <strong key="b" className="font-medium text-positive">
+                {byCost[0].name}
+              </strong>,
+              <Money key="v" cents={byCost[1].path.cost_today - byCost[0].path.cost_today} />,
+            ],
+          )}
+        </p>
+      ) : null}
       <div className="@container">
         <div className="grid gap-5 @min-[620px]:grid-cols-3">
           <PathCard
             title={t('consorcio-caminho-consorcio', { mes: sim.contemplation_month })}
             path={sim.consortium}
+            standing={atConsortium}
           />
-          <PathCard title={t('consorcio-caminho-investir')} path={sim.invest} />
+          <PathCard title={t('consorcio-caminho-investir')} path={sim.invest} standing={atInvest} />
           {sim.finance ? (
-            <PathCard title={t('consorcio-caminho-financiar')} path={sim.finance} />
+            <PathCard
+              title={t('consorcio-caminho-financiar')}
+              path={sim.finance}
+              standing={atFinance}
+            />
           ) : null}
         </div>
       </div>

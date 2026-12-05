@@ -136,7 +136,10 @@ not give comes from them, on the screen and in the agent's tool alike, and `assu
 each number came from (`user`, `reference`, `vault` or `default`) and its date. A new base date needs
 a new version of the app.
 
-The text never names a winner, a product or an administrator: it shows the numbers and the break-even.
+The result says which path costs least in today's money with the numbers given, and by how much:
+one sentence above the cards, the lowest cost in green and the highest in red, each with a label
+("Lowest cost", "Highest cost") so that colour is never the only sign. A tie marks nobody. It is a
+reading of those numbers, not a recommendation: the text never names a product or an administrator.
 
 ## Cautions
 

@@ -5943,8 +5943,10 @@ export interface Messages {
   'consorcio-lance-parcela': never;
   'consorcio-lance-prazo': never;
   'consorcio-lances': never;
+  'consorcio-maior-custo': never;
   'consorcio-media-prazo': { data: string | number; meses: string | number };
   'consorcio-media-taxa': { data: string | number; taxa: string | number };
+  'consorcio-menor-custo': never;
   'consorcio-mes-escolhido': { mes: string | number; total: string | number };
   'consorcio-mes-igual': never;
   'consorcio-mes-mais': { valor: string | number };
@@ -5955,6 +5957,9 @@ export interface Messages {
     mes: string | number;
   };
   'consorcio-mes-resumo-financiar': { financiar: string | number };
+  'consorcio-nome-consorcio': never;
+  'consorcio-nome-financiar': never;
+  'consorcio-nome-investir': never;
   'consorcio-parcelas': never;
   'consorcio-prazo': never;
   'consorcio-preco-na-compra': never;
@@ -6004,6 +6009,12 @@ export interface Messages {
   'consorcio-usar-media': never;
   'consorcio-valor': never;
   'consorcio-valor-dica': never;
+  'consorcio-veredito': {
+    melhor: string | number;
+    mes: string | number;
+    segundo: string | number;
+    valor: string | number;
+  };
   'consorcio-virada-financiar-ate': { mes: string | number };
   'consorcio-virada-financiar-entre': { ate: string | number; de: string | number };
   'consorcio-virada-financiar-nenhum': never;
@@ -26197,14 +26208,19 @@ export const KEYS: readonly MessageKey[] = [
   'consorcio-lance-parcela',
   'consorcio-lance-prazo',
   'consorcio-lances',
+  'consorcio-maior-custo',
   'consorcio-media-prazo',
   'consorcio-media-taxa',
+  'consorcio-menor-custo',
   'consorcio-mes-escolhido',
   'consorcio-mes-igual',
   'consorcio-mes-mais',
   'consorcio-mes-menos',
   'consorcio-mes-resumo',
   'consorcio-mes-resumo-financiar',
+  'consorcio-nome-consorcio',
+  'consorcio-nome-financiar',
+  'consorcio-nome-investir',
   'consorcio-parcelas',
   'consorcio-prazo',
   'consorcio-preco-na-compra',
@@ -26254,6 +26270,7 @@ export const KEYS: readonly MessageKey[] = [
   'consorcio-usar-media',
   'consorcio-valor',
   'consorcio-valor-dica',
+  'consorcio-veredito',
   'consorcio-virada-financiar-ate',
   'consorcio-virada-financiar-entre',
   'consorcio-virada-financiar-nenhum',

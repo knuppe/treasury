@@ -66,8 +66,19 @@ describe('16 · Calculadoras', () => {
     expect(
       await screen.findByRole('region', { name: 'Consórcio, contemplado no mês 109' }),
     ).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Investir e comprar à vista' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Financiar hoje' })).toBeTruthy();
+    const investing = screen.getByRole('region', { name: 'Investir e comprar à vista' });
+    const financing = screen.getByRole('region', { name: 'Financiar hoje' });
+    // The answer first: the path that costs least with these numbers, in a sentence and in
+    // colour (green and red), always with a label so that colour is not the only sign.
+    expect(
+      statusMatching(
+        /^Com estes números e a contemplação no mês 109, o menor custo é investir e comprar à vista: R\$ [\d.,]+ a menos que o consórcio\.$/,
+      ),
+    ).toBeTruthy();
+    expect(within(investing).getByText('Menor custo').className).toContain('text-positive');
+    expect(within(financing).getByText('Maior custo').className).toContain('text-negative');
+    const group = screen.getByRole('region', { name: 'Consórcio, contemplado no mês 109' });
+    expect(within(group).queryByText(/^(Menor|Maior) custo$/)).toBeNull();
     const assumed = () => screen.getByRole('region', { name: 'O que a conta está supondo' });
     const premises = assumed();
     expect(within(premises).getByText('217 meses')).toBeTruthy();
@@ -135,6 +146,15 @@ describe('16 · Calculadoras', () => {
     expect(screen.getByText(/^Contemplado no mês 30, o consórcio custa/)).toBeTruthy();
     expect(
       await screen.findByRole('region', { name: 'Consórcio, contemplado no mês 30' }),
+    ).toBeTruthy();
+    // Another month, another answer: with rent and an early contemplation investing costs most.
+    expect(
+      statusMatching(/no mês 30, o menor custo é financiar hoje: .* a menos que o consórcio\./),
+    ).toBeTruthy();
+    expect(
+      within(screen.getByRole('region', { name: 'Investir e comprar à vista' })).getByText(
+        'Maior custo',
+      ),
     ).toBeTruthy();
     // Bids are a share of the credit, corrected once a year: the steps are explained.
     expect(screen.queryByText(/Os degraus a cada 12 meses/)).toBeNull();

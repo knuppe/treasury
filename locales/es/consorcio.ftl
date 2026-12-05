@@ -1,6 +1,7 @@
 # Calculadoras › Consórcio × invertir × financiar (docs/calculators.md, solo Brasil): los números
 # de una propuesta de consórcio frente a invertir la misma cuota y frente a financiar. Texto
-# neutral: números lado a lado y el punto de equilibrio, sin señalar ganador. Los avisos fijos del
+# neutral: números lado a lado, el camino de menor costo con los números dados y el punto de
+# equilibrio, sin recomendar producto. Los avisos fijos del
 # resultado están en nucleo-consorcio.ftl.
 
 ## Entradas
@@ -111,6 +112,12 @@ consorcio-caminho-consorcio = Consórcio, adjudicado en el mes { $mes }
 consorcio-caminho-investir = Invertir y comprar al contado
 consorcio-caminho-financiar = Financiar hoy
 consorcio-custo-hoje = costo en dinero de hoy
+consorcio-menor-custo = Menor costo
+consorcio-maior-custo = Mayor costo
+consorcio-veredito = Con estos números y la adjudicación en el mes { $mes }, el menor costo es { $melhor }: { $valor } menos que { $segundo }.
+consorcio-nome-consorcio = el consórcio
+consorcio-nome-investir = invertir y comprar al contado
+consorcio-nome-financiar = financiar hoy
 consorcio-tenho-o-bem = Tengo el bien
 consorcio-bem-hoje = Hoy
 consorcio-bem-mes = En el mes { $mes }

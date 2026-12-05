@@ -11,9 +11,10 @@
 //!
 //! All three end with the same asset, so the comparison is the **cost in today's money**: every
 //! payment brought to today at the net return of the person's own money, plus what it costs to
-//! wait without the asset (rent, when the person fills it in). Lower is better. The output never
-//! names a winner: it shows the numbers and until which contemplation month the consortium costs
-//! less than each alternative, with the approximate odds of a draw until then.
+//! wait without the asset (rent, when the person fills it in). Lower is better. The output
+//! recommends nothing: it shows the numbers and until which contemplation month the consortium
+//! costs less than each alternative, with the approximate odds of a draw until then (the screen
+//! marks the lowest and the highest cost for the numbers given).
 //!
 //! Rules (Lei 11.795/2008 and Resolução BCB 285/2023, read on 2026-12-04):
 //! - the installment is a share of the **current** credit: (1 + administration fee + reserve

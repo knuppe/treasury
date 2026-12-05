@@ -1,6 +1,7 @@
 # Calculators › Consórcio × invest × finance (docs/calculators.md, Brazil only): the numbers of a
 # consórcio proposal against investing the same installment and against a loan. Neutral text:
-# numbers side by side and the break-even point, with no winner. The fixed notes of the result
+# numbers side by side, the path that costs least with the numbers given and the break-even point,
+# with no product recommended. The fixed notes of the result
 # are in nucleo-consorcio.ftl.
 
 ## Inputs
@@ -111,6 +112,12 @@ consorcio-caminho-consorcio = Consórcio, contemplated in month { $mes }
 consorcio-caminho-investir = Invest and buy in cash
 consorcio-caminho-financiar = Finance today
 consorcio-custo-hoje = cost in today's money
+consorcio-menor-custo = Lowest cost
+consorcio-maior-custo = Highest cost
+consorcio-veredito = With these numbers and the contemplation in month { $mes }, the lowest cost is { $melhor }: { $valor } less than { $segundo }.
+consorcio-nome-consorcio = the consórcio
+consorcio-nome-investir = investing and buying in cash
+consorcio-nome-financiar = financing today
 consorcio-tenho-o-bem = I have the asset
 consorcio-bem-hoje = Today
 consorcio-bem-mes = In month { $mes }
