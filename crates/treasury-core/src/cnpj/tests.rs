@@ -133,6 +133,14 @@ fn only_the_listed_fields_are_kept() {
     assert_eq!(i.simples_since.as_deref(), Some("2015-03-02"));
     assert_eq!(i.mei_since, None);
     assert_eq!(i.published_at.as_deref(), Some("2026-11-17"));
+    // A company that left the regime keeps the old option date in the answer: it is not a
+    // "since".
+    let left = json!({"opcao_simples": "N", "data_opcao_simples": "2007-07-01",
+                      "data_exclusao_simples": "2007-07-01"});
+    let gone = parse(answer(&c, left).to_string().as_bytes(), "2026-11-30")
+        .unwrap()
+        .unwrap();
+    assert_eq!((gone.simples, gone.simples_since), (Some(false), None));
     // Nothing about people, e-mail, phones or the address goes through.
     let kept = serde_json::to_string(&i).unwrap();
     for gone in ["FULANO", "contato@", "DAS FLORES", "00000000", "100000"] {

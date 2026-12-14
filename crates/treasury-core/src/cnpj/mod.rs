@@ -158,6 +158,10 @@ pub fn parse(body: &[u8], fetched: &str) -> Result<Option<CnpjInfo>> {
     let cnae = text(&v, "cnae_principal")
         .map(|c| employer::cnae_digits(&c))
         .filter(|c| c.len() == 7);
+    // The option date stays in the answer after the company leaves the regime (the exclusion
+    // date comes next to it): it only means "since" while the option is on.
+    let (simples, mei) = (flag(&v, "opcao_simples"), flag(&v, "opcao_mei"));
+    let since = |on: Option<bool>, key: &str| date(&v, key).filter(|_| on == Some(true));
     Ok(Some(CnpjInfo {
         cnpj: cnpj.to_ascii_uppercase(),
         legal_name,
@@ -176,10 +180,10 @@ pub fn parse(body: &[u8], fetched: &str) -> Result<Option<CnpjInfo>> {
             .map(|c| c.chars().filter(char::is_ascii_digit).collect()),
         legal_nature: text(&v, "natureza_juridica"),
         size: text(&v, "porte_empresa"),
-        simples: flag(&v, "opcao_simples"),
-        simples_since: date(&v, "data_opcao_simples"),
-        mei: flag(&v, "opcao_mei"),
-        mei_since: date(&v, "data_opcao_mei"),
+        simples,
+        simples_since: since(simples, "data_opcao_simples"),
+        mei,
+        mei_since: since(mei, "data_opcao_mei"),
         municipality: text(&v, "municipio"),
         uf: text(&v, "uf"),
         published_at: date(&v, "updated_at"),
