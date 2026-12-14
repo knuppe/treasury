@@ -118,7 +118,7 @@ export function ConsumptionCard({
   const custom = (c: ConsumptionLine) => c.origin === 'user' || c.own_rate != null;
   return (
     <InstrumentCard
-      index="10.5"
+      index="12.5"
       title={t('impostos-consumo-categoria')}
       padded={false}
       className="@min-[1040px]:col-span-12"

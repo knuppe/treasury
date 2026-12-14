@@ -40,7 +40,7 @@ export function CompositionCard({
   );
   return (
     <InstrumentCard
-      index="10.3"
+      index="12.3"
       title={t('impostos-composicao')}
       className="@min-[1040px]:col-span-6"
     >
@@ -104,7 +104,7 @@ export function ScenariosCard({
   const col = (s: Scenario) => cx('py-1.5 pl-3 text-right', s === scenario && 'bg-accent-soft/40');
   return (
     <InstrumentCard
-      index="10.4"
+      index="12.4"
       title={t('impostos-tres-cenarios')}
       className="@min-[1040px]:col-span-6"
       footer={<p className="text-[12px] leading-snug text-dim">{t('impostos-cenarios-nota')}</p>}

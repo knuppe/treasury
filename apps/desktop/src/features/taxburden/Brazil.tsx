@@ -36,7 +36,7 @@ export function DestinationCard({
   const top = lines[0]?.share ?? 1;
   return (
     <InstrumentCard
-      index="10.11"
+      index="12.12"
       title={t('impostos-destino-titulo')}
       className="@min-[1040px]:col-span-6"
       headingLevel={2}
@@ -195,7 +195,7 @@ export function CityCard({
     : t('impostos-cidade-titulo');
   return (
     <InstrumentCard
-      index="10.12"
+      index="12.13"
       title={title}
       className="@min-[1040px]:col-span-6"
       headingLevel={2}

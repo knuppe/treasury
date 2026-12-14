@@ -34,7 +34,7 @@ export function SummaryCard({
   const consumptionTax = e.parts.find((p) => p.kind === 'consumption');
   return (
     <InstrumentCard
-      index="10.1"
+      index="12.1"
       title={t('impostos-estimativa-de', { ano: String(e.year) })}
       className="@min-[1040px]:col-span-8"
       footer={[
@@ -152,7 +152,7 @@ export function ContextCard({
   const sources = c ? sourcesOf(dataset, c.source_ids) : [];
   return (
     <InstrumentCard
-      index="10.2"
+      index="12.2"
       title={t('impostos-referencia-pais')}
       className="@min-[1040px]:col-span-4"
       headingLevel={2}

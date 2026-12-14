@@ -247,7 +247,7 @@ export function EmployerCard({
   const pending = emp.jobs.filter((j) => j.profile_state !== 'complete');
   return (
     <InstrumentCard
-      index="10.13"
+      index="12.11"
       title={t('impostos-empregador-titulo')}
       className="@min-[1040px]:col-span-12"
       headingLevel={2}

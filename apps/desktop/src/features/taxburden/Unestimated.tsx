@@ -36,7 +36,7 @@ export function UnestimatedCard({
   const total = e.unestimated.reduce((s, u) => s + u.amount, 0);
   return (
     <InstrumentCard
-      index="10.6"
+      index="12.6"
       title={t('impostos-fora')}
       className="@min-[1040px]:col-span-12"
       footer={[

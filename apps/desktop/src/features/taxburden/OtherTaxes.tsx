@@ -23,7 +23,7 @@ export function DirectCard({ estimate: e }: { estimate: TaxEstimate }) {
   const total = e.direct.reduce((s, d) => s + d.amount, 0);
   return (
     <InstrumentCard
-      index="10.7"
+      index="12.7"
       title={t('impostos-lancados')}
       padded={false}
       className="@min-[1040px]:col-span-6 @min-[1040px]:row-span-2"
@@ -85,7 +85,7 @@ export function PayrollCard({ estimate: e }: { estimate: TaxEstimate }) {
   const brazil = (country?.code ?? 'BR') === 'BR';
   return (
     <InstrumentCard
-      index="10.10"
+      index="12.10"
       title={t('impostos-renda-trabalho')}
       className="@min-[1040px]:col-span-12"
       footer={
@@ -189,7 +189,7 @@ export function PropertyCard({
   );
   return (
     <InstrumentCard
-      index="10.8"
+      index="12.8"
       title={t('impostos-parte-patrimonio')}
       className="@min-[1040px]:col-span-6"
       footer={<p className="text-[12px] leading-snug text-dim">{t('impostos-patrimonio-nota')}</p>}
@@ -268,7 +268,7 @@ function PropertyItem({
 export function InvestmentsCard({ estimate: e }: { estimate: TaxEstimate }) {
   return (
     <InstrumentCard
-      index="10.9"
+      index="12.9"
       title={t('impostos-ir-proventos')}
       className="@min-[1040px]:col-span-6"
     >
