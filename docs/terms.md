@@ -41,6 +41,10 @@ the language, in the chosen language (pt-BR, pt-PT, English or Spanish). No pre-
 command). Links to the full text and to the AGPL license (gnu.org, in the browser). The short
 texts are in `locales/<language>/termos.ftl`.
 
+The page fills the window and scrolls the summary; the checkbox and the Continue / Quit buttons
+stay in a sticky footer so a short notebook window can still reach them (the document itself
+never scrolls — see `styles.css`). The language screen uses the same `h-full` scroll box.
+
 ## Where the notices appear
 
 - **Taxes** and **IR** (Reports): footer "Estimate based on [source] from [date]. It does not

@@ -13,7 +13,7 @@ import { UnlockVault } from './UnlockVault';
 
 function Splash() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-canvas">
+    <div className="flex h-full flex-col items-center justify-center gap-5 bg-canvas">
       <Brand motion="loop" />
       <ScannerSweep variant="inline" />
       <LiveIndicator label={t('cofre-lendo')} tone="accent" />
@@ -23,7 +23,7 @@ function Splash() {
 
 function CoreUnavailable({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="flex min-h-screen items-center justify-center overflow-y-auto bg-canvas px-6">
+    <div className="flex h-full items-center justify-center overflow-y-auto bg-canvas px-4 py-6 sm:px-6">
       <InstrumentCard
         index="!"
         title={t('cofre-nucleo-indisponivel')}

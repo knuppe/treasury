@@ -23,17 +23,20 @@ describe('Terms of use', () => {
     // Before the gate asks the core (it waits for the vault state first).
     seedTermsPending();
     expect(await screen.findByRole('heading', { name: 'Antes de começar' })).toBeTruthy();
-    const box = screen.getByRole('checkbox', { name: /Li e entendi/ });
+    // Accept controls live in a sticky footer so short windows can still click them
+    // (document scroll is disabled in styles.css).
+    const footer = screen.getByRole('contentinfo');
+    const box = within(footer).getByRole('checkbox', { name: /Li e entendi/ });
     expect((box as HTMLInputElement).checked).toBe(false);
-    const go = screen.getByRole('button', { name: 'Continuar' });
+    const go = within(footer).getByRole('button', { name: 'Continuar' });
     expect(go.hasAttribute('disabled')).toBe(true);
-    expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
+    expect(within(footer).getByRole('button', { name: 'Sair' })).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Ler os termos completos' }));
     const dialog = await screen.findByRole('dialog', { name: 'Ler os termos completos' });
     expect(within(dialog).getByText(/Uso por sua conta e risco/)).toBeTruthy();
     await user.keyboard('{Escape}');
     await user.click(box);
-    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(within(footer).getByRole('button', { name: 'Continuar' }));
     await waitFor(() =>
       expect(screen.queryByRole('heading', { name: 'Antes de começar' })).toBeNull(),
     );

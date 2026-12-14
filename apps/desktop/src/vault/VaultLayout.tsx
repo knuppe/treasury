@@ -22,13 +22,16 @@ export interface VaultLayoutProps {
  */
 export function VaultLayout({ kicker, heading, lead, dbPath, children, footer }: VaultLayoutProps) {
   return (
-    <div className="flex h-screen flex-col overflow-y-auto bg-canvas">
-      <header className="flex h-12 items-center justify-between px-6" data-tauri-drag-region>
+    <div className="flex h-full flex-col overflow-y-auto bg-canvas">
+      <header
+        className="flex h-12 shrink-0 items-center justify-between px-4 sm:px-6"
+        data-tauri-drag-region
+      >
         <Brand />
         <ThemeMenu />
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 py-10">
+      <main className="flex flex-1 items-start justify-center px-4 py-6 sm:items-center sm:px-6 sm:py-10">
         <div className="grid w-full max-w-[1040px] items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)]">
           <section className="flex flex-col gap-6 pt-2 lg:pt-10">
             <div className="flex flex-col gap-3">

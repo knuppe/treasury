@@ -3,6 +3,10 @@
  * demonstração) até esta instalação aceitar a versão vigente dos termos, e de novo quando o
  * MAIOR muda, com o "O que mudou" no topo. Sem caixa pré-marcada; "Continuar" fica desabilitado
  * até marcar; "Sair" fecha o app. O aceite (versão e data) fica fora do cofre, e nada é enviado.
+ *
+ * A página preenche a janela (`h-full`) e rola o miolo: o documento do app tem
+ * `overflow: hidden` (styles.css), então `min-h-screen` sozinho cortava o aceite em telas
+ * baixas. Checkbox e botões ficam num rodapé fixo, sempre clicáveis.
  */
 import { useState, type ReactNode } from 'react';
 
@@ -48,7 +52,7 @@ function UpdatedNotice({ current }: { current: string }) {
   return (
     <div
       role="status"
-      className="fixed bottom-4 left-1/2 z-[60] flex -translate-x-1/2 flex-wrap items-center gap-3 rounded-card border border-line pop-surface px-4 py-2 text-[13px] text-fg"
+      className="fixed bottom-4 left-1/2 z-[60] flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-card border border-line pop-surface px-4 py-2 text-[13px] text-fg"
     >
       <span>{t('termos-atualizados', { versao: current })}</span>
       <Button size="sm" variant="ghost" onClick={() => setFull(true)}>
@@ -78,82 +82,88 @@ function FirstUse() {
   const bold = (s: string) =>
     s.split('**').map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p));
   return (
-    <div className="flex min-h-screen items-start justify-center overflow-y-auto bg-canvas px-6 py-10">
-      <main
-        aria-labelledby="terms-title"
-        className="flex w-full max-w-[680px] flex-col gap-4 rounded-card border border-panel bg-surface px-7 py-6"
-      >
-        <Brand />
-        {status?.changes.length ? (
-          <section
-            aria-label={t('termos-o-que-mudou')}
-            className="rounded-card border border-accent/50 bg-accent-soft px-3 py-2 text-[13px] text-fg"
-          >
-            <h2 className="label-caps mb-1 text-accent">{t('termos-o-que-mudou')}</h2>
-            <ul className="flex flex-col gap-0.5">
-              {status.changes.map((c) => (
-                <li key={c.version}>
-                  {c.version}: {c.summary}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        <h1 id="terms-title" className="text-[22px] font-medium text-fg">
-          {t('termos-titulo')}
-        </h1>
-        <p className="text-[14px] leading-relaxed text-fg">{bold(t('termos-intro'))}</p>
-        <ul className="flex list-disc flex-col gap-2 pl-5 text-[13.5px] leading-relaxed text-fg">
-          {POINTS.map(([lead, rest]) => (
-            <li key={lead}>
-              <strong>{t(lead)}</strong> {t(rest)}
-            </li>
-          ))}
-        </ul>
-        <p className="flex flex-wrap gap-x-3 text-[13px]">
-          <button
-            type="button"
-            className="text-accent underline-offset-2 hover:underline"
-            onClick={() => setFull(true)}
-          >
-            {t('termos-ler-completos')}
-          </button>
-          <span aria-hidden className="text-dim">
-            ·
-          </span>
-          <button
-            type="button"
-            className="text-accent underline-offset-2 hover:underline"
-            onClick={() => void openExternal(AGPL_URL)}
-          >
-            {t('termos-ler-licenca')}
-          </button>
-        </p>
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line px-3 py-2.5 text-[13.5px] text-fg">
-          <input
-            type="checkbox"
-            className="mt-1 size-4 shrink-0"
-            checked={checked}
-            onChange={(e) => setChecked(e.target.checked)}
-          />
-          <strong>{t('termos-marcar')}</strong>
-        </label>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button variant="ghost" onClick={() => void quitApp()}>
-            {t('termos-sair')}
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!checked || !status}
-            loading={accept.isPending}
-            onClick={() => status && accept.mutate({ version: status.current })}
-          >
-            {t('comum-continuar')}
-          </Button>
+    <div className="flex h-full flex-col bg-canvas">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-8">
+        <main
+          aria-labelledby="terms-title"
+          className="mx-auto flex w-full max-w-[680px] flex-col gap-3 rounded-card border border-panel bg-surface px-5 py-5 sm:gap-4 sm:px-7 sm:py-6"
+        >
+          <Brand />
+          {status?.changes.length ? (
+            <section
+              aria-label={t('termos-o-que-mudou')}
+              className="rounded-card border border-accent/50 bg-accent-soft px-3 py-2 text-[13px] text-fg"
+            >
+              <h2 className="label-caps mb-1 text-accent">{t('termos-o-que-mudou')}</h2>
+              <ul className="flex flex-col gap-0.5">
+                {status.changes.map((c) => (
+                  <li key={c.version}>
+                    {c.version}: {c.summary}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          <h1 id="terms-title" className="text-[20px] font-medium text-fg sm:text-[22px]">
+            {t('termos-titulo')}
+          </h1>
+          <p className="text-[14px] leading-relaxed text-fg">{bold(t('termos-intro'))}</p>
+          <ul className="flex list-disc flex-col gap-2 pl-5 text-[13.5px] leading-relaxed text-fg">
+            {POINTS.map(([lead, rest]) => (
+              <li key={lead}>
+                <strong>{t(lead)}</strong> {t(rest)}
+              </li>
+            ))}
+          </ul>
+          <p className="flex flex-wrap gap-x-3 text-[13px]">
+            <button
+              type="button"
+              className="text-accent underline-offset-2 hover:underline"
+              onClick={() => setFull(true)}
+            >
+              {t('termos-ler-completos')}
+            </button>
+            <span aria-hidden className="text-dim">
+              ·
+            </span>
+            <button
+              type="button"
+              className="text-accent underline-offset-2 hover:underline"
+              onClick={() => void openExternal(AGPL_URL)}
+            >
+              {t('termos-ler-licenca')}
+            </button>
+          </p>
+          <p className="text-right text-[12.5px] text-dim italic">— {SIGNATURE}</p>
+        </main>
+      </div>
+      <footer className="shrink-0 border-t border-panel bg-surface px-4 py-3 sm:px-6 sm:py-3.5">
+        <div className="mx-auto flex w-full max-w-[680px] flex-col gap-3">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line px-3 py-2.5 text-[13.5px] text-fg">
+            <input
+              type="checkbox"
+              className="mt-1 size-4 shrink-0"
+              checked={checked}
+              onChange={(e) => setChecked(e.target.checked)}
+            />
+            <strong>{t('termos-marcar')}</strong>
+          </label>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button variant="ghost" onClick={() => void quitApp()}>
+              {t('termos-sair')}
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!checked || !status}
+              loading={accept.isPending}
+              onClick={() => status && accept.mutate({ version: status.current })}
+            >
+              {t('comum-continuar')}
+            </Button>
+          </div>
+          <InlineError error={accept.error} />
         </div>
-        <InlineError error={accept.error} />
-        <p className="text-right text-[12.5px] text-dim italic">— {SIGNATURE}</p>
-      </main>
+      </footer>
       <Dialog
         open={full}
         onOpenChange={setFull}

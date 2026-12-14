@@ -20,10 +20,12 @@ function FirstLanguage() {
   const locale = useLocale();
   const [saving, setSaving] = useState(false);
   return (
-    <div className="flex min-h-screen items-start justify-center overflow-y-auto bg-canvas px-6 py-10">
+    // h-full (not min-h-screen): the document never scrolls (styles.css), so the page
+    // itself must be the scroll box on short windows.
+    <div className="flex h-full items-start justify-center overflow-y-auto bg-canvas px-4 py-5 sm:px-6 sm:py-10">
       <main
         aria-labelledby="idioma-titulo"
-        className="flex w-full max-w-[440px] flex-col gap-4 rounded-card border border-panel bg-surface px-7 py-6"
+        className="flex w-full max-w-[440px] flex-col gap-4 rounded-card border border-panel bg-surface px-5 py-5 sm:px-7 sm:py-6"
       >
         <Brand />
         <h1 id="idioma-titulo" className="text-[22px] font-medium text-fg">
