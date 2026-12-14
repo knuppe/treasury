@@ -15,13 +15,27 @@ open the Agent screen to see a bill coming due. No money rule lives in it.
 
 | Origin (`source`) | Where it comes from | Note |
 |---|---|---|
-| `due` | `reports::upcoming`: expected transactions and card statements to pay within the lead time set in Settings › Notifications, plus expected transactions overdue by up to 30 days | It is the state of now: a paid bill leaves the list without anyone resolving an alert. An overdue, unpaid card statement stays with the revolving-credit alert |
+| `due` | `reports::upcoming`: expected transactions and card statements to pay within the lead time set in Settings › Notifications, plus expected transactions and card statements overdue by up to 30 days | It is the state of now: a paid bill leaves the list without anyone resolving an alert |
 | `data` | `accounts::freshness` (everyday accounts possibly incomplete), the file inbox, the sales without a recorded purchase (`portfolio::uncovered`, [sales-real-return.md](sales-real-return.md)) and the repeated transactions (copies between accounts and old repeats, `transactions::duplicates`, [import-matching.md](import-matching.md)) | The same rule as the weekly reminder and the financial health (`everyday_incomplete`) |
 | `todo` | `ai::suggestions`: first setup, no category, budget exceeded, asset without a quote, B3 import, liquidity outside the emergency fund, proposals to approve | The suggestions already covered by the two lines above are left out |
-| `alert` | New or seen alerts from the last 30 days | The types computed on the spot are left out (`LIVE_ALERT_KINDS`: `due_soon`, `budget_over`, `stale_accounts`), so the same fact does not appear twice |
+| `alert` | New or seen alerts from the last 30 days | The types computed on the spot are left out (`LIVE_ALERT_KINDS`: `due_soon`, `budget_over`, `stale_accounts`, `card_revolving`), so the same fact does not appear twice |
 | `insight` | Attention insights | The informational ones, the good news and the personal inflation stay in "What Treasury noticed" |
 
 The order is the severity (`critical`, `warning`, `info`) and, within it, the order of the table.
+
+An overdue card statement with a balance stays in the list until it is paid, whether or not the
+reminders are on. Only the card's latest overdue statement counts, while it is overdue by up to
+30 days: once a later one is overdue, the balance either went into it or was settled there.
+
+- On a card with a payment on record, the balance is revolving credit: one `critical` item for
+  the card, about the statement where the balance started and with the words of the
+  `card_revolving` alert ([notifications.md](notifications.md)). The stored alert stays in
+  Agent › Alerts and out of the list.
+- On a card with no payment on record, it may only be a payment that was never recorded: a
+  `warning` item asks for the payment to be recorded, or for the statement to be paid.
+
+The item has a key of its own (`due:late:<statement>`): dismissing the notice that the statement
+falls due does not hide the statement left unpaid.
 
 The category rules ready to be created ([learned-rules.md](learned-rules.md)) also enter as
 `todo`, and, only for those who registered some purchase in Consumption in the last 90 days, the

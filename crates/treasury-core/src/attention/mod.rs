@@ -10,7 +10,8 @@
 //!
 //! - **vencimentos** (`due`): os previstos e as faturas a pagar, direto de
 //!   `reports::upcoming`, na antecedência das notificações, mais os previstos vencidos há até
-//!   30 dias. É o estado de agora: uma conta paga sai da lista sem ninguém resolver alerta;
+//!   30 dias and each card's latest statement overdue in the same 30 days that still has a
+//!   balance. É o estado de agora: uma conta paga sai da lista sem ninguém resolver alerta;
 //! - **dados** (`data`): as contas do dia a dia sem extrato recente (`accounts::freshness`), os
 //!   arquivos esperando na caixa de entrada, as tabelas anuais embutidas que passaram da
 //!   validade (`datasets`), the sales without a recorded purchase
@@ -60,10 +61,14 @@ pub const DISMISSED_SETTING: &str = "attention.dismissed";
 pub const OVERDUE_DAYS: i64 = 30;
 /// Alertas mais antigos que isto ficam só em Agente › Alertas.
 pub const ALERT_DAYS: i64 = 30;
-/// Tipos de alerta que a lista calcula na hora (vencimentos, orçamento e contas sem extrato):
-/// o alerta gravado fica de fora para o mesmo fato não aparecer duas vezes, nem continuar
-/// aparecendo depois de resolvido na prática.
-pub const LIVE_ALERT_KINDS: &[&str] = &["due_soon", "budget_over", "stale_accounts"];
+/// Tipos de alerta que a lista calcula na hora (vencimentos, orçamento, contas sem extrato and
+/// the card statement in revolving credit): o alerta gravado fica de fora para o mesmo fato não
+/// aparecer duas vezes, nem continuar aparecendo depois de resolvido na prática.
+pub const LIVE_ALERT_KINDS: &[&str] =
+    &["due_soon", "budget_over", "stale_accounts", REVOLVING_KIND];
+/// Kind of the overdue statement of a card in revolving credit, the same as the stored alert
+/// (`notify`).
+pub const REVOLVING_KIND: &str = "card_revolving";
 /// Chave do aviso de tabelas embutidas vencidas (`datasets`).
 pub const OUTDATED_TABLES_ID: &str = "data:outdated_tables";
 /// Key of the sales without a recorded purchase ([`crate::portfolio::uncovered`]).
@@ -307,81 +312,166 @@ fn target(screen: AlertScreen) -> AlertTarget {
     }
 }
 
-/// Vencimentos: o que vence dentro da antecedência das notificações e os previstos vencidos.
+/// Due dates: what falls due within the notification lead time, the planned transactions that
+/// are overdue and each card's latest overdue statement that still has a balance.
 fn due_items(conn: &Connection, today: NaiveDate) -> Result<Vec<AttentionItem>> {
     let l = i18n::current();
     let ahead = crate::notify::prefs(conn)?.bills_days.max(1);
     let from = today - Duration::days(OVERDUE_DAYS);
     let items = crate::reports::upcoming(conn, from, OVERDUE_DAYS as u32 + ahead)?;
     let silent = crate::notify::quiet::list(conn)?;
-    Ok(items
-        .into_iter()
-        .filter(|u| u.amount < 0)
+    let brazil = crate::country::is_brazil(conn);
+    let mut out = vec![];
+    for mut u in items {
         // Recorrência marcada "sem aviso" (diarista, mesada): nem a vencer, nem vencida.
-        .filter(|u| !crate::notify::quiet::is_quiet(&silent, u.recurrence_id.as_deref()))
-        .filter_map(|u: UpcomingItem| {
-            let date = parse_date(&u.date).ok()?;
-            let days = (date - today).num_days();
-            let card = u.kind == UpcomingKind::CardDue;
-            // Fatura vencida e não paga é assunto do alerta de rotativo, com os encargos.
-            if card && days < 0 {
-                return None;
-            }
-            let title = if days < 0 {
+        if u.amount >= 0 || crate::notify::quiet::is_quiet(&silent, u.recurrence_id.as_deref()) {
+            continue;
+        }
+        let Ok(date) = parse_date(&u.date) else {
+            continue;
+        };
+        let days = (date - today).num_days();
+        let card = u.kind == UpcomingKind::CardDue;
+        let mut id = format!("due:{}:{}", u.ref_id, u.date);
+        let (kind, severity, title, body) = if card && days < 0 {
+            let Some(late) = overdue_statement(conn, &u, today, brazil)? else {
+                continue;
+            };
+            // The item is about the statement where the balance started. A key of its own:
+            // dismissing "falls due in 3 days" must not hide the statement left unpaid.
+            u.ref_id = late.statement_id;
+            u.date = late.due_date;
+            id = format!("due:late:{}", u.ref_id);
+            (late.kind, late.severity, late.title, late.body)
+        } else if days < 0 {
+            (
+                "overdue",
+                AttentionSeverity::Warning,
                 Msg::new("atencao-venceu-titulo")
                     .arg("descricao", u.description.clone())
-                    .arg("data", Arg::day_month(&u.date))
-            } else {
-                let when = Msg::new("alertas-quando").arg("dias", days);
+                    .arg("data", Arg::day_month(&u.date)),
+                Msg::new("atencao-venceu-corpo")
+                    .arg("valor", Arg::money(-u.amount, &u.currency))
+                    .arg("conta", u.account_name.clone())
+                    .arg("data", Arg::day_month(&u.date)),
+            )
+        } else {
+            let when = Msg::new("alertas-quando").arg("dias", days);
+            (
+                "due_soon",
+                if days <= 1 {
+                    AttentionSeverity::Warning
+                } else {
+                    AttentionSeverity::Info
+                },
                 if card {
                     Msg::new("alertas-vence-fatura").arg("conta", u.account_name.clone())
                 } else {
                     Msg::new("alertas-vence-conta").arg("descricao", u.description.clone())
                 }
-                .arg("quando", when)
-            };
-            let body = Msg::new(if days < 0 {
-                "atencao-venceu-corpo"
+                .arg("quando", when),
+                Msg::new("alertas-vence-corpo")
+                    .arg("valor", Arg::money(-u.amount, &u.currency))
+                    .arg("conta", u.account_name.clone())
+                    .arg("data", Arg::day_month(&u.date)),
+            )
+        };
+        out.push(AttentionItem {
+            recurrence_id: u.recurrence_id.clone(),
+            id,
+            source: AttentionSource::Due,
+            kind: kind.into(),
+            severity,
+            title: title.render(l),
+            body: body.render(l),
+            action: None,
+            route: None,
+            target: Some(if card {
+                AlertTarget {
+                    id: Some(u.ref_id.clone()),
+                    account_id: Some(u.account_id.clone()),
+                    ..target(AlertScreen::CardStatement)
+                }
             } else {
-                "alertas-vence-corpo"
-            })
-            .arg("valor", Arg::money(-u.amount, &u.currency))
-            .arg("conta", u.account_name.clone())
-            .arg("data", Arg::day_month(&u.date));
-            Some(AttentionItem {
-                recurrence_id: u.recurrence_id.clone(),
-                id: format!("due:{}:{}", u.ref_id, u.date),
-                source: AttentionSource::Due,
-                kind: if days < 0 { "overdue" } else { "due_soon" }.into(),
-                severity: if days <= 1 {
-                    AttentionSeverity::Warning
+                AlertTarget {
+                    id: Some(u.ref_id.clone()),
+                    account_id: Some(u.account_id.clone()),
+                    date: Some(u.date.clone()),
+                    ..target(AlertScreen::Transactions)
+                }
+            }),
+            alert_id: None,
+            count: 1,
+            date: Some(u.date),
+        });
+    }
+    Ok(out)
+}
+
+/// What an overdue card statement with a balance becomes in the list.
+struct LateStatement {
+    kind: &'static str,
+    severity: AttentionSeverity,
+    title: Msg,
+    body: Msg,
+    /// The statement the item is about and its due date.
+    statement_id: String,
+    due_date: String,
+}
+
+/// An overdue card statement with a balance, as it is now.
+///
+/// Only the card's latest overdue statement counts: once a later one is overdue, the balance
+/// either went into it or was settled there. On a card with a payment on record the balance is
+/// revolving credit ([`crate::cards::revolving`]): one item for the card, about the statement
+/// where it started and with the words of the stored alert. On a card with none it may only be
+/// a payment that was never recorded, so the item asks for that first.
+fn overdue_statement(
+    conn: &Connection,
+    u: &UpcomingItem,
+    today: NaiveDate,
+    brazil: bool,
+) -> Result<Option<LateStatement>> {
+    let later: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM card_statement
+                         WHERE account_id = ?1 AND due_date > ?2 AND due_date < ?3)",
+        rusqlite::params![u.account_id, u.date, fmt_date(today)],
+        |r| r.get(0),
+    )?;
+    if later {
+        return Ok(None);
+    }
+    Ok(Some(
+        match crate::cards::revolving::status(conn, &u.account_id, today)? {
+            Some(r) => LateStatement {
+                kind: REVOLVING_KIND,
+                severity: AttentionSeverity::Critical,
+                title: Msg::new("alertas-cartao-rotativo-titulo")
+                    .arg("cartao", u.account_name.clone())
+                    .arg("mes", Arg::month(&r.reference_month)),
+                body: Msg::new(if brazil {
+                    "alertas-cartao-rotativo-corpo-br"
                 } else {
-                    AttentionSeverity::Info
-                },
-                title: title.render(l),
-                body: body.render(l),
-                action: None,
-                route: None,
-                target: Some(if card {
-                    AlertTarget {
-                        id: Some(u.ref_id.clone()),
-                        account_id: Some(u.account_id.clone()),
-                        ..target(AlertScreen::CardStatement)
-                    }
-                } else {
-                    AlertTarget {
-                        id: Some(u.ref_id.clone()),
-                        account_id: Some(u.account_id.clone()),
-                        date: Some(u.date.clone()),
-                        ..target(AlertScreen::Transactions)
-                    }
-                }),
-                alert_id: None,
-                count: 1,
-                date: Some(u.date),
-            })
-        })
-        .collect())
+                    "alertas-cartao-rotativo-corpo"
+                })
+                .arg("valor", Arg::money(r.unpaid, &r.currency))
+                .arg("data", Arg::day_month(&r.due_date)),
+                statement_id: r.statement_id,
+                due_date: r.due_date,
+            },
+            None => LateStatement {
+                kind: "overdue",
+                severity: AttentionSeverity::Warning,
+                title: Msg::new("atencao-venceu-titulo")
+                    .arg("descricao", u.description.clone())
+                    .arg("data", Arg::day_month(&u.date)),
+                body: Msg::new("atencao-fatura-venceu-corpo")
+                    .arg("valor", Arg::money(-u.amount, &u.currency)),
+                statement_id: u.ref_id.clone(),
+                due_date: u.date.clone(),
+            },
+        },
+    ))
 }
 
 /// Contas sem extrato recente e arquivos esperando na caixa de entrada.

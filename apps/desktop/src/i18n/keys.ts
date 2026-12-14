@@ -2441,6 +2441,7 @@ export interface Messages {
   'atencao-dispensar-dica': never;
   'atencao-erro-item': never;
   'atencao-erro-so-interface': never;
+  'atencao-fatura-venceu-corpo': { valor: string | number };
   'atencao-gravidade-critical': never;
   'atencao-gravidade-info': never;
   'atencao-gravidade-warning': never;
@@ -22817,6 +22818,7 @@ export const KEYS: readonly MessageKey[] = [
   'atencao-dispensar-dica',
   'atencao-erro-item',
   'atencao-erro-so-interface',
+  'atencao-fatura-venceu-corpo',
   'atencao-gravidade-critical',
   'atencao-gravidade-info',
   'atencao-gravidade-warning',

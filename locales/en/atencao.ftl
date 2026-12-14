@@ -7,6 +7,7 @@ atencao-erro-item = This item cannot be dismissed.
 atencao-erro-so-interface = This can only be done in Treasury's interface.
 atencao-venceu-titulo = { $descricao } was due on { $data }
 atencao-venceu-corpo = { $valor } in { $conta } is still marked as planned. If it was paid, mark it as paid or import the statement; if not, pay it to avoid interest.
+atencao-fatura-venceu-corpo = { $valor } of this bill is still open. If you paid it, record the bill payment; if not, pay it to avoid the card's interest.
 atencao-caixa-titulo = { $n ->
     [one] 1 file waiting in the inbox
    *[other] { $n } files waiting in the inbox

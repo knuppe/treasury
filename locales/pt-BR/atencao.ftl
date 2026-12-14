@@ -7,6 +7,7 @@ atencao-erro-item = Este item não pode ser dispensado.
 atencao-erro-so-interface = Isto só pode ser feito na interface do Treasury.
 atencao-venceu-titulo = { $descricao } venceu em { $data }
 atencao-venceu-corpo = { $valor } em { $conta } continua como previsto. Se já foi pago, marque como pago ou importe o extrato; se não, pague para evitar juros.
+atencao-fatura-venceu-corpo = { $valor } continuam em aberto nesta fatura. Se já pagou, registre o pagamento da fatura; se não, pague para evitar os juros do cartão.
 atencao-caixa-titulo = { $n ->
     [one] 1 arquivo esperando na caixa de entrada
    *[other] { $n } arquivos esperando na caixa de entrada

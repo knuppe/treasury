@@ -7,6 +7,7 @@ atencao-erro-item = Este elemento no se puede descartar.
 atencao-erro-so-interface = Esto solo se puede hacer en la interfaz de Treasury.
 atencao-venceu-titulo = { $descricao } venció el { $data }
 atencao-venceu-corpo = { $valor } en { $conta } sigue como previsto. Si ya se pagó, márcalo como pagado o importa el extracto; si no, págalo para evitar intereses.
+atencao-fatura-venceu-corpo = { $valor } de este resumen siguen sin pagar. Si ya lo pagaste, registra el pago del resumen; si no, págalo para evitar los intereses de la tarjeta.
 atencao-caixa-titulo = { $n ->
     [one] 1 archivo esperando en la bandeja de entrada
    *[other] { $n } archivos esperando en la bandeja de entrada

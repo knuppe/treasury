@@ -362,3 +362,106 @@ fn outdated_embedded_tables_become_a_quiet_notice() {
     dismiss(conn, &item.id, late).unwrap();
     assert!(on(late + Duration::days(30)).is_none());
 }
+
+#[test]
+fn an_overdue_card_statement_with_a_balance_stays_until_it_is_paid() {
+    use crate::cards::{PayStatementArgs, pay_statement, statement_for};
+    use crate::transactions::testkit::{Fx, d};
+
+    let mut fx = Fx::new();
+    let bank = fx.checking("Corrente", 1_000_000);
+    // Closes on the 3rd, due on the 10th.
+    let card = fx.card("Cartão", 3, 10, None);
+    fx.txn(&card, "2026-09-15", -100_000, "Loja");
+    let oct = statement_for(fx.conn(), &card, "2026-09-15")
+        .unwrap()
+        .unwrap();
+    let pay = |fx: &mut Fx, amount: i64, date: &str| {
+        let args = PayStatementArgs {
+            statement_id: oct.clone(),
+            from_account_id: Some(bank.clone()),
+            outside: None,
+            amount: Some(amount),
+            date: Some(date.into()),
+        };
+        fx.write(|tx| pay_statement(tx, &args, d(date))).unwrap();
+    };
+    let of = |a: &Attention, kind: &str| a.items.iter().filter(|i| i.kind == kind).count();
+
+    // The day before: the statement is about to fall due.
+    let a = list(fx.conn(), d("2026-10-09")).unwrap();
+    assert_eq!(item(&a, "due_soon").title, "Fatura Cartão vence amanhã");
+
+    // Past the due date, on a card with no payment on record: it may only be a payment that
+    // was never recorded, so the item asks for that and is not called revolving credit.
+    let a = list(fx.conn(), d("2026-10-12")).unwrap();
+    let late = item(&a, "overdue");
+    assert!(late.title.starts_with("Fatura Cartão"), "{}", late.title);
+    assert!(late.title.ends_with("venceu em 10/10"), "{}", late.title);
+    assert_eq!(late.severity, AttentionSeverity::Warning);
+    assert!(late.body.contains("R$ 1.000,00"), "{}", late.body);
+    assert!(late.body.contains("registre o pagamento"), "{}", late.body);
+    let target = late.target.as_ref().unwrap();
+    assert_eq!(target.screen, AlertScreen::CardStatement);
+    assert_eq!(target.id.as_deref(), Some(oct.as_str()));
+    assert_eq!(of(&a, REVOLVING_KIND), 0);
+
+    // Paid in part: revolving credit, with the words of the alert, once. The stored alert of
+    // the same statement stays out of the list.
+    pay(&mut fx, 30_000, "2026-10-10");
+    crate::notify::run(fx.conn(), d("2026-10-12")).unwrap();
+    assert_eq!(
+        fx.count("SELECT count(*) FROM alert WHERE kind = 'card_revolving'"),
+        1
+    );
+    let a = list(fx.conn(), d("2026-10-12")).unwrap();
+    assert_eq!((of(&a, REVOLVING_KIND), of(&a, "overdue")), (1, 0));
+    let revolving = item(&a, REVOLVING_KIND);
+    assert_eq!(revolving.source, AttentionSource::Due);
+    assert_eq!(revolving.severity, AttentionSeverity::Critical);
+    assert!(revolving.title.contains("rotativo"), "{}", revolving.title);
+    assert!(revolving.body.contains("R$ 700,00"), "{}", revolving.body);
+    assert!(revolving.alert_id.is_none());
+
+    // With the reminders turned off there is no stored alert, and the item is there all the same.
+    fx.conn().execute("DELETE FROM alert", []).unwrap();
+    let a = list(fx.conn(), d("2026-10-12")).unwrap();
+    assert_eq!(of(&a, REVOLVING_KIND), 1);
+
+    // The next statement fell due unpaid as well: still one item for the card, about the
+    // statement where the balance started, more than 30 days ago by now.
+    fx.txn(&card, "2026-10-12", -20_000, "Mercado");
+    let a = list(fx.conn(), d("2026-11-12")).unwrap();
+    assert_eq!((of(&a, REVOLVING_KIND), of(&a, "overdue")), (1, 0));
+    let revolving = item(&a, REVOLVING_KIND);
+    assert_eq!(
+        revolving.target.as_ref().unwrap().id.as_deref(),
+        Some(oct.as_str())
+    );
+    assert_eq!(revolving.id, format!("due:late:{oct}"));
+    assert!(revolving.body.contains("R$ 700,00"), "{}", revolving.body);
+
+    // Dismissing the notice of the due date does not hide the statement left unpaid; dismissing
+    // the item itself does.
+    dismiss(fx.conn(), &format!("due:{oct}:2026-10-10"), d("2026-10-09")).unwrap();
+    let a = list(fx.conn(), d("2026-10-12")).unwrap();
+    assert_eq!(of(&a, REVOLVING_KIND), 1);
+    dismiss(fx.conn(), &format!("due:late:{oct}"), d("2026-10-12")).unwrap();
+    let a = list(fx.conn(), d("2026-10-12")).unwrap();
+    assert_eq!(of(&a, REVOLVING_KIND), 0);
+    fx.conn()
+        .execute("DELETE FROM setting WHERE key = ?1", [DISMISSED_SETTING])
+        .unwrap();
+
+    // Paid in full: it leaves the list by itself, even with the alert still open.
+    crate::notify::run(fx.conn(), d("2026-10-12")).unwrap();
+    pay(&mut fx, 70_000, "2026-10-12");
+    let a = list(fx.conn(), d("2026-10-13")).unwrap();
+    assert_eq!((of(&a, REVOLVING_KIND), of(&a, "overdue")), (0, 0));
+    assert_eq!(
+        fx.count(
+            "SELECT count(*) FROM alert WHERE kind = 'card_revolving' AND status <> 'resolved'"
+        ),
+        1
+    );
+}
