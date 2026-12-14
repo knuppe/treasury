@@ -1170,10 +1170,10 @@ Usado por:
 - rustix 1.1.5 (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT), Dan Gohman <dev@sunfishcode.online>, Jakub Konka <kubkon@jakubkonka.com>
 - rustversion 1.0.23 (MIT OR Apache-2.0), David Tolnay <dtolnay@gmail.com>
 - semver 1.0.28 (MIT OR Apache-2.0), David Tolnay <dtolnay@gmail.com>
-- serde 1.0.229 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+- serde 1.0.230 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
 - serde-untagged 0.1.9 (MIT OR Apache-2.0), David Tolnay <dtolnay@gmail.com>
-- serde_core 1.0.229 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
-- serde_derive 1.0.229 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+- serde_core 1.0.230 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+- serde_derive 1.0.230 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
 - serde_derive_internals 0.29.1 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
 - serde_derive_internals 0.30.0 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
 - serde_json 1.0.157 (MIT OR Apache-2.0)
@@ -1265,10 +1265,10 @@ Usado por:
 - rustversion 1.0.23 (MIT OR Apache-2.0), David Tolnay <dtolnay@gmail.com>
 - ryu 1.0.23 (Apache-2.0 OR BSL-1.0), David Tolnay <dtolnay@gmail.com>
 - semver 1.0.28 (MIT OR Apache-2.0), David Tolnay <dtolnay@gmail.com>
-- serde 1.0.229 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+- serde 1.0.230 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
 - serde-untagged 0.1.9 (MIT OR Apache-2.0), David Tolnay <dtolnay@gmail.com>
-- serde_core 1.0.229 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
-- serde_derive 1.0.229 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+- serde_core 1.0.230 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
+- serde_derive 1.0.230 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
 - serde_derive_internals 0.29.1 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
 - serde_derive_internals 0.30.0 (MIT OR Apache-2.0), Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>
 - serde_json 1.0.157 (MIT OR Apache-2.0)
