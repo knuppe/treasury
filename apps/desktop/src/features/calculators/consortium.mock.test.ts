@@ -110,6 +110,13 @@ describe('consórcio simulator (mock)', () => {
     })) as ConsortiumSimulation;
     expect(defaults.assumptions.months).toMatchObject({ value: 90, source: 'reference' });
     expect(defaults.assumptions.fin_rate).toMatchObject({ value: 0.2632, date: '2026-10-31' });
+    // Today's CDI (14.90%) is above its ten-year average, so the average is the default.
+    expect(defaults.assumptions.invest_rate).toMatchObject({
+      value: 0.0935,
+      source: 'vault_average',
+      date: '2026-10-30',
+    });
+    expect(defaults.notes.some((n) => n.includes('média do CDI em dez anos'))).toBe(true);
     await mockCall('country.set', { country: 'PT' });
     await expect(mockCall('debt.consortium_reference', {})).rejects.toMatchObject({
       message: 'o simulador de consórcio só existe para cofres do Brasil',

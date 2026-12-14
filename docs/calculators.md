@@ -68,7 +68,10 @@ the money already saved. For a home it also asks the rent paid today, which is w
 contemplation its value. Everything else starts from the official numbers, filled in by the core:
 
 - group term and total administration fee: the Banco Central average for that kind of asset;
-- return of the person's money: the vault's CDI;
+- return of the person's money: the vault's CDI of today, or the CDI's ten-year average when that is
+  lower. The account holds one rate for the whole term, which can be decades, so today's CDI only
+  stands while it is not above its own long average; a note in the result says when the average was
+  used, and "Use the ten-year CDI average" brings it back after the person types another rate;
 - correction of the credit and of the price: twelve months of the INCC (homes) or the IPCA (the rest);
 - financing: the Banco Central average rate, over 360, 48 or 36 months.
 

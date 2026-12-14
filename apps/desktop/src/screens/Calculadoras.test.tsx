@@ -84,7 +84,12 @@ describe('16 · Calculadoras', () => {
     expect(within(premises).getByText('217 meses')).toBeTruthy();
     expect(within(premises).getByText('21,19% no total')).toBeTruthy();
     expect(within(premises).getAllByText('média do Banco Central em jun/26')).toHaveLength(2);
-    expect(within(premises).getByText('CDI em 30/10/2026')).toBeTruthy();
+    // One rate holds for the whole term: the CDI's ten-year average, lower than today's CDI.
+    expect(within(premises).getByText('9,35% ao ano')).toBeTruthy();
+    expect(within(premises).getByText('média do CDI em 10 anos, até 30/10/2026')).toBeTruthy();
+    expect(
+      screen.getByText(/O rendimento do seu dinheiro é a média do CDI em dez anos/),
+    ).toBeTruthy();
     expect(within(premises).getByText(/^INCC de 12 meses até /)).toBeTruthy();
     expect(within(premises).getByText('média do Banco Central em out/26')).toBeTruthy();
     // Without a cost of waiting the month makes no difference, and the notes say so.
@@ -123,6 +128,18 @@ describe('16 · Calculadoras', () => {
     await user.click(average);
     await waitFor(() => expect(term.value).toBe('217'));
     await waitFor(() => expect(within(assumed()).queryByText('informado por você')).toBeNull());
+    // Today's CDI is one click away, and so is the way back to the average.
+    const longAverage = { name: 'Usar média de 10 anos do CDI' };
+    expect(screen.queryByRole('button', longAverage)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Usar CDI anualizado' }));
+    expect(await within(assumed()).findByText('14,90% ao ano')).toBeTruthy();
+    expect(within(assumed()).getByText('informado por você')).toBeTruthy();
+    expect(screen.queryByText(/O rendimento do seu dinheiro é a média do CDI/)).toBeNull();
+    const back = screen.getByRole('button', longAverage);
+    expect(back.title).toBe('Média do CDI em 10 anos: 9,35% ao ano (até 30/10/2026)');
+    await user.click(back);
+    expect(await within(assumed()).findByText('9,35% ao ano')).toBeTruthy();
+    expect(screen.queryByRole('button', longAverage)).toBeNull();
 
     // With the family's rent as the cost of waiting, an early contemplation is worth something.
     await user.click(screen.getByRole('button', { name: 'Usar o aluguel da família' }));

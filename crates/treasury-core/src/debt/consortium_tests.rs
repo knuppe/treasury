@@ -404,6 +404,7 @@ fn missing_numbers_come_from_the_official_averages_and_say_so() {
     let day = chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap();
     let vault = VaultRates {
         cdi: Some((0.1365, day)),
+        cdi_average: None,
         index: Some((0.0463, day)),
     };
     let v = run(
@@ -424,6 +425,119 @@ fn missing_numbers_come_from_the_official_averages_and_say_so() {
     // The screen names the index only when the rate is the vault's.
     assert_eq!(v.assumptions.index_series.as_deref(), Some("ipca"));
     assert!(close(v.assumptions.discount_rate, 0.1365 * 0.85, 1e-12));
+    assert!(
+        !v.notes
+            .contains(&t("nucleo-consorcio-nota-rendimento-medio"))
+    );
+
+    // One rate holds for the whole term: with today's CDI above its ten-year average, the
+    // average is the default, named as such and explained in the notes.
+    let args = ConsortiumArgs {
+        segment: ConsortiumSegment::Car,
+        price: 7_500_000,
+        ..ConsortiumArgs::default()
+    };
+    let high = VaultRates {
+        cdi_average: Some(0.0935),
+        ..vault.clone()
+    };
+    let v = run(&args, &high).unwrap();
+    let rate = &v.assumptions.invest_rate;
+    assert_eq!(
+        (rate.value, rate.source.as_str()),
+        (0.0935, "vault_average")
+    );
+    assert_eq!(rate.date.as_deref(), Some("2026-12-03"));
+    assert!(close(v.assumptions.discount_rate, 0.0935 * 0.85, 1e-12));
+    assert!(
+        v.notes
+            .contains(&t("nucleo-consorcio-nota-rendimento-medio"))
+    );
+    // Today's CDI below the average stays, and so does the number the person typed.
+    let low = VaultRates {
+        cdi_average: Some(0.15),
+        ..vault.clone()
+    };
+    let v = run(&args, &low).unwrap();
+    assert_eq!(v.assumptions.invest_rate.source, "vault");
+    assert_eq!(v.assumptions.invest_rate.value, 0.1365);
+    let typed = ConsortiumArgs {
+        invest_rate: Some(0.12),
+        ..args
+    };
+    let v = run(&typed, &high).unwrap();
+    assert_eq!(v.assumptions.invest_rate.source, "user");
+}
+
+/// The same daily CDI (% a day) on every business day of the range.
+fn seed_cdi(api: &Api, from: chrono::NaiveDate, to: chrono::NaiveDate, daily: &str) {
+    use crate::finance::calendar::is_business_day;
+    let v: rust_decimal::Decimal = daily.parse().unwrap();
+    let mut vals = vec![];
+    let mut d = from;
+    while d <= to {
+        if is_business_day(d) {
+            vals.push((d, v, false));
+        }
+        d = d.succ_opt().unwrap();
+    }
+    api.with_session(|s, _| crate::indices::upsert_values(s.db.conn(), "cdi", &vals, "teste"))
+        .unwrap();
+}
+
+#[test]
+fn the_default_return_is_the_lower_of_the_cdi_and_its_ten_year_average() {
+    let (_d, api) = api();
+    let today = crate::time::today_local();
+    let simulate = || {
+        api.call("debt.consortium_simulate", json!({"price": 20_000_000}))
+            .unwrap()["assumptions"]["invest_rate"]
+            .clone()
+    };
+    // No CDI in the vault: the fixed fallback.
+    assert_eq!(simulate()["source"], "default");
+
+    // Only the last two years: there is no ten-year average, so today's CDI is the default.
+    let recent = add_months(today, -24);
+    seed_cdi(&api, recent, today, "0.05");
+    let now = simulate();
+    assert_eq!(now["source"], "vault");
+    let cdi_now = 1.0005f64.powf(252.0) - 1.0;
+    assert!(close(now["value"].as_f64().unwrap(), cdi_now, 1e-9));
+
+    // The eight years before that at a lower rate: the average of the ten years is lower than
+    // today's CDI and becomes the default; it is the geometric mean, 252 business days a year.
+    seed_cdi(
+        &api,
+        add_months(today, -120),
+        recent.pred_opt().unwrap(),
+        "0.03",
+    );
+    let avg = simulate();
+    assert_eq!(avg["source"], "vault_average");
+    let value = avg["value"].as_f64().unwrap();
+    let (low, high) = (1.0003f64.powf(252.0) - 1.0, cdi_now);
+    assert!(value > low && value < high, "{value}");
+    // About two tenths of the days at the higher rate.
+    let expected = (0.8 * 1.0003f64.ln() + 0.2 * 1.0005f64.ln()) * 252.0;
+    assert!(close(value, expected.exp() - 1.0, 2e-3), "{value}");
+    // A number typed by the person comes before both.
+    let typed = api
+        .call(
+            "debt.consortium_simulate",
+            json!({"price": 20_000_000, "invest_rate": 0.2}),
+        )
+        .unwrap();
+    assert_eq!(typed["assumptions"]["invest_rate"]["source"], "user");
+
+    // Higher rates in the past: the average is above today's CDI, which stays.
+    seed_cdi(
+        &api,
+        add_months(today, -120),
+        recent.pred_opt().unwrap(),
+        "0.07",
+    );
+    assert_eq!(simulate()["source"], "vault");
 }
 
 #[test]

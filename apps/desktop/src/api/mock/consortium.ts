@@ -1,8 +1,8 @@
 /**
  * Mock of the consórcio × invest × finance simulator (`debt/consortium.rs`): the same month by
  * month account as the core, with the Banco Central's June 2026 averages. The vault's indices
- * are the fixed references of the mock (CDI 14.90%, INCC and IPCA of twelve months and of ten
- * years), so tests and screenshots do not depend on the day.
+ * are the fixed references of the mock (CDI 14.90% and its ten-year average, INCC and IPCA of
+ * twelve months and of ten years), so tests and screenshots do not depend on the day.
  */
 import { t } from '@/i18n';
 
@@ -62,9 +62,10 @@ const SEGMENTS: Record<ConsortiumSegment, Omit<ConsortiumSegmentReference, 'segm
   },
 };
 
-/** What the mock vault "collected": CDI and the index windows. */
+/** What the mock vault "collected": CDI, its ten-year average and the index windows. */
 const VAULT = {
   cdi: { rate: 0.149, date: '2026-10-30' },
+  cdiAverage: 0.0935,
   indexes: [
     { series_id: 'incc', window_months: 12, rate: 0.0674, date: '2026-10-01' },
     { series_id: 'incc', window_months: 120, rate: 0.0664, date: '2026-10-01' },
@@ -179,8 +180,13 @@ function resolve(a: ConsortiumArgs): { i: Inputs; assumptions: ConsortiumAssumpt
   const series = segment === 'real_estate' ? 'incc' : 'ipca';
   const idx = VAULT.indexes.find((x) => x.series_id === series && x.window_months === 12)!;
   const indexRate = a.index_rate != null ? user(a.index_rate) : from(idx.rate, 'vault', idx.date);
+  // One rate for the whole term: today's CDI only while it is not above its long average.
   const investRate =
-    a.invest_rate != null ? user(a.invest_rate) : from(VAULT.cdi.rate, 'vault', VAULT.cdi.date);
+    a.invest_rate != null
+      ? user(a.invest_rate)
+      : VAULT.cdiAverage < VAULT.cdi.rate
+        ? from(VAULT.cdiAverage, 'vault_average', VAULT.cdi.date)
+        : from(VAULT.cdi.rate, 'vault', VAULT.cdi.date);
   const finRate =
     a.fin_rate != null
       ? user(a.fin_rate)
@@ -556,6 +562,9 @@ export function simulateConsortium(a: ConsortiumArgs): ConsortiumSimulation {
   if (i.waiting <= 0) notes.push(t('nucleo-consorcio-nota-sem-espera'));
   if (purchase == null) notes.push(t('nucleo-consorcio-nota-nao-alcanca'));
   if (!i.exempt) notes.push(t('nucleo-consorcio-nota-imposto'));
+  if (assumptions.invest_rate.source === 'vault_average') {
+    notes.push(t('nucleo-consorcio-nota-rendimento-medio'));
+  }
   notes.push(t('nucleo-consorcio-nota-sorteio'), t('nucleo-consorcio-nota-estimativa'));
   return {
     assumptions,

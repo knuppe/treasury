@@ -5,7 +5,8 @@ import type { RateAssumption } from "./RateAssumption";
 
 export type ConsortiumAssumptions = { segment: ConsortiumSegment, 
 /**
- * `source`: `user`, `reference` (official average, with its date), `vault` or `default`.
+ * `source`: `user`, `reference` (official average, with its date), `vault`,
+ * `vault_average` (only `invest_rate`: the CDI's ten-year average) or `default`.
  */
 months: RateAssumption, admin_fee: RateAssumption, reserve_fund: RateAssumption, index_rate: RateAssumption, 
 /**

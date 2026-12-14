@@ -339,7 +339,8 @@ pub struct ConsortiumInput {
     /// last 12 months of INCC for real estate and of IPCA for the rest).
     #[schemars(range(min = -0.5, max = 3.0))]
     pub index_rate: Option<f64>,
-    /// Gross yearly return of the person's own money, as a fraction (default: the vault's CDI).
+    /// Gross yearly return of the person's own money, as a fraction (default: the vault's CDI
+    /// of today, or its ten-year average when that is lower).
     #[schemars(range(min = -0.5, max = 3.0))]
     pub invest_rate: Option<f64>,
     /// Income tax on that return (default `regressive`).

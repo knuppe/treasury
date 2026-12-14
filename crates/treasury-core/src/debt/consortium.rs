@@ -57,6 +57,8 @@ pub const MAX_MONTHS: u32 = 480;
 pub const MAX_HORIZON: u32 = 600;
 /// Long-term income tax rate of the regressive table, used in the discount rate.
 const LONG_TERM_TAX: f64 = 0.15;
+/// Years of the CDI average that stands in for the return of the person's money.
+pub const CDI_AVERAGE_YEARS: u32 = 10;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
@@ -214,7 +216,8 @@ pub struct ConsortiumArgs {
 #[ts(export)]
 pub struct ConsortiumAssumptions {
     pub segment: ConsortiumSegment,
-    /// `source`: `user`, `reference` (official average, with its date), `vault` or `default`.
+    /// `source`: `user`, `reference` (official average, with its date), `vault`,
+    /// `vault_average` (only `invest_rate`: the CDI's ten-year average) or `default`.
     pub months: RateAssumption,
     pub admin_fee: RateAssumption,
     pub reserve_fund: RateAssumption,
@@ -567,6 +570,8 @@ fn brazil_only(conn: &Connection) -> Result<()> {
 pub struct VaultRates {
     /// Annualised CDI and its date.
     pub cdi: Option<(f64, NaiveDate)>,
+    /// Yearly average of the CDI over [`CDI_AVERAGE_YEARS`], when the vault has all of them.
+    pub cdi_average: Option<f64>,
     /// Twelve months of the segment's index and the last month.
     pub index: Option<(f64, NaiveDate)>,
 }
@@ -708,10 +713,15 @@ fn resolve(a: &ConsortiumArgs, vault: &VaultRates) -> Result<(Inputs, Consortium
         (None, Some((v, d))) => from(v, "vault", Some(&fmt_date(d))),
         (None, None) => from(0.05, "default", None),
     };
-    let invest_rate = match (a.invest_rate, vault.cdi) {
-        (Some(v), _) => user(v),
-        (None, Some((v, d))) => from(v, "vault", Some(&fmt_date(d))),
-        (None, None) => from(0.10, "default", None),
+    // The account holds one rate for the whole term, which can be decades: today's CDI stands
+    // only while it is not above its own long average.
+    let invest_rate = match (a.invest_rate, vault.cdi, vault.cdi_average) {
+        (Some(v), ..) => user(v),
+        (None, Some((now, d)), Some(avg)) if avg < now => {
+            from(avg, "vault_average", Some(&fmt_date(d)))
+        }
+        (None, Some((v, d)), _) => from(v, "vault", Some(&fmt_date(d))),
+        (None, None, _) => from(0.10, "default", None),
     };
     let fin_rate = match (a.fin_rate, r.fin_rate) {
         (Some(v), _) => Some(user(v)),
@@ -1199,6 +1209,9 @@ fn notes(i: &Inputs, a: &ConsortiumAssumptions, invest_bought: bool) -> Vec<Stri
     if a.tax == ConsortiumTax::Regressive {
         out.push(t("nucleo-consorcio-nota-imposto"));
     }
+    if a.invest_rate.source == "vault_average" {
+        out.push(t("nucleo-consorcio-nota-rendimento-medio"));
+    }
     out.push(t("nucleo-consorcio-nota-sorteio"));
     out.push(t("nucleo-consorcio-nota-estimativa"));
     out
@@ -1265,14 +1278,42 @@ pub fn run(a: &ConsortiumArgs, vault: &VaultRates) -> Result<ConsortiumSimulatio
     })
 }
 
-/// `debt.consortium_simulate`: fills what is missing with the vault's CDI and the last twelve
-/// months of the segment's index.
+/// Yearly average of the CDI over the last [`CDI_AVERAGE_YEARS`] (geometric, 252 business days
+/// a year). `None` unless the vault has the whole window: it starts where it should, reaches
+/// today and has no long hole.
+fn cdi_average(conn: &Connection, today: NaiveDate) -> Result<Option<f64>> {
+    use rust_decimal::prelude::ToPrimitive;
+    let from = add_months(today, -12 * CDI_AVERAGE_YEARS as i32);
+    let days = crate::indices::daily_rates(conn, "cdi", from, today)?;
+    let (Some((first, _)), Some((last, _))) = (days.first(), days.last()) else {
+        return Ok(None);
+    };
+    if (*first - from).num_days() > 10
+        || (today - *last).num_days() > 10
+        || days.len() < 240 * CDI_AVERAGE_YEARS as usize
+    {
+        return Ok(None);
+    }
+    let log: f64 = days
+        .iter()
+        .map(|(_, r)| (1.0 + r.to_f64().unwrap_or(0.0) / 100.0).ln())
+        .sum();
+    Ok(Some((log * 252.0 / days.len() as f64).exp() - 1.0))
+}
+
+/// `debt.consortium_simulate`: fills what is missing with the vault's CDI (today's, or its
+/// ten-year average when that is lower) and the last twelve months of the segment's index.
 pub fn simulate(conn: &Connection, a: &ConsortiumArgs) -> Result<ConsortiumSimulation> {
     brazil_only(conn)?;
     let today = today_local();
     let vault = VaultRates {
         cdi: if a.invest_rate.is_none() {
             fi::cdi_annual(conn, today)?
+        } else {
+            None
+        },
+        cdi_average: if a.invest_rate.is_none() {
+            cdi_average(conn, today)?
         } else {
             None
         },

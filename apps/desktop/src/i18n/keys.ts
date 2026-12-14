@@ -5897,6 +5897,7 @@ export interface Messages {
   'consorcio-fin-entrada-dica': never;
   'consorcio-fin-prazo': never;
   'consorcio-fonte-cdi': { data: string | number };
+  'consorcio-fonte-cdi-media': { data: string | number };
   'consorcio-fonte-indice': { data: string | number; nome: string | number };
   'consorcio-fonte-media': { data: string | number };
   'consorcio-fonte-padrao': never;
@@ -5980,6 +5981,8 @@ export interface Messages {
   'consorcio-primeira-parcela': never;
   'consorcio-rendimento': never;
   'consorcio-rendimento-dica': never;
+  'consorcio-rendimento-media': never;
+  'consorcio-rendimento-media-dica': { data: string | number; taxa: string | number };
   'consorcio-reserva': never;
   'consorcio-reserva-dica': never;
   'consorcio-saida-da-carta': { pct: string | number };
@@ -13612,6 +13615,7 @@ export interface Messages {
   'nucleo-consorcio-nota-imposto': never;
   'nucleo-consorcio-nota-nao-alcanca': never;
   'nucleo-consorcio-nota-parcela': never;
+  'nucleo-consorcio-nota-rendimento-medio': never;
   'nucleo-consorcio-nota-sem-espera': never;
   'nucleo-consorcio-nota-sorteio': never;
   'nucleo-contas-anuidade-erro-desconto': never;
@@ -26163,6 +26167,7 @@ export const KEYS: readonly MessageKey[] = [
   'consorcio-fin-entrada-dica',
   'consorcio-fin-prazo',
   'consorcio-fonte-cdi',
+  'consorcio-fonte-cdi-media',
   'consorcio-fonte-indice',
   'consorcio-fonte-media',
   'consorcio-fonte-padrao',
@@ -26242,6 +26247,8 @@ export const KEYS: readonly MessageKey[] = [
   'consorcio-primeira-parcela',
   'consorcio-rendimento',
   'consorcio-rendimento-dica',
+  'consorcio-rendimento-media',
+  'consorcio-rendimento-media-dica',
   'consorcio-reserva',
   'consorcio-reserva-dica',
   'consorcio-saida-da-carta',
@@ -33026,6 +33033,7 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-consorcio-nota-imposto',
   'nucleo-consorcio-nota-nao-alcanca',
   'nucleo-consorcio-nota-parcela',
+  'nucleo-consorcio-nota-rendimento-medio',
   'nucleo-consorcio-nota-sem-espera',
   'nucleo-consorcio-nota-sorteio',
   'nucleo-contas-anuidade-erro-desconto',

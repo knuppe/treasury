@@ -160,6 +160,8 @@ function Premises({
               data: monthOf(r.date),
             })
           : t('consorcio-fonte-cdi', { data: r.date ? formatDate(r.date) : '' });
+      case 'vault_average':
+        return t('consorcio-fonte-cdi-media', { data: r.date ? formatDate(r.date) : '' });
       default:
         return t('consorcio-fonte-padrao');
     }
@@ -823,6 +825,16 @@ export function ConsortiumCalculator({ refs }: { refs: RateReferences | undefine
 
   // What each field shows while the person has typed nothing: the number the account is using.
   const used = data?.assumptions;
+  // The return the account picks by itself, kept for the way back once the person types one.
+  const [ownReturn, setOwnReturn] = useState<RateAssumption | null>(null);
+  const own = used && used.invest_rate.source !== 'user' ? used.invest_rate : null;
+  if (
+    own &&
+    (own.value !== ownReturn?.value ||
+      own.source !== ownReturn.source ||
+      own.date !== ownReturn.date)
+  )
+    setOwnReturn(own);
   const example = EXAMPLE[segment];
   const shown = {
     months: months ?? used?.months.value ?? example.months,
@@ -1024,6 +1036,18 @@ export function ConsortiumCalculator({ refs }: { refs: RateReferences | undefine
                     ]}
                     onUse={setInvestRate}
                   />
+                  {investRate != null && ownReturn?.source === 'vault_average' ? (
+                    <Chips>
+                      <UseValue
+                        label={t('consorcio-rendimento-media')}
+                        title={t('consorcio-rendimento-media-dica', {
+                          taxa: pctLabel(ownReturn.value),
+                          data: ownReturn.date ? formatDate(ownReturn.date) : '',
+                        })}
+                        onUse={() => setInvestRate(null)}
+                      />
+                    </Chips>
+                  ) : null}
                 </span>
               }
             />
