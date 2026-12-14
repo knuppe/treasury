@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mockCallLog } from '@/api/mock';
 import { VIEWS } from '@/features/reports/model/period';
+import { resetSharedFilters } from '@/features/reports/model/sharedFilters';
 import { formatMonthLong, todayIso } from '@/lib/format';
 import { monthBounds, monthOf, shiftMonth } from '@/lib/months';
 import { chartOption, chartProps, clearCharts } from '@/test/echartsMock';
@@ -17,7 +18,10 @@ vi.mock('@/charts/EChart', () => import('@/test/echartsMock'));
 
 const month = monthOf(todayIso());
 
-beforeEach(() => clearCharts());
+beforeEach(() => {
+  clearCharts();
+  resetSharedFilters();
+});
 
 function hashSearch(): URLSearchParams {
   return new URLSearchParams(window.location.hash.split('?')[1] ?? '');
@@ -361,6 +365,25 @@ describe('Reports', () => {
     await user.click(screen.getByRole('radio', { name: 'Competência' }));
     await waitFor(() => expect(hashSearch().get('basis')).toBe('accrual'));
     expect(hashSearch().get('from')).toBe('2026-03-01');
+  });
+
+  it('keeps the period when switching visualizations and IR', async () => {
+    const user = userEvent.setup();
+    renderApp('unlocked', {}, '#/relatorios?v=fluxo&p=3m&member=mem-ana');
+    await screen.findByText(/Fig\. 01/);
+    expect(hashSearch().get('p')).toBe('3m');
+    await user.click(screen.getByRole('tab', { name: /Composição/ }));
+    await waitFor(() => expect(hashSearch().get('v')).toBe('composicao'));
+    expect(hashSearch().get('p')).toBe('3m');
+    expect(hashSearch().get('member')).toBe('mem-ana');
+    await user.click(screen.getByRole('tab', { name: /Imposto de renda/ }));
+    await waitFor(() => expect(hashSearch().get('v')).toBe('ir'));
+    expect(hashSearch().get('p')).toBe('3m');
+    expect(hashSearch().get('member')).toBe('mem-ana');
+    await user.click(screen.getByRole('tab', { name: /Fluxo/ }));
+    await waitFor(() => expect(hashSearch().get('v')).toBe('fluxo'));
+    expect(hashSearch().get('p')).toBe('3m');
+    expect(hashSearch().get('member')).toBe('mem-ana');
   });
 
   it('privacy: tooltips and axes without values', async () => {

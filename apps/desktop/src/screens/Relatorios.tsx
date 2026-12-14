@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType } from 'react';
+import { useEffect, useMemo, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { useBudget } from '@/api/hooks/budget';
@@ -39,6 +39,7 @@ import {
   type ReportFilters,
   type ViewId,
 } from '@/features/reports/model/period';
+import { rememberSharedFilters, withSharedFilters } from '@/features/reports/model/sharedFilters';
 import { t } from '@/i18n';
 import { todayIso } from '@/lib/format';
 import { monthOf } from '@/lib/months';
@@ -91,15 +92,33 @@ export default function Relatorios() {
     filters.view === 'fluxo'
       ? (settings.data?.flow_basis ?? 'cash')
       : (defaults.data?.basis ?? 'accrual');
-  const setFilters = (f: ReportFilters) =>
+  const setFilters = (f: ReportFilters) => {
+    rememberSharedFilters(f);
     setParams(new URLSearchParams(filtersSearch(f)), { replace: true });
+  };
   // As abas IR e Saúde financeira têm filtros próprios (ano, titular, mês): ficam fora de
-  // `ReportFilters`.
+  // `ReportFilters`, but the shared period / member / account stay in the URL so coming
+  // back to Fluxo (etc.) does not force the person to pick the period again.
   // Apuração de IR e DARF: só no Brasil (docs/countries.md).
   const features = useCountryFeatures();
   const ir = features.br_income_tax && params.get('v') === 'ir';
   const saude = params.get('v') === 'saude';
   const own = ir || saude;
+  useEffect(() => {
+    if (!own) rememberSharedFilters(filters);
+  }, [own, filters]);
+
+  const setView = (v: string) => {
+    const kept = withSharedFilters(filters);
+    rememberSharedFilters(kept);
+    if (v === 'ir' || v === 'saude') {
+      const next = new URLSearchParams(filtersSearch(kept));
+      next.set('v', v);
+      setParams(next, { replace: true });
+      return;
+    }
+    setFilters({ ...kept, view: v as ViewId });
+  };
   usePageContext({
     screen: 'relatorios',
     title: `${meta.index} · ${meta.title}`,
@@ -153,14 +172,7 @@ export default function Relatorios() {
           usesPeriod={USES_PERIOD.has(filters.view)}
         />
       )}
-      <Tabs
-        value={ir ? 'ir' : saude ? 'saude' : filters.view}
-        onValueChange={(v) =>
-          v === 'ir' || v === 'saude'
-            ? setParams(new URLSearchParams({ v }), { replace: true })
-            : setFilters({ ...filters, view: v as ViewId })
-        }
-      >
+      <Tabs value={ir ? 'ir' : saude ? 'saude' : filters.view} onValueChange={setView}>
         <TabsList aria-label={t('relatorios-visualizacoes')}>
           {VIEWS.map((v, i) => (
             <TabsTrigger key={v.id} value={v.id} title={v.question}>
