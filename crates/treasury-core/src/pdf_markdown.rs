@@ -534,111 +534,14 @@ fn ocr_markdown(bytes: &[u8]) -> Result<MdDocument, String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn g(x: f64, y: f64, s: &str) -> Vec<Glyph> {
-        // One character per letter, 5 points each, font 10.
-        s.chars()
-            .enumerate()
-            .map(|(i, c)| Glyph {
-                x: x + i as f64 * 5.0,
-                y,
-                end: x + i as f64 * 5.0 + 5.0,
-                size: 10.0,
-                text: c.to_string(),
-            })
-            .collect()
-    }
-
-    #[test]
-    fn columns_become_a_table_and_text_stays_whole() {
-        let mut glyphs = vec![];
-        glyphs.extend(g(10.0, 10.0, "Banco Exemplo"));
-        for (i, (d, desc, v)) in [
-            ("Data", "Descrição", "Valor"),
-            ("01/10", "PADARIA BOM PAO", "-23,90"),
-            ("02/10", "PIX RECEBIDO", "1.250,00"),
-            ("03/10", "LUZ", "-187,44"),
-        ]
-        .iter()
-        .enumerate()
-        {
-            let y = 40.0 + i as f64 * 12.0;
-            glyphs.extend(g(10.0, y, d));
-            glyphs.extend(g(80.0, y, desc));
-            glyphs.extend(g(200.0, y, v));
-        }
-        // Adjustment space inside a word (kerning) does not break the cell.
-        let mut kern = g(10.0, 100.0, "Saldo");
-        for k in kern.iter_mut().skip(1) {
-            k.x += 1.5;
-            k.end += 1.5;
-        }
-        glyphs.extend(kern);
-        let lines = lines_of(glyphs);
-        let refs: Vec<&Line> = lines.iter().collect();
-        let md = page_markdown(&refs, 10.0);
-        assert!(md.contains("| Data | Descrição | Valor |"), "{md}");
-        assert!(md.contains("| 02/10 | PIX RECEBIDO | 1.250,00 |"), "{md}");
-        assert!(md.contains("Banco Exemplo"));
-        assert!(md.contains("Saldo"), "{md}");
-        let all: String = refs.iter().map(|l| l.text()).collect();
-        assert_eq!(fingerprint(&md), fingerprint(&all));
-    }
-
-    #[test]
-    fn page_numbers_and_repeated_headers_leave() {
-        assert!(page_number("Página 3 de 10"));
-        assert!(page_number("3/10"));
-        assert!(page_number("- 2 -"));
-        assert!(!page_number("Total 3"));
-        let page = |n: usize| {
-            let mut v = vec![];
-            v.extend(g(10.0, 5.0, "Fundo Exemplo · Extrato"));
-            v.extend(g(10.0, 300.0, &format!("Linha de conteudo {n}")));
-            v.extend(g(10.0, 800.0, &format!("{n}")));
-            lines_of(v)
-        };
-        let pages = vec![page(1), page(2), page(3)];
-        let drop = running_lines(&pages, &[842.0; 3]);
-        assert_eq!(drop[0], [false, false, true]);
-        assert_eq!(drop[1], [true, false, true]);
-        assert_eq!(drop[2], [true, false, true]);
-    }
-}
+#[path = "pdf_markdown_tests.rs"]
+mod tests;
 
 /// Manual check: `PDF_MD_DIR=pasta cargo test -p treasury-core --lib -- --ignored
 /// pdf_markdown::manual` writes `<file>.md` next to each PDF in the folder.
 #[cfg(test)]
-mod manual {
-    #[test]
-    #[ignore]
-    fn converts_the_pdfs_of_a_folder() {
-        let Ok(dir) = std::env::var("PDF_MD_DIR") else {
-            return;
-        };
-        for e in std::fs::read_dir(dir).unwrap() {
-            let p = e.unwrap().path();
-            if p.extension().and_then(|x| x.to_str()) != Some("pdf") {
-                continue;
-            }
-            let bytes = std::fs::read(&p).unwrap();
-            let t = std::time::Instant::now();
-            let d = super::markdown(&bytes, None).unwrap();
-            let md = d.markdown();
-            println!(
-                "{} · {:?} · {} chars · {:?} · texto corrido em {:?}",
-                p.display(),
-                d.engine,
-                md.len(),
-                t.elapsed(),
-                d.plain_pages
-            );
-            std::fs::write(p.with_extension("treasury.md"), md).unwrap();
-        }
-    }
-}
+#[path = "pdf_markdown_manual_tests.rs"]
+mod manual;
 
 /// Um documento lido para o agente, em partes (`import.read_document`).
 #[derive(Debug, Clone, Deserialize, TS)]

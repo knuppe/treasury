@@ -101,7 +101,9 @@ The script prunes the old cache (`clean-build.py`), runs `cargo fmt --check`, `c
 tests and the interface checks (prettier, tsc, lint and vitest in parallel with
 clippy), bumps the app version, records the new migrations in `migrations.lock`, makes the
 commit `release: X.Y.Z (…)`, builds the `.app` (on Linux, AppImage and .deb) and, with `--install`, closes
-Treasury, sends the old app to the Trash and installs the new one in `/Applications`. It refuses to run
+Treasury, deletes the old app and moves the new one from `target/` to `/Applications`, so only one
+Treasury shows up in Spotlight, Launchpad and "Open With" (your data lives outside the `.app` and
+is untouched). It refuses to run
 with another `tauri build` in progress or with less than 15 GB free. Output in
 `target/release/bundle/` (with `--dist`, `target/dist/bundle/`); check logs in
 `target/release-logs/`.
@@ -188,6 +190,7 @@ Local builds come out with an ad hoc signature, which changes with each version;
   - A vault written by a newer version of the app is refused with `schema_too_new` (going back a version = restoring a backup from that version).
   - To change a `CHECK` or rebuild a table referenced by foreign keys (as the old V85 did with `asset`), use SQLite's 12-step procedure (new `CREATE` → `INSERT … SELECT` → `DROP` → `ALTER … RENAME`) and add the version to `storage::FK_OFF_MIGRATIONS`: it runs with `foreign_keys = OFF` (with them on, the `DROP` would cascade-delete) and is checked with `PRAGMA foreign_key_check`. List the columns explicitly and check whether earlier migrations added columns to the table.
 - **Tests**: each module has unit tests with a temporary database (`Db::create(..., KDF_TEST)`), including calculation edge cases. API tests in `api/tests.rs` exercise the flow through the dispatcher.
+- **Tests live in a file of their own**, never inside a production file: `tests.rs` next to a `mod.rs`, `<file>_tests.rs` next to any other file (`#[cfg(test)] #[path = "<file>_tests.rs"] mod tests;`), `tests_<subject>.rs` when a module has more than one. CodeQL leaves these names out (`.github/codeql/codeql-config.yml`), so made-up passwords and account names in fixtures are not reported as secrets.
 - **Tests are written in English**: test names (`describe`/`it`, Rust `#[test]` functions), comments and assertion messages. What the test feeds to the app or compares with it stays as the app uses it: UI text (the tests run in pt-BR), made-up data, expected values and error messages.
 
 ## Dependencies

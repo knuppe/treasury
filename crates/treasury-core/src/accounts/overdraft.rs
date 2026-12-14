@@ -386,123 +386,12 @@ pub fn status(t: &OverdraftTerms, balance: i64, index: Option<IndexReading>) -> 
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn estimates_interest_and_iof_on_the_used_part() {
-        let t = validate(&OverdraftTerms {
-            limit: 500_000,
-            monthly_rate: Some("8,00%".into()),
-            discount_pct: Some("25".into()),
-            annual_rate: Some("151,82".into()),
-            iof_daily_rate: Some("0,0082".into()),
-            iof_additional_rate: Some("0,38".into()),
-            cet_month: Some("8,9".into()),
-            cet_year: Some("178,5".into()),
-            indexer: None,
-        })
-        .unwrap();
-        assert_eq!(t.monthly_rate.as_deref(), Some("8"));
-        assert_eq!(t.iof_daily_rate.as_deref(), Some("0.0082"));
-        let s = status(&t, -100_000, None);
-        assert_eq!(
-            (s.used, s.available, s.spendable),
-            (100_000, 400_000, 400_000)
-        );
-        assert_eq!(s.effective_monthly_rate.as_deref(), Some("6"));
-        assert_eq!(s.estimated_interest, Some(6_000), "R$ 1,000 × 6%");
-        // 0.0082% × 30 + 0.38% = 0.626% of R$ 1,000 = R$ 6.26.
-        assert_eq!(s.estimated_iof, Some(626));
-        // Positive balance: nothing in use.
-        let s = status(&t, 25_000, None);
-        assert_eq!((s.used, s.available, s.spendable), (0, 500_000, 525_000));
-        assert_eq!(s.estimated_interest, Some(0));
-        assert!(
-            validate(&OverdraftTerms {
-                limit: -1,
-                ..Default::default()
-            })
-            .is_err()
-        );
-        assert!(
-            validate(&OverdraftTerms {
-                limit: 1,
-                monthly_rate: Some("abc".into()),
-                ..Default::default()
-            })
-            .is_err()
-        );
-        // Thousands with a dot and decimals with a comma.
-        let t = validate(&OverdraftTerms {
-            limit: 1,
-            annual_rate: Some("1.234,5".into()),
-            ..Default::default()
-        });
-        assert!(t.is_ok());
-    }
-}
+#[path = "overdraft_tests.rs"]
+mod tests;
 
 #[cfg(test)]
-mod tests_indexed {
-    use super::*;
-
-    /// "4,75 + TR" (request of 2026-10-21): 4.75% a.a. spread over the TR. The effective rate
-    /// for the month compounds the monthly spread with the latest TR value.
-    #[test]
-    fn rate_plus_tr_is_spread_and_indexer_with_the_effective_monthly_rate() {
-        let t = validate(&OverdraftTerms {
-            limit: 1_000_000,
-            annual_rate: Some("4,75 + TR".into()),
-            ..Default::default()
-        })
-        .unwrap();
-        assert_eq!(t.annual_rate.as_deref(), Some("4.75"));
-        assert_eq!(t.indexer, Some(LoanIndexer::Tr));
-        // Indexer on the other side too ("TR + 4,75% a.a."), and conflicting indexers.
-        let t2 = validate(&OverdraftTerms {
-            limit: 1,
-            annual_rate: Some("TR + 4,75% a.a.".into()),
-            ..Default::default()
-        })
-        .unwrap();
-        assert_eq!(
-            (t2.annual_rate.as_deref(), t2.indexer),
-            (Some("4.75"), Some(LoanIndexer::Tr))
-        );
-        assert!(
-            validate(&OverdraftTerms {
-                limit: 1,
-                annual_rate: Some("4,75 + TR".into()),
-                monthly_rate: Some("1 + CDI".into()),
-                ..Default::default()
-            })
-            .is_err()
-        );
-        let tr = IndexReading {
-            indexer: LoanIndexer::Tr,
-            monthly_pct: "0.15".into(),
-            date: "2026-10-01".into(),
-            estimated: false,
-        };
-        let s = status(&t, -100_000, Some(tr.clone()));
-        // 1.0475^(1/12) × 1.0015 − 1 ≈ 0.538% a.m.
-        let eff: Decimal = s
-            .effective_monthly_rate
-            .as_deref()
-            .unwrap()
-            .parse()
-            .unwrap();
-        assert!(
-            (eff - Decimal::new(538, 3)).abs() < Decimal::new(2, 4),
-            "{eff}"
-        );
-        assert_eq!(s.estimated_interest, Some(538), "R$ 1,000 × 0.538%");
-        assert_eq!(s.index, Some(tr));
-        // Without the TR value in the vault: no interest estimate.
-        assert_eq!(status(&t, -100_000, None).estimated_interest, None);
-    }
-}
+#[path = "overdraft_indexed_tests.rs"]
+mod tests_indexed;
 
 /// Saldo negativo de uma conta num período: dias no vermelho, o menor saldo e os meses
 /// (`YYYY-MM`) em que ficou negativa. É a mesma conta do insight de cheque especial e da
