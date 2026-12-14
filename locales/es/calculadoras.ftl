@@ -7,6 +7,7 @@ calc-aba-parcelado = Al contado × en cuotas
 calc-aba-aluguel = Alquilar × comprar
 calc-aba-consorcio = Consórcio × invertir × financiar
 calc-aviso = Simulación con las tasas que tú indicas. Nada de esto se guarda en la bóveda ni es una recomendación de inversión.
+calc-resumo-br = Cuentas sueltas para probar una idea: interés compuesto, vivir de rentas, al contado × en cuotas, alquilar × comprar y consorcio × invertir × financiar. Nada se guarda en la bóveda.
 calc-entradas = Valores
 calc-resultado = Resultado
 

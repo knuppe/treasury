@@ -3704,6 +3704,7 @@ export interface Messages {
     real: string | number;
   };
   'calc-resultado': never;
+  'calc-resumo-br': never;
   'calc-secoes': never;
   'calc-taxa-aa': never;
   'cambio-data': never;
@@ -24053,6 +24054,7 @@ export const KEYS: readonly MessageKey[] = [
   'calc-renda-taxa-real',
   'calc-renda-taxa-real-dica',
   'calc-resultado',
+  'calc-resumo-br',
   'calc-secoes',
   'calc-taxa-aa',
   'cambio-data',

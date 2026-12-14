@@ -50,7 +50,7 @@ casca-tela-relatorios-resumo = Informes por período, categoría y miembro de la
 casca-tela-relatorios-busca = impuesto,renta,darf,declaración,exportar,pdf
 casca-tela-calculadoras = Calculadoras
 casca-tela-calculadoras-resumo = Cuentas sueltas para probar una idea: interés compuesto, vivir de rentas, al contado × en cuotas y alquilar × comprar. Nada se guarda en la bóveda.
-casca-tela-calculadoras-busca = calculadora,simulador,interés,interés compuesto,renta,independencia,cuotas,contado,alquiler,hipoteca,vivienda,comprar
+casca-tela-calculadoras-busca = calculadora,simulador,interés,interés compuesto,renta,independencia,cuotas,contado,alquiler,hipoteca,vivienda,comprar,consorcio,carta de crédito,puja
 
 casca-tela-impostos = Impuestos
 casca-tela-impostos-resumo = Estimación de los impuestos pagados en el año (consumo, renta del trabajo, patrimonio), con las fuentes.

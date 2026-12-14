@@ -7,6 +7,7 @@ calc-aba-parcelado = Cash × installments
 calc-aba-aluguel = Rent × buy
 calc-aba-consorcio = Consórcio × invest × finance
 calc-aviso = A simulation with the rates you enter. Nothing here is saved to the vault, and none of it is investment advice.
+calc-resumo-br = Quick math to test an idea: compound interest, living off income, cash × installments, rent × buy and consórcio × invest × finance. Nothing is saved to the vault.
 calc-entradas = Inputs
 calc-resultado = Result
 

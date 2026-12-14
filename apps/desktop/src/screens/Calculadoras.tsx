@@ -50,7 +50,11 @@ export default function Calculadoras() {
   usePageContext({ screen: 'calculadoras', title: `${meta.index} · ${meta.title}`, view: tab });
   return (
     <div className="flex flex-col gap-6">
-      <ScreenHeader index={meta.index} title={meta.title} description={meta.summary} />
+      <ScreenHeader
+        index={meta.index}
+        title={meta.title}
+        description={brazil ? t('calc-resumo-br') : meta.summary}
+      />
       <ReferencesPanel refs={refs} />
       <Tabs
         value={tab}

@@ -8,6 +8,7 @@ calc-aba-parcelado = À vista × parcelado
 calc-aba-aluguel = Alugar × comprar
 calc-aba-consorcio = Consórcio × investir × financiar
 calc-aviso = Simulação com as taxas que você informa. Nada aqui é gravado no cofre nem é recomendação de investimento.
+calc-resumo-br = Contas soltas para testar uma ideia: juros compostos, viver de renda, à vista × parcelado, alugar × comprar e consórcio × investir × financiar. Nada é gravado no cofre.
 calc-entradas = Valores
 calc-resultado = Resultado
 

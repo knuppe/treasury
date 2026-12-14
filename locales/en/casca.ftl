@@ -50,7 +50,7 @@ casca-tela-relatorios-resumo = Reports by period, category and family member; in
 casca-tela-relatorios-busca = tax,income tax,darf,return,export,pdf
 casca-tela-calculadoras = Calculators
 casca-tela-calculadoras-resumo = Quick math to test an idea: compound interest, living off income, cash × installments and rent × buy. Nothing is saved to the vault.
-casca-tela-calculadoras-busca = calculator,simulator,interest,compound interest,income,independence,installments,cash,rent,mortgage,home,buy
+casca-tela-calculadoras-busca = calculator,simulator,interest,compound interest,income,independence,installments,cash,rent,mortgage,home,buy,consórcio,consorcio,consortium,bid
 
 casca-tela-impostos = Taxes
 casca-tela-impostos-resumo = Estimate of the taxes paid in the year (consumption, earned income, property), with sources.

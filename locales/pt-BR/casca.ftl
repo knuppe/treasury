@@ -50,7 +50,7 @@ casca-tela-relatorios-resumo = Relatórios por período, categoria e membro da f
 casca-tela-relatorios-busca = ir,imposto,darf,declaração,exportar,pdf
 casca-tela-calculadoras = Calculadoras
 casca-tela-calculadoras-resumo = Contas soltas para testar uma ideia: juros compostos, viver de renda, à vista × parcelado e alugar × comprar. Nada é gravado no cofre.
-casca-tela-calculadoras-busca = calculadora,simulador,juros,juros compostos,renda,independência,parcelado,à vista,aluguel,financiamento,imóvel,comprar
+casca-tela-calculadoras-busca = calculadora,simulador,juros,juros compostos,renda,independência,parcelado,à vista,aluguel,financiamento,imóvel,comprar,consórcio,carta de crédito,lance
 
 casca-tela-impostos = Impostos
 casca-tela-impostos-resumo = Estimativa dos impostos pagos no ano (consumo, renda do trabalho, patrimônio), com as fontes.
