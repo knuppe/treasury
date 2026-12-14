@@ -23,6 +23,7 @@
       {
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_",
+        "ignoreRestSiblings": true,
         "caughtErrors": "none"
       }
     ],

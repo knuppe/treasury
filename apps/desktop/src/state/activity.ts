@@ -139,7 +139,7 @@ export function flash(el: Element | null | undefined, failed = false): void {
   const cls = failed ? 'activity-flash-error' : 'activity-flash-ok';
   el.classList.remove('activity-flash-ok', 'activity-flash-error');
   // Força o reinício da animação quando a mesma classe volta logo em seguida.
-  void (el as HTMLElement).offsetWidth;
+  el.getBoundingClientRect();
   el.classList.add(cls);
   window.setTimeout(() => el.classList.remove(cls), FLASH_MS + 50);
 }

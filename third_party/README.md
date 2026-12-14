@@ -6,16 +6,8 @@ tests and benchmarks), with the fix marked by a `Treasury:` comment, and is wire
 `[patch.crates-io]` in the root `Cargo.toml`. Remove the copy as soon as the dependency tree reaches
 a fixed version.
 
-## glib 0.18.5
+There is no copy at the moment. The last one, glib 0.18.5 with the fix for GHSA-wrw7-89jp-8q8g,
+left when Tauri 2.13 moved the Linux build to glib 0.22, which carries the fix.
 
-- **Why:** GHSA-wrw7-89jp-8q8g. `glib::VariantStrIter::impl_get` passed an out-argument to
-  `g_variant_get_child` as `&p` instead of `&mut p`, which is undefined behaviour; the fix is in
-  glib 0.20.0.
-- **Where it comes from:** only the Linux build, through the GTK 3 stack of Tauri 2 (gtk, wry, tao,
-  webkit2gtk), which is pinned to gtk-rs 0.18. Treasury does not use glib directly.
-- **The change:** `src/variant_iter.rs`, the same one-line fix as glib 0.20 (`let mut p` and
-  `&mut p`).
-  `src/lib.rs` also allows warnings and Clippy lints: a path dependency does not get Cargo's lint
-  cap, so the workspace's `clippy -D warnings` would otherwise apply to this third-party code.
-- **Remove when:** Tauri moves to a glib at or above 0.20.
-- **License:** MIT (`LICENSE`, `COPYRIGHT`), as published. The crate's own `README.md` comes along because `lib.rs` includes it as the crate documentation.
+For each copy, this file says why it exists, where the crate comes from in the tree, what was
+changed, when to remove it and its license.

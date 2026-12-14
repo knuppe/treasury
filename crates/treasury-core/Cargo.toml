@@ -40,7 +40,7 @@ regex = "1"
 csv = "1"
 encoding_rs = "0.8"
 # Leitura dos relatórios em Excel da Área do Investidor B3.
-calamine = "0.38"
+calamine = "0.40"
 # Arquivos zip da CVM e da B3 (análise de ativos).
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 tokio.workspace = true

@@ -68,12 +68,6 @@ function summaryOf(s: Study) {
     disclaimer_version,
     ...head
   } = s;
-  void include_position;
-  void include_values;
-  void context_snapshot;
-  void output;
-  void checks;
-  void disclaimer_version;
   return head;
 }
 

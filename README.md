@@ -146,7 +146,7 @@ uninstalling Treasury doesn't delete it. Uninstalling and other details:
 
 ## Build from source
 
-Requirements: Rust 1.92 or newer, Node.js 22 and, on Linux, the WebKitGTK libraries listed in
+Requirements: Rust 1.94 or newer, Node.js 22 and, on Linux, the WebKitGTK libraries listed in
 [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ```bash

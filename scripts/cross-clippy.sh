@@ -25,8 +25,11 @@ docker info >/dev/null 2>&1 || {
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-# Tracked and new files, without what git ignores (target/, node_modules/, dist/).
-git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf - | tar -xf - -C "$WORK"
+# Tracked and new files, without what git ignores (target/, node_modules/, dist/) and without
+# what was deleted and is still in the index.
+git ls-files -z --cached --others --exclude-standard \
+  | while IFS= read -r -d '' f; do if [ -e "$f" ] || [ -L "$f" ]; then printf '%s\0' "$f"; fi; done \
+  | tar --null -T - -cf - | tar -xf - -C "$WORK"
 
 run() { # image, system, command
   for v in target cargo; do docker volume create "treasury-clippy-$2-$v" >/dev/null; done

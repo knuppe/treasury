@@ -552,14 +552,12 @@ function linkedLoans(a: AssetRec, at: string): PhysicalLinkedLoan[] {
 
 function view(a: AssetRec, at = today(), deflator = 'ipca'): PhysicalAssetView {
   const { loan_ids, ...rest } = a;
-  void loan_ids;
   return {
     ...structuredClone(rest),
     improvements: [...a.improvements]
       .sort((x, y) => x.date.localeCompare(y.date))
       .map((i) => {
         const { flows, ...r } = resolved(i);
-        void flows;
         return r;
       }),
     valuations: [...a.valuations].sort((x, y) => x.date.localeCompare(y.date)),

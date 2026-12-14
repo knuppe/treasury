@@ -684,7 +684,7 @@ export async function runLedgerContract(call: Caller, opts: FlowOptions): Promis
       await step('lotes', 'import.list_batches', { account_id: checking.id, limit: 5 }, [
         S.ImportBatchShape,
       ]);
-      const again = await step<{ counts: { duplicate: number }; already_imported: boolean }>(
+      await step<{ counts: { duplicate: number }; already_imported: boolean }>(
         'reimportar (duplicados)',
         'import.preview',
         { account_id: checking.id, filename: `extrato-${tag}.ofx`, content_base64: content },
@@ -694,7 +694,6 @@ export async function runLedgerContract(call: Caller, opts: FlowOptions): Promis
             ? null
             : `reimportação: ${p.counts.duplicate} duplicados`,
       );
-      void again;
       if (res?.change_set_id) {
         await step(
           'detalhe da importação no histórico',
@@ -727,13 +726,12 @@ export async function runLedgerContract(call: Caller, opts: FlowOptions): Promis
     }
     const csv = `Data;Descrição;Valor\n${addDays(T, -4).split('-').reverse().join('/')};Café ${tag};-12,50\n${addDays(T, -3).split('-').reverse().join('/')};Livraria ${tag};-89,90\n`;
     const csvB64 = b64(csv);
-    const det = await step<{ suggested_mapping: unknown }>(
+    await step<{ suggested_mapping: unknown }>(
       'detectar CSV',
       'import.detect',
       { filename: `extrato-${tag}.csv`, content_base64: csvB64 },
       S.DetectResultShape,
     );
-    void det;
     await step(
       'prévia CSV com mapeamento',
       'import.preview',

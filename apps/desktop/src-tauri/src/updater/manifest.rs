@@ -65,13 +65,15 @@ impl Installer {
     pub fn current() -> Option<Self> {
         use tauri::utils::config::BundleType;
         use tauri::utils::platform::bundle_type;
-        bundle_type().map(|b| match b {
-            BundleType::App | BundleType::Dmg => Self::App,
-            BundleType::AppImage => Self::AppImage,
-            BundleType::Deb => Self::Deb,
-            BundleType::Rpm => Self::Rpm,
-            BundleType::Nsis => Self::Nsis,
-            BundleType::Msi => Self::Msi,
+        bundle_type().and_then(|b| match b {
+            BundleType::App | BundleType::Dmg => Some(Self::App),
+            BundleType::AppImage => Some(Self::AppImage),
+            BundleType::Deb => Some(Self::Deb),
+            BundleType::Rpm => Some(Self::Rpm),
+            BundleType::Nsis => Some(Self::Nsis),
+            BundleType::Msi => Some(Self::Msi),
+            // A package Treasury does not publish (Arch Linux): pacman updates it, not the app.
+            BundleType::Pacman => None,
         })
     }
 }

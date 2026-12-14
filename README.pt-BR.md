@@ -149,7 +149,7 @@ desinstalar o Treasury não apaga nada. Como desinstalar e outros detalhes:
 
 ## Compilar
 
-Requisitos: Rust 1.92 ou mais novo, Node.js 22 e, no Linux, as bibliotecas do WebKitGTK listadas
+Requisitos: Rust 1.94 ou mais novo, Node.js 22 e, no Linux, as bibliotecas do WebKitGTK listadas
 em [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ```bash

@@ -209,6 +209,7 @@ cargo generic-array
 cargo getrandom
 cargo gio
 cargo gio-sys
+cargo glib
 cargo glib-macros
 cargo glib-sys
 cargo glob
@@ -354,6 +355,7 @@ cargo objc2-local-authentication
 cargo objc2-quartz-core
 cargo objc2-security
 cargo objc2-ui-kit
+cargo objc2-uniform-type-identifiers
 cargo objc2-user-notifications
 cargo objc2-vision
 cargo objc2-web-kit
@@ -406,8 +408,6 @@ cargo ppv-lite86
 cargo precomputed-hash
 cargo primal-check
 cargo proc-macro-crate
-cargo proc-macro-error
-cargo proc-macro-error-attr
 cargo proc-macro2
 cargo proc-macro2-diagnostics
 cargo process-wrap
@@ -924,6 +924,7 @@ npm lz-string
 npm magic-string
 npm mdn-data
 npm nanoid
+npm napi-windows-process-start-time
 npm obug
 npm oxlint
 npm oxlint-tsgolint

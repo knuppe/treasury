@@ -2,8 +2,8 @@
 #
 # Production code is analysed in full. Left out are files that only build for tests (every one
 # below is compiled under `#[cfg(test)]` or only run by the test runners), where fake vault
-# passwords and made-up account names are fixtures, not secrets, and the vendored glib, which is
-# kept as published apart from its security patch (third_party/README.md).
+# passwords and made-up account names are fixtures, not secrets, and the vendored copies of
+# third-party crates, kept as published apart from their fix (third_party/README.md).
 #
 # Tests still written inline (`#[cfg(test)] mod tests { ... }` inside a production file) are
 # analysed with that file; move them to a sibling `tests.rs` to leave them out.
