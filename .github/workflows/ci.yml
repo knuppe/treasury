@@ -220,7 +220,30 @@ jobs:
   # testes) e, no dia a dia, só os testes do app e das ferramentas, onde está o código próprio do
   # macOS. A suíte completa do núcleo, que o Linux já roda, fica para a noite e para o disparo à
   # mão (antes de uma release).
-  core-macos:
+  # Clippy e testes em duas máquinas, em paralelo: juntos, numa só, eram uns 43 minutos em série
+  # (o clippy só checa, e os testes compilam tudo de novo), o caminho mais longo do check `ci`.
+  core-macos-clippy:
+    needs: changes
+    if: needs.changes.outputs.rust == 'true' && !github.event.repository.private
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: "1.99.0"
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: core-clippy
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Clippy (biblioteca e binários)
+        run: cargo clippy --workspace -- -D warnings
+      - name: Clippy (testes)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  core-macos-test:
     needs: changes
     if: needs.changes.outputs.rust == 'true' && !github.event.repository.private
     runs-on: macos-latest
@@ -234,16 +257,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
           toolchain: "1.99.0"
-          components: clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           shared-key: core
           cache-on-failure: true
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Clippy (biblioteca e binários)
-        run: cargo clippy --workspace -- -D warnings
-      - name: Clippy (testes)
-        run: cargo clippy --workspace --all-targets -- -D warnings
       # Com o treasury-dev junto o núcleo compila com o KDF de teste, como no `--workspace`.
       - name: Testes do app e das ferramentas
         if: needs.changes.outputs.full != 'true'
@@ -301,7 +319,7 @@ jobs:
   # Os pacotes (job bundle) ficam de fora: não seguram o merge nem a release.
   ci:
     if: always()
-    needs: [changes, audit, ui-lint, ui-build, ui-test, core-clippy, core-test, core-macos, e2e]
+    needs: [changes, audit, ui-lint, ui-build, ui-test, core-clippy, core-test, core-macos-clippy, core-macos-test, e2e]
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:

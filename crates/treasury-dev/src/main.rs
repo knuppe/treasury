@@ -1,8 +1,8 @@
 //! `treasury-dev`: ferramentas de desenvolvimento do Treasury (não vai para o usuário).
 //!
-//! - `treasury-dev serve --home <dir> --port 7777 [--token T]`: API do núcleo por HTTP em
-//!   127.0.0.1 para a interface no navegador e testes E2E, mais o socket MCP local (como o
-//!   app aberto).
+//! - `treasury-dev serve --home <dir> --port 7777 [--token T] [--ui-port 1420]`: API do núcleo
+//!   por HTTP em 127.0.0.1 para a interface no navegador e testes E2E, mais o socket MCP local
+//!   (como o app aberto).
 //! - `treasury-dev mcp --home <dir>`: o mesmo que `treasury mcp` (stdio).
 
 use std::path::PathBuf;
@@ -12,7 +12,8 @@ use clap::{Parser, Subcommand};
 use treasury_core::paths::TreasuryPaths;
 use treasury_core::{Api, mcp};
 use treasury_dev::{
-    configure_keychain, local_addr, new_token, resolve_home, serve_http, spawn_ticker,
+    DEFAULT_UI_PORT, configure_keychain, local_addr, new_token, resolve_home, serve_http,
+    spawn_ticker,
 };
 
 #[derive(Parser)]
@@ -35,6 +36,9 @@ enum Cmd {
         home: Option<PathBuf>,
         #[arg(long, default_value_t = 7777)]
         port: u16,
+        /// Porta do Vite, a única origem que o CORS libera (outra quando a 1420 está ocupada).
+        #[arg(long, default_value_t = DEFAULT_UI_PORT)]
+        ui_port: u16,
         /// Token do `Authorization: Bearer` (padrão: gerado e impresso no stderr).
         #[arg(long)]
         token: Option<String>,
@@ -79,10 +83,11 @@ fn main() -> anyhow::Result<()> {
         Cmd::Serve {
             home,
             port,
+            ui_port,
             token,
             keychain,
             no_mcp_socket,
-        } => rt.block_on(serve(home, port, token, &keychain, !no_mcp_socket)),
+        } => rt.block_on(serve(home, port, ui_port, token, &keychain, !no_mcp_socket)),
         Cmd::Mcp { home, keychain } => {
             let result = rt.block_on(async {
                 let home = resolve_home(home)?;
@@ -106,6 +111,7 @@ fn main() -> anyhow::Result<()> {
 async fn serve(
     home: Option<PathBuf>,
     port: u16,
+    ui_port: u16,
     token: Option<String>,
     keychain: &str,
     mcp_socket: bool,
@@ -152,7 +158,7 @@ async fn serve(
         );
     }
 
-    serve_http(listener, api.clone(), token, shutdown_signal()).await?;
+    serve_http(listener, api.clone(), token, ui_port, shutdown_signal()).await?;
 
     ticker.abort();
     if let Some(s) = socket {

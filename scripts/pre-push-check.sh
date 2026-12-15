@@ -54,6 +54,29 @@ if [ "$full" = 1 ]; then
   # Without Playwright's own Chromium, the installed Chrome (playwright.config.ts).
   chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
   if [ -z "${PW_CHROMIUM:-}" ] && [ -x "$chrome" ]; then export PW_CHROMIUM="$chrome"; fi
+  # Port 1420 is often taken by the dev server already open (or an editor forwarding it): the
+  # scenarios then run on a free port (E2E_UI_PORT, playwright.config.ts).
+  if [ -z "${E2E_UI_PORT:-}" ]; then
+    E2E_UI_PORT="$(python3 -I -c '
+import socket
+
+def free(port):
+    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        try:
+            with socket.socket(family) as s:
+                s.bind((host, port))
+        except OSError as e:
+            if family == socket.AF_INET6 and e.errno in (97, 47, 99, 49):
+                continue  # no IPv6 loopback on this machine
+            return False
+    return True
+
+# 1421 is the HMR port of `tauri dev` (vite.config.ts): the fallbacks start at 1430.
+print(next(p for p in [1420, *range(1430, 1460)] if free(p)))
+')"
+    [ "$E2E_UI_PORT" != 1420 ] && echo "port 1420 is busy: the interface runs on $E2E_UI_PORT" >&2
+    export E2E_UI_PORT
+  fi
   (cd apps/desktop && npm run e2e -- --trace off)
 fi
 printf '\nAll checks passed.\n' >&2

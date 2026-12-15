@@ -18,6 +18,10 @@ struct Server {
 }
 
 async fn start() -> Server {
+    start_for_ui(treasury_dev::DEFAULT_UI_PORT).await
+}
+
+async fn start_for_ui(ui_port: u16) -> Server {
     // Never the real keychain in tests.
     set_store(Arc::new(MemoryStore::default()));
     let dir = tempfile::tempdir().unwrap();
@@ -26,9 +30,15 @@ async fn start() -> Server {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let (tx, rx) = tokio::sync::oneshot::channel::<()>();
-    tokio::spawn(treasury_dev::serve_http(listener, api, TOKEN, async {
-        let _ = rx.await;
-    }));
+    tokio::spawn(treasury_dev::serve_http(
+        listener,
+        api,
+        TOKEN,
+        ui_port,
+        async {
+            let _ = rx.await;
+        },
+    ));
     Server {
         addr,
         _dir: dir,
@@ -252,6 +262,28 @@ async fn cors_only_for_the_vite_origins() {
         None,
         "no Origin, no CORS"
     );
+}
+
+#[tokio::test]
+async fn cors_follows_the_ui_port() {
+    let s = start_for_ui(1430).await;
+    for (origin, allowed) in [
+        ("http://localhost:1430", Some("http://localhost:1430")),
+        ("http://localhost:1420", None),
+    ] {
+        let r = request(
+            s.addr,
+            "OPTIONS",
+            "/api",
+            &[
+                ("Origin", origin),
+                ("Access-Control-Request-Method", "POST"),
+            ],
+            "",
+        )
+        .await;
+        assert_eq!(r.header("access-control-allow-origin"), allowed, "{origin}");
+    }
 }
 
 #[test]

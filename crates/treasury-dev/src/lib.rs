@@ -5,7 +5,8 @@
 //!   <token>`; resposta sempre no envelope `{"ok": true, "data": ...}` ou `{"ok": false,
 //!   "error": {"code", "message", "details?"}}` (o status HTTP acompanha o código).
 //! - `GET /api/health` sem token: `{"ok": true, "data": {"version": ...}}`.
-//! - CORS só para `http://localhost:1420` e `http://127.0.0.1:1420`; escuta só em 127.0.0.1.
+//! - CORS só para a origem do Vite, `http://localhost:<porta>` e `http://127.0.0.1:<porta>`
+//!   (porta 1420, ou a de `--ui-port`); escuta só em 127.0.0.1.
 //!
 //! Não vai para o usuário final.
 
@@ -26,8 +27,16 @@ use serde_json::{Value, json};
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use treasury_core::{ApiError, SharedApi};
 
-/// Origens do Vite (`npm run dev` do app desktop).
-pub const ALLOWED_ORIGINS: [&str; 2] = ["http://localhost:1420", "http://127.0.0.1:1420"];
+/// Porta do Vite (`npm run dev` do app desktop, `vite.config.ts`).
+pub const DEFAULT_UI_PORT: u16 = 1420;
+
+/// Origens do Vite na porta `ui_port`, as únicas que o CORS libera.
+pub fn allowed_origins(ui_port: u16) -> [String; 2] {
+    [
+        format!("http://localhost:{ui_port}"),
+        format!("http://127.0.0.1:{ui_port}"),
+    ]
+}
 
 /// Intervalo das rotinas periódicas (bloqueio automático, backup diário).
 pub const TICK_INTERVAL: Duration = Duration::from_secs(30);
@@ -48,12 +57,13 @@ struct CallBody {
     args: Value,
 }
 
-/// Rotas do servidor de desenvolvimento.
-pub fn router(api: SharedApi, token: impl Into<Arc<str>>) -> Router {
+/// Rotas do servidor de desenvolvimento, com o CORS da interface em `ui_port`.
+pub fn router(api: SharedApi, token: impl Into<Arc<str>>, ui_port: u16) -> Router {
+    let origins = allowed_origins(ui_port).map(|o| {
+        HeaderValue::from_str(&o).expect("origem http://host:porta é um cabeçalho válido")
+    });
     let cors = CorsLayer::new()
-        .allow_origin(AllowOrigin::list(
-            ALLOWED_ORIGINS.map(HeaderValue::from_static),
-        ))
+        .allow_origin(AllowOrigin::list(origins))
         .allow_methods([Method::GET, Method::POST, Method::OPTIONS])
         .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE])
         .max_age(Duration::from_secs(600));
@@ -100,9 +110,10 @@ pub async fn serve_http(
     listener: tokio::net::TcpListener,
     api: SharedApi,
     token: impl Into<Arc<str>>,
+    ui_port: u16,
     shutdown: impl std::future::Future<Output = ()> + Send + 'static,
 ) -> std::io::Result<()> {
-    axum::serve(listener, router(api, token))
+    axum::serve(listener, router(api, token, ui_port))
         .with_graceful_shutdown(shutdown)
         .await
 }
