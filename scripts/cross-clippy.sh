@@ -12,11 +12,15 @@
 # is, uncommitted changes included. Targets and the cargo registry live in Docker volumes
 # (treasury-clippy-*), so only the first run compiles everything (~10 min each). The library and
 # the tests are checked in two steps, as in CI on macOS: the core's compiler takes 7 to 8 GB, and
-# two at once do not fit in Docker Desktop's default 8 GB.
+# two at once do not fit in Docker Desktop's default 8 GB. In the tests step the core's tests
+# and the desktop crate were still checked side by side and the core got SIGKILL, so that step
+# runs one job at a time (CROSS_CLIPPY_TEST_JOBS); its dependencies are already checked by then.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 if [ $# -gt 0 ]; then systems=("$@"); else systems=(linux windows); fi
+test_jobs="${CROSS_CLIPPY_TEST_JOBS:-1}"
+[[ "$test_jobs" =~ ^[1-9][0-9]*$ ]] || { echo "CROSS_CLIPPY_TEST_JOBS must be a positive number" >&2; exit 1; }
 
 docker info >/dev/null 2>&1 || {
   echo "Docker is not running (open Docker Desktop), or skip with SKIP_CROSS_CLIPPY=1." >&2
@@ -45,14 +49,14 @@ for system in "${systems[@]}"; do
       img=treasury-linux-build-arm64:22.04
       docker build -q --platform linux/arm64 -t $img scripts/linux >/dev/null
       run $img linux "cargo clippy --locked --workspace -- -D warnings \
-        && cargo clippy --locked --workspace --all-targets -- -D warnings"
+        && cargo clippy --locked --workspace --all-targets -j $test_jobs -- -D warnings"
       ;;
     windows)
       printf '\n== clippy (Windows)\n' >&2
       img=treasury-win-build:24.04
       docker build -q --platform linux/arm64 -t $img scripts/windows >/dev/null
       run $img windows "cargo clippy --locked -p treasury-desktop -p treasury-core --target x86_64-pc-windows-gnu -- -D warnings \
-        && cargo clippy --locked -p treasury-desktop -p treasury-core --all-targets --target x86_64-pc-windows-gnu -- -D warnings"
+        && cargo clippy --locked -p treasury-desktop -p treasury-core --all-targets -j $test_jobs --target x86_64-pc-windows-gnu -- -D warnings"
       ;;
     *)
       echo "unknown system: $system (linux or windows)" >&2
