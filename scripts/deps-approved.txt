@@ -653,11 +653,13 @@ cargo windows-interface
 cargo windows-link
 cargo windows-native-keyring-store
 cargo windows-numerics
+cargo windows-reference
 cargo windows-result
 cargo windows-strings
 cargo windows-sys
 cargo windows-targets
 cargo windows-threading
+cargo windows-time
 cargo windows-version
 cargo windows_aarch64_gnullvm
 cargo windows_aarch64_msvc
@@ -758,8 +760,6 @@ npm @oxlint/binding-win32-arm64-msvc
 npm @oxlint/binding-win32-ia32-msvc
 npm @oxlint/binding-win32-x64-msvc
 npm @playwright/test
-npm @radix-ui/number
-npm @radix-ui/primitive
 npm @radix-ui/react-arrow
 npm @radix-ui/react-collection
 npm @radix-ui/react-compose-refs
@@ -785,10 +785,9 @@ npm @radix-ui/react-use-controllable-state
 npm @radix-ui/react-use-effect-event
 npm @radix-ui/react-use-is-hydrated
 npm @radix-ui/react-use-layout-effect
-npm @radix-ui/react-use-rect
 npm @radix-ui/react-use-size
 npm @radix-ui/react-visually-hidden
-npm @radix-ui/rect
+npm @radix-ui/utils
 npm @remix-run/route-pattern
 npm @rolldown/binding-android-arm-eabi
 npm @rolldown/binding-android-arm64
@@ -873,7 +872,6 @@ npm @vitest/mocker
 npm @vitest/spy
 npm ansi-regex
 npm ansi-styles
-npm aria-hidden
 npm aria-query
 npm assertion-error
 npm bidi-js

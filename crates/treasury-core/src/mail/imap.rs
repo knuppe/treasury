@@ -44,6 +44,9 @@ const IO_TIMEOUT: Duration = Duration::from_secs(90);
 type Tls = rustls::StreamOwned<rustls::ClientConnection, TcpStream>;
 pub type Session = imap::Session<Tls>;
 
+// O rustls 0.23.48 marcou o provedor do ring como obsoleto (sem troca de chaves pós-quântica).
+// O núcleo usa o ring de propósito (Cargo.toml); trocar pelo aws-lc-rs é decisão à parte.
+#[allow(deprecated)]
 fn provider() -> Arc<rustls::crypto::CryptoProvider> {
     Arc::new(rustls::crypto::ring::default_provider())
 }
