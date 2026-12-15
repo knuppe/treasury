@@ -42,7 +42,10 @@ test('quick window: note while locked, unlock, confirm in the Inbox once', async
   await page.getByLabel('Valor').fill('7,35');
   await page.getByRole('textbox', { name: 'Descrição' }).fill('Quiosque Zanzibar');
   await page.keyboard.press('Enter');
-  await expect(page.getByText(/Anotado: Quiosque Zanzibar/)).toBeVisible();
+  // The toast region, not the screen reader's live copy of the same text.
+  await expect(page.getByRole('region', { name: /^Notifications/ })).toContainText(
+    /Anotado: Quiosque Zanzibar/,
+  );
   await expect(page.getByText('1 anotação esperando para conferir')).toBeVisible();
   // Still locked: the note waits outside the vault, and only its count is readable.
   expect(await core<{ state: string }>(request, 'vault.status', null)).toMatchObject({
