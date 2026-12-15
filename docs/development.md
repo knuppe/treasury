@@ -79,7 +79,7 @@ cd apps/desktop && VITE_TREASURY_API=http://127.0.0.1:7777 VITE_TREASURY_TOKEN=d
 cd apps/desktop && npm run e2e
 ```
 
-It builds `treasury-dev`, starts the real core on a temporary vault and the interface on port 1420, and runs Playwright (`apps/desktop/e2e/`). Without the Playwright Chromium downloaded, point `PW_CHROMIUM` to a local Chromium.
+It builds `treasury-dev`, starts the real core on a temporary vault and the interface on port 1420, and runs Playwright (`apps/desktop/e2e/`). When 1420 is taken (the dev server already open, or an editor forwarding the port), set `E2E_UI_PORT` to a free port: Vite and the `--ui-port` of `treasury-dev`, the only origin its CORS accepts, follow it. `scripts/pre-push-check.sh --full` picks one by itself. Without the Playwright Chromium downloaded, point `PW_CHROMIUM` to a local Chromium.
 
 The scenarios share one core and one vault and run in alphabetical order: `01-vault` creates the vault; the others use `openVault` from `e2e/helpers.ts`, which creates, unlocks or reuses the open vault. No scenario uses the network or real AI engines.
 
@@ -263,7 +263,8 @@ before the push and the release cycle stays short:
   in the Docker images of `scripts/linux` and `scripts/windows`, so code under
   `cfg(target_os = ...)` that only warns on another system fails here and not in CI. It needs
   Docker Desktop running (`SKIP_CROSS_CLIPPY=1` skips it); the first run takes about 10 minutes
-  per system, later ones one to three.
+  per system, later ones one to three. The tests step checks one crate at a time, so it fits in
+  Docker Desktop's default 8 GB; with more memory, `CROSS_CLIPPY_TEST_JOBS` raises that.
 
 The hooks folder of each clone is local: a `.git/hooks/pre-push` that calls `.githooks/pre-push`
 turns the hook on. It needs `cargo-deny` (`cargo install cargo-deny --locked`). A dependency bump
