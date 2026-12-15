@@ -157,9 +157,11 @@ this, the fork's app looks for versions in `knuppe/treasury` and refuses all of 
   - `ui-lint`, `ui-build` (formatting, types, build) and `ui-test` (Vitest in 3 shards).
   - `core-clippy` (`fmt`, `clippy -D warnings`) and `core-test` (tests and generated types), on
     Linux.
-  - `core-macos`: clippy and the tests of the app and the tools. The free macOS machine has 7 GB
-    and one compiler process of the core needs about as much, so the full core suite, which Linux
-    already runs, runs there only at night and by hand.
+  - `core-macos-clippy` (clippy) and `core-macos-test` (the tests of the app and the tools), on
+    two macOS machines in parallel: in one job they ran in series, about 43 minutes, the longest
+    path of the `ci` check. The free macOS machine has 7 GB and one compiler process of the core
+    needs about as much, so the full core suite, which Linux already runs, runs there only at night
+    and by hand.
   - `e2e`: Chromium on every run, WebKit outside PRs.
   - `ci`: the only required status check; it passes when every job above passed or was skipped.
   - `bundle`: test packages for the three systems as artifacts, with no automatic update, in the
