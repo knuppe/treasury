@@ -181,7 +181,10 @@ this, the fork's app looks for versions in `knuppe/treasury` and refuses all of 
 - `dependabot.yml`: monthly, grouped updates of the actions, Cargo and npm (at most 3 open
   pull requests each; `tract-onnx`, `rusqlite` and `imap-proto` stay on their pinned versions, and the majors of `@types/node` and `typescript` wait for their own migration), with `build(deps):`
   commit messages; security fixes come at any time through Dependabot alerts. An update that brings a new crate or package fails the dependency check
-  until the maintainer approves it.
+  until the maintainer approves it. A version only becomes a pull request 7 days after it is
+  published (`cooldown`; not for security fixes), so a release that gets yanked or patched within
+  days never shows up, and Dependabot does not rebase its open pull requests on every push to
+  `main` (comment `@dependabot rebase` before merging one).
 - `FUNDING.yml`: the repository's Sponsor button, pointing to GitHub Sponsors.
 - Issue forms (bug, idea, translation) and the pull request template, in English with the
   Portuguese text next to it.

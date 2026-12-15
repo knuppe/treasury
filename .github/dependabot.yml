@@ -3,12 +3,24 @@
 # do Dependabot). Os commits seguem a regra em inglês (`build(deps): …`). Um crate ou pacote npm
 # novo na árvore faz o deps-check do CI falhar: entra só com a aprovação do mantenedor
 # (docs/development.md, "Dependencies").
+#
+# Menos ruído entre as rodadas:
+# - cooldown: uma versão só entra 7 dias depois de publicada. Uma versão retirada (o serde 1.0.229
+#   foi yanked horas depois de sair e travou a release 1.4.0) ou corrigida às pressas não chega a
+#   virar PR, e o merge de uma rodada não abre outra no mesmo dia com o patch de ontem (#28, #29).
+#   Não vale para as correções de segurança.
+# - rebase-strategy disabled: o Dependabot não reescreve os PRs abertos a cada push na main, o
+#   que rodava o CI inteiro (macOS incluído) de novo em cada um. Para atualizar um PR antes do
+#   merge, comente `@dependabot rebase` nele.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    rebase-strategy: disabled
     commit-message:
       prefix: build
       include: scope
@@ -21,6 +33,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    rebase-strategy: disabled
     commit-message:
       prefix: build
       include: scope
@@ -43,6 +58,9 @@ updates:
     directory: /apps/desktop
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    rebase-strategy: disabled
     commit-message:
       prefix: build
       include: scope
