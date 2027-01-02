@@ -8698,7 +8698,11 @@ export interface Messages {
   'familia-acerto-contar': never;
   'familia-acerto-convite-texto': never;
   'familia-acerto-convite-titulo': never;
-  'familia-acerto-custom-nota': { valor: string | number };
+  'familia-acerto-custom-nota': {
+    proporcao: string | number;
+    resto: string | number;
+    valor: string | number;
+  };
   'familia-acerto-descricao-transferencia': never;
   'familia-acerto-desligar': never;
   'familia-acerto-divisao-parte': { nome: string | number; valor: string | number };
@@ -8736,6 +8740,21 @@ export interface Messages {
     pago: string | number;
     parte: string | number;
     pct: string | number;
+  };
+  'familia-acerto-membro-mao': {
+    mao: string | number;
+    nome: string | number;
+    pago: string | number;
+    parte: string | number;
+    pct: string | number;
+    resto: string | number;
+  };
+  'familia-acerto-membro-resto': {
+    nome: string | number;
+    pago: string | number;
+    parte: string | number;
+    pct: string | number;
+    resto: string | number;
   };
   'familia-acerto-mes': never;
   'familia-acerto-mes-anterior': never;
@@ -28884,6 +28903,8 @@ export const KEYS: readonly MessageKey[] = [
   'familia-acerto-frase-vazio',
   'familia-acerto-inicio',
   'familia-acerto-membro',
+  'familia-acerto-membro-mao',
+  'familia-acerto-membro-resto',
   'familia-acerto-mes',
   'familia-acerto-mes-anterior',
   'familia-acerto-mes-seguinte',

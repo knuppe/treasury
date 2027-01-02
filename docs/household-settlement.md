@@ -84,8 +84,10 @@ starts with its parent's.
   column shows the month's split as a ratio ("50/50", "60/40"), "All Beto's" or each one's
   amount; its button (or Enter on the row) opens **Split of this expense**, with
   three choices: like the other expenses, all for one person (and whose) or amounts typed per
-  participant, saved once they add up to the expense. When some expenses have their own split, a
-  note under the members says how much and that the percentages apply to the rest.
+  participant, saved once they add up to the expense. When some expenses have their own split,
+  each participant's line breaks the share down ("50% of R$ 3,726.91 under the usual split +
+  R$ 5,138.87 chosen by hand") and a note says how much was split by hand and that the rest follows
+  the month's ratio.
 - **Transfers between you,** each with "Not a settlement" or "Count as settlement".
 
 **Levels.** Both tabs of the Family screen (Members and income, Settlement) are at the Basic

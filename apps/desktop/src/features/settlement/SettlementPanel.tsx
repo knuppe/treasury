@@ -35,6 +35,11 @@ import { usePrivacy } from '@/state/ui';
 import { EntrySplitDialog, soleOwner } from './EntrySplitDialog';
 import { SettlementSetupDialog } from './SettlementSetupDialog';
 
+/** What the expenses split by hand put on one member's share. */
+function byHand(s: Settlement, memberId: string): number {
+  return s.entries.reduce((sum, e) => sum + (e.shares?.[memberId] ?? 0), 0);
+}
+
 type Gender = 'female' | 'male' | 'other';
 
 function gender(m: Member | undefined): Gender {
@@ -136,23 +141,36 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
               {settlementSentence(s, members, money).join(' ')}
             </p>
             <ul className="flex flex-col gap-0.5 text-[12.5px] text-dim">
-              {s.members.map((m) => (
-                <li key={m.member_id}>
-                  {t('familia-acerto-membro', {
-                    nome: m.name,
-                    pago: money(m.paid),
-                    parte: money(m.share),
-                    pct: String(Math.round(m.weight * 100)),
-                  })}
-                </li>
-              ))}
+              {s.members.map((m) => {
+                const args = {
+                  nome: m.name,
+                  pago: money(m.paid),
+                  parte: money(m.share),
+                  pct: String(Math.round(m.weight * 100)),
+                };
+                if (s.custom_total === 0)
+                  return <li key={m.member_id}>{t('familia-acerto-membro', args)}</li>;
+                const mao = byHand(s, m.member_id);
+                const rest = { ...args, resto: money(s.total - s.custom_total) };
+                return (
+                  <li key={m.member_id}>
+                    {mao === 0
+                      ? t('familia-acerto-membro-resto', rest)
+                      : t('familia-acerto-membro-mao', { ...rest, mao: money(mao) })}
+                  </li>
+                );
+              })}
             </ul>
             {s.income_fallback ? (
               <p className="text-[12.5px] text-dim">{t('familia-acerto-renda-sem-dados')}</p>
             ) : null}
             {s.custom_total !== 0 ? (
               <p className="text-[12.5px] text-dim">
-                {t('familia-acerto-custom-nota', { valor: money(s.custom_total) })}
+                {t('familia-acerto-custom-nota', {
+                  valor: money(s.custom_total),
+                  resto: money(s.total - s.custom_total),
+                  proporcao: ratio,
+                })}
               </p>
             ) : null}
             {s.outside_total !== 0 ? (

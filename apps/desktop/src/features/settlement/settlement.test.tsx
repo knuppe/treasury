@@ -214,7 +214,17 @@ describe('02 · Família › Acerto', () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        `${money(284_000)} têm a divisão escolhida à mão; as porcentagens acima valem para o resto.`,
+        `${money(284_000)} das despesas da casa têm a divisão escolhida à mão (coluna Divisão); os outros ${money(0)} seguem a divisão 50/50.`,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        `Bruno: pagou ${money(0)}, parte de ${money(284_000)} (50% de ${money(0)} na divisão de sempre + ${money(284_000)} escolhidos à mão)`,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        `Ana: pagou ${money(284_000)}, parte de ${money(0)} (50% de ${money(0)} na divisão de sempre)`,
       ),
     ).toBeTruthy();
 
