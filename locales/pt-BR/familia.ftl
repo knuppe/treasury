@@ -307,7 +307,6 @@ familia-acerto-col-categoria = Categoria
 familia-acerto-col-quem-pagou = Quem pagou
 familia-acerto-col-valor = Valor
 familia-acerto-col-divisao = Divisão
-familia-acerto-divisao-normal = Como as outras
 familia-acerto-divisao-toda = Tudo de { $nome }
 familia-acerto-divisao-parte = { $nome } { $valor }
 familia-acerto-mudar-divisao = Mudar a divisão de { $descricao }

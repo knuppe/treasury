@@ -8701,7 +8701,6 @@ export interface Messages {
   'familia-acerto-custom-nota': { valor: string | number };
   'familia-acerto-descricao-transferencia': never;
   'familia-acerto-desligar': never;
-  'familia-acerto-divisao-normal': never;
   'familia-acerto-divisao-parte': { nome: string | number; valor: string | number };
   'familia-acerto-divisao-toda': { nome: string | number };
   'familia-acerto-entrada-como': never;
@@ -28867,7 +28866,6 @@ export const KEYS: readonly MessageKey[] = [
   'familia-acerto-custom-nota',
   'familia-acerto-descricao-transferencia',
   'familia-acerto-desligar',
-  'familia-acerto-divisao-normal',
   'familia-acerto-divisao-parte',
   'familia-acerto-divisao-toda',
   'familia-acerto-entrada-como',

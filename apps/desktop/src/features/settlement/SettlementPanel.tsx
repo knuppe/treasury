@@ -17,7 +17,15 @@ import {
   useSettlementOff,
   useSettlementTransfer,
 } from '@/api/hooks/household';
-import { Button, Icon, IconButton, InstrumentCard, Money, PRIVACY_MASK } from '@/design/components';
+import {
+  Button,
+  Icon,
+  IconButton,
+  InstrumentCard,
+  Money,
+  PRIVACY_MASK,
+  TechTable,
+} from '@/design/components';
 import { TxnDialog } from '@/features/transactions/TxnDialog';
 import { t } from '@/i18n';
 import { formatDate, formatMoney, formatMonthLong, formatMonthShort, todayIso } from '@/lib/format';
@@ -85,8 +93,11 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
       ? (s?.members.find((m) => m.member_id === id)?.name ?? '')
       : t('familia-acerto-pago-pela-casa');
   const open = s?.accumulated_debts[0] ?? null;
+  const ratio = s?.members.map((m) => Math.round(m.weight * 100)).join('/') ?? '';
+  const categoryOf = (e: SettlementEntry) =>
+    e.reason === 'family' ? t('familia-acerto-motivo-familia') : e.category;
   const splitOf = (e: SettlementEntry) => {
-    if (!e.shares) return t('familia-acerto-divisao-normal');
+    if (!e.shares) return ratio;
     const owner = soleOwner(e);
     if (owner) return t('familia-acerto-divisao-toda', { nome: name(owner) });
     return Object.entries(e.shares)
@@ -182,48 +193,64 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
 
       {s && s.entries.length ? (
         <InstrumentCard title={t('familia-acerto-o-que-entrou')} padded={false}>
-          <table className="w-full text-[12.5px]" aria-label={t('familia-acerto-o-que-entrou')}>
-            <thead>
-              <tr className="text-left text-dim">
-                <th className="px-3 py-1.5 font-normal">{t('familia-acerto-col-data')}</th>
-                <th className="px-3 py-1.5 font-normal">{t('familia-acerto-col-descricao')}</th>
-                <th className="px-3 py-1.5 font-normal">{t('familia-acerto-col-categoria')}</th>
-                <th className="px-3 py-1.5 font-normal">{t('familia-acerto-col-quem-pagou')}</th>
-                <th className="px-3 py-1.5 text-right font-normal">
-                  {t('familia-acerto-col-valor')}
-                </th>
-                <th className="px-3 py-1.5 font-normal">{t('familia-acerto-col-divisao')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {s.entries.map((e) => (
-                <tr key={`${e.txn_id}:${e.split_id ?? ''}`} className="border-t border-line/60">
-                  <td className="num px-3 py-1.5">{formatDate(e.date)}</td>
-                  <td className="px-3 py-1.5 text-fg">{e.description}</td>
-                  <td className="px-3 py-1.5">
-                    {e.reason === 'family' ? t('familia-acerto-motivo-familia') : e.category}
-                  </td>
-                  <td className="px-3 py-1.5">{name(e.paid_by)}</td>
-                  <td className="px-3 py-1.5 text-right">
-                    <Money cents={e.amount} currency={s.currency} />
-                  </td>
-                  <td className="px-3 py-1.5">
-                    {e.paid_by ? (
-                      <span className="flex items-center gap-1">
-                        <span className={e.shares ? 'text-fg' : undefined}>{splitOf(e)}</span>
-                        <IconButton
-                          size="sm"
-                          label={t('familia-acerto-mudar-divisao', { descricao: e.description })}
-                          icon={<Icon name="sliders" size={12} />}
-                          onClick={() => setSplitting(e)}
-                        />
-                      </span>
-                    ) : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <TechTable
+            label={t('familia-acerto-o-que-entrou')}
+            prefsId="Acerto: o que entrou"
+            dense
+            rows={s.entries}
+            getRowId={(e) => `${e.txn_id}:${e.split_id ?? ''}`}
+            onActivate={(e) => (e.paid_by ? setSplitting(e) : undefined)}
+            columns={[
+              {
+                key: 'date',
+                header: t('familia-acerto-col-data'),
+                sortValue: (e) => e.date,
+                cell: (e) => <span className="num">{formatDate(e.date)}</span>,
+              },
+              {
+                key: 'description',
+                header: t('familia-acerto-col-descricao'),
+                hideable: false,
+                cell: (e) => <span className="text-fg">{e.description}</span>,
+              },
+              {
+                key: 'category',
+                header: t('familia-acerto-col-categoria'),
+                sortValue: categoryOf,
+                cell: categoryOf,
+              },
+              {
+                key: 'paid_by',
+                header: t('familia-acerto-col-quem-pagou'),
+                sortValue: (e) => name(e.paid_by),
+                cell: (e) => name(e.paid_by),
+              },
+              {
+                key: 'amount',
+                header: t('familia-acerto-col-valor'),
+                numeric: true,
+                sortValue: (e) => e.amount,
+                cell: (e) => <Money cents={e.amount} currency={s.currency} />,
+              },
+              {
+                key: 'split',
+                header: t('familia-acerto-col-divisao'),
+                sortValue: (e) => (e.paid_by ? splitOf(e) : null),
+                cell: (e) =>
+                  e.paid_by ? (
+                    <span className="flex items-center gap-1">
+                      <span className={e.shares ? 'text-fg' : undefined}>{splitOf(e)}</span>
+                      <IconButton
+                        size="sm"
+                        label={t('familia-acerto-mudar-divisao', { descricao: e.description })}
+                        icon={<Icon name="sliders" size={12} />}
+                        onClick={() => setSplitting(e)}
+                      />
+                    </span>
+                  ) : null,
+              },
+            ]}
+          />
         </InstrumentCard>
       ) : null}
 

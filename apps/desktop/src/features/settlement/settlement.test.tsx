@@ -136,7 +136,7 @@ describe('02 · Família › Acerto', () => {
         `Ana pagou ${money(ana.paid)} das despesas da casa, a parte dela era ${money(ana.share)}. Bruno deve ${money(debt.amount)} a Ana.`,
       ),
     ).toBeTruthy();
-    const entries = screen.getByRole('table', { name: 'O que entrou no acerto' });
+    const entries = screen.getByRole('grid', { name: 'O que entrou no acerto' });
     expect(within(entries).getByText('Aluguel Quaresma')).toBeTruthy();
 
     // Record: the transfer dialog, from Bruno's account to Ana's, with the amount.
@@ -150,6 +150,41 @@ describe('02 · Família › Acerto', () => {
     expect(within(dialog).getByDisplayValue('Acerto da casa')).toBeTruthy();
   });
 
+  it('sorts what entered by a column and shows the month split as a ratio', async () => {
+    const user = userEvent.setup();
+    const { queryClient } = renderApp('unlocked', {}, '#/familia?aba=acerto');
+    await screen.findByRole('heading', { level: 1, name: /Família/ }, { timeout: 15_000 });
+    const { rent } = await seedMonth();
+    const bruno = (
+      (await mockCall('accounts.create', {
+        name: 'Conta Bruno Extra',
+        kind: 'checking',
+        opening_date: '2026-01-01',
+        member_ids: ['mem-bruno'],
+      })) as AccountView
+    ).id;
+    await mockCall('transactions.create', {
+      account_id: bruno,
+      date: `${month}-05`,
+      amount: -12_000,
+      description: 'Conserto do chuveiro',
+      category_id: rent,
+    });
+    await configure();
+    await act(async () => {
+      await queryClient.invalidateQueries();
+    });
+    const entries = await screen.findByRole('grid', { name: 'O que entrou no acerto' });
+    expect(within(entries).getAllByText('50/50')).toHaveLength(2);
+    const firstRow = () => within(entries).getAllByRole('row')[1]!;
+    await user.click(within(entries).getByRole('button', { name: /^Valor/ }));
+    await waitFor(() =>
+      expect(within(firstRow()).queryByText('Conserto do chuveiro')).toBeTruthy(),
+    );
+    await user.click(within(entries).getByRole('button', { name: /^Valor/ }));
+    await waitFor(() => expect(within(firstRow()).queryByText('Aluguel Quaresma')).toBeTruthy());
+  });
+
   it('chooses by hand whose one expense is: all of one person or typed amounts', async () => {
     const user = userEvent.setup();
     const { queryClient } = renderApp('unlocked', {}, '#/familia?aba=acerto');
@@ -160,8 +195,8 @@ describe('02 · Família › Acerto', () => {
       await queryClient.invalidateQueries();
     });
     const money = (c: number) => formatMoney(c, 'BRL');
-    const entries = await screen.findByRole('table', { name: 'O que entrou no acerto' });
-    expect(within(entries).getByText('Como as outras')).toBeTruthy();
+    const entries = await screen.findByRole('grid', { name: 'O que entrou no acerto' });
+    expect(within(entries).getByText('50/50')).toBeTruthy();
 
     // All of it is Bruno's: Ana paid it, so Bruno owes her the whole rent.
     await user.click(

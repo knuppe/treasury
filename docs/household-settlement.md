@@ -80,8 +80,9 @@ starts with its parent's.
   accumulated amount and the description "House settlement". Recorded, it counts as a settlement
   transfer.
 - **What entered:** the month's house expenses, with who paid ("The house" for a joint account)
-  and why ("Family, chosen by hand" for the exceptions). The **Split** column says "Like the
-  others", "All Beto's" or each one's amount; its button opens **Split of this expense**, with
+  and why ("Family, chosen by hand" for the exceptions). Every column sorts. The **Split**
+  column shows the month's split as a ratio ("50/50", "60/40"), "All Beto's" or each one's
+  amount; its button (or Enter on the row) opens **Split of this expense**, with
   three choices: like the other expenses, all for one person (and whose) or amounts typed per
   participant, saved once they add up to the expense. When some expenses have their own split, a
   note under the members says how much and that the percentages apply to the rest.

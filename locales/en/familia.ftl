@@ -308,7 +308,6 @@ familia-acerto-col-categoria = Category
 familia-acerto-col-quem-pagou = Paid by
 familia-acerto-col-valor = Amount
 familia-acerto-col-divisao = Split
-familia-acerto-divisao-normal = Like the others
 familia-acerto-divisao-toda = All { $nome }'s
 familia-acerto-divisao-parte = { $nome } { $valor }
 familia-acerto-mudar-divisao = Change the split of { $descricao }
