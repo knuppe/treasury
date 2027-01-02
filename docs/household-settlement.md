@@ -35,6 +35,15 @@ interface in `apps/desktop/src/features/settlement`, mock in `apps/desktop/src/a
   - **typed percentages**, whole numbers that add up to 100.
 
   The shares add up to the total cent by cent (largest remainder).
+- **Split chosen by hand:** one expense paid by a participant can carry its own split instead of
+  the month's: all of it for one person (Beto's dinner that Ana paid goes entirely to Beto) or
+  amounts typed per participant that add up to the expense (`custom_splits` in the setting, by
+  transaction and split part). The month's split applies to the rest of the total
+  (`custom_total` is the part split by hand), and each one's share is the month split of the rest
+  plus their typed amounts. If the expense amount changes later, the typed amounts work as
+  proportions of the new amount; if a member with a nonzero part stops taking part, the expense
+  goes back to the month's split. An expense from a joint account stays out of the split, so it
+  cannot have its own.
 - **Already settled:** transfers from one participant's sole-holder account to another's, in the
   month. All count by default; each one can be marked **"not a settlement"** (a gift, a loan)
   and stops counting. Transfers to or from a joint account are not between two people.
@@ -71,7 +80,11 @@ starts with its parent's.
   accumulated amount and the description "House settlement". Recorded, it counts as a settlement
   transfer.
 - **What entered:** the month's house expenses, with who paid ("The house" for a joint account)
-  and why ("Family, chosen by hand" for the exceptions).
+  and why ("Family, chosen by hand" for the exceptions). The **Split** column says "Like the
+  others", "All Beto's" or each one's amount; its button opens **Split of this expense**, with
+  three choices: like the other expenses, all for one person (and whose) or amounts typed per
+  participant, saved once they add up to the expense. When some expenses have their own split, a
+  note under the members says how much and that the percentages apply to the rest.
 - **Transfers between you,** each with "Not a settlement" or "Count as settlement".
 
 **Levels.** Both tabs of the Family screen (Members and income, Settlement) are at the Basic
@@ -88,6 +101,10 @@ line is a full sentence.
   house's (in the change history: undoing it unmarks the categories; the setting is not undone).
 - `household.settlement {month?}` (read): the report (`Settlement`).
 - `household.settlement_transfer {transfer_id, excluded}`: "not a settlement" or counting again.
+- `household.settlement_entry {txn_id, split_id?, amounts?}`: the split of one house expense paid
+  by a participant, `amounts` in cents by member (they must add up to the expense; `split_id` is
+  required for a split transaction); `amounts` `null` or missing goes back to the month's split.
+  The report shows it in `entries[].shares` and `custom_total`.
 - `household.settlement_off`: removes the setup.
 - `categories.update {shared}` and `categories.create {shared?}`: the house flag of one category.
 - MCP: `get_household_settlement` reads the report. Recording a settlement is the existing
