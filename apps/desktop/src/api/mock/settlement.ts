@@ -2,9 +2,11 @@
  * Mock of the monthly settlement between members (`household.settlement*`), with the rules of
  * the core `household/settlement.rs` (docs/household-settlement.md): house expense by the
  * category marked "da casa" or by "Family" chosen by hand; paid by the account's sole holder;
- * equal, income or typed split; transfers between participants' own accounts settle, unless
- * marked "not a settlement"; balance accumulated since the start month.
+ * equal, income or typed split, or amounts chosen by hand on one expense; transfers between
+ * participants' own accounts settle, unless marked "not a settlement"; balance accumulated since
+ * the start month.
  */
+import type { CustomSplit } from '@/api/generated/CustomSplit';
 import type { Settlement } from '@/api/generated/Settlement';
 import type { SettlementConfig } from '@/api/generated/SettlementConfig';
 import type { SettlementDebt } from '@/api/generated/SettlementDebt';
@@ -12,13 +14,14 @@ import type { SettlementEntry } from '@/api/generated/SettlementEntry';
 import type { SettlementSetup } from '@/api/generated/SettlementSetup';
 import type { SettlementTransfer } from '@/api/generated/SettlementTransfer';
 import type { SplitMode } from '@/api/generated/SplitMode';
+import { formatMoney } from '@/lib/format';
 
 import { onMockReset, registerMockHandlers } from '../mockRegistry';
 import { guarded } from './ledger/boot';
 import { today } from './ledger/dates';
 import { baseCurrency, categoryPaths } from './ledger/domain';
 import { invalid, notFound } from './ledger/errors';
-import { find, patch, rows, write } from './ledger/store';
+import { find, patch, rows, write, type TxnRow } from './ledger/store';
 
 let config: SettlementConfig | null = null;
 onMockReset(() => {
@@ -133,6 +136,58 @@ function incomeBy(
   return out;
 }
 
+/** The typed amounts, or their proportions when the expense changed (`customShares` in the core). */
+function customShares(amounts: Record<string, number>, ps: string[], cost: number) {
+  if (Object.entries(amounts).some(([m, v]) => v !== 0 && !ps.includes(m))) return null;
+  const typed = ps.map((p) => amounts[p] ?? 0);
+  if (typed.reduce((a, b) => a + b, 0) === cost) return typed;
+  const weights = typed.map((v) => Math.abs(v));
+  if (weights.reduce((a, b) => a + b, 0) === 0) return null;
+  return allocate(cost, weights);
+}
+
+/** The house part of one expense (or split part), like the core's `house_cost`. */
+interface Piece {
+  split: string | null;
+  category: string | null | undefined;
+  member: string | null;
+  origin: string | null;
+  amount: number;
+}
+
+function piecesOf(t: TxnRow): Piece[] {
+  const parts = rows('txn_split').filter((s) => s.txn_id === t.id);
+  return parts.length
+    ? parts.map((s) => ({
+        split: s.id,
+        category: s.category_id,
+        member: s.member_id ?? t.member_id ?? null,
+        origin: s.member_id ? 'manual' : (t.member_origin ?? null),
+        amount: s.amount,
+      }))
+    : [
+        {
+          split: null,
+          category: t.category_id,
+          member: t.member_id ?? null,
+          origin: t.member_origin ?? null,
+          amount: t.amount,
+        },
+      ];
+}
+
+function houseReason(p: Piece, shared: Set<string>): 'category' | 'family' | null {
+  const isShared = Boolean(p.category && shared.has(p.category));
+  const manual = p.origin === 'manual';
+  return isShared
+    ? manual && p.member
+      ? null
+      : 'category'
+    : manual && !p.member
+      ? 'family'
+      : null;
+}
+
 interface Part {
   weights: number[];
   fallback: boolean;
@@ -141,6 +196,7 @@ interface Part {
   sent: number[];
   received: number[];
   total: number;
+  customTotal: number;
   outside: number;
   entries: SettlementEntry[];
   transfers: SettlementTransfer[];
@@ -173,48 +229,33 @@ function monthPart(
     }
   }
   const paid = ps.map(() => 0);
+  const customShare = ps.map(() => 0);
   let total = 0;
+  let customTotal = 0;
   let outside = 0;
   const entries: SettlementEntry[] = [];
-  const splits = rows('txn_split');
   for (const t of rows('txn')) {
     if (t.kind !== 'expense' || t.status === 'planned' || t.currency !== base) continue;
     if (monthOf(t.date) !== month) continue;
-    const parts = splits.filter((s) => s.txn_id === t.id);
-    const pieces = parts.length
-      ? parts.map((s) => ({
-          split: s.id,
-          category: s.category_id,
-          member: s.member_id ?? t.member_id ?? null,
-          origin: s.member_id ? 'manual' : (t.member_origin ?? null),
-          amount: s.amount,
-        }))
-      : [
-          {
-            split: null,
-            category: t.category_id,
-            member: t.member_id ?? null,
-            origin: t.member_origin ?? null,
-            amount: t.amount,
-          },
-        ];
-    for (const p of pieces) {
-      const isShared = Boolean(p.category && shared.has(p.category));
-      const manual = p.origin === 'manual';
-      const reason = isShared
-        ? manual && p.member
-          ? null
-          : 'category'
-        : manual && !p.member
-          ? 'family'
-          : null;
+    for (const p of piecesOf(t)) {
+      const reason = houseReason(p, shared);
       if (!reason) continue;
       const cost = -p.amount;
       const holder = sole.get(t.account_id);
       const i = holder ? ps.indexOf(holder) : -1;
+      let shares: Record<string, number> | null = null;
       if (i >= 0) {
         paid[i]! += cost;
         total += cost;
+        const custom = cfg.custom_splits.find(
+          (c) => c.txn_id === t.id && (c.split_id ?? null) === p.split,
+        );
+        const parts = custom ? customShares(custom.amounts, ps, cost) : null;
+        if (parts) {
+          parts.forEach((v, j) => (customShare[j]! += v));
+          customTotal += cost;
+          shares = Object.fromEntries(ps.map((m, j) => [m, parts[j]!]));
+        }
       } else outside += cost;
       entries.push({
         txn_id: t.id,
@@ -227,6 +268,7 @@ function monthPart(
         amount: cost,
         paid_by: i >= 0 ? holder! : null,
         reason,
+        shares,
       });
     }
   }
@@ -266,10 +308,11 @@ function monthPart(
     weights,
     fallback,
     paid,
-    share: allocate(total, weights),
+    share: allocate(total - customTotal, weights).map((v, j) => v + customShare[j]!),
     sent,
     received,
     total,
+    customTotal,
     outside,
     entries,
     transfers,
@@ -357,6 +400,7 @@ function settlement(args: Record<string, unknown>): Settlement {
       accumulated: acc[i]!,
     })),
     total: part.total,
+    custom_total: part.customTotal,
     outside_total: part.outside,
     entries: part.entries,
     transfers: part.transfers,
@@ -409,8 +453,56 @@ function configure(args: Record<string, unknown>): SettlementSetup {
     weights,
     start_month: start,
     excluded_transfers: config?.excluded_transfers ?? [],
+    custom_splits: config?.custom_splits ?? [],
   };
   return setup();
+}
+
+function setEntry(args: Record<string, unknown>): SettlementConfig {
+  const cfg = requireConfig();
+  const txnId = typeof args.txn_id === 'string' ? args.txn_id : '';
+  const splitId = typeof args.split_id === 'string' && args.split_id ? args.split_id : null;
+  const same = (c: CustomSplit) => c.txn_id === txnId && (c.split_id ?? null) === splitId;
+  const rest = cfg.custom_splits.filter((c) => !same(c));
+  if (args.amounts == null) {
+    config = { ...cfg, custom_splits: rest };
+    return config;
+  }
+  const t = find('txn', txnId) ?? notFound(`lançamento ${txnId}`);
+  const pieces = piecesOf(t);
+  if (!splitId && pieces[0]?.split) invalid('esse lançamento está dividido: escolha a parte');
+  const piece = pieces.find((p) => p.split === splitId) ?? notFound(`lançamento ${splitId}`);
+  const house =
+    t.kind === 'expense' &&
+    t.status !== 'planned' &&
+    t.currency === baseCurrency() &&
+    houseReason(piece, new Set(sharedIds())) !== null;
+  if (!house) invalid('esse lançamento não é uma despesa da casa neste acerto');
+  const holder = soleHolders().get(t.account_id);
+  if (!holder || !cfg.participants.includes(holder)) {
+    invalid(
+      'essa despesa saiu de uma conta conjunta ou de alguém fora do acerto: é a casa pagando, fora da divisão',
+    );
+  }
+  const cost = -piece.amount;
+  const amounts: Record<string, number> = {};
+  for (const [id, raw] of Object.entries(args.amounts as Record<string, unknown>)) {
+    const v = Number(raw);
+    if (!cfg.participants.includes(id)) {
+      invalid(`${find('member', id)?.name ?? id} não participa do acerto`);
+    }
+    if (Math.sign(v) * Math.sign(cost) < 0) invalid('o valor de cada um não pode ser negativo');
+    if (v !== 0) amounts[id] = v;
+  }
+  const sum = Object.values(amounts).reduce((a, b) => a + b, 0);
+  if (sum !== cost || cost === 0) {
+    const base = baseCurrency();
+    invalid(
+      `os valores somam ${formatMoney(sum, base)}, mas a despesa é de ${formatMoney(cost, base)}`,
+    );
+  }
+  config = { ...cfg, custom_splits: [...rest, { txn_id: txnId, split_id: splitId, amounts }] };
+  return config;
 }
 
 registerMockHandlers(
@@ -418,6 +510,7 @@ registerMockHandlers(
     'household.settlement': settlement,
     'household.settlement_setup': setup,
     'household.settlement_configure': configure,
+    'household.settlement_entry': setEntry,
     'household.settlement_transfer': (args) => {
       const cfg = requireConfig();
       const id = typeof args.transfer_id === 'string' ? args.transfer_id : '';

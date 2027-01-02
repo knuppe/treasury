@@ -1,7 +1,7 @@
 /**
  * 02 · Família › Acerto (docs/household-settlement.md): the month's house expenses, how much
- * each one paid and how much was each one's share, in one sentence; what entered; the
- * transfers between participants; the balance accumulated since the start month and
+ * each one paid and how much was each one's share, in one sentence; what entered, with the
+ * split of each expense (the month's, or chosen by hand); the transfers between participants; the balance accumulated since the start month and
  * "Registrar acerto", which opens the transfer dialog filled in.
  */
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import { useState } from 'react';
 import type { Member } from '@/api/generated/Member';
 import type { Settlement } from '@/api/generated/Settlement';
 import type { SettlementDebt } from '@/api/generated/SettlementDebt';
+import type { SettlementEntry } from '@/api/generated/SettlementEntry';
 import type { SettlementSetup } from '@/api/generated/SettlementSetup';
 import {
   useMembers,
@@ -23,6 +24,7 @@ import { formatDate, formatMoney, formatMonthLong, formatMonthShort, todayIso } 
 import { monthOf, shiftMonth } from '@/lib/months';
 import { usePrivacy } from '@/state/ui';
 
+import { EntrySplitDialog, soleOwner } from './EntrySplitDialog';
 import { SettlementSetupDialog } from './SettlementSetupDialog';
 
 type Gender = 'female' | 'male' | 'other';
@@ -74,6 +76,7 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
   const off = useSettlementOff();
   const [adjusting, setAdjusting] = useState(false);
   const [paying, setPaying] = useState<SettlementDebt | null>(null);
+  const [splitting, setSplitting] = useState<SettlementEntry | null>(null);
   const s = q.data;
   const currency = s?.currency;
   const money = (cents: number) => (privacy ? PRIVACY_MASK : formatMoney(cents, currency));
@@ -82,6 +85,15 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
       ? (s?.members.find((m) => m.member_id === id)?.name ?? '')
       : t('familia-acerto-pago-pela-casa');
   const open = s?.accumulated_debts[0] ?? null;
+  const splitOf = (e: SettlementEntry) => {
+    if (!e.shares) return t('familia-acerto-divisao-normal');
+    const owner = soleOwner(e);
+    if (owner) return t('familia-acerto-divisao-toda', { nome: name(owner) });
+    return Object.entries(e.shares)
+      .filter(([, v]) => v !== 0)
+      .map(([id, v]) => t('familia-acerto-divisao-parte', { nome: name(id), valor: money(v) }))
+      .join(' · ');
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -126,6 +138,11 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
             </ul>
             {s.income_fallback ? (
               <p className="text-[12.5px] text-dim">{t('familia-acerto-renda-sem-dados')}</p>
+            ) : null}
+            {s.custom_total !== 0 ? (
+              <p className="text-[12.5px] text-dim">
+                {t('familia-acerto-custom-nota', { valor: money(s.custom_total) })}
+              </p>
             ) : null}
             {s.outside_total !== 0 ? (
               <p className="text-[12.5px] text-dim">
@@ -175,6 +192,7 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
                 <th className="px-3 py-1.5 text-right font-normal">
                   {t('familia-acerto-col-valor')}
                 </th>
+                <th className="px-3 py-1.5 font-normal">{t('familia-acerto-col-divisao')}</th>
               </tr>
             </thead>
             <tbody>
@@ -188,6 +206,19 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
                   <td className="px-3 py-1.5">{name(e.paid_by)}</td>
                   <td className="px-3 py-1.5 text-right">
                     <Money cents={e.amount} currency={s.currency} />
+                  </td>
+                  <td className="px-3 py-1.5">
+                    {e.paid_by ? (
+                      <span className="flex items-center gap-1">
+                        <span className={e.shares ? 'text-fg' : undefined}>{splitOf(e)}</span>
+                        <IconButton
+                          size="sm"
+                          label={t('familia-acerto-mudar-divisao', { descricao: e.description })}
+                          icon={<Icon name="sliders" size={12} />}
+                          onClick={() => setSplitting(e)}
+                        />
+                      </span>
+                    ) : null}
                   </td>
                 </tr>
               ))}
@@ -234,6 +265,14 @@ export function SettlementPanel({ setup }: { setup: SettlementSetup }) {
         </Button>
       </div>
 
+      {splitting && s ? (
+        <EntrySplitDialog
+          entry={splitting}
+          members={s.members}
+          currency={s.currency}
+          onOpenChange={(o) => (o ? null : setSplitting(null))}
+        />
+      ) : null}
       {adjusting ? <SettlementSetupDialog open onOpenChange={setAdjusting} setup={setup} /> : null}
       {paying ? (
         <TxnDialog

@@ -8690,6 +8690,7 @@ export interface Messages {
   'familia-acerto-col-categoria': never;
   'familia-acerto-col-data': never;
   'familia-acerto-col-descricao': never;
+  'familia-acerto-col-divisao': never;
   'familia-acerto-col-quem-pagou': never;
   'familia-acerto-col-valor': never;
   'familia-acerto-concluir': never;
@@ -8697,8 +8698,25 @@ export interface Messages {
   'familia-acerto-contar': never;
   'familia-acerto-convite-texto': never;
   'familia-acerto-convite-titulo': never;
+  'familia-acerto-custom-nota': { valor: string | number };
   'familia-acerto-descricao-transferencia': never;
   'familia-acerto-desligar': never;
+  'familia-acerto-divisao-normal': never;
+  'familia-acerto-divisao-parte': { nome: string | number; valor: string | number };
+  'familia-acerto-divisao-toda': { nome: string | number };
+  'familia-acerto-entrada-como': never;
+  'familia-acerto-entrada-normal': never;
+  'familia-acerto-entrada-parte': { nome: string | number };
+  'familia-acerto-entrada-quem': never;
+  'familia-acerto-entrada-resumo': {
+    descricao: string | number;
+    nome: string | number;
+    valor: string | number;
+  };
+  'familia-acerto-entrada-soma': { soma: string | number; total: string | number };
+  'familia-acerto-entrada-titulo': never;
+  'familia-acerto-entrada-uma': never;
+  'familia-acerto-entrada-valores': never;
   'familia-acerto-fora': { valor: string | number };
   'familia-acerto-frase-deve': {
     credor: string | number;
@@ -8728,6 +8746,7 @@ export interface Messages {
   'familia-acerto-modo-income': never;
   'familia-acerto-modo-income-dica': never;
   'familia-acerto-motivo-familia': never;
+  'familia-acerto-mudar-divisao': { descricao: string | number };
   'familia-acerto-nao-contada': never;
   'familia-acerto-nao-e-acerto': never;
   'familia-acerto-o-que-entrou': never;
@@ -14275,8 +14294,15 @@ export interface Messages {
   'nucleo-fontes-yahoo-termos': never;
   'nucleo-fontes-yahoo-uso': never;
   'nucleo-geral-acerto-erro-arquivado': { nome: string | number };
+  'nucleo-geral-acerto-erro-fora': { nome: string | number };
+  'nucleo-geral-acerto-erro-nao-e-da-casa': never;
+  'nucleo-geral-acerto-erro-pago-pela-casa': never;
+  'nucleo-geral-acerto-erro-parte': never;
   'nucleo-geral-acerto-erro-participantes': never;
   'nucleo-geral-acerto-erro-porcentagens': { soma: string | number };
+  'nucleo-geral-acerto-erro-soma': { soma: string | number; total: string | number };
+  'nucleo-geral-acerto-erro-valor': never;
+  'nucleo-geral-acerto-lancamento': { id: string | number };
   'nucleo-geral-acerto-nao-configurado': never;
   'nucleo-geral-acerto-transferencia': { id: string | number };
   'nucleo-geral-arquivo': { caminho: string | number };
@@ -28830,6 +28856,7 @@ export const KEYS: readonly MessageKey[] = [
   'familia-acerto-col-categoria',
   'familia-acerto-col-data',
   'familia-acerto-col-descricao',
+  'familia-acerto-col-divisao',
   'familia-acerto-col-quem-pagou',
   'familia-acerto-col-valor',
   'familia-acerto-concluir',
@@ -28837,8 +28864,21 @@ export const KEYS: readonly MessageKey[] = [
   'familia-acerto-contar',
   'familia-acerto-convite-texto',
   'familia-acerto-convite-titulo',
+  'familia-acerto-custom-nota',
   'familia-acerto-descricao-transferencia',
   'familia-acerto-desligar',
+  'familia-acerto-divisao-normal',
+  'familia-acerto-divisao-parte',
+  'familia-acerto-divisao-toda',
+  'familia-acerto-entrada-como',
+  'familia-acerto-entrada-normal',
+  'familia-acerto-entrada-parte',
+  'familia-acerto-entrada-quem',
+  'familia-acerto-entrada-resumo',
+  'familia-acerto-entrada-soma',
+  'familia-acerto-entrada-titulo',
+  'familia-acerto-entrada-uma',
+  'familia-acerto-entrada-valores',
   'familia-acerto-fora',
   'familia-acerto-frase-deve',
   'familia-acerto-frase-pagou',
@@ -28854,6 +28894,7 @@ export const KEYS: readonly MessageKey[] = [
   'familia-acerto-modo-income',
   'familia-acerto-modo-income-dica',
   'familia-acerto-motivo-familia',
+  'familia-acerto-mudar-divisao',
   'familia-acerto-nao-contada',
   'familia-acerto-nao-e-acerto',
   'familia-acerto-o-que-entrou',
@@ -33631,8 +33672,15 @@ export const KEYS: readonly MessageKey[] = [
   'nucleo-fontes-yahoo-termos',
   'nucleo-fontes-yahoo-uso',
   'nucleo-geral-acerto-erro-arquivado',
+  'nucleo-geral-acerto-erro-fora',
+  'nucleo-geral-acerto-erro-nao-e-da-casa',
+  'nucleo-geral-acerto-erro-pago-pela-casa',
+  'nucleo-geral-acerto-erro-parte',
   'nucleo-geral-acerto-erro-participantes',
   'nucleo-geral-acerto-erro-porcentagens',
+  'nucleo-geral-acerto-erro-soma',
+  'nucleo-geral-acerto-erro-valor',
+  'nucleo-geral-acerto-lancamento',
   'nucleo-geral-acerto-nao-configurado',
   'nucleo-geral-acerto-transferencia',
   'nucleo-geral-arquivo',

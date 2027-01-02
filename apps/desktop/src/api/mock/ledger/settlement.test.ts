@@ -131,4 +131,51 @@ describe('settlement mock', () => {
     expect(s.transfers[0]!.counted).toBe(false);
     expect(of(s, ANA).accumulated).toBe(76_000);
   });
+
+  it('applies a split chosen by hand to one expense and the month split to the rest', async () => {
+    const f = await fixture();
+    await call('household.settlement_configure', {
+      participants: [ANA, BRUNO],
+      mode: 'equal',
+      start_month: '2026-12',
+      category_ids: [f.rent, f.groceries],
+    });
+    let s = await call<Settlement>('household.settlement', { month: '2026-12' });
+    const rent = s.entries.find((e) => e.amount === 200_000)!;
+    const groceries = s.entries.find((e) => e.amount === 40_000 && e.paid_by === BRUNO)!;
+    await call('household.settlement_entry', {
+      txn_id: groceries.txn_id,
+      amounts: { [BRUNO]: 40_000 },
+    });
+    s = await call<Settlement>('household.settlement', { month: '2026-12' });
+    expect(s.custom_total).toBe(40_000);
+    expect(of(s, ANA).share).toBe(104_000);
+    expect(of(s, BRUNO).share).toBe(144_000);
+    expect(s.entries.find((e) => e.txn_id === groceries.txn_id)!.shares).toEqual({
+      [ANA]: 0,
+      [BRUNO]: 40_000,
+    });
+
+    await expect(
+      call('household.settlement_entry', { txn_id: rent.txn_id, amounts: { [ANA]: 100_000 } }),
+    ).rejects.toThrow(/os valores somam R\$\s1\.000,00, mas a despesa é de R\$\s2\.000,00/);
+    const joint = s.entries.find((e) => e.paid_by === null)!;
+    await expect(
+      call('household.settlement_entry', { txn_id: joint.txn_id, amounts: { [ANA]: 30_000 } }),
+    ).rejects.toThrow(/conta conjunta/);
+
+    await call('household.settlement_entry', {
+      txn_id: rent.txn_id,
+      amounts: { [ANA]: 50_000, [BRUNO]: 150_000 },
+    });
+    s = await call<Settlement>('household.settlement', { month: '2026-12' });
+    expect(of(s, ANA).share).toBe(54_000);
+    expect(of(s, ANA).balance).toBe(146_000);
+
+    await call('household.settlement_entry', { txn_id: groceries.txn_id, amounts: null });
+    await call('household.settlement_entry', { txn_id: rent.txn_id });
+    s = await call<Settlement>('household.settlement', { month: '2026-12' });
+    expect(s.custom_total).toBe(0);
+    expect(of(s, ANA).share).toBe(124_000);
+  });
 });
