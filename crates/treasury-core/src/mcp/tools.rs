@@ -967,8 +967,9 @@ pub(crate) static TOOLS: &[ToolSpec] = &[
             the house expenses (expenses in categories marked as the house's, plus those marked \
             \"Family\" by hand; a member chosen by hand makes one personal) that each participant \
             paid from an account in their name only, each one's share (equal parts, by income of \
-            the last 12 months, or typed percentages), the transfers between participants that \
-            already settled part of it, who owes whom in the month and the balance accumulated \
+            the last 12 months, or typed percentages; an expense can carry its own split chosen \
+            by hand, shown in `entries[].shares`, with `custom_total` the part split that way), \
+            the transfers between participants that already settled part of it, who owes whom in the month and the balance accumulated \
             since the start month (`accumulated_debts`: what is left to settle). Joint-account \
             expenses are the house paying and stay outside (`outside_total`). To record a \
             settlement, propose a transfer with `create_transfer` from the debtor's account to \

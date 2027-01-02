@@ -15,6 +15,10 @@ income_fallback: boolean, members: Array<SettlementMember>,
  */
 total: number, 
 /**
+ * Part of `total` whose split was chosen by hand; the month's split applies to the rest.
+ */
+custom_total: number, 
+/**
  * House expenses paid by the house (joint account), outside the split.
  */
 outside_total: number, 

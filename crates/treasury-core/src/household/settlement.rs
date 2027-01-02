@@ -8,6 +8,9 @@
 //!   part. A joint account (or one of someone outside) is the house paying: it stays outside.
 //! - **Each one's share**: half and half (equal parts), proportional to each one's income of the
 //!   last 12 months (`reports::month_flow_scoped`, the per-member slice) or typed percentages.
+//! - **Split chosen by hand**: one expense can carry its own amounts per participant (all of it
+//!   for one person, or any amounts adding up to the expense); the month's split applies to the
+//!   rest.
 //! - **Already settled**: transfers from one participant's sole-holder account to another's.
 //!   All count unless marked "not a settlement".
 //!
@@ -60,6 +63,24 @@ pub struct SettlementConfig {
     /// Transfers (`txn.transfer_id`) marked "not a settlement".
     #[serde(default)]
     pub excluded_transfers: Vec<Id>,
+    /// House expenses whose split was chosen by hand.
+    #[serde(default)]
+    pub custom_splits: Vec<CustomSplit>,
+}
+
+/// One house expense (or split part) with its own amounts per participant, in place of the
+/// month's split.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct CustomSplit {
+    pub txn_id: Id,
+    /// The split part, when the expense is split.
+    #[serde(default)]
+    pub split_id: Option<Id>,
+    /// What is each participant's (same sign as the expense, adding up to it when chosen). If
+    /// the expense changes later, they work as proportions.
+    #[ts(type = "Record<string, number>")]
+    pub amounts: BTreeMap<Id, i64>,
 }
 
 /// What the setup and the settings screen need.
@@ -98,6 +119,21 @@ pub struct SettlementTransferArgs {
     pub transfer_id: Id,
     /// `true`: "not a settlement" (left out); `false`: counts again.
     pub excluded: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SettlementEntryArgs {
+    pub txn_id: Id,
+    /// The split part, required when the expense is split.
+    #[serde(default)]
+    #[ts(optional)]
+    pub split_id: Option<Id>,
+    /// Each participant's amount, adding up to the expense; absent or `null`: back to the
+    /// month's split.
+    #[serde(default)]
+    #[ts(optional, type = "Record<string, number> | null")]
+    pub amounts: Option<BTreeMap<Id, i64>>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, TS)]
@@ -139,6 +175,10 @@ pub struct SettlementEntry {
     /// someone outside the settlement), outside the split.
     pub paid_by: Option<Id>,
     pub reason: EntryReason,
+    /// Each participant's part of this expense when its split was chosen by hand; `null`: it
+    /// follows the month's split.
+    #[ts(type = "Record<string, number> | null")]
+    pub shares: Option<BTreeMap<Id, i64>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -206,6 +246,9 @@ pub struct Settlement {
     /// House expenses the participants paid in the month.
     #[ts(type = "number")]
     pub total: i64,
+    /// Part of `total` whose split was chosen by hand; the month's split applies to the rest.
+    #[ts(type = "number")]
+    pub custom_total: i64,
     /// House expenses paid by the house (joint account), outside the split.
     #[ts(type = "number")]
     pub outside_total: i64,
@@ -248,8 +291,8 @@ pub fn setup(conn: &Connection) -> Result<SettlementSetup> {
     })
 }
 
-/// Checks the answers of the setup and builds the configuration (the excluded transfers of the
-/// current one stay).
+/// Checks the answers of the setup and builds the configuration (the excluded transfers and the
+/// splits chosen by hand of the current one stay).
 pub fn validate(conn: &Connection, a: &SettlementConfigureArgs) -> Result<SettlementConfig> {
     let mut participants: Vec<Id> = vec![];
     for id in &a.participants {
@@ -295,12 +338,16 @@ pub fn validate(conn: &Connection, a: &SettlementConfigureArgs) -> Result<Settle
             .as_ref()
             .map_or_else(current_month, |c| c.start_month.clone()),
     };
+    let (excluded_transfers, custom_splits) = current
+        .map(|c| (c.excluded_transfers, c.custom_splits))
+        .unwrap_or_default();
     Ok(SettlementConfig {
         participants,
         mode: a.mode,
         weights,
         start_month,
-        excluded_transfers: current.map(|c| c.excluded_transfers).unwrap_or_default(),
+        excluded_transfers,
+        custom_splits,
     })
 }
 
@@ -326,6 +373,144 @@ pub fn set_transfer(conn: &Connection, a: &SettlementTransferArgs) -> Result<Set
     Ok(cfg)
 }
 
+/// What the house spent on one expense (or split part), when it is a house expense paid by a
+/// participant; otherwise the error that explains why its split cannot be chosen.
+fn house_cost(
+    conn: &Connection,
+    cfg: &SettlementConfig,
+    txn_id: &str,
+    split_id: Option<&str>,
+) -> Result<i64> {
+    use rusqlite::OptionalExtension;
+    type Row = (Option<Id>, Option<Id>, Option<String>, i64);
+    let txn: Option<(String, String, String, Id, Row)> = conn
+        .query_row(
+            "SELECT kind, status, currency, account_id, category_id, member_id, member_origin,
+                    amount
+               FROM txn WHERE id = ?1",
+            [txn_id],
+            |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    (r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?),
+                ))
+            },
+        )
+        .optional()?;
+    let Some((kind, status, currency, account_id, whole)) = txn else {
+        return Err(Error::not_found(t_args(
+            "nucleo-geral-acerto-lancamento",
+            &args(&[("id", txn_id.to_string().into())]),
+        )));
+    };
+    let has_parts: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM txn_split WHERE txn_id = ?1)",
+        [txn_id],
+        |r| r.get(0),
+    )?;
+    let (category, member, origin, amount) = match (has_parts, split_id) {
+        (false, None) => whole,
+        (true, None) => {
+            return Err(Error::invalid(i18n::t("nucleo-geral-acerto-erro-parte")));
+        }
+        (_, Some(s)) => conn
+            .query_row(
+                "SELECT s.category_id, COALESCE(s.member_id, t.member_id),
+                        CASE WHEN s.member_id IS NOT NULL THEN 'manual' ELSE t.member_origin END,
+                        s.amount
+                   FROM txn_split s JOIN txn t ON t.id = s.txn_id
+                  WHERE s.id = ?1 AND s.txn_id = ?2",
+                [s, txn_id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )
+            .optional()?
+            .ok_or_else(|| {
+                Error::not_found(t_args(
+                    "nucleo-geral-acerto-lancamento",
+                    &args(&[("id", s.to_string().into())]),
+                ))
+            })?,
+    };
+    let shared = match &category {
+        Some(c) => shared_ids(conn)?.contains(c),
+        None => false,
+    };
+    let house = kind == "expense"
+        && status != "planned"
+        && currency == super::base_currency(conn)?
+        && house_reason(shared, member.as_deref(), origin.as_deref()).is_some();
+    if !house {
+        return Err(Error::invalid(i18n::t(
+            "nucleo-geral-acerto-erro-nao-e-da-casa",
+        )));
+    }
+    let holders: Vec<Id> = conn
+        .prepare("SELECT member_id FROM account_member WHERE account_id = ?1")?
+        .query_map([&account_id], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    if holders.len() != 1 || !cfg.participants.contains(&holders[0]) {
+        return Err(Error::invalid(i18n::t(
+            "nucleo-geral-acerto-erro-pago-pela-casa",
+        )));
+    }
+    Ok(-amount)
+}
+
+/// Chooses by hand what is each participant's on one house expense, or takes it back to the
+/// month's split (`amounts` absent).
+pub fn set_entry(conn: &Connection, a: &SettlementEntryArgs) -> Result<SettlementConfig> {
+    let mut cfg = require_config(conn)?;
+    let split_id = a.split_id.as_deref().filter(|s| !s.is_empty());
+    let same = |c: &CustomSplit| c.txn_id == a.txn_id && c.split_id.as_deref() == split_id;
+    match &a.amounts {
+        None => cfg.custom_splits.retain(|c| !same(c)),
+        Some(given) => {
+            let cost = house_cost(conn, &cfg, &a.txn_id, split_id)?;
+            let mut amounts = BTreeMap::new();
+            for (id, v) in given {
+                if !cfg.participants.contains(id) {
+                    return Err(Error::invalid(t_args(
+                        "nucleo-geral-acerto-erro-fora",
+                        &args(&[("nome", super::get_member(conn, id)?.name.into())]),
+                    )));
+                }
+                if v.signum() * cost.signum() < 0 {
+                    return Err(Error::invalid(i18n::t("nucleo-geral-acerto-erro-valor")));
+                }
+                if *v != 0 {
+                    amounts.insert(id.clone(), *v);
+                }
+            }
+            let sum: i64 = amounts.values().sum();
+            if sum != cost || cost == 0 {
+                let cur = super::base_currency(conn)?;
+                let l = i18n::current();
+                return Err(Error::invalid(t_args(
+                    "nucleo-geral-acerto-erro-soma",
+                    &args(&[
+                        ("soma", i18n::money(l, sum, &cur).into()),
+                        ("total", i18n::money(l, cost, &cur).into()),
+                    ]),
+                )));
+            }
+            let custom = CustomSplit {
+                txn_id: a.txn_id.clone(),
+                split_id: split_id.map(str::to_string),
+                amounts,
+            };
+            match cfg.custom_splits.iter_mut().find(|c| same(c)) {
+                Some(c) => *c = custom,
+                None => cfg.custom_splits.push(custom),
+            }
+        }
+    }
+    crate::settings::set(conn, SETTING, &cfg)?;
+    Ok(cfg)
+}
+
 // ---------------------------------------------------------------------------
 // The report
 
@@ -341,6 +526,8 @@ struct Facts {
     /// Participant → income per month (`YYYY-MM`), for the `income` split.
     income: HashMap<Id, BTreeMap<String, i64>>,
     excluded: HashSet<Id>,
+    /// (expense, split part) → the amounts chosen by hand.
+    custom: HashMap<(Id, Option<Id>), BTreeMap<Id, i64>>,
 }
 
 /// One month, before adding up.
@@ -352,6 +539,7 @@ struct MonthPart {
     sent: Vec<i64>,
     received: Vec<i64>,
     total: i64,
+    custom_total: i64,
     outside: i64,
     entries: Vec<SettlementEntry>,
     transfers: Vec<SettlementTransfer>,
@@ -394,6 +582,11 @@ fn load_facts(conn: &Connection, cfg: SettlementConfig, from: &str, to: &str) ->
         }
     }
     let excluded = cfg.excluded_transfers.iter().cloned().collect();
+    let custom = cfg
+        .custom_splits
+        .iter()
+        .map(|c| ((c.txn_id.clone(), c.split_id.clone()), c.amounts.clone()))
+        .collect();
     Ok(Facts {
         names,
         sole,
@@ -402,6 +595,7 @@ fn load_facts(conn: &Connection, cfg: SettlementConfig, from: &str, to: &str) ->
         currency: super::base_currency(conn)?,
         income,
         excluded,
+        custom,
         cfg,
     })
 }
@@ -467,6 +661,27 @@ fn weights_of(f: &Facts, month: &str) -> Result<(Vec<i64>, bool)> {
     })
 }
 
+/// Each participant's part of one expense whose split was chosen by hand: the amounts as they
+/// were typed, or, when the expense changed since, in the same proportions. `None` (the month's
+/// split applies) when one who has a part no longer takes part, or nothing is left to split by.
+fn custom_shares(amounts: &BTreeMap<Id, i64>, ps: &[Id], cost: i64) -> Option<Vec<i64>> {
+    if amounts.iter().any(|(m, v)| *v != 0 && !ps.contains(m)) {
+        return None;
+    }
+    let typed: Vec<i64> = ps
+        .iter()
+        .map(|p| amounts.get(p).copied().unwrap_or(0))
+        .collect();
+    if typed.iter().sum::<i64>() == cost {
+        return Some(typed);
+    }
+    let weights: Vec<i64> = typed.iter().map(|v| v.abs()).collect();
+    if weights.iter().sum::<i64>() == 0 {
+        return None;
+    }
+    Some(allocate(cost, &weights))
+}
+
 /// Is this expense (or part) the house's, and why?
 fn house_reason(shared: bool, member: Option<&str>, origin: Option<&str>) -> Option<EntryReason> {
     let manual = origin == Some("manual");
@@ -491,8 +706,9 @@ fn month_part(conn: &Connection, f: &Facts, month: &str) -> Result<MonthPart> {
     let (weights, fallback) = weights_of(f, month)?;
     let n = ps.len();
     let mut paid = vec![0i64; n];
+    let mut custom_share = vec![0i64; n];
     let mut entries = vec![];
-    let (mut total, mut outside) = (0i64, 0i64);
+    let (mut total, mut custom_total, mut outside) = (0i64, 0i64, 0i64);
 
     // Expenses not split, then the split parts (a part with no member keeps the transaction's).
     let mut stmt = conn.prepare_cached(
@@ -549,10 +765,19 @@ fn month_part(conn: &Connection, f: &Facts, month: &str) -> Result<MonthPart> {
             .get(&account_id)
             .filter(|m| index.contains_key(m.as_str()))
             .cloned();
+        let mut shares = None;
         match payer.as_deref().and_then(|m| index.get(m)) {
             Some(&i) => {
                 paid[i] += cost;
                 total += cost;
+                let key = (txn_id.clone(), split_id.clone());
+                if let Some(parts) = f.custom.get(&key).and_then(|a| custom_shares(a, ps, cost)) {
+                    for (acc, part) in custom_share.iter_mut().zip(&parts) {
+                        *acc += part;
+                    }
+                    custom_total += cost;
+                    shares = Some(ps.iter().cloned().zip(parts).collect());
+                }
             }
             None => outside += cost,
         }
@@ -567,9 +792,15 @@ fn month_part(conn: &Connection, f: &Facts, month: &str) -> Result<MonthPart> {
             amount: cost,
             paid_by: payer,
             reason,
+            shares,
         });
     }
-    let share = allocate(total, &weights);
+    // The month's split goes over what was not chosen by hand.
+    let share: Vec<i64> = allocate(total - custom_total, &weights)
+        .into_iter()
+        .zip(&custom_share)
+        .map(|(s, c)| s + c)
+        .collect();
 
     // Transfers from one participant's own account to another's.
     let mut sent = vec![0i64; n];
@@ -626,6 +857,7 @@ fn month_part(conn: &Connection, f: &Facts, month: &str) -> Result<MonthPart> {
         sent,
         received,
         total,
+        custom_total,
         outside,
         entries,
         transfers,
@@ -754,6 +986,7 @@ pub fn settlement(conn: &Connection, a: &SettlementArgs) -> Result<Settlement> {
         income_fallback: part.fallback,
         members,
         total: part.total,
+        custom_total: part.custom_total,
         outside_total: part.outside,
         entries: part.entries,
         transfers: part.transfers,
