@@ -18,4 +18,9 @@ amount: number,
  * The participant who paid; `null`: paid by the house (joint account, or the account of
  * someone outside the settlement), outside the split.
  */
-paid_by: string | null, reason: EntryReason, };
+paid_by: string | null, reason: EntryReason, 
+/**
+ * Each participant's part of this expense when its split was chosen by hand; `null`: it
+ * follows the month's split.
+ */
+shares: Record<string, number> | null, };

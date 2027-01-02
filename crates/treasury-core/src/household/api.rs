@@ -73,6 +73,10 @@ pub fn handle(ctx: &mut Ctx<'_>, action: &str, args: Value) -> Result<Value> {
             ctx.conn(),
             &parse_args::<super::settlement::SettlementTransferArgs>(args)?,
         )?),
+        "settlement_entry" => to_value(super::settlement::set_entry(
+            ctx.conn(),
+            &parse_args::<super::settlement::SettlementEntryArgs>(args)?,
+        )?),
         "settlement_off" => {
             crate::settings::delete(ctx.conn(), super::settlement::SETTING)?;
             to_value(super::settlement::setup(ctx.conn())?)

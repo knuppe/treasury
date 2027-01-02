@@ -12,6 +12,7 @@ import type { MembersOverview } from '../generated/MembersOverview';
 import type { Settlement } from '../generated/Settlement';
 import type { SettlementConfig } from '../generated/SettlementConfig';
 import type { SettlementConfigureArgs } from '../generated/SettlementConfigureArgs';
+import type { SettlementEntryArgs } from '../generated/SettlementEntryArgs';
 import type { SettlementSetup } from '../generated/SettlementSetup';
 import type { SettlementTransferArgs } from '../generated/SettlementTransferArgs';
 import { useQueryClient } from '@tanstack/react-query';
@@ -83,6 +84,12 @@ export const useConfigureSettlement = () =>
 
 export const useSettlementTransfer = () =>
   useCoreMutation<SettlementTransferArgs, SettlementConfig>('household.settlement_transfer', {
+    affects: ['household'],
+  });
+
+/** The split of one house expense chosen by hand, or back to the month's split. */
+export const useSettlementEntry = () =>
+  useCoreMutation<SettlementEntryArgs, SettlementConfig>('household.settlement_entry', {
     affects: ['household'],
   });
 

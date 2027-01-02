@@ -456,3 +456,163 @@ fn the_settlement_changes_no_other_number() {
         .unwrap();
     assert_eq!(before, after);
 }
+
+impl Env {
+    fn entry_id(&self, s: &Value, what: &str) -> String {
+        s["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|x| x["description"] == what && x["paid_by"].is_string())
+            .map(|x| x["txn_id"].as_str().unwrap().to_string())
+            .unwrap_or_else(|| panic!("{what}"))
+    }
+
+    fn choose(&self, args: Value) -> Result<Value, String> {
+        self.api
+            .call("household.settlement_entry", args)
+            .map_err(|e| e.to_string())
+    }
+}
+
+#[test]
+fn a_split_chosen_by_hand_replaces_the_months_split_for_that_expense() {
+    let e = env();
+    e.configure(json!({}));
+    e.september();
+    let s = e.month("2026-09");
+    let (rent, groceries) = (e.entry_id(&s, "Aluguel"), e.entry_id(&s, "Mercado Jaçanã"));
+
+    // Beto's groceries are all his: the other 2,080 are split in half.
+    e.choose(json!({"txn_id": groceries, "amounts": {e.beto.clone(): 40_000}}))
+        .unwrap();
+    let s = e.month("2026-09");
+    assert_eq!(s["total"], 248_000);
+    assert_eq!(s["custom_total"], 40_000);
+    assert_eq!(e.member(&s, &e.ana)["share"], 104_000);
+    assert_eq!(e.member(&s, &e.beto)["share"], 144_000);
+    assert_eq!(s["debts"][0]["amount"], 96_000);
+    let entry = |s: &Value, id: &str| {
+        s["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|x| x["txn_id"] == id)
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(
+        entry(&s, &groceries)["shares"],
+        json!({e.ana.clone(): 0, e.beto.clone(): 40_000})
+    );
+    assert!(entry(&s, &rent)["shares"].is_null());
+
+    // Custom amounts on the rent Ana paid: 500 hers, 1,500 Beto's.
+    e.choose(json!({"txn_id": rent, "amounts": {e.ana.clone(): 50_000, e.beto.clone(): 150_000}}))
+        .unwrap();
+    let s = e.month("2026-09");
+    assert_eq!(s["custom_total"], 240_000);
+    // Only the pizza (80) is left for the month's split.
+    assert_eq!(e.member(&s, &e.ana)["share"], 54_000);
+    assert_eq!(e.member(&s, &e.beto)["share"], 194_000);
+    assert_eq!(e.member(&s, &e.ana)["balance"], 146_000);
+    assert_eq!(e.member(&s, &e.ana)["accumulated"], 146_000);
+
+    // Adjusting the setup keeps the choices; the expense changing keeps the proportions.
+    e.configure(json!({"mode": "fixed", "weights": {e.ana.clone(): 70, e.beto.clone(): 30}}));
+    e.api
+        .call(
+            "transactions.update",
+            json!({"id": rent, "amount": -100_000}),
+        )
+        .unwrap();
+    let s = e.month("2026-09");
+    assert_eq!(
+        entry(&s, &rent)["shares"],
+        json!({e.ana.clone(): 25_000, e.beto.clone(): 75_000})
+    );
+    assert_eq!(e.member(&s, &e.ana)["share"], 25_000 + 5_600);
+
+    // Back to the month's split.
+    e.choose(json!({"txn_id": groceries})).unwrap();
+    e.choose(json!({"txn_id": rent, "amounts": null})).unwrap();
+    let s = e.month("2026-09");
+    assert_eq!(s["custom_total"], 0);
+    assert_eq!(e.member(&s, &e.ana)["share"], 103_600);
+    let setup = e.api.call("household.settlement_setup", json!({})).unwrap();
+    assert_eq!(setup["config"]["custom_splits"], json!([]));
+}
+
+#[test]
+fn a_split_chosen_by_hand_must_fit_the_house_expense() {
+    let e = env();
+    e.configure(json!({}));
+    e.september();
+    let s = e.month("2026-09");
+    let rent = e.entry_id(&s, "Aluguel");
+    let err = |a: Value| e.choose(a).unwrap_err();
+    assert!(
+        err(json!({"txn_id": rent, "amounts": {e.ana.clone(): 100_000}}))
+            .contains("os valores somam R$ 1.000,00, mas a despesa é de R$ 2.000,00")
+    );
+    assert!(
+        err(json!({"txn_id": rent, "amounts": {e.ana.clone(): 250_000, e.beto.clone(): -50_000}}))
+            .contains("negativo")
+    );
+    let caio = id(&e
+        .api
+        .call("household.create_member", json!({"name": "Caio"}))
+        .unwrap());
+    assert!(
+        err(json!({"txn_id": rent, "amounts": {e.ana.clone(): 100_000, caio: 100_000}}))
+            .contains("Caio não participa")
+    );
+    // Paid from the joint account: the house paying, outside the split.
+    let joint = s["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["paid_by"].is_null())
+        .unwrap()["txn_id"]
+        .clone();
+    assert!(
+        err(json!({"txn_id": joint, "amounts": {e.ana.clone(): 30_000}}))
+            .contains("conta conjunta")
+    );
+    // Not a house expense.
+    let dinner = e.expense(&e.ana_acc, "2026-09-20", 6_000, &e.restaurants, "Jantar");
+    assert!(
+        err(json!({"txn_id": dinner, "amounts": {e.beto.clone(): 6_000}}))
+            .contains("não é uma despesa da casa")
+    );
+
+    // A split expense: the house part is chosen by its id.
+    let both = id(&e
+        .api
+        .call(
+            "transactions.create",
+            json!({"account_id": e.ana_acc, "date": "2026-09-21", "amount": -30_000,
+                   "description": "Compra dividida", "splits": [
+                       {"category_id": e.rent, "amount": -20_000},
+                       {"category_id": e.restaurants, "amount": -10_000}]}),
+        )
+        .unwrap());
+    assert!(err(json!({"txn_id": both, "amounts": {e.beto.clone(): 20_000}})).contains("a parte"));
+    let part = e.month("2026-09")["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["txn_id"] == json!(both))
+        .unwrap()["split_id"]
+        .clone();
+    e.choose(json!({"txn_id": both, "split_id": part, "amounts": {e.beto.clone(): 20_000}}))
+        .unwrap();
+    assert_eq!(e.month("2026-09")["custom_total"], 20_000);
+
+    // Nothing was stored for the refused ones.
+    let setup = e.api.call("household.settlement_setup", json!({})).unwrap();
+    assert_eq!(
+        setup["config"]["custom_splits"].as_array().unwrap().len(),
+        1
+    );
+}
